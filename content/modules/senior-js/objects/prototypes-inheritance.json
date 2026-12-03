@@ -1,0 +1,157 @@
+{
+  "slug": "prototypes-inheritance",
+  "order": 1,
+  "title": "Prototypes and inheritance",
+  "estMinutes": 110,
+  "objectives": [
+    "Trace a property lookup along the prototype chain",
+    "Explain the difference between prototype and [[Prototype]]",
+    "Implement new and instanceof yourself",
+    "Say precisely what class syntax does and does not change",
+    "Recognise and prevent prototype pollution",
+    "Argue composition against inheritance"
+  ],
+  "examples": [
+    {
+      "title": "Subclassing Error properly",
+      "language": "javascript",
+      "code": "class AppError extends Error {\n  constructor(message, status) {\n    super(message);\n    this.name = this.constructor.name;\n    this.status = status;\n  }\n}\nclass NotFoundError extends AppError {\n  constructor(what) {\n    super(what + ' not found', 404);\n  }\n}\n\nconst err = new NotFoundError('Note');\nconsole.log(err.message);                 // -> Note not found\nconsole.log(err.name);                    // -> NotFoundError\nconsole.log(err.status);                  // -> 404\nconsole.log(err instanceof NotFoundError); // -> true\nconsole.log(err instanceof AppError);     // -> true\nconsole.log(err instanceof Error);        // -> true\nconsole.log(Object.hasOwn(err, 'status')); // -> true\nconsole.log(Object.hasOwn(err, 'toString')); // -> false",
+      "explanation": "One `instanceof` check can catch a whole family of errors, `name` follows the real class, and the shared behaviour such as `toString` is inherited rather than copied. This is the shape an Express error handler wants."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the machinery yourself. Do **not** use `new` inside `myNew`, or `instanceof` inside `myInstanceOf`.\n\n1. `myNew(Ctor, ...args)`: behave like `new Ctor(...args)` for constructor functions.\n2. `myInstanceOf(value, Ctor)`: walk the prototype chain.\n3. `protoDepth(obj)`: how many links until `null`?\n4. `findOwner(obj, key)`: which object on the chain actually owns `key`? Return `null` if none.",
+    "starterFiles": {
+      "index.js": "function myNew(Ctor, ...args) {\n  // your code\n}\n\nfunction myInstanceOf(value, Ctor) {\n  // your code\n}\n\nfunction protoDepth(obj) {\n  // your code\n}\n\nfunction findOwner(obj, key) {\n  // your code\n}\n\nfunction User(name) { this.name = name; }\nUser.prototype.greet = function () { return 'Hi ' + this.name; };\nconsole.log(myNew(User, 'Asha'));\n"
+    },
+    "tests": [
+      {
+        "name": "myNew builds a linked instance",
+        "code": "function U(n) { this.n = n; } const u = myNew(U, 'a'); expect(u.n).toBe('a'); expect(Object.getPrototypeOf(u) === U.prototype).toBe(true);"
+      },
+      {
+        "name": "myNew honours a returned object",
+        "code": "function F() { return { custom: 1 }; } expect(myNew(F)).toEqual({ custom: 1 });"
+      },
+      {
+        "name": "myNew ignores a returned primitive",
+        "code": "function F() { this.ok = true; return 5; } expect(myNew(F).ok).toBe(true);"
+      },
+      {
+        "name": "myNew honours a returned function",
+        "code": "const inner = () => 1; function F() { return inner; } expect(myNew(F) === inner).toBe(true);"
+      },
+      {
+        "name": "myNew passes every argument",
+        "code": "function P(a, b) { this.sum = a + b; } expect(myNew(P, 2, 3).sum).toBe(5);"
+      },
+      {
+        "name": "myInstanceOf follows the chain",
+        "code": "class A {} class B extends A {} expect(myInstanceOf(new B(), A)).toBe(true); expect(myInstanceOf(new A(), B)).toBe(false);"
+      },
+      {
+        "name": "myInstanceOf handles primitives and null",
+        "code": "expect(myInstanceOf(5, Number)).toBe(false); expect(myInstanceOf(null, Object)).toBe(false);"
+      },
+      {
+        "name": "myInstanceOf handles functions as values",
+        "code": "expect(myInstanceOf(function () {}, Function)).toBe(true);"
+      },
+      {
+        "name": "myInstanceOf with a null prototype",
+        "code": "expect(myInstanceOf(Object.create(null), Object)).toBe(false);"
+      },
+      {
+        "name": "protoDepth counts links",
+        "code": "expect(protoDepth(Object.create(null))).toBe(0); expect(protoDepth({})).toBe(1); expect(protoDepth([])).toBe(2);"
+      },
+      {
+        "name": "findOwner finds own and inherited",
+        "code": "const base = { a: 1 }; const child = Object.create(base); child.b = 2; expect(findOwner(child, 'b') === child).toBe(true); expect(findOwner(child, 'a') === base).toBe(true);"
+      },
+      {
+        "name": "findOwner returns null when missing",
+        "code": "expect(findOwner({}, 'nope')).toBe(null);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "**Interview task.** Write `safeMerge(target, source)`: deep-merge plain objects from `source` into `target` and return `target`, **without** allowing prototype pollution.\n\nRules: only copy `source`'s own enumerable string keys; ignore `__proto__`, `constructor` and `prototype`; merge nested plain objects recursively; copy arrays (do not share them); everything else is assigned. Only recurse into a target value that is the target's **own** plain object.",
+    "starterCode": "function safeMerge(target, source) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "merges nested objects",
+        "code": "expect(safeMerge({ a: { x: 1 } }, { a: { y: 2 }, b: 3 })).toEqual({ a: { x: 1, y: 2 }, b: 3 });"
+      },
+      {
+        "name": "returns the same target",
+        "code": "const t = {}; expect(safeMerge(t, { a: 1 }) === t).toBe(true);"
+      },
+      {
+        "name": "blocks __proto__ pollution",
+        "code": "safeMerge({}, JSON.parse('{\"__proto__\":{\"polluted\":true}}')); const leaked = ({}).polluted; delete Object.prototype.polluted; expect(leaked).toBe(undefined);"
+      },
+      {
+        "name": "blocks constructor.prototype pollution",
+        "code": "safeMerge({}, JSON.parse('{\"constructor\":{\"prototype\":{\"polluted\":true}}}')); const leaked = ({}).polluted; delete Object.prototype.polluted; expect(leaked).toBe(undefined);"
+      },
+      {
+        "name": "ignores inherited source keys",
+        "code": "const src = Object.create({ inherited: 1 }); src.own = 2; expect(safeMerge({}, src)).toEqual({ own: 2 });"
+      },
+      {
+        "name": "copies arrays instead of sharing",
+        "code": "const src = { list: [1, 2] }; const out = safeMerge({}, src); out.list.push(3); expect(src.list).toEqual([1, 2]);"
+      },
+      {
+        "name": "copies nested objects instead of sharing",
+        "code": "const src = { a: { b: 1 } }; const out = safeMerge({}, src); out.a.b = 9; expect(src.a.b).toBe(1);"
+      },
+      {
+        "name": "replaces a primitive with an object",
+        "code": "expect(safeMerge({ a: 1 }, { a: { b: 2 } })).toEqual({ a: { b: 2 } });"
+      },
+      {
+        "name": "keeps null and non-plain values",
+        "code": "const d = new Date(0); const out = safeMerge({}, { n: null, d }); expect(out.n).toBe(null); expect(out.d === d).toBe(true);"
+      }
+    ],
+    "rubric": "All tests pass. Then explain aloud, as in an interview: which line stops the attack, and why checking only `__proto__` is not enough.",
+    "hints": [
+      "Object.keys gives exactly the own enumerable string keys. Which three keys must you skip?",
+      "Write an isPlain(value) helper: its prototype is Object.prototype or null.",
+      "Recurse into target[key] only when Object.hasOwn(target, key) and it is plain; otherwise assign a fresh copy."
+    ],
+    "solutionMd": "```js\nfunction safeMerge(target, source) {\n  const isPlain = (v) =>\n    v !== null && typeof v === 'object' &&\n    (Object.getPrototypeOf(v) === Object.prototype || Object.getPrototypeOf(v) === null);\n  const copy = (v) => (Array.isArray(v) ? v.map(copy) : isPlain(v) ? safeMerge({}, v) : v);\n  const blocked = new Set(['__proto__', 'constructor', 'prototype']);\n\n  for (const key of Object.keys(source)) {\n    if (blocked.has(key)) continue;\n    const value = source[key];\n    if (isPlain(value) && Object.hasOwn(target, key) && isPlain(target[key])) {\n      safeMerge(target[key], value);\n    } else {\n      target[key] = copy(value);\n    }\n  }\n  return target;\n}\n```\n\n**Why three keys.** `__proto__` reaches the prototype directly, but `{\"constructor\": {\"prototype\": ...}}` gets there through `target.constructor.prototype`. The `Object.hasOwn` check is a second defence: it never recurses into something merely **inherited**.\n\n**Complexity:** O(n) time in the number of values in `source`; O(d) stack depth for nesting depth d. Not handled: cycles (add a `WeakMap` of visited objects) and very deep input (limit depth or use an explicit stack). Say both in an interview."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "prototypes",
+    "inheritance"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Inheritance and the prototype chain",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain"
+    },
+    {
+      "title": "MDN: Using classes",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_classes"
+    },
+    {
+      "title": "MDN: Prototype pollution",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/Prototype_pollution"
+    },
+    {
+      "title": "MDN: Object.hasOwn()",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/hasOwn"
+    },
+    {
+      "title": "javascript.info: Prototypal inheritance",
+      "url": "https://javascript.info/prototype-inheritance"
+    }
+  ]
+}
