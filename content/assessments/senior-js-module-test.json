@@ -1,0 +1,126 @@
+{
+  "slug": "senior-js-module-test",
+  "title": "Senior JavaScript Mastery: module test",
+  "scope": "module",
+  "ref": "senior-js",
+  "passMark": 75,
+  "timeLimitMin": 25,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "predict-output",
+      "tag": "prototypes",
+      "prompt": "What is logged?",
+      "code": "function A() {}\nA.prototype.list = [];\nnew A().list.push(1);\nconsole.log(new A().list.length);",
+      "answer": "1",
+      "explanation": "The array lives on the prototype."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "classes",
+      "prompt": "What is logged?",
+      "code": "class P { constructor() { this.tag = this.kind(); } kind() { return 'p'; } }\nclass C extends P { x = 'c'; kind() { return String(this.x); } }\nconsole.log(new C().tag);",
+      "answer": "undefined",
+      "explanation": "The field is not yet initialised when the base constructor runs."
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "tag": "proxy",
+      "prompt": "What must a set trap return to indicate success?",
+      "options": [
+        "The value",
+        "true",
+        "undefined",
+        "The target"
+      ],
+      "answer": 1,
+      "explanation": "A falsy return throws in strict mode."
+    },
+    {
+      "id": "q4",
+      "type": "multi",
+      "tag": "modules",
+      "prompt": "True about ES modules?",
+      "options": [
+        "Imports are hoisted",
+        "A module is evaluated once",
+        "Importers can reassign bindings",
+        "import() returns a promise"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Bindings are read-only for importers."
+    },
+    {
+      "id": "q5",
+      "type": "short",
+      "tag": "memory",
+      "prompt": "Which collection holds object keys without keeping them alive and is not iterable? (Weak...)",
+      "answer": [
+        "WeakMap",
+        "WeakSet"
+      ],
+      "explanation": "Weak collections."
+    },
+    {
+      "id": "q6",
+      "type": "predict-output",
+      "tag": "event-loop",
+      "prompt": "What is logged? (one per line)",
+      "code": "async function f() { console.log('A'); await 0; console.log('B'); }\nf();\nconsole.log('C');",
+      "answer": "A\nC\nB",
+      "explanation": "The continuation is a microtask."
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "tag": "error-handling",
+      "prompt": "An unknown exception reaches the top of a Node server. Best response?",
+      "options": [
+        "Ignore it",
+        "Log it and shut down gracefully",
+        "Retry the process in place",
+        "Send the stack to the client"
+      ],
+      "answer": 1,
+      "explanation": "State may be inconsistent."
+    },
+    {
+      "id": "q8",
+      "type": "predict-output",
+      "tag": "generators",
+      "prompt": "What is logged?",
+      "code": "function* g() { const x = yield 1; console.log(x); }\nconst it = g();\nit.next('a');\nit.next('b');",
+      "answer": "b",
+      "explanation": "The first next argument is ignored."
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "tag": "cancellation",
+      "prompt": "A search box shows stale results. Best fix?",
+      "options": [
+        "Longer timeouts",
+        "Abort or ignore outdated requests",
+        "Use var",
+        "Remove await"
+      ],
+      "answer": 1,
+      "explanation": "Latest wins."
+    },
+    {
+      "id": "q10",
+      "type": "predict-output",
+      "tag": "functional",
+      "prompt": "What is logged?",
+      "code": "const s = { a: { v: 1 }, b: {} };\nconst t = { ...s, a: { ...s.a, v: 2 } };\nconsole.log(t.b === s.b, s.a.v);",
+      "answer": "true 1",
+      "explanation": "Structural sharing without mutation."
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "slug": "senior-js-async-functional",
+  "title": "Async and functional patterns: topic assessment",
+  "scope": "topic",
+  "ref": "senior-js/async-functional",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "cancellation",
+      "prompt": "How do you cancel a fetch?",
+      "options": [
+        "promise.cancel()",
+        "AbortController signal",
+        "clearTimeout",
+        "It cannot be done"
+      ],
+      "answer": 1,
+      "explanation": "Signals cancel the operation."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "functional",
+      "prompt": "What is logged?",
+      "code": "console.log(['10', '10', '10'].map(parseInt).join());",
+      "answer": "10,NaN,2",
+      "explanation": "The index is passed as the radix."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "async",
+      "prompt": "Good practice for retries?",
+      "options": [
+        "Backoff",
+        "Jitter",
+        "Retrying non-idempotent payments blindly",
+        "A maximum attempt count"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Blind retries duplicate side effects."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "async-iterators",
+      "prompt": "Which loop consumes an async iterator? (two words, then of)",
+      "answer": [
+        "for await"
+      ],
+      "explanation": "for await...of."
+    },
+    {
+      "id": "q5",
+      "type": "predict-output",
+      "tag": "functional",
+      "prompt": "What is logged?",
+      "code": "const a = [3, 1, 2];\nconst b = a.toSorted();\nconsole.log(a.join(), b.join());",
+      "answer": "3,1,2 1,2,3",
+      "explanation": "toSorted does not mutate."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "async",
+      "prompt": "Promise.all rejects. What about the other tasks?",
+      "options": [
+        "They are cancelled",
+        "They keep running",
+        "They restart",
+        "They block"
+      ],
+      "answer": 1,
+      "explanation": "Nothing is cancelled."
+    }
+  ]
+}

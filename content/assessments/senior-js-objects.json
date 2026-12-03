@@ -1,0 +1,84 @@
+{
+  "slug": "senior-js-objects",
+  "title": "Objects and the object model: topic assessment",
+  "scope": "topic",
+  "ref": "senior-js/objects",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "predict-output",
+      "tag": "prototypes",
+      "prompt": "What is logged?",
+      "code": "const base = { n: 1 };\nconst child = Object.create(base);\nchild.n += 1;\nconsole.log(base.n, child.n);",
+      "answer": "1 2",
+      "explanation": "The read is inherited; the write creates an own property."
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "tag": "classes",
+      "prompt": "When are a subclass's fields initialised?",
+      "options": [
+        "Before super()",
+        "Right after super() returns",
+        "After the constructor ends",
+        "Lazily on first read"
+      ],
+      "answer": 1,
+      "explanation": "The base creates and initialises the object first."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "descriptors",
+      "prompt": "Which are true of Object.freeze?",
+      "options": [
+        "Blocks new properties",
+        "Blocks deleting",
+        "Freezes nested objects",
+        "Blocks changing values"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "It is shallow."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "proxy",
+      "prompt": "Which built-in object provides the default behaviour inside Proxy traps?",
+      "answer": [
+        "Reflect"
+      ],
+      "explanation": "Reflect mirrors each trap."
+    },
+    {
+      "id": "q5",
+      "type": "predict-output",
+      "tag": "generators",
+      "prompt": "What is logged?",
+      "code": "function* g() { yield 1; return 2; }\nconsole.log([...g()].length);",
+      "answer": "1",
+      "explanation": "Spread ignores the return value."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "prototypes",
+      "prompt": "Which key set is enough to block in a merge to prevent prototype pollution?",
+      "options": [
+        "Only __proto__",
+        "__proto__, constructor and prototype",
+        "Only toString",
+        "None if using spread everywhere recursively"
+      ],
+      "answer": 1,
+      "explanation": "constructor.prototype is the second route."
+    }
+  ]
+}

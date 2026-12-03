@@ -1,0 +1,103 @@
+{
+  "slug": "iterators-generators",
+  "order": 4,
+  "title": "Iterators and generators",
+  "estMinutes": 100,
+  "objectives": [
+    "Implement the iterable protocol",
+    "Write generators and delegate with yield*",
+    "Build lazy pipelines",
+    "Send values into a generator"
+  ],
+  "examples": [
+    {
+      "title": "Walking a tree lazily",
+      "language": "javascript",
+      "code": "function* walk(node) {\n  yield node.name;\n  for (const child of node.children ?? []) yield* walk(child);\n}\nconst tree = { name: 'a', children: [{ name: 'b', children: [{ name: 'c' }] }, { name: 'd' }] };\nconsole.log([...walk(tree)].join(' '));   // -> a b c d",
+      "explanation": "Recursion with `yield*` turns a tree into a flat sequence without building an array first."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Write generators `take(iterable, n)`, `map(iterable, fn)` and `zip(a, b)` (stops at the shorter). `take` must not pull more than `n` items from its source.",
+    "starterFiles": {
+      "index.js": "function* take(iterable, n) {}\nfunction* map(iterable, fn) {}\nfunction* zip(a, b) {}\n"
+    },
+    "tests": [
+      {
+        "name": "take limits",
+        "code": "expect([...take([1, 2, 3], 2)]).toEqual([1, 2]);"
+      },
+      {
+        "name": "take zero",
+        "code": "expect([...take([1], 0)]).toEqual([]);"
+      },
+      {
+        "name": "take does not over-pull",
+        "code": "let pulled = 0; function* src() { while (true) { pulled++; yield pulled; } } [...take(src(), 3)]; expect(pulled).toBe(3);"
+      },
+      {
+        "name": "map is lazy",
+        "code": "let calls = 0; const m = map([1, 2, 3], (x) => { calls++; return x; }); m.next(); expect(calls).toBe(1);"
+      },
+      {
+        "name": "map transforms",
+        "code": "expect([...map([1, 2], (x) => x * 10)]).toEqual([10, 20]);"
+      },
+      {
+        "name": "zip stops at the shorter",
+        "code": "expect([...zip([1, 2, 3], 'ab')]).toEqual([[1, 'a'], [2, 'b']]);"
+      },
+      {
+        "name": "zip works with infinite sources",
+        "code": "function* n() { let i = 0; while (true) yield i++; } expect([...zip(n(), ['x'])]).toEqual([[0, 'x']]);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "",
+    "starterCode": "function fromArray(values) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "iterates in order",
+        "code": "expect([...fromArray([1, 2, 3])]).toEqual([1, 2, 3]);"
+      },
+      {
+        "name": "can iterate twice",
+        "code": "const l = fromArray([1, 2]); [...l]; expect([...l]).toEqual([1, 2]);"
+      },
+      {
+        "name": "empty list",
+        "code": "expect(fromArray([]).head).toBe(null); expect([...fromArray([])]).toEqual([]);"
+      },
+      {
+        "name": "builds real nodes",
+        "code": "const l = fromArray(['a', 'b']); expect(l.head.value).toBe('a'); expect(l.head.next.value).toBe('b'); expect(l.head.next.next).toBe(null);"
+      }
+    ],
+    "rubric": "All tests pass; O(n) construction.",
+    "hints": [
+      "Build the list from the end so each node can point to the next.",
+      "A generator method makes a fresh iterator each time.",
+      "Loop with for (let n = this.head; n; n = n.next)."
+    ],
+    "solutionMd": "```js\nfunction fromArray(values) {\n  let head = null;\n  for (let i = values.length - 1; i >= 0; i--) head = { value: values[i], next: head };\n  return {\n    head,\n    *[Symbol.iterator]() {\n      for (let node = this.head; node; node = node.next) yield node.value;\n    },\n  };\n}\n```"
+  },
+  "tags": [
+    "senior",
+    "core",
+    "iterators",
+    "generators"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Iterators and generators",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Iterators_and_generators"
+    },
+    {
+      "title": "MDN: Iteration protocols",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols"
+    }
+  ]
+}

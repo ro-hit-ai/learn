@@ -1,0 +1,116 @@
+{
+  "slug": "descriptors-proxy-reflect",
+  "order": 3,
+  "title": "Property descriptors, Proxy and Reflect",
+  "estMinutes": 110,
+  "objectives": [
+    "Read and define property descriptors",
+    "Distinguish freeze, seal and preventExtensions",
+    "Intercept operations with Proxy",
+    "Use Reflect to preserve default behaviour"
+  ],
+  "examples": [
+    {
+      "title": "An access logger",
+      "language": "javascript",
+      "code": "function logged(target, log) {\n  return new Proxy(target, {\n    get(t, k, r) { log.push('get ' + String(k)); return Reflect.get(t, k, r); },\n    set(t, k, v, r) { log.push('set ' + String(k)); return Reflect.set(t, k, v, r); },\n  });\n}\nconst log = [];\nconst o = logged({ n: 1 }, log);\no.n = o.n + 1;\nconsole.log(log.join(', '));   // -> get n, set n",
+      "explanation": "One statement produces a read then a write, and the proxy sees both."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "1. `deepFreeze(obj)`: freeze recursively; survive cycles.\n2. `readOnly(obj)`: a Proxy that throws on any set or delete, including nested objects.",
+    "starterFiles": {
+      "index.js": "function deepFreeze(obj) {\n  // your code\n}\n\nfunction readOnly(obj) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "freezes nested objects",
+        "code": "const o = deepFreeze({ a: { b: 1 } }); expect(Object.isFrozen(o.a)).toBe(true);"
+      },
+      {
+        "name": "survives cycles",
+        "code": "const o = { a: 1 }; o.self = o; deepFreeze(o); expect(Object.isFrozen(o)).toBe(true);"
+      },
+      {
+        "name": "returns the same object",
+        "code": "const o = {}; expect(deepFreeze(o) === o).toBe(true);"
+      },
+      {
+        "name": "readOnly allows reading",
+        "code": "expect(readOnly({ a: { b: 2 } }).a.b).toBe(2);"
+      },
+      {
+        "name": "readOnly blocks writes",
+        "code": "const r = readOnly({ a: 1 }); expect(() => { r.a = 2; }).toThrow();"
+      },
+      {
+        "name": "readOnly blocks nested writes",
+        "code": "const r = readOnly({ a: { b: 1 } }); expect(() => { r.a.b = 2; }).toThrow();"
+      },
+      {
+        "name": "readOnly blocks delete",
+        "code": "const r = readOnly({ a: 1 }); expect(() => { delete r.a; }).toThrow();"
+      },
+      {
+        "name": "readOnly does not change the original",
+        "code": "const o = { a: 1 }; readOnly(o); o.a = 5; expect(o.a).toBe(5);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "",
+    "starterCode": "function validated(target, schema) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "accepts valid values",
+        "code": "const o = validated({}, { n: (v) => typeof v === 'number' }); o.n = 4; expect(o.n).toBe(4);"
+      },
+      {
+        "name": "rejects invalid values",
+        "code": "const o = validated({}, { n: (v) => typeof v === 'number' }); expect(() => { o.n = 'x'; }).toThrow();"
+      },
+      {
+        "name": "rejects unknown keys",
+        "code": "const o = validated({}, {}); expect(() => { o.admin = true; }).toThrow();"
+      },
+      {
+        "name": "does not store rejected values",
+        "code": "const t = {}; const o = validated(t, { n: (v) => v > 0 }); try { o.n = -1; } catch {} expect(t.n).toBe(undefined);"
+      },
+      {
+        "name": "inherited names are not keys of the schema",
+        "code": "const o = validated({}, {}); expect(() => { o.toString = 1; }).toThrow();"
+      }
+    ],
+    "rubric": "All tests pass, using an own-property check on the schema.",
+    "hints": [
+      "Only a set trap is needed.",
+      "Use Object.hasOwn so names like toString are not accepted.",
+      "Finish with return Reflect.set(...)."
+    ],
+    "solutionMd": "```js\nfunction validated(target, schema) {\n  return new Proxy(target, {\n    set(t, key, value, receiver) {\n      if (!Object.hasOwn(schema, key)) throw new TypeError(`unknown key ${String(key)}`);\n      if (!schema[key](value)) throw new TypeError(`invalid value for ${String(key)}`);\n      return Reflect.set(t, key, value, receiver);\n    },\n  });\n}\n```\n`key in schema` would accept `toString` through the prototype chain: a real bug class."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "proxy",
+    "reflect",
+    "descriptors"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Object.defineProperty",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/defineProperty"
+    },
+    {
+      "title": "MDN: Proxy",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Proxy"
+    },
+    {
+      "title": "MDN: Reflect",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Reflect"
+    }
+  ]
+}

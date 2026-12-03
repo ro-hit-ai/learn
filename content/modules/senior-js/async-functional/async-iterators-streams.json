@@ -1,0 +1,91 @@
+{
+  "slug": "async-iterators-streams",
+  "order": 2,
+  "title": "Async iterators and streaming data",
+  "estMinutes": 90,
+  "objectives": [
+    "Consume with for await",
+    "Write async generators",
+    "Paginate lazily",
+    "Apply backpressure by pulling"
+  ],
+  "examples": [
+    {
+      "title": "Batching a stream",
+      "language": "javascript",
+      "code": "async function* batch(source, size) {\n  let group = [];\n  for await (const item of source) {\n    group.push(item);\n    if (group.length === size) { yield group; group = []; }\n  }\n  if (group.length) yield group;\n}\n(async () => {\n  for await (const g of batch([1, 2, 3, 4, 5], 2)) console.log(g.join());\n})();\n// output:\n//   1,2\n//   3,4\n//   5",
+      "explanation": "Useful for writing to a database in chunks."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Implement `paginate(fetchPage)` yielding every item (a page is `{ items, next }`, first cursor 0, `next: null` ends) and `collect(source, max)` returning at most `max` items without over-fetching.\n\n**solution.mjs** (starter):\n\n```javascript\nexport async function* paginate(fetchPage) {}\nexport async function collect(source, max) {}\n```\n\n**test.mjs**:\n\n```javascript\nimport assert from 'node:assert/strict';\nimport { paginate, collect } from './solution.mjs';\n\nconst pages = [[1, 2], [3, 4], [5]];\nlet calls = 0;\nconst fetchPage = async (i) => { calls++; return { items: pages[i], next: i < 2 ? i + 1 : null }; };\nassert.deepEqual(await collect(paginate(fetchPage), 99), [1, 2, 3, 4, 5]);\ncalls = 0;\nassert.deepEqual(await collect(paginate(fetchPage), 2), [1, 2]);\nassert.equal(calls, 1);\nassert.deepEqual(await collect(paginate(fetchPage), 0), []);\nconsole.log('All tests passed');\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir -p ~/senior-labs/async-iterators-streams && cd ~/senior-labs/async-iterators-streams"
+      },
+      {
+        "text": "Create solution.mjs and test.mjs with the code from the prompt",
+        "command": "code ."
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node test.mjs"
+      },
+      {
+        "text": "Implement solution.mjs until every test passes",
+        "command": "node test.mjs"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "",
+    "starterCode": "function* chunk(iterable, size) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "chunks evenly",
+        "code": "expect([...chunk([1, 2, 3, 4], 2)]).toEqual([[1, 2], [3, 4]]);"
+      },
+      {
+        "name": "keeps the remainder",
+        "code": "expect([...chunk('abc', 2)]).toEqual([['a', 'b'], ['c']]);"
+      },
+      {
+        "name": "empty input",
+        "code": "expect([...chunk([], 3)]).toEqual([]);"
+      },
+      {
+        "name": "is lazy",
+        "code": "function* n() { let i = 0; while (true) yield i++; } expect(chunk(n(), 3).next().value).toEqual([0, 1, 2]);"
+      }
+    ],
+    "rubric": "All tests pass and infinite sources work.",
+    "hints": [
+      "Collect into an array and yield when full.",
+      "Start a new array after yielding.",
+      "Yield what is left at the end."
+    ],
+    "solutionMd": "```js\nfunction* chunk(iterable, size) {\n  let group = [];\n  for (const value of iterable) {\n    group.push(value);\n    if (group.length === size) {\n      yield group;\n      group = [];\n    }\n  }\n  if (group.length) yield group;\n}\n```"
+  },
+  "tags": [
+    "senior",
+    "stretch",
+    "async-iterators"
+  ],
+  "resources": [
+    {
+      "title": "MDN: for await...of",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for-await...of"
+    },
+    {
+      "title": "MDN: async function*",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function*"
+    },
+    {
+      "title": "Node.js: Streams",
+      "url": "https://nodejs.org/api/stream.html"
+    }
+  ]
+}

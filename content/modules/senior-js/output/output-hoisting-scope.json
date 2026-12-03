@@ -1,0 +1,78 @@
+{
+  "slug": "output-hoisting-scope",
+  "order": 3,
+  "title": "Predict the output: hoisting and scope",
+  "estMinutes": 90,
+  "objectives": [
+    "Apply the memory phase",
+    "Distinguish TDZ errors from undefined",
+    "Resolve name clashes"
+  ],
+  "examples": [
+    {
+      "title": "Order of declarations",
+      "language": "javascript",
+      "code": "function pick() {\n  return choose();\n  function choose() { return 'declared below'; }\n}\nconsole.log(pick());   // -> declared below",
+      "explanation": "Function declarations are available throughout their scope."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Predict each snippet and fill the arrays. For errors write the error name.",
+    "starterFiles": {
+      "index.js": "// a)  var r; try { r = f(); } catch (e) { r = e.name; } console.log(r);\n//     var f = function () { return 1; };\n//\n// b)  console.log(g()); function g() { return 'g'; }\n//\n// c)  var r; try { r = h; } catch (e) { r = e.name; } console.log(r);\n//     const h = 2;\n//\n// d)  var v = 1; (function () { console.log(v); var v = 2; })();\nconst predictions = { a: [], b: [], c: [], d: [] };\n"
+    },
+    "tests": [
+      {
+        "name": "a",
+        "code": "let r; try { r = (function () { var x; try { x = f(); } catch (e) { x = e.name; } var f = function () { return 1; }; return x; })(); } catch (e) { r = e.name; } expect(predictions.a).toEqual([String(r)]);"
+      },
+      {
+        "name": "b",
+        "code": "expect(predictions.b).toEqual([(function () { return g(); function g() { return 'g'; } })()]);"
+      },
+      {
+        "name": "c",
+        "code": "const r = (function () { var x; try { x = h; } catch (e) { x = e.name; } const h = 2; return x; })(); expect(predictions.c).toEqual([String(r)]);"
+      },
+      {
+        "name": "d",
+        "code": "var v = 1; const r = (function () { const seen = String(v); var v = 2; return seen; })(); expect(predictions.d).toEqual([r]);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "",
+    "starterCode": "function build() {\n  const result = first() + second();\n  const first = () => 'a';\n  function second() { return 'b'; }\n  return result;\n}\n",
+    "tests": [
+      {
+        "name": "returns ab",
+        "code": "expect(build()).toBe('ab');"
+      }
+    ],
+    "rubric": "Passes, with an explanation of why only one of the two functions was the problem.",
+    "hints": [
+      "Which of the two functions is a const?",
+      "const is in the TDZ before its line.",
+      "Move the declaration above its use."
+    ],
+    "solutionMd": "```js\nfunction build() {\n  const first = () => 'a';\n  const result = first() + second();\n  function second() { return 'b'; }\n  return result;\n}\n```"
+  },
+  "tags": [
+    "senior",
+    "core",
+    "predict-output",
+    "hoisting"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Hoisting",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/Hoisting"
+    },
+    {
+      "title": "MDN: let",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/let"
+    }
+  ]
+}

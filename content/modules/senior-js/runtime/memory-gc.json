@@ -1,0 +1,103 @@
+{
+  "slug": "memory-gc",
+  "order": 1,
+  "title": "Memory and garbage collection",
+  "estMinutes": 100,
+  "objectives": [
+    "Explain reachability and generational collection",
+    "Recognise common leaks",
+    "Use WeakMap, WeakSet and WeakRef appropriately",
+    "Investigate memory with snapshots"
+  ],
+  "examples": [
+    {
+      "title": "Memoising by object identity",
+      "language": "javascript",
+      "code": "const cache = new WeakMap();\nlet computed = 0;\nfunction total(order) {\n  if (!cache.has(order)) {\n    computed += 1;\n    cache.set(order, order.items.reduce((s, i) => s + i, 0));\n  }\n  return cache.get(order);\n}\nconst order = { items: [1, 2, 3] };\nconsole.log(total(order), total(order));  // -> 6 6\nconsole.log(computed);                    // -> 1",
+      "explanation": "The cache cannot leak: when the order object goes away, so can its entry."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Fix two leaks by design: `createBoundedCache(limit)` with `set`, `get`, `size`, evicting the oldest inserted key; and `createEmitter()` whose `on` returns an unsubscribe function, with `emit` and `count`.",
+    "starterFiles": {
+      "index.js": "function createBoundedCache(limit) {\n  // your code\n}\n\nfunction createEmitter() {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "stores and reads",
+        "code": "const c = createBoundedCache(2); c.set('a', 1); expect(c.get('a')).toBe(1);"
+      },
+      {
+        "name": "never exceeds the limit",
+        "code": "const c = createBoundedCache(2); c.set('a', 1); c.set('b', 2); c.set('c', 3); expect(c.size()).toBe(2); expect(c.get('a')).toBe(undefined);"
+      },
+      {
+        "name": "overwriting does not evict",
+        "code": "const c = createBoundedCache(2); c.set('a', 1); c.set('b', 2); c.set('a', 3); expect(c.get('b')).toBe(2); expect(c.get('a')).toBe(3);"
+      },
+      {
+        "name": "emits to listeners",
+        "code": "const e = createEmitter(); let got; e.on((v) => (got = v)); e.emit(5); expect(got).toBe(5);"
+      },
+      {
+        "name": "unsubscribe releases the listener",
+        "code": "const e = createEmitter(); const off = e.on(() => {}); off(); expect(e.count()).toBe(0);"
+      },
+      {
+        "name": "unsubscribing twice is safe",
+        "code": "const e = createEmitter(); const off = e.on(() => {}); e.on(() => {}); off(); off(); expect(e.count()).toBe(1);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "",
+    "starterCode": "function estimateEntries(before, after) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "reports growth",
+        "code": "expect(estimateEntries({ A: 1 }, { A: 5 })).toEqual([{ name: 'A', growth: 4 }]);"
+      },
+      {
+        "name": "ignores shrinking and equal",
+        "code": "expect(estimateEntries({ A: 3, B: 2 }, { A: 1, B: 2 })).toEqual([]);"
+      },
+      {
+        "name": "new names count from zero",
+        "code": "expect(estimateEntries({}, { N: 2 })).toEqual([{ name: 'N', growth: 2 }]);"
+      },
+      {
+        "name": "sorts by growth",
+        "code": "expect(estimateEntries({ A: 0, B: 0 }, { A: 1, B: 9 }).map((x) => x.name)).toEqual(['B', 'A']);"
+      }
+    ],
+    "rubric": "All tests pass. This is the comparison you make by eye between two heap snapshots.",
+    "hints": [
+      "Iterate the entries of the second snapshot.",
+      "Missing names count as 0.",
+      "Filter growth > 0, then sort descending."
+    ],
+    "solutionMd": "```js\nfunction estimateEntries(before, after) {\n  return Object.entries(after)\n    .map(([name, count]) => ({ name, growth: count - (before[name] ?? 0) }))\n    .filter((x) => x.growth > 0)\n    .sort((a, b) => b.growth - a.growth);\n}\n```"
+  },
+  "tags": [
+    "senior",
+    "core",
+    "memory",
+    "garbage-collection"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Memory management",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management"
+    },
+    {
+      "title": "MDN: WeakMap",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakMap"
+    },
+    {
+      "title": "Node.js: Using Heap Snapshot",
+      "url": "https://nodejs.org/en/learn/diagnostics/memory/using-heap-snapshot"
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "slug": "output-promises",
+  "order": 5,
+  "title": "Predict the output: promises and async",
+  "estMinutes": 90,
+  "objectives": [
+    "Follow values through chains",
+    "Predict catch and finally behaviour",
+    "Handle thenables"
+  ],
+  "examples": [
+    {
+      "title": "A rejection that travels",
+      "language": "javascript",
+      "code": "Promise.resolve()\n  .then(() => { throw new Error('deep'); })\n  .then(() => console.log('no'))\n  .then(() => console.log('no'))\n  .catch((e) => console.log('caught ' + e.message));\n// output:\n//   caught deep",
+      "explanation": "Every `then` without a rejection handler forwards the error."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Predict each snippet in `test.mjs` and fill `solution.mjs`.\n\n**solution.mjs** (starter):\n\n```javascript\nexport const a = [];\nexport const b = [];\n```\n\n**test.mjs**:\n\n```javascript\nimport assert from 'node:assert/strict';\nimport { a, b } from './solution.mjs';\n\nasync function capture(run) {\n  const out = [];\n  run((x) => { out.push(String(x)); });\n  await new Promise((r) => setTimeout(r, 20));\n  return out;\n}\nassert.deepEqual(a, await capture((log) => {\n  Promise.resolve(1)\n    .then((v) => { v + 1; })\n    .then((v) => { log(v); return 3; })\n    .finally(() => 4)\n    .then(log);\n}));\nassert.deepEqual(b, await capture((log) => {\n  Promise.reject(new Error('r'))\n    .catch(() => 'c')\n    .then((v) => { log(v); throw new Error('again'); })\n    .catch((e) => log(e.message))\n    .then((v) => log(v));\n}));\nconsole.log('All predictions correct');\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir -p ~/senior-labs/output-promises && cd ~/senior-labs/output-promises"
+      },
+      {
+        "text": "Create solution.mjs and test.mjs with the code from the prompt",
+        "command": "code ."
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node test.mjs"
+      },
+      {
+        "text": "Implement solution.mjs until every test passes",
+        "command": "node test.mjs"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "",
+    "starterCode": "function settle(executor) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "fulfilled",
+        "code": "expect(settle((res) => res(1))).toEqual({ state: 'fulfilled', value: 1 });"
+      },
+      {
+        "name": "first wins",
+        "code": "expect(settle((res, rej) => { rej('a'); res('b'); })).toEqual({ state: 'rejected', value: 'a' });"
+      },
+      {
+        "name": "pending",
+        "code": "expect(settle(() => {}).state).toBe('pending');"
+      },
+      {
+        "name": "throw rejects",
+        "code": "expect(settle(() => { throw 'boom'; })).toEqual({ state: 'rejected', value: 'boom' });"
+      },
+      {
+        "name": "throw after resolve is ignored",
+        "code": "expect(settle((res) => { res(2); throw 'late'; })).toEqual({ state: 'fulfilled', value: 2 });"
+      }
+    ],
+    "rubric": "All tests pass. This is the heart of a Promise implementation, which you will finish in the Utilities module.",
+    "hints": [
+      "Guard every settlement with a pending check.",
+      "Wrap the executor in try/catch.",
+      "Make one helper that creates both functions."
+    ],
+    "solutionMd": "```js\nfunction settle(executor) {\n  const result = { state: 'pending', value: undefined };\n  const settleAs = (state) => (value) => {\n    if (result.state !== 'pending') return;\n    result.state = state;\n    result.value = value;\n  };\n  const reject = settleAs('rejected');\n  try {\n    executor(settleAs('fulfilled'), reject);\n  } catch (error) {\n    reject(error);\n  }\n  return result;\n}\n```"
+  },
+  "tags": [
+    "senior",
+    "core",
+    "predict-output",
+    "promises"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Using promises",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises"
+    },
+    {
+      "title": "MDN: Promise.prototype.then",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/then"
+    }
+  ]
+}

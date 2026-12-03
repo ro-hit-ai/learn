@@ -1,0 +1,84 @@
+{
+  "slug": "senior-js-runtime",
+  "title": "Runtime and memory: topic assessment",
+  "scope": "topic",
+  "ref": "senior-js/runtime",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "predict-output",
+      "tag": "event-loop",
+      "prompt": "What is logged? (one per line)",
+      "code": "setTimeout(() => console.log('x'), 0);\nqueueMicrotask(() => console.log('y'));\nconsole.log('z');",
+      "answer": "z\ny\nx",
+      "explanation": "Sync, microtask, task."
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "tag": "garbage-collection",
+      "prompt": "Two objects reference only each other. What happens?",
+      "options": [
+        "They leak for ever",
+        "They can be collected",
+        "The program crashes",
+        "Only one is freed"
+      ],
+      "answer": 1,
+      "explanation": "Reachability from roots matters."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "memory",
+      "prompt": "Which commonly cause leaks?",
+      "options": [
+        "Unbounded Map caches",
+        "Intervals never cleared",
+        "Local variables in a finished function with no references",
+        "Listeners never removed"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Unreferenced locals are collected."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "modules",
+      "prompt": "ESM imports are read-only ... bindings (one word)",
+      "answer": [
+        "live"
+      ],
+      "explanation": "Importers see current values."
+    },
+    {
+      "id": "q5",
+      "type": "predict-output",
+      "tag": "error-handling",
+      "prompt": "What is logged?",
+      "code": "function f() {\n  try { return 'try'; }\n  finally { console.log('finally'); }\n}\nconsole.log(f());",
+      "answer": "finally\ntry",
+      "explanation": "finally runs before the return completes."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "error-handling",
+      "prompt": "Why use `return await` inside try?",
+      "options": [
+        "It is faster",
+        "So rejections are caught here",
+        "To avoid promises",
+        "Required syntax"
+      ],
+      "answer": 1,
+      "explanation": "Otherwise the rejection bypasses the catch."
+    }
+  ]
+}

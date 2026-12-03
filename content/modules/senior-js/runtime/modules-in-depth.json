@@ -1,0 +1,102 @@
+{
+  "slug": "modules-in-depth",
+  "order": 2,
+  "title": "Modules in depth",
+  "estMinutes": 100,
+  "objectives": [
+    "Explain static structure and live bindings",
+    "Describe evaluation order and cycles",
+    "Bridge ESM and CommonJS",
+    "Use dynamic import for splitting"
+  ],
+  "examples": [
+    {
+      "title": "A tiny module loader",
+      "language": "javascript",
+      "code": "function createLoader(definitions) {\n  const cache = new Map();\n  function load(name) {\n    if (cache.has(name)) return cache.get(name);\n    const module = { exports: {} };\n    cache.set(name, module.exports);\n    definitions[name](module.exports, load);\n    return module.exports;\n  }\n  return load;\n}\nconst load = createLoader({\n  a: (exports, require) => { exports.early = true; exports.seen = require('b').seenFromA; },\n  b: (exports, require) => { exports.seenFromA = Object.keys(require('a')).join(); },\n});\nconsole.log(load('a').seen);   // -> early",
+      "explanation": "Caching the exports object before running the factory is how CommonJS survives cycles: `b` sees whatever `a` had exported so far."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Write `createRequire(definitions)` returning `require(name)`: each definition is `(module, require) => {}`; cache modules, support cycles, support reassigning `module.exports`, and throw for unknown names.",
+    "starterFiles": {
+      "index.js": "function createRequire(definitions) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "returns exports",
+        "code": "const r = createRequire({ a: (m) => { m.exports.x = 1; } }); expect(r('a').x).toBe(1);"
+      },
+      {
+        "name": "evaluates once",
+        "code": "let n = 0; const r = createRequire({ a: () => { n++; } }); r('a'); r('a'); expect(n).toBe(1);"
+      },
+      {
+        "name": "supports replacing module.exports",
+        "code": "const r = createRequire({ a: (m) => { m.exports = 42; } }); expect(r('a')).toBe(42); expect(r('a')).toBe(42);"
+      },
+      {
+        "name": "handles cycles",
+        "code": "const r = createRequire({ a: (m, req) => { m.exports.name = 'a'; m.exports.other = req('b').saw; }, b: (m, req) => { m.exports.saw = req('a').name; } }); expect(r('a').other).toBe('a');"
+      },
+      {
+        "name": "throws for unknown",
+        "code": "const r = createRequire({}); expect(() => r('nope')).toThrow();"
+      },
+      {
+        "name": "inherited names are unknown",
+        "code": "const r = createRequire({}); expect(() => r('toString')).toThrow();"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "",
+    "starterCode": "function evaluationOrder(graph, entry) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "dependencies first",
+        "code": "expect(evaluationOrder({ main: ['a', 'b'], a: ['c'], b: ['c'], c: [] }, 'main')).toEqual(['c', 'a', 'b', 'main']);"
+      },
+      {
+        "name": "single module",
+        "code": "expect(evaluationOrder({ x: [] }, 'x')).toEqual(['x']);"
+      },
+      {
+        "name": "cycle terminates",
+        "code": "expect(evaluationOrder({ a: ['b'], b: ['a'] }, 'a')).toEqual(['b', 'a']);"
+      },
+      {
+        "name": "follows import order",
+        "code": "expect(evaluationOrder({ m: ['z', 'y'], z: [], y: [] }, 'm')).toEqual(['z', 'y', 'm']);"
+      }
+    ],
+    "rubric": "All tests pass: a post-order depth-first search with a visited set.",
+    "hints": [
+      "Visit all dependencies before adding a module.",
+      "Mark a module visited when you enter it, not when you leave.",
+      "That marking is what stops cycles."
+    ],
+    "solutionMd": "```js\nfunction evaluationOrder(graph, entry) {\n  const visited = new Set();\n  const order = [];\n  function visit(name) {\n    if (visited.has(name)) return;\n    visited.add(name);\n    for (const dependency of graph[name]) visit(dependency);\n    order.push(name);\n  }\n  visit(entry);\n  return order;\n}\n```\nO(V + E) time."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "modules"
+  ],
+  "resources": [
+    {
+      "title": "MDN: JavaScript modules",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules"
+    },
+    {
+      "title": "Node.js: ECMAScript modules",
+      "url": "https://nodejs.org/api/esm.html"
+    },
+    {
+      "title": "Node.js: CommonJS modules",
+      "url": "https://nodejs.org/api/modules.html"
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "slug": "event-loop-deep",
+  "order": 3,
+  "title": "Event loop: microtasks and macrotasks",
+  "estMinutes": 110,
+  "objectives": [
+    "Order synchronous code, microtasks and tasks exactly",
+    "Explain await in terms of microtasks",
+    "Compare browser rendering and Node phases",
+    "Avoid starving the loop"
+  ],
+  "examples": [
+    {
+      "title": "Chunking work between tasks",
+      "language": "javascript",
+      "code": "function processInChunks(items, size, done) {\n  let i = 0;\n  const out = [];\n  (function step() {\n    out.push(...items.slice(i, i + size).map((x) => x * 2));\n    i += size;\n    if (i < items.length) setTimeout(step, 0);\n    else done(out);\n  })();\n}\nprocessInChunks([1, 2, 3, 4, 5], 2, (r) => console.log(r.join()));\nconsole.log('returned first');\n// output:\n//   returned first\n//   2,4,6,8,10",
+      "explanation": "Each chunk is its own task, so input and rendering can happen between chunks."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "**Predict first.** Read the three snippets in `test.mjs`, then write the expected output of each in `solution.mjs` as an array of strings. The test runs the real code and compares.\n\n**solution.mjs** (starter):\n\n```javascript\nexport const a = [];\nexport const b = [];\nexport const c = [];\n```\n\n**test.mjs**:\n\n```javascript\nimport assert from 'node:assert/strict';\nimport { a, b, c } from './solution.mjs';\n\nasync function capture(run) {\n  const out = [];\n  run((x) => { out.push(x); });\n  await new Promise((r) => setTimeout(r, 20));\n  return out;\n}\n\nassert.deepEqual(a, await capture((log) => {\n  setTimeout(() => log('t'), 0);\n  Promise.resolve().then(() => log('p'));\n  log('s');\n}));\nassert.deepEqual(b, await capture((log) => {\n  async function f() { log('f1'); await null; log('f2'); }\n  f();\n  Promise.resolve().then(() => log('p1'));\n  log('end');\n}));\nassert.deepEqual(c, await capture((log) => {\n  setTimeout(() => { log('t1'); Promise.resolve().then(() => log('p in t1')); }, 0);\n  setTimeout(() => log('t2'), 0);\n  queueMicrotask(() => log('m'));\n}));\nconsole.log('All predictions correct');\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir -p ~/senior-labs/event-loop-deep && cd ~/senior-labs/event-loop-deep"
+      },
+      {
+        "text": "Create solution.mjs and test.mjs with the code from the prompt",
+        "command": "code ."
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node test.mjs"
+      },
+      {
+        "text": "Implement solution.mjs until every test passes",
+        "command": "node test.mjs"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "",
+    "starterCode": "function runLoop(tasks) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "runs tasks in order",
+        "code": "expect(runLoop([{ log: 'a' }, { log: 'b' }])).toEqual(['a', 'b']);"
+      },
+      {
+        "name": "microtasks before the next task",
+        "code": "expect(runLoop([{ log: 'a', micro: [{ log: 'm' }] }, { log: 'b' }])).toEqual(['a', 'm', 'b']);"
+      },
+      {
+        "name": "nested microtasks drain too",
+        "code": "expect(runLoop([{ log: 'a', micro: [{ log: 'm1', micro: [{ log: 'm2' }] }] }, { log: 'b' }])).toEqual(['a', 'm1', 'm2', 'b']);"
+      },
+      {
+        "name": "new macrotasks go to the back",
+        "code": "expect(runLoop([{ log: 'a', macro: [{ log: 'c' }] }, { log: 'b' }])).toEqual(['a', 'b', 'c']);"
+      },
+      {
+        "name": "macrotask from a microtask",
+        "code": "expect(runLoop([{ log: 'a', micro: [{ log: 'm', macro: [{ log: 'z' }] }] }, { log: 'b' }])).toEqual(['a', 'm', 'b', 'z']);"
+      },
+      {
+        "name": "does not mutate the input",
+        "code": "const t = [{ log: 'a', macro: [{ log: 'b' }] }]; runLoop(t); expect(t.length).toBe(1);"
+      }
+    ],
+    "rubric": "All tests pass with two queues.",
+    "hints": [
+      "Keep one array for macrotasks and one for microtasks.",
+      "After each macrotask, loop until the microtask queue is empty.",
+      "Copy the input array before consuming it."
+    ],
+    "solutionMd": "```js\nfunction runLoop(tasks) {\n  const order = [];\n  const macrotasks = [...tasks];\n  const microtasks = [];\n  const run = (task) => {\n    order.push(task.log);\n    microtasks.push(...(task.micro ?? []));\n    macrotasks.push(...(task.macro ?? []));\n  };\n  while (macrotasks.length) {\n    run(macrotasks.shift());\n    while (microtasks.length) run(microtasks.shift());\n  }\n  return order;\n}\n```"
+  },
+  "tags": [
+    "senior",
+    "core",
+    "event-loop"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Using microtasks",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/HTML_DOM_API/Microtask_guide"
+    },
+    {
+      "title": "MDN: Execution model",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+    },
+    {
+      "title": "Node.js: The event loop",
+      "url": "https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick"
+    }
+  ]
+}

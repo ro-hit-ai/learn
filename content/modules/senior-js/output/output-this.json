@@ -1,0 +1,90 @@
+{
+  "slug": "output-this",
+  "order": 2,
+  "title": "Predict the output: this",
+  "estMinutes": 90,
+  "objectives": [
+    "Apply the binding rules in order",
+    "Handle arrows, bind and new together",
+    "Spot lost this"
+  ],
+  "examples": [
+    {
+      "title": "thisArg",
+      "language": "javascript",
+      "code": "const prefix = { p: '>' };\nconsole.log([1, 2].map(function (n) { return this.p + n; }, prefix).join());  // -> >1,>2",
+      "explanation": "Many array methods accept a `thisArg` for normal functions."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Predict each snippet and fill the arrays.",
+    "starterFiles": {
+      "index.js": "// a)  const o = { v: 1, get() { return this.v; } };\n//     console.log(o.get.call({ v: 2 }));\n//\n// b)  const o = { v: 1, get() { return this.v; } };\n//     const g = o.get.bind(o); console.log(g.call({ v: 3 }));\n//\n// c)  function F() { this.v = 4; return { v: 5 }; } console.log(new F().v);\n//\n// d)  const list = { name: 'L', items: ['a', 'b'],\n//       show() { return this.items.map((i) => this.name + i).join(); } };\n//     console.log(list.show());\nconst predictions = { a: [], b: [], c: [], d: [] };\n"
+    },
+    "tests": [
+      {
+        "name": "a",
+        "code": "const o = { v: 1, get() { return this.v; } }; expect(predictions.a).toEqual([String(o.get.call({ v: 2 }))]);"
+      },
+      {
+        "name": "b",
+        "code": "const o = { v: 1, get() { return this.v; } }; const g = o.get.bind(o); expect(predictions.b).toEqual([String(g.call({ v: 3 }))]);"
+      },
+      {
+        "name": "c",
+        "code": "function F() { this.v = 4; return { v: 5 }; } expect(predictions.c).toEqual([String(new F().v)]);"
+      },
+      {
+        "name": "d",
+        "code": "const list = { name: 'L', items: ['a', 'b'], show() { return this.items.map((i) => this.name + i).join(); } }; expect(predictions.d).toEqual([list.show()]);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "",
+    "starterCode": "function bindAll(obj, names) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "bound after extraction",
+        "code": "const o = bindAll({ v: 1, get() { return this.v; } }, ['get']); const { get } = o; expect(get()).toBe(1);"
+      },
+      {
+        "name": "returns the object",
+        "code": "const o = {}; expect(bindAll(o, []) === o).toBe(true);"
+      },
+      {
+        "name": "only listed names",
+        "code": "const f = function () {}; const o = bindAll({ a: f, b: f }, ['a']); expect(o.b === f).toBe(true); expect(o.a === f).toBe(false);"
+      },
+      {
+        "name": "binds prototype methods",
+        "code": "class C { n = 7; get() { return this.n; } } const c = bindAll(new C(), ['get']); expect(c.get.call({ n: 0 })).toBe(7);"
+      }
+    ],
+    "rubric": "All tests pass.",
+    "hints": [
+      "Loop over the names.",
+      "bind returns a new function.",
+      "Assign it back to the same property."
+    ],
+    "solutionMd": "```js\nfunction bindAll(obj, names) {\n  for (const name of names) obj[name] = obj[name].bind(obj);\n  return obj;\n}\n```"
+  },
+  "tags": [
+    "senior",
+    "core",
+    "predict-output",
+    "this"
+  ],
+  "resources": [
+    {
+      "title": "MDN: this",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/this"
+    },
+    {
+      "title": "MDN: bind",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/bind"
+    }
+  ]
+}

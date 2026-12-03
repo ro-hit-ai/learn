@@ -1,0 +1,82 @@
+{
+  "slug": "output-event-loop",
+  "order": 4,
+  "title": "Predict the output: event loop",
+  "estMinutes": 90,
+  "objectives": [
+    "Order logs across sync, microtask and timer queues",
+    "Trace await precisely"
+  ],
+  "examples": [
+    {
+      "title": "Timer from a microtask",
+      "language": "javascript",
+      "code": "setTimeout(() => console.log('first timer'), 0);\nPromise.resolve().then(() => setTimeout(() => console.log('second timer'), 0));\nconsole.log('sync');\n// output:\n//   sync\n//   first timer\n//   second timer",
+      "explanation": "The second timer is created later, so it queues behind the first."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Predict the output of each snippet in `test.mjs`, then put your arrays in `solution.mjs`.\n\n**solution.mjs** (starter):\n\n```javascript\nexport const a = [];\nexport const b = [];\n```\n\n**test.mjs**:\n\n```javascript\nimport assert from 'node:assert/strict';\nimport { a, b } from './solution.mjs';\n\nasync function capture(run) {\n  const out = [];\n  run((x) => { out.push(x); });\n  await new Promise((r) => setTimeout(r, 20));\n  return out;\n}\nassert.deepEqual(a, await capture((log) => {\n  async function f() { log('1'); await new Promise((r) => { log('2'); r(); }); log('3'); }\n  setTimeout(() => log('4'), 0);\n  f();\n  Promise.resolve().then(() => log('5'));\n  log('6');\n}));\nassert.deepEqual(b, await capture((log) => {\n  Promise.resolve().then(() => { log('A'); return 'x'; }).then(() => log('B'));\n  Promise.resolve().then(() => log('C')).then(() => log('D'));\n  log('E');\n}));\nconsole.log('All predictions correct');\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir -p ~/senior-labs/output-event-loop && cd ~/senior-labs/output-event-loop"
+      },
+      {
+        "text": "Create solution.mjs and test.mjs with the code from the prompt",
+        "command": "code ."
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node test.mjs"
+      },
+      {
+        "text": "Implement solution.mjs until every test passes",
+        "command": "node test.mjs"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "",
+    "starterCode": "function classify(kind) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "sync ones",
+        "code": "expect([classify('executor'), classify('before-await')]).toEqual(['sync', 'sync']);"
+      },
+      {
+        "name": "microtasks",
+        "code": "expect([classify('then'), classify('await-after'), classify('queueMicrotask')]).toEqual(['microtask', 'microtask', 'microtask']);"
+      },
+      {
+        "name": "tasks",
+        "code": "expect(classify('setTimeout')).toBe('task');"
+      }
+    ],
+    "rubric": "All tests pass.",
+    "hints": [
+      "Only two of these run immediately.",
+      "Only one is a task.",
+      "A lookup object works well."
+    ],
+    "solutionMd": "```js\nfunction classify(kind) {\n  const table = {\n    executor: 'sync',\n    'before-await': 'sync',\n    then: 'microtask',\n    'await-after': 'microtask',\n    queueMicrotask: 'microtask',\n    setTimeout: 'task',\n  };\n  return table[kind];\n}\n```"
+  },
+  "tags": [
+    "senior",
+    "core",
+    "predict-output",
+    "event-loop"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Microtask guide",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/HTML_DOM_API/Microtask_guide"
+    },
+    {
+      "title": "Node.js: Event loop",
+      "url": "https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick"
+    }
+  ]
+}

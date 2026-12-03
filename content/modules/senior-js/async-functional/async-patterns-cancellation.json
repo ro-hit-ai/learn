@@ -1,0 +1,88 @@
+{
+  "slug": "async-patterns-cancellation",
+  "order": 1,
+  "title": "Async patterns and cancellation",
+  "estMinutes": 120,
+  "objectives": [
+    "Run work in sequence, in parallel and with limits",
+    "Cancel with AbortController",
+    "Add timeouts and retries",
+    "Prevent race conditions"
+  ],
+  "examples": [
+    {
+      "title": "Sharing in-flight work",
+      "language": "javascript",
+      "code": "function dedupe(fn) {\n  const inflight = new Map();\n  return (key) => {\n    if (!inflight.has(key)) inflight.set(key, fn(key).finally(() => inflight.delete(key)));\n    return inflight.get(key);\n  };\n}\nlet calls = 0;\nconst load = dedupe(async (id) => { calls++; return id; });\nPromise.all([load(1), load(1), load(2)]).then(() => console.log(calls));\n// output:\n//   2",
+      "explanation": "Three requests, two distinct keys, two real calls."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Implement `mapLimit(items, limit, worker)` (ordered results, at most `limit` running) and `withTimeout(fn, ms)` where `fn(signal)` returns a promise: reject with message `timeout` and abort the signal when time runs out.\n\n**solution.mjs** (starter):\n\n```javascript\nexport async function mapLimit(items, limit, worker) {}\nexport async function withTimeout(fn, ms) {}\n```\n\n**test.mjs**:\n\n```javascript\nimport assert from 'node:assert/strict';\nimport { mapLimit, withTimeout } from './solution.mjs';\n\nconst wait = (ms, v) => new Promise((r) => setTimeout(() => r(v), ms));\nlet running = 0, peak = 0;\nconst out = await mapLimit([30, 10, 20, 5], 2, async (ms) => {\n  peak = Math.max(peak, ++running);\n  await wait(ms);\n  running--;\n  return ms * 2;\n});\nassert.deepEqual(out, [60, 20, 40, 10]);\nassert.equal(peak, 2);\nassert.deepEqual(await mapLimit([], 3, async (x) => x), []);\nawait assert.rejects(mapLimit([1], 1, async () => { throw new Error('boom'); }), /boom/);\nassert.equal(await withTimeout(() => wait(5, 'ok'), 100), 'ok');\nlet seen;\nawait assert.rejects(withTimeout((signal) => { seen = signal; return wait(200); }, 10), /timeout/);\nassert.equal(seen.aborted, true);\nconsole.log('All tests passed');\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir -p ~/senior-labs/async-patterns-cancellation && cd ~/senior-labs/async-patterns-cancellation"
+      },
+      {
+        "text": "Create solution.mjs and test.mjs with the code from the prompt",
+        "command": "code ."
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node test.mjs"
+      },
+      {
+        "text": "Implement solution.mjs until every test passes",
+        "command": "node test.mjs"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "",
+    "starterCode": "function createLatest() {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "fresh ticket",
+        "code": "const l = createLatest(); expect(l.next().isStale()).toBe(false);"
+      },
+      {
+        "name": "older ticket goes stale",
+        "code": "const l = createLatest(); const a = l.next(); const b = l.next(); expect(a.isStale()).toBe(true); expect(b.isStale()).toBe(false);"
+      },
+      {
+        "name": "instances are independent",
+        "code": "const a = createLatest().next(); createLatest().next(); expect(a.isStale()).toBe(false);"
+      }
+    ],
+    "rubric": "All tests pass using a closure counter.",
+    "hints": [
+      "Keep a counter in the factory.",
+      "Each ticket remembers its own number.",
+      "Stale means the numbers differ."
+    ],
+    "solutionMd": "```js\nfunction createLatest() {\n  let current = 0;\n  return {\n    next() {\n      const mine = ++current;\n      return { isStale: () => mine !== current };\n    },\n  };\n}\n```"
+  },
+  "tags": [
+    "senior",
+    "core",
+    "async",
+    "cancellation"
+  ],
+  "resources": [
+    {
+      "title": "MDN: AbortController",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/AbortController"
+    },
+    {
+      "title": "MDN: Using promises",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises"
+    },
+    {
+      "title": "Node.js: Asynchronous flow control",
+      "url": "https://nodejs.org/en/learn/asynchronous-work/asynchronous-flow-control"
+    }
+  ]
+}

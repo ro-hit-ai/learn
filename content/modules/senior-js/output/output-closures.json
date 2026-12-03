@@ -1,0 +1,86 @@
+{
+  "slug": "output-closures",
+  "order": 1,
+  "title": "Predict the output: closures",
+  "estMinutes": 90,
+  "objectives": [
+    "Trace which variable each closure captures",
+    "Spot shared versus separate scopes",
+    "Explain stale values"
+  ],
+  "examples": [
+    {
+      "title": "Shared between methods",
+      "language": "javascript",
+      "code": "function make() {\n  let total = 0;\n  return { add: (n) => (total += n), read: () => total };\n}\nconst x = make();\nconst y = make();\nx.add(5);\nconsole.log(x.read(), y.read());   // -> 5 0",
+      "explanation": "Methods from one call share a box; separate calls do not."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Predict each snippet shown in the comments. Put each logged line, as a string, into the array. Run only after writing your answers.",
+    "starterFiles": {
+      "index.js": "// a)  let x = 1; const f = () => x; x = 2; console.log(f());\n//\n// b)  function g(x) { return () => x++; }\n//     const h = g(5); console.log(h()); console.log(h());\n//\n// c)  const out = []; for (let i = 0; i < 3; i++) out.push(() => i);\n//     console.log(out.map((f) => f()).join());\n//\n// d)  let n = 'outer'; function p() { console.log(n); }\n//     function q() { let n = 'inner'; p(); } q();\nconst predictions = { a: [], b: [], c: [], d: [] };\n"
+    },
+    "tests": [
+      {
+        "name": "a",
+        "code": "const o = []; const log = (v) => o.push(String(v)); let x = 1; const f = () => x; x = 2; log(f()); expect(predictions.a).toEqual(o);"
+      },
+      {
+        "name": "b",
+        "code": "const o = []; const log = (v) => o.push(String(v)); function g(x) { return () => x++; } const h = g(5); log(h()); log(h()); expect(predictions.b).toEqual(o);"
+      },
+      {
+        "name": "c",
+        "code": "const o = []; const log = (v) => o.push(String(v)); const out = []; for (let i = 0; i < 3; i++) out.push(() => i); log(out.map((f) => f()).join()); expect(predictions.c).toEqual(o);"
+      },
+      {
+        "name": "d",
+        "code": "const o = []; const log = (v) => o.push(String(v)); let n = 'outer'; function p() { log(n); } function q() { let n = 'inner'; p(); } q(); expect(predictions.d).toEqual(o);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "",
+    "starterCode": "function makeHandlers(names) {\n  const handlers = [];\n  for (var i = 0; i < names.length; i++) {\n    handlers.push(() => i + ':' + names[i] + '/' + handlers.length);\n  }\n  return handlers;\n}\n",
+    "tests": [
+      {
+        "name": "each handler keeps its index",
+        "code": "expect(makeHandlers(['a', 'b']).map((h) => h())).toEqual(['0:a/2', '1:b/2']);"
+      },
+      {
+        "name": "single",
+        "code": "expect(makeHandlers(['z'])[0]()).toBe('0:z/1');"
+      },
+      {
+        "name": "empty",
+        "code": "expect(makeHandlers([])).toEqual([]);"
+      }
+    ],
+    "rubric": "All tests pass; be able to say why length is read late and is still correct.",
+    "hints": [
+      "Which variable is shared by all handlers?",
+      "let or forEach gives each iteration its own i.",
+      "handlers.length is read when the handler runs."
+    ],
+    "solutionMd": "```js\nfunction makeHandlers(names) {\n  const handlers = [];\n  names.forEach((name, i) => {\n    handlers.push(() => `${i}:${name}/${handlers.length}`);\n  });\n  return handlers;\n}\n```"
+  },
+  "tags": [
+    "senior",
+    "core",
+    "predict-output",
+    "closures"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Closures",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures"
+    },
+    {
+      "title": "javascript.info: Closure",
+      "url": "https://javascript.info/closure"
+    }
+  ]
+}

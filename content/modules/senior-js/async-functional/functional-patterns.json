@@ -1,0 +1,110 @@
+{
+  "slug": "functional-patterns",
+  "order": 3,
+  "title": "Functional patterns",
+  "estMinutes": 100,
+  "objectives": [
+    "Write pure functions and isolate effects",
+    "Compose with pipe",
+    "Update immutably with structural sharing",
+    "Use partial application sensibly"
+  ],
+  "examples": [
+    {
+      "title": "Functional core",
+      "language": "javascript",
+      "code": "function decide(cart, now) {\n  const total = cart.reduce((s, i) => s + i.price * i.qty, 0);\n  const weekend = now.getUTCDay() === 0 || now.getUTCDay() === 6;\n  return { total: weekend ? total * 0.9 : total };\n}\nconsole.log(decide([{ price: 100, qty: 2 }], new Date(Date.UTC(2026, 11, 5))).total);  // -> 180\nconsole.log(decide([{ price: 100, qty: 2 }], new Date(Date.UTC(2026, 11, 3))).total);  // -> 200",
+      "explanation": "Passing `now` makes a time-dependent rule testable."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "1. `pipe(...fns)`.\n2. `setIn(obj, path, value)`: immutable deep set with structural sharing.",
+    "starterFiles": {
+      "index.js": "const pipe = (...fns) => {};\nfunction setIn(obj, path, value) {}\n"
+    },
+    "tests": [
+      {
+        "name": "pipe runs left to right",
+        "code": "expect(pipe((x) => x + 1, (x) => x * 2)(3)).toBe(8);"
+      },
+      {
+        "name": "empty pipe is identity",
+        "code": "expect(pipe()(7)).toBe(7);"
+      },
+      {
+        "name": "sets deeply",
+        "code": "expect(setIn({ a: { b: 1 } }, ['a', 'b'], 2)).toEqual({ a: { b: 2 } });"
+      },
+      {
+        "name": "does not mutate",
+        "code": "const o = { a: { b: 1 } }; setIn(o, ['a', 'b'], 2); expect(o.a.b).toBe(1);"
+      },
+      {
+        "name": "shares untouched branches",
+        "code": "const o = { a: {}, c: { d: 1 } }; expect(setIn(o, ['a', 'x'], 1).c === o.c).toBe(true);"
+      },
+      {
+        "name": "creates missing levels",
+        "code": "expect(setIn({}, ['a', 'b'], 1)).toEqual({ a: { b: 1 } });"
+      },
+      {
+        "name": "keeps arrays as arrays",
+        "code": "expect(Array.isArray(setIn({ l: [1, 2] }, ['l', 0], 9).l)).toBe(true);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "",
+    "starterCode": "function groupBy(items, keyFn) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "groups",
+        "code": "expect(groupBy([1, 2, 3], (n) => (n % 2 ? 'odd' : 'even'))).toEqual({ odd: [1, 3], even: [2] });"
+      },
+      {
+        "name": "empty",
+        "code": "expect(Object.keys(groupBy([], String))).toEqual([]);"
+      },
+      {
+        "name": "handles inherited names",
+        "code": "expect(groupBy(['a'], () => 'toString').toString).toEqual(['a']);"
+      },
+      {
+        "name": "handles __proto__ safely",
+        "code": "const g = groupBy(['a'], () => '__proto__'); expect(Object.keys(g)).toEqual(['__proto__']);"
+      },
+      {
+        "name": "does not mutate",
+        "code": "const l = [2, 1]; groupBy(l, String); expect(l).toEqual([2, 1]);"
+      }
+    ],
+    "rubric": "All tests pass, using a null-prototype accumulator or a Map.",
+    "hints": [
+      "What does {}['toString'] return before you assign anything?",
+      "Object.create(null) has no inherited keys.",
+      "Check Object.hasOwn before creating an array."
+    ],
+    "solutionMd": "```js\nfunction groupBy(items, keyFn) {\n  return items.reduce((acc, item) => {\n    const key = keyFn(item);\n    if (!Object.hasOwn(acc, key)) acc[key] = [];\n    acc[key].push(item);\n    return acc;\n  }, Object.create(null));\n}\n```"
+  },
+  "tags": [
+    "senior",
+    "core",
+    "functional"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Functions",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions"
+    },
+    {
+      "title": "MDN: structuredClone",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone"
+    },
+    {
+      "title": "react.dev: Keeping components pure",
+      "url": "https://react.dev/learn/keeping-components-pure"
+    }
+  ]
+}

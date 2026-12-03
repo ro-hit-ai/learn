@@ -1,0 +1,110 @@
+{
+  "slug": "error-handling-architecture",
+  "order": 4,
+  "title": "Error handling architecture",
+  "estMinutes": 100,
+  "objectives": [
+    "Separate operational errors from bugs",
+    "Chain causes",
+    "Decide where to catch",
+    "Handle async errors completely"
+  ],
+  "examples": [
+    {
+      "title": "A result type",
+      "language": "javascript",
+      "code": "const ok = (value) => ({ ok: true, value });\nconst err = (error) => ({ ok: false, error });\nfunction parsePort(text) {\n  const n = Number(text);\n  return Number.isInteger(n) && n > 0 && n < 65536 ? ok(n) : err('invalid port');\n}\nconsole.log(parsePort('80').value);      // -> 80\nconsole.log(parsePort('abc').error);     // -> invalid port",
+      "explanation": "Expected failures become data the caller must look at."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "1. `AppError(message, { status, code, cause })` extending `Error`.\n2. `toResponse(error)` returning `{ status, body: { error: { code, message } } }`; unknown errors become 500 `INTERNAL` with message `Something went wrong`.",
+    "starterFiles": {
+      "index.js": "class AppError extends Error {\n  // your code\n}\n\nfunction toResponse(error) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "keeps fields",
+        "code": "const e = new AppError('no', { status: 404, code: 'NOT_FOUND' }); expect(e.message).toBe('no'); expect(e.status).toBe(404); expect(e.name).toBe('AppError');"
+      },
+      {
+        "name": "keeps the cause",
+        "code": "const c = new Error('x'); expect(new AppError('y', { status: 500, code: 'C', cause: c }).cause === c).toBe(true);"
+      },
+      {
+        "name": "is an Error",
+        "code": "expect(new AppError('m', { status: 400, code: 'C' }) instanceof Error).toBe(true);"
+      },
+      {
+        "name": "maps known errors",
+        "code": "expect(toResponse(new AppError('no', { status: 404, code: 'NOT_FOUND' }))).toEqual({ status: 404, body: { error: { code: 'NOT_FOUND', message: 'no' } } });"
+      },
+      {
+        "name": "hides unknown errors",
+        "code": "expect(toResponse(new Error('db password wrong'))).toEqual({ status: 500, body: { error: { code: 'INTERNAL', message: 'Something went wrong' } } });"
+      },
+      {
+        "name": "survives non errors",
+        "code": "expect(toResponse('boom').status).toBe(500); expect(toResponse(null).status).toBe(500);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "",
+    "starterCode": "function shouldRetry(error, attempt, max) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "retries transient errors",
+        "code": "expect(shouldRetry({ code: 'ETIMEDOUT' }, 1, 3)).toBe(true);"
+      },
+      {
+        "name": "stops at max",
+        "code": "expect(shouldRetry({ code: 'ETIMEDOUT' }, 3, 3)).toBe(false);"
+      },
+      {
+        "name": "looks through causes",
+        "code": "expect(shouldRetry({ code: 'REPO', cause: { cause: { code: 'ECONNRESET' } } }, 0, 3)).toBe(true);"
+      },
+      {
+        "name": "ignores permanent errors",
+        "code": "expect(shouldRetry({ code: 'INVALID' }, 0, 3)).toBe(false);"
+      },
+      {
+        "name": "survives cycles",
+        "code": "const e = { code: 'X' }; e.cause = e; expect(shouldRetry(e, 0, 3)).toBe(false);"
+      },
+      {
+        "name": "survives undefined",
+        "code": "expect(shouldRetry(undefined, 0, 3)).toBe(false);"
+      }
+    ],
+    "rubric": "All tests pass. Mention idempotency: retrying a non-idempotent write can duplicate it.",
+    "hints": [
+      "Check the attempt limit first.",
+      "Walk error.cause in a loop.",
+      "Remember visited errors in a Set."
+    ],
+    "solutionMd": "```js\nfunction shouldRetry(error, attempt, max) {\n  if (attempt >= max) return false;\n  const transient = new Set(['ETIMEDOUT', 'ECONNRESET']);\n  const seen = new Set();\n  for (let e = error; e && !seen.has(e); e = e.cause) {\n    if (transient.has(e.code)) return true;\n    seen.add(e);\n  }\n  return false;\n}\n```\nRetry only idempotent operations, with backoff and jitter."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "error-handling"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Error",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error"
+    },
+    {
+      "title": "MDN: Error cause",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error/cause"
+    },
+    {
+      "title": "Node.js: Errors",
+      "url": "https://nodejs.org/api/errors.html"
+    }
+  ]
+}

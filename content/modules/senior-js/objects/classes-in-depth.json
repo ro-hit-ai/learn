@@ -1,0 +1,110 @@
+{
+  "slug": "classes-in-depth",
+  "order": 2,
+  "title": "Classes in depth",
+  "estMinutes": 100,
+  "objectives": [
+    "Use fields, static members, accessors and private methods",
+    "Predict initialisation order",
+    "Keep this correct in callbacks",
+    "Design classes that protect their invariants"
+  ],
+  "examples": [
+    {
+      "title": "A stack that protects itself",
+      "language": "javascript",
+      "code": "class Stack {\n  #items = [];\n  push(...values) { this.#items.push(...values); return this; }\n  pop() {\n    if (this.#items.length === 0) throw new Error('empty');\n    return this.#items.pop();\n  }\n  get size() { return this.#items.length; }\n}\nconst s = new Stack().push(1, 2);\nconsole.log(s.pop());     // -> 2\nconsole.log(s.size);      // -> 1\nconsole.log(s.items);     // -> undefined",
+      "explanation": "The array cannot be reached from outside, so the stack's rules cannot be bypassed."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Build a `Temperature` class: private `#celsius`; `celsius` and `fahrenheit` accessors (get and set); values below -273.15 throw; a static `fromFahrenheit(f)`.",
+    "starterFiles": {
+      "index.js": "class Temperature {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "stores celsius",
+        "code": "expect(new Temperature(25).celsius).toBe(25);"
+      },
+      {
+        "name": "converts to fahrenheit",
+        "code": "expect(new Temperature(100).fahrenheit).toBe(212);"
+      },
+      {
+        "name": "sets through fahrenheit",
+        "code": "const t = new Temperature(0); t.fahrenheit = 212; expect(t.celsius).toBe(100);"
+      },
+      {
+        "name": "rejects impossible values in the constructor",
+        "code": "expect(() => new Temperature(-300)).toThrow();"
+      },
+      {
+        "name": "rejects impossible values in a setter",
+        "code": "const t = new Temperature(0); expect(() => { t.celsius = -274; }).toThrow(); expect(t.celsius).toBe(0);"
+      },
+      {
+        "name": "static factory",
+        "code": "expect(Temperature.fromFahrenheit(32).celsius).toBe(0);"
+      },
+      {
+        "name": "nothing is publicly stored",
+        "code": "expect(Object.keys(new Temperature(1)).length).toBe(0);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "",
+    "starterCode": "class Queue {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "is first in first out",
+        "code": "const q = new Queue().enqueue(1).enqueue(2); expect(q.dequeue()).toBe(1); expect(q.dequeue()).toBe(2);"
+      },
+      {
+        "name": "empty dequeue",
+        "code": "expect(new Queue().dequeue()).toBe(undefined);"
+      },
+      {
+        "name": "size",
+        "code": "expect(new Queue().enqueue('a').size).toBe(1);"
+      },
+      {
+        "name": "iterates without removing",
+        "code": "const q = new Queue().enqueue(1).enqueue(2); expect([...q]).toEqual([1, 2]); expect(q.size).toBe(2);"
+      },
+      {
+        "name": "storage is private",
+        "code": "expect(Object.keys(new Queue()).length).toBe(0);"
+      }
+    ],
+    "rubric": "All tests pass. Be ready to discuss the O(n) cost of shift and how a head index or linked list avoids it.",
+    "hints": [
+      "Declare the array as a private field.",
+      "Return this from enqueue.",
+      "A generator method named [Symbol.iterator] makes the class iterable."
+    ],
+    "solutionMd": "```js\nclass Queue {\n  #items = [];\n  enqueue(x) { this.#items.push(x); return this; }\n  dequeue() { return this.#items.shift(); }\n  get size() { return this.#items.length; }\n  *[Symbol.iterator]() { yield* this.#items; }\n}\n```\n`shift` is O(n). For heavy use keep a head index, or use two stacks, for amortised O(1)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "classes"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Classes",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes"
+    },
+    {
+      "title": "MDN: Private elements",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/Private_elements"
+    },
+    {
+      "title": "MDN: static",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/static"
+    }
+  ]
+}
