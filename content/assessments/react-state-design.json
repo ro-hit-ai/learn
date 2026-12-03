@@ -1,0 +1,89 @@
+{
+  "slug": "react-state-design",
+  "title": "Context and useReducer: topic assessment",
+  "scope": "topic",
+  "ref": "react/state-design",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "context",
+      "prompt": "What does useContext return when there is no Provider above the component?",
+      "options": [
+        "undefined always",
+        "The default value passed to createContext",
+        "An error",
+        "null always"
+      ],
+      "answer": 1,
+      "explanation": "The createContext argument is used when no provider exists."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "useReducer",
+      "prompt": "What is logged?",
+      "code": "function r(s, a) {\n  if (a === 'inc') return s + 1;\n  if (a === 'dbl') return s * 2;\n  return s;\n}\nconsole.log(['inc', 'inc', 'dbl'].reduce(r, 1));",
+      "answer": "6",
+      "explanation": "1 to 2 to 3, then doubled to 6."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "useReducer",
+      "prompt": "What must a reducer avoid?",
+      "options": [
+        "Mutating state",
+        "Making network requests",
+        "Returning a new array",
+        "Generating random ids"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Reducers are pure."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "useReducer",
+      "prompt": "Which function do you call to send an action to a reducer?",
+      "answer": [
+        "dispatch"
+      ],
+      "explanation": "dispatch(action) runs the reducer."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "redux",
+      "prompt": "In createSlice, why is state.items.push(x) allowed?",
+      "options": [
+        "Redux allows mutation",
+        "Immer produces an immutable copy from a draft",
+        "Arrays are primitives",
+        "It is not allowed"
+      ],
+      "answer": 1,
+      "explanation": "Immer tracks draft changes."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "state-design",
+      "prompt": "Which design avoids impossible states best?",
+      "options": [
+        "isLoading and isError booleans",
+        "A single status field",
+        "Three separate booleans",
+        "Storing the status twice"
+      ],
+      "answer": 1,
+      "explanation": "One status can't be two things at once."
+    }
+  ]
+}

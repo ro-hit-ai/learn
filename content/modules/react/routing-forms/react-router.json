@@ -1,0 +1,78 @@
+{
+  "slug": "react-router",
+  "order": 1,
+  "title": "React Router",
+  "estMinutes": 150,
+  "objectives": [
+    "Add client-side routes",
+    "Link, navigate and read URL params",
+    "Nest layouts with Outlet",
+    "Protect routes"
+  ],
+  "examples": [
+    {
+      "title": "A product detail route",
+      "language": "jsx",
+      "code": "function Product({ products }) {\n  const { id } = useParams();\n  const product = products.find((p) => p.id === Number(id));\n  if (!product) return <p>Product not found.</p>;\n  return <h1>{product.name}</h1>;\n}",
+      "explanation": "The param is a string, and a missing product is handled instead of crashing."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build a small multi-page app in your own project.",
+    "steps": [
+      {
+        "text": "Create the project",
+        "command": "npm create vite@latest router-lab -- --template react"
+      },
+      {
+        "text": "Install the router",
+        "command": "cd router-lab && npm install && npm install react-router-dom"
+      },
+      {
+        "text": "Add a layout with a nav and Outlet, plus Home, Products and NotFound pages"
+      },
+      {
+        "text": "Add products/:id and link to it from the list"
+      },
+      {
+        "text": "Add a search box that keeps ?q= in the URL with useSearchParams"
+      },
+      {
+        "text": "Add a fake login and protect a /account route"
+      },
+      {
+        "text": "Refresh on a deep link and use the Back button",
+        "command": "npm run dev"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your route configuration. Explain why `<Link>` is used instead of `<a>`, and why a protected route is not enough to protect data.",
+    "rubric": "Routes include a layout, a dynamic segment and a catch-all; both explanations are correct.",
+    "hints": [
+      "What happens to React state on a full page load?",
+      "Can a user call your API without your React app?",
+      "path=\"*\" catches everything else."
+    ],
+    "solutionMd": "`<Link>` changes the URL through the history API so the app keeps running and keeps state; `<a>` reloads everything. A client guard only decides what to draw: anyone can send requests directly, so the API must verify identity and permissions."
+  },
+  "tags": [
+    "react-router"
+  ],
+  "resources": [
+    {
+      "title": "React Router docs",
+      "url": "https://reactrouter.com/home"
+    },
+    {
+      "title": "The Odin Project: React course",
+      "url": "https://www.theodinproject.com/paths/full-stack-javascript/courses/react"
+    },
+    {
+      "title": "Full Stack Open: React Router and UI frameworks",
+      "url": "https://fullstackopen.com/en/part5"
+    }
+  ]
+}

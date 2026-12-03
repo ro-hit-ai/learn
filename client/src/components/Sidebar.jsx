@@ -1,8 +1,8 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
-import { useApi } from '../hooks/useApi.js';
-import { endpoints } from '../api/client.js';
+import { useCurriculum } from '../context/CurriculumContext.jsx';
+import CurriculumTree from './CurriculumTree.jsx';
 import Icon from './Icon.jsx';
 
 const link = ({ isActive }) =>
@@ -13,33 +13,40 @@ const link = ({ isActive }) =>
 export default function Sidebar({ onNavigate }) {
   const { user, logout } = useAuth();
   const { theme, toggle } = useTheme();
-  const { data } = useApi(() => endpoints.modules(), []);
+  const { modules, error, refresh } = useCurriculum();
+  const { pathname } = useLocation();
+
+  // In the mobile drawer, close it only when a link is followed (not when a dropdown is toggled).
+  const closeOnLink = (e) => e.target.closest('a') && onNavigate?.();
 
   return (
-    <nav className="flex h-full flex-col gap-6 p-4" aria-label="Main">
-      <div className="flex items-center gap-2 px-2">
+    <nav className="flex h-full flex-col gap-4 p-3" aria-label="Main" onClick={closeOnLink}>
+      <div className="flex items-center gap-2 px-2 pt-1">
         <img src="/favicon.svg" alt="" className="h-7 w-7" />
         <span className="text-lg font-bold">MERN Sprint</span>
       </div>
 
-      <div className="space-y-1" onClick={onNavigate}>
+      <div className="space-y-1">
         <NavLink to="/" end className={link}><Icon name="home" /> Dashboard</NavLink>
         <NavLink to="/roadmap" className={link}><Icon name="calendar" /> Roadmap</NavLink>
         <NavLink to="/review" className={link}><Icon name="refresh" /> Review queue</NavLink>
         <NavLink to="/notes" className={link}><Icon name="note" /> Notes</NavLink>
       </div>
 
-      <div className="space-y-1" onClick={onNavigate}>
-        <p className="px-3 text-xs font-semibold uppercase tracking-wide muted">Modules</p>
-        {data?.modules.map((m) => (
-          <NavLink key={m.slug} to={`/modules/${m.slug}`} className={link}>
-            <Icon name="book" /> <span className="flex-1 truncate">{m.title}</span>
-            <span className="text-xs muted">{m.percent}%</span>
-          </NavLink>
-        ))}
+      <div className="min-h-0 flex-1 overflow-y-auto pb-2">
+        <h2 className="mb-1 px-2 text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300">Modules</h2>
+        {modules ? (
+          <CurriculumTree modules={modules} pathname={pathname} />
+        ) : error ? (
+          <p className="px-2 text-xs text-slate-600 dark:text-slate-300">
+            Could not load modules. <button className="underline" onClick={refresh}>Try again</button>
+          </p>
+        ) : (
+          <p className="px-2 text-xs muted" role="status">Loading modules...</p>
+        )}
       </div>
 
-      <div className="mt-auto space-y-2 border-t border-slate-200 pt-4 dark:border-slate-800">
+      <div className="space-y-2 border-t border-slate-200 pt-3 dark:border-slate-800">
         <button className="btn-ghost w-full justify-start" onClick={toggle}>
           <Icon name={theme === 'dark' ? 'sun' : 'moon'} /> {theme === 'dark' ? 'Light mode' : 'Dark mode'}
         </button>

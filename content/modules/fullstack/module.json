@@ -19,9 +19,35 @@
     ]
   },
   "topics": [
-    { "slug": "connect", "title": "Connecting React to your API", "order": 1, "summary": "API client, auth flow, protected routes." },
-    { "slug": "features", "title": "Pagination, search and uploads", "order": 2, "summary": "Features every real app needs." },
-    { "slug": "quality", "title": "Security and testing", "order": 3, "summary": "OWASP basics and testing across the stack." },
-    { "slug": "deploy", "title": "Deploy", "order": 4, "summary": "Atlas, Render, Vercel and environment config." }
+    {
+      "slug": "connect",
+      "title": "Connecting React to your API",
+      "order": 1,
+      "summary": "API client, auth flow, protected routes."
+    },
+    {
+      "slug": "features",
+      "title": "Pagination, search and uploads",
+      "order": 2,
+      "summary": "Features every real app needs."
+    },
+    {
+      "slug": "quality",
+      "title": "Security and testing",
+      "order": 3,
+      "summary": "OWASP basics and testing across the stack."
+    },
+    {
+      "slug": "deploy",
+      "title": "Deploy",
+      "order": 4,
+      "summary": "Atlas, Render, Vercel and environment config."
+    },
+    {
+      "slug": "stretch",
+      "title": "Stretch: TypeScript and WebSockets",
+      "order": 5,
+      "summary": "Optional extras beyond the 30-day core."
+    }
   ]
 }

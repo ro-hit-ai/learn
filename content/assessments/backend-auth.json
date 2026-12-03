@@ -1,0 +1,89 @@
+{
+  "slug": "backend-auth",
+  "title": "Authentication: topic assessment",
+  "scope": "topic",
+  "ref": "backend/auth",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "password-hashing",
+      "prompt": "Why is bcrypt preferred over a plain fast hash?",
+      "options": [
+        "It is reversible",
+        "It is deliberately slow and salted",
+        "It is shorter",
+        "It encrypts"
+      ],
+      "answer": 1,
+      "explanation": "Slow salted hashing resists brute force."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "bcrypt",
+      "prompt": "What is logged?",
+      "code": "const check = async () => false;\nconsole.log(check() ? 'in' : 'out');",
+      "answer": "in",
+      "explanation": "A promise is truthy; await is missing."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "cookies",
+      "prompt": "Which cookie flags improve security?",
+      "options": [
+        "httpOnly",
+        "secure",
+        "sameSite",
+        "public"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "They limit script access, plain HTTP and cross-site sending."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "jwt",
+      "prompt": "Which jsonwebtoken function checks the signature: decode or ...?",
+      "answer": [
+        "verify"
+      ],
+      "explanation": "decode does not validate."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "cors",
+      "prompt": "What enforces CORS?",
+      "options": [
+        "The database",
+        "The browser",
+        "curl",
+        "Node"
+      ],
+      "answer": 1,
+      "explanation": "Browsers enforce it based on server headers."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "authorization",
+      "prompt": "A user changes the id in the URL and sees another user's note. What is missing?",
+      "options": [
+        "Hashing",
+        "An ownership check",
+        "HTTPS",
+        "An index"
+      ],
+      "answer": 1,
+      "explanation": "Query by id and owner."
+    }
+  ]
+}

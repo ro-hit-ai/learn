@@ -1,0 +1,94 @@
+{
+  "slug": "web-foundations-tooling",
+  "title": "Terminal, Git and GitHub: topic assessment",
+  "scope": "topic",
+  "ref": "web-foundations/tooling",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "t1",
+      "type": "mcq",
+      "tag": "terminal",
+      "prompt": "Which command shows the folder you are currently in?",
+      "options": [
+        "ls",
+        "pwd",
+        "cd",
+        "whoami"
+      ],
+      "answer": 1,
+      "explanation": "`pwd` prints the working directory. `ls` lists its contents, `cd` changes it."
+    },
+    {
+      "id": "t2",
+      "type": "predict-output",
+      "tag": "file-system",
+      "prompt": "What does the last command print?",
+      "code": "$ pwd\n/c/Users/asha\n$ mkdir projects\n$ cd projects\n$ mkdir site\n$ cd site\n$ cd ..\n$ pwd",
+      "answer": "/c/Users/asha/projects",
+      "explanation": "You went into projects, then site, then `cd ..` went back up one level to projects."
+    },
+    {
+      "id": "t3",
+      "type": "multi",
+      "tag": "git",
+      "prompt": "Which of these commands only **show** information and never change your files or history?",
+      "options": [
+        "git status",
+        "git log",
+        "git add .",
+        "git commit -m \"x\"",
+        "git diff"
+      ],
+      "answer": [
+        0,
+        1,
+        4
+      ],
+      "explanation": "`status`, `log` and `diff` are read-only. `add` changes the staging area and `commit` creates history."
+    },
+    {
+      "id": "t4",
+      "type": "short",
+      "tag": "staging",
+      "prompt": "Which Git command puts the changes in `index.html` into the staging area? Write the full command.",
+      "answer": [
+        "git add"
+      ],
+      "explanation": "`git add index.html` stages the file so the next commit includes it."
+    },
+    {
+      "id": "t5",
+      "type": "mcq",
+      "tag": "branches",
+      "prompt": "What does `git switch -c feature/login` do?",
+      "options": [
+        "Deletes the branch feature/login",
+        "Creates a new branch called feature/login and switches to it",
+        "Merges feature/login into main",
+        "Pushes feature/login to GitHub"
+      ],
+      "answer": 1,
+      "explanation": "`-c` means create. It is the modern equivalent of `git checkout -b`."
+    },
+    {
+      "id": "t6",
+      "type": "multi",
+      "tag": "remotes",
+      "prompt": "After `git clone https://github.com/asha/notes.git`, which statements are true?",
+      "options": [
+        "A folder called notes is created",
+        "A remote called origin points to the GitHub repository",
+        "You must run git init inside the folder",
+        "The full commit history is downloaded"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Cloning creates the folder, downloads all history and sets up `origin`. It is already a repository, so no `git init`."
+    }
+  ]
+}

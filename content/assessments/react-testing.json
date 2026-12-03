@@ -1,0 +1,88 @@
+{
+  "slug": "react-testing",
+  "title": "Testing React: topic assessment",
+  "scope": "topic",
+  "ref": "react/testing",
+  "passMark": 70,
+  "timeLimitMin": 10,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "testing",
+      "prompt": "Which query should you use to assert an element is NOT on screen?",
+      "options": [
+        "getByText",
+        "queryByText",
+        "findByText",
+        "getByRole"
+      ],
+      "answer": 1,
+      "explanation": "queryBy returns null instead of throwing."
+    },
+    {
+      "id": "q2",
+      "type": "short",
+      "tag": "testing",
+      "prompt": "Which query prefix waits for an element to appear?",
+      "answer": [
+        "find"
+      ],
+      "explanation": "findBy* returns a promise."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "react-testing-library",
+      "prompt": "Which are good tests of behaviour?",
+      "options": [
+        "Clicking a button shows a message",
+        "The component calls useState twice",
+        "Submitting an empty form shows an error",
+        "A variable is named count"
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explanation": "Test what the user observes."
+    },
+    {
+      "id": "q4",
+      "type": "predict-output",
+      "tag": "testing",
+      "prompt": "What is logged?",
+      "code": "let calls = 0;\nconst fakeSave = () => { calls++; };\nfakeSave();\nfakeSave();\nconsole.log(calls);",
+      "answer": "2",
+      "explanation": "A fake records how it was used."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "react-testing-library",
+      "prompt": "Preferred way to find a submit button?",
+      "options": [
+        "By CSS class",
+        "By role and accessible name",
+        "By DOM position",
+        "By component name"
+      ],
+      "answer": 1,
+      "explanation": "getByRole reflects what users perceive."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "testing",
+      "prompt": "Why mock fetch in component tests?",
+      "options": [
+        "To make tests slower",
+        "To make them fast and predictable",
+        "React requires it",
+        "To skip assertions"
+      ],
+      "answer": 1,
+      "explanation": "No network, no flakiness."
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "slug": "backend-node",
+  "title": "Node basics: topic assessment",
+  "scope": "topic",
+  "ref": "backend/node",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "node",
+      "prompt": "Which exists in Node but not in the browser?",
+      "options": [
+        "document",
+        "process",
+        "localStorage",
+        "alert"
+      ],
+      "answer": 1,
+      "explanation": "process describes the running Node program."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "env-variables",
+      "prompt": "What is logged?",
+      "code": "const DEBUG = 'false';\nconsole.log(DEBUG ? 'on' : 'off');",
+      "answer": "on",
+      "explanation": "A non-empty string is truthy."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "npm",
+      "prompt": "Which should be committed to Git?",
+      "options": [
+        "package.json",
+        "package-lock.json",
+        "node_modules",
+        "the .env file with secrets"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Dependencies are reinstalled; secrets stay local."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "fs",
+      "prompt": "What error code means a file does not exist?",
+      "answer": [
+        "ENOENT"
+      ],
+      "explanation": "Error NO ENTry."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "event-loop",
+      "prompt": "What happens during a 5 second synchronous loop in a request handler?",
+      "options": [
+        "Other requests continue",
+        "All requests wait",
+        "Node starts a new thread",
+        "The request is cancelled"
+      ],
+      "answer": 1,
+      "explanation": "The single JavaScript thread is busy."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "http",
+      "prompt": "What must a raw http handler call to finish a response?",
+      "options": [
+        "res.done()",
+        "res.end()",
+        "res.close()",
+        "next()"
+      ],
+      "answer": 1,
+      "explanation": "res.end sends and closes the response."
+    }
+  ]
+}

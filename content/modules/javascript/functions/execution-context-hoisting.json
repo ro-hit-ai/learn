@@ -1,0 +1,92 @@
+{
+  "slug": "execution-context-hoisting",
+  "order": 2,
+  "title": "Execution context, call stack and hoisting",
+  "estMinutes": 120,
+  "objectives": [
+    "Describe the two phases of an execution context",
+    "Predict hoisting behaviour for functions, var, let and const",
+    "Explain the temporal dead zone",
+    "Trace the call stack and recognise a stack overflow"
+  ],
+  "examples": [
+    {
+      "title": "Tracing both phases",
+      "language": "javascript",
+      "code": "console.log(total);      // undefined\nconsole.log(double(4));  // 8\n\nvar total = 10;\nfunction double(n) { return n * 2; }\n\n// Phase 1 (memory):   total = undefined, double = <whole function>\n// Phase 2 (execute):  line 1 logs undefined, line 2 calls double:\n//                     a new execution context is pushed on the call stack,\n//                     n = 4 in its own memory, returns 8, context popped.\n//                     Then total = 10.",
+      "explanation": "Each function call gets its own execution context with its own memory, pushed on and popped off the call stack."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Part A: **predict before you run**. Fill in `predictions` from the theory, then Run to check. Part B: fix the two broken functions. Tip: run the starter first and read the error in the Console tab.",
+    "starterFiles": {
+      "index.js": "// Part A: predict, don't run! Fill in what each snippet logs.\n// Write the actual value (undefined is a value), and for an error write its name as a string.\n// Remember: typeof always returns a string.\n//\n// a)  console.log(typeof greet);   function greet() {}\n// b)  console.log(x);               var x = 5;\n// c)  console.log(y);               let y = 5;\n// d)  console.log(typeof sayHi);    var sayHi = () => 'hi';\nconst predictions = {\n  a: '???',\n  b: '???',\n  c: '???',\n  d: '???',\n};\n\n// Part B: these two functions are broken. Fix them.\nfunction getTotal() {\n  const total = add(2, 3);\n  const add = (a, b) => a + b;\n  return total;\n}\n\nfunction factorial(n) {\n  return n * factorial(n - 1);\n}\n"
+    },
+    "tests": [
+      {
+        "name": "a) function declarations are hoisted whole",
+        "code": "expect(predictions.a).toBe('function');"
+      },
+      {
+        "name": "b) var is hoisted as undefined",
+        "code": "expect(predictions.b).toBe(undefined);"
+      },
+      {
+        "name": "c) let is in the temporal dead zone",
+        "code": "expect(predictions.c).toBe('ReferenceError');"
+      },
+      {
+        "name": "d) a var holding an arrow is undefined until assigned",
+        "code": "expect(predictions.d).toBe('undefined');"
+      },
+      {
+        "name": "getTotal no longer hits the TDZ",
+        "code": "expect(getTotal()).toBe(5);"
+      },
+      {
+        "name": "factorial has a base case (no stack overflow)",
+        "code": "expect(factorial(5)).toBe(120); expect(factorial(1)).toBe(1);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Walk through this code like the JavaScript engine. Describe what is in memory after the **memory phase**, then what is logged in the **execution phase**, line by line, and what the call stack looks like while `square` runs.\n\n```js\nconsole.log(result);\nvar result = square(3);\nconsole.log(result);\nconsole.log(name);\nlet name = 'Asha';\nfunction square(n) {\n  return n * n;\n}\n```",
+    "rubric": "Memory phase: result = undefined, square = function, name uninitialized (TDZ). Execution: undefined, then 9, then a ReferenceError for name. Call stack while square runs: [global, square].",
+    "hints": [
+      "List every declaration first: which keyword, and what is stored for it?",
+      "The ReferenceError stops the script: nothing after it runs.",
+      "Calling square pushes one new execution context."
+    ],
+    "solutionMd": "**Memory phase:** `result` = `undefined` (var), `square` = the whole function, `name` = uninitialized (let, in the TDZ).\n\n**Execution phase:**\n1. `console.log(result)` logs `undefined`.\n2. `square(3)` pushes a new execution context (`n = 3`), returns 9, and is popped. `result = 9`.\n3. Logs `9`.\n4. `console.log(name)` throws **ReferenceError: Cannot access 'name' before initialization**, and the script stops.\n\nWhile `square` runs the stack is `[global, square]`."
+  },
+  "tags": [
+    "hoisting",
+    "tdz",
+    "call-stack",
+    "execution-context"
+  ],
+  "resources": [
+    {
+      "title": "Namaste JavaScript (free, YouTube): Ep 1, How JavaScript works and execution context",
+      "url": "https://www.youtube.com/watch?v=ZvbzSrg0afE"
+    },
+    {
+      "title": "Namaste JavaScript (free, YouTube): Ep 2, How code is executed and the call stack",
+      "url": "https://www.youtube.com/watch?v=iLWTnMzWtj4"
+    },
+    {
+      "title": "Namaste JavaScript (free, YouTube): Ep 3, Hoisting",
+      "url": "https://www.youtube.com/watch?v=Fnlnw8uY6jo"
+    },
+    {
+      "title": "Namaste JavaScript (free, YouTube): Ep 8, let, const and the temporal dead zone",
+      "url": "https://www.youtube.com/watch?v=BNC6slYCj50"
+    },
+    {
+      "title": "MDN: Hoisting",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/Hoisting"
+    }
+  ]
+}

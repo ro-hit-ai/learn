@@ -1,0 +1,97 @@
+{
+  "slug": "pagination-search",
+  "order": 1,
+  "title": "Pagination, search and sorting",
+  "estMinutes": 120,
+  "objectives": [
+    "Paginate in the database",
+    "Search safely",
+    "Keep filters in the URL",
+    "Debounce input"
+  ],
+  "examples": [
+    {
+      "title": "Debounced search",
+      "language": "jsx",
+      "code": "useEffect(() => {\n  const t = setTimeout(() => setParams(query ? { q: query, page: 1 } : {}), 300);\n  return () => clearTimeout(t);\n}, [query]);",
+      "explanation": "The URL updates only after the user pauses."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Add pagination and search to your capstone or notes API.",
+    "steps": [
+      {
+        "text": "Seed at least 100 records with a script"
+      },
+      {
+        "text": "Add page and limit with clamping",
+        "command": "curl \"http://localhost:3000/api/notes?page=2&limit=10\""
+      },
+      {
+        "text": "Return total and pages"
+      },
+      {
+        "text": "Add escaped, case-insensitive search"
+      },
+      {
+        "text": "Build Previous and Next controls that disable at the ends"
+      },
+      {
+        "text": "Keep page and search in the URL and debounce typing"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write `paginate(items, page, limit)` returning `{ items, page, pages, total }`. Clamp `page` to the valid range and `limit` to 1..50. An empty list has 1 page.",
+    "starterCode": "function paginate(items, page, limit) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "returns a page",
+        "code": "expect(paginate([1, 2, 3, 4, 5], 2, 2)).toEqual({ items: [3, 4], page: 2, pages: 3, total: 5 });"
+      },
+      {
+        "name": "clamps high pages",
+        "code": "expect(paginate([1, 2, 3], 99, 2).page).toBe(2);"
+      },
+      {
+        "name": "clamps low pages",
+        "code": "expect(paginate([1, 2, 3], 0, 2).page).toBe(1);"
+      },
+      {
+        "name": "clamps the limit",
+        "code": "expect(paginate(Array(100).fill(0), 1, 500).items.length).toBe(50);"
+      },
+      {
+        "name": "empty list",
+        "code": "expect(paginate([], 1, 10)).toEqual({ items: [], page: 1, pages: 1, total: 0 });"
+      }
+    ],
+    "rubric": "All tests pass.",
+    "hints": [
+      "Clamp with Math.min and Math.max.",
+      "pages = ceil(total / limit), at least 1.",
+      "slice((page - 1) * limit, page * limit)"
+    ],
+    "solutionMd": "```js\nfunction paginate(items, page, limit) {\n  const size = Math.min(50, Math.max(1, limit));\n  const total = items.length;\n  const pages = Math.max(1, Math.ceil(total / size));\n  const current = Math.min(pages, Math.max(1, page));\n  return { items: items.slice((current - 1) * size, current * size), page: current, pages, total };\n}\n```"
+  },
+  "tags": [
+    "pagination",
+    "search"
+  ],
+  "resources": [
+    {
+      "title": "MongoDB: cursor.skip",
+      "url": "https://www.mongodb.com/docs/manual/reference/method/cursor.skip/"
+    },
+    {
+      "title": "MongoDB: $regex",
+      "url": "https://www.mongodb.com/docs/manual/reference/operator/query/regex/"
+    },
+    {
+      "title": "MDN: URLSearchParams",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams"
+    }
+  ]
+}

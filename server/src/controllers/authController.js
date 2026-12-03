@@ -22,7 +22,9 @@ function startSession(res, user) {
 export async function register(req, res) {
   const { name, email, password } = req.body;
   if (await User.exists({ email })) {
-    throw new AppError(409, 'EMAIL_TAKEN', 'An account with this email already exists');
+    throw new AppError(409, 'EMAIL_TAKEN', 'An account with this email already exists. Log in instead?', {
+      fields: { email: 'This email is already registered' },
+    });
   }
   const passwordHash = await bcrypt.hash(password, 12);
   const user = await User.create({ name, email, passwordHash });

@@ -1,0 +1,84 @@
+{
+  "slug": "security-basics",
+  "order": 1,
+  "title": "Web security basics",
+  "estMinutes": 150,
+  "objectives": [
+    "Recognise common OWASP risks",
+    "Add helmet and rate limiting",
+    "Prevent injection and XSS",
+    "Handle secrets and dependencies"
+  ],
+  "examples": [
+    {
+      "title": "Whitelisting input",
+      "language": "javascript",
+      "code": "const updateSchema = z.object({ title: z.string().max(100) }).strict();\nconst data = updateSchema.parse(req.body);   // rejects extra fields such as role",
+      "explanation": "Strict schemas stop mass assignment and surprise types."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Run a security checklist on your API.",
+    "steps": [
+      {
+        "text": "Add helmet and rate limiting",
+        "command": "npm install helmet express-rate-limit"
+      },
+      {
+        "text": "Check the new response headers",
+        "command": "curl -I http://localhost:3000/api/health"
+      },
+      {
+        "text": "Hit login repeatedly until you get 429"
+      },
+      {
+        "text": "Send {\"$ne\": null} as a password and confirm a 400"
+      },
+      {
+        "text": "Audit dependencies and read each finding",
+        "command": "npm audit"
+      },
+      {
+        "text": "Search your Git history for secrets",
+        "command": "git log -p -S \"JWT_SECRET\""
+      },
+      {
+        "text": "Confirm production errors show no stack traces"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Write your security checklist with pass or fail for each item and how you fixed one failure.",
+    "rubric": "Covers access control, validation, hashing, cookies, headers, rate limits, secrets, dependencies; one concrete fix.",
+    "hints": [
+      "Go through the table of risks one row at a time.",
+      "Try to break your own API as another user.",
+      "What would an attacker try first on login?"
+    ],
+    "solutionMd": "Example items: ownership checks (pass), zod on all bodies, bcrypt with generic errors, httpOnly + secure + sameSite cookies, helmet, login rate limit, no secrets in Git, `npm audit` reviewed, no stack traces in production."
+  },
+  "tags": [
+    "security",
+    "owasp"
+  ],
+  "resources": [
+    {
+      "title": "OWASP Top Ten",
+      "url": "https://owasp.org/www-project-top-ten/"
+    },
+    {
+      "title": "Express: Security best practices",
+      "url": "https://expressjs.com/en/advanced/best-practice-security.html"
+    },
+    {
+      "title": "Node.js: Security best practices",
+      "url": "https://nodejs.org/en/learn/getting-started/security-best-practices"
+    },
+    {
+      "title": "Helmet",
+      "url": "https://helmetjs.github.io/"
+    }
+  ]
+}

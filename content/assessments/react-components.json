@@ -1,0 +1,89 @@
+{
+  "slug": "react-components",
+  "title": "JSX, components and props: topic assessment",
+  "scope": "topic",
+  "ref": "react/components",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "jsx",
+      "prompt": "What does JSX compile to?",
+      "options": [
+        "HTML strings",
+        "JavaScript function calls that create element objects",
+        "Web components",
+        "CSS"
+      ],
+      "answer": 1,
+      "explanation": "A build tool turns JSX into function calls returning plain objects."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "conditional-rendering",
+      "prompt": "What text appears on screen?",
+      "code": "const count = 0;\nreturn <div>{count && <span>items</span>}</div>;",
+      "answer": "0",
+      "explanation": "0 is falsy, so && returns 0, and React renders numbers."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "props",
+      "prompt": "Which statements about props are true?",
+      "options": [
+        "They are read-only in the child",
+        "They can include functions",
+        "The child may reassign them to update the parent",
+        "children is a prop"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Props are inputs; changes happen through callbacks to the owner."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "lists-keys",
+      "prompt": "Which prop must each element in a mapped list have?",
+      "answer": [
+        "key"
+      ],
+      "explanation": "A stable, unique key lets React track items."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "components",
+      "prompt": "Why is `<profile />` not rendering your component?",
+      "options": [
+        "Components must be classes",
+        "Component names must start with a capital letter",
+        "It needs a key",
+        "Self-closing tags are not allowed"
+      ],
+      "answer": 1,
+      "explanation": "Lowercase tags are treated as HTML elements."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "tooling",
+      "prompt": "What does `npm run build` produce in a Vite project?",
+      "options": [
+        "A running dev server",
+        "Optimised static files in dist/",
+        "A Node server",
+        "Unit test results"
+      ],
+      "answer": 1,
+      "explanation": "The build writes minified assets to dist/ for deployment."
+    }
+  ]
+}

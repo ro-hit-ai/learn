@@ -1,0 +1,84 @@
+{
+  "slug": "testing-express-api",
+  "order": 4,
+  "title": "Testing an API with Jest and supertest",
+  "estMinutes": 150,
+  "objectives": [
+    "Separate app from server for testing",
+    "Test routes with supertest",
+    "Use a throwaway database",
+    "Cover authentication cases"
+  ],
+  "examples": [
+    {
+      "title": "Ownership test",
+      "language": "javascript",
+      "code": "test('users cannot read others notes', async () => {\n  const asha = await loggedInAgent('asha@test.dev');\n  const ravi = await loggedInAgent('ravi@test.dev');\n  const { body } = await asha.post('/api/notes').send({ title: 'secret' });\n  const res = await ravi.get(`/api/notes/${body._id}`);\n  expect(res.status).toBe(404);\n});",
+      "explanation": "This single test protects the most important rule in a multi-user app."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Write ten API tests for your notes API (the Week 3 project).",
+    "steps": [
+      {
+        "text": "Install the tools",
+        "command": "npm install -D jest supertest mongodb-memory-server cross-env"
+      },
+      {
+        "text": "Split app.js from index.js"
+      },
+      {
+        "text": "Add the test script for ES modules",
+        "command": "npm pkg set scripts.test=\"cross-env NODE_OPTIONS=--experimental-vm-modules jest --runInBand\""
+      },
+      {
+        "text": "Set up the in-memory database hooks"
+      },
+      {
+        "text": "Test register, login and validation errors",
+        "command": "npm test"
+      },
+      {
+        "text": "Test all note CRUD routes"
+      },
+      {
+        "text": "Test 401 without a cookie and 404 for another user's note"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your test names with the passing output, and one test that failed first and what it revealed.",
+    "rubric": "At least ten meaningful tests including auth and ownership; a real failure explained.",
+    "hints": [
+      "request.agent keeps the login cookie.",
+      "Clear collections in afterEach.",
+      "Think about what must never happen, and test that."
+    ],
+    "solutionMd": "A good list: register succeeds; duplicate email 409; weak password 400; wrong password 401; notes need login 401; create 201; empty title 400; list returns only own notes; other user's note 404; delete 204."
+  },
+  "tags": [
+    "testing",
+    "supertest",
+    "jest"
+  ],
+  "resources": [
+    {
+      "title": "Jest: Getting started",
+      "url": "https://jestjs.io/docs/getting-started"
+    },
+    {
+      "title": "supertest on GitHub",
+      "url": "https://github.com/forwardemail/supertest"
+    },
+    {
+      "title": "Full Stack Open: Testing the backend",
+      "url": "https://fullstackopen.com/en/part4/testing_the_backend"
+    },
+    {
+      "title": "mongodb-memory-server",
+      "url": "https://github.com/typegoose/mongodb-memory-server"
+    }
+  ]
+}

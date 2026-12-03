@@ -1,0 +1,83 @@
+{
+  "slug": "promises",
+  "order": 3,
+  "title": "Promises: create, chain, handle errors",
+  "estMinutes": 120,
+  "objectives": [
+    "Describe the three promise states",
+    "Create a promise with resolve and reject",
+    "Chain .then calls by returning values and promises",
+    "Handle errors with .catch and .finally"
+  ],
+  "examples": [
+    {
+      "title": "Turning a callback API into a promise",
+      "language": "javascript",
+      "code": "import fs from 'node:fs';\n\nfunction readText(file) {\n  return new Promise((resolve, reject) => {\n    fs.readFile(file, 'utf8', (err, text) => {\n      if (err) reject(err);\n      else resolve(text);\n    });\n  });\n}\n\nreadText('notes.txt')\n  .then((text) => text.toUpperCase())        // return a value: next .then gets it\n  .then((upper) => console.log(upper))\n  .catch((err) => console.error('Failed:', err.code))\n  .finally(() => console.log('finished'));",
+      "explanation": "This \"promisify\" pattern wraps any error-first callback API. (Node already ships the result as `node:fs/promises`.)"
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "> The in-browser runner only shows synchronous output, so async code runs in **Node** on your machine. Node 18+ is required (you have it: this app needs Node 20+).\n\n```js\n// wait.js\nexport const wait = (ms, value) =>\n  new Promise((resolve) => setTimeout(() => resolve(value), ms));\n\nexport const failAfter = (ms, message) =>\n  new Promise((_, reject) => setTimeout(() => reject(new Error(message)), ms));\n```\n\n```js\n// chain.js\nimport { wait, failAfter } from './wait.js';\n\nwait(300, 2)\n  .then((n) => n * 10)\n  .then((n) => wait(300, n + 1))\n  .then((n) => console.log('result', n))\n  .catch((e) => console.error('caught', e.message))\n  .finally(() => console.log('done'));\n```",
+    "steps": [
+      {
+        "text": "Create wait.js and chain.js from the prompt in your async lab",
+        "command": "cd ~/async-lab && touch wait.js chain.js && code ."
+      },
+      {
+        "text": "Predict the result, then run it",
+        "command": "node chain.js"
+      },
+      {
+        "text": "Replace the middle .then with .then(() => failAfter(200, \"boom\")) and run: which lines are skipped?",
+        "command": "node chain.js"
+      },
+      {
+        "text": "Make .catch return 0 and add .then((n) => console.log(\"after catch\", n)) after it. Run and explain",
+        "command": "node chain.js"
+      },
+      {
+        "text": "Remove the return-value pattern: write .then((n) => { wait(300, n) }) (braces, no return). What does the next .then receive?",
+        "command": "node chain.js"
+      },
+      {
+        "text": "Remove the .catch and run with the failing version: read the unhandled rejection error",
+        "command": "node chain.js"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write `retry(fn, times)`. `fn` is a function that returns a promise. `retry` calls it; if the promise rejects, it tries again, up to `times` attempts in total. It returns a promise that fulfills with the first successful value, or rejects with the **last** error if every attempt failed. Test it in Node with the check script in the starter code.",
+    "starterCode": "export function retry(fn, times) {\n  // your code (use .then/.catch, no async/await yet)\n}\n\n// Check script: save as retry-check.js next to retry.js, then: node retry-check.js\n// import { retry } from './retry.js';\n// let n = 0;\n// const flaky = () => (++n < 3 ? Promise.reject(new Error('fail ' + n)) : Promise.resolve('ok on try ' + n));\n// retry(flaky, 5).then(console.log);                       // ok on try 3\n// retry(() => Promise.reject(new Error('nope')), 2).catch((e) => console.log(e.message)); // nope\n",
+    "rubric": "Calls fn at most `times` times; fulfills with the first success; rejects with the last error; written with .then/.catch.",
+    "hints": [
+      "Call fn() and attach a .catch.",
+      "Inside .catch: if attempts are left, return retry(fn, times - 1); otherwise rethrow the error.",
+      "Returning a promise from .catch makes the chain wait for it."
+    ],
+    "solutionMd": "```js\nexport function retry(fn, times) {\n  return fn().catch((err) => {\n    if (times <= 1) throw err;          // no attempts left: reject with the last error\n    return retry(fn, times - 1);       // try again; the chain waits for it\n  });\n}\n```\n\nRecursion plus the fact that returning a promise from `.catch` makes the outer promise follow it."
+  },
+  "tags": [
+    "promises"
+  ],
+  "resources": [
+    {
+      "title": "Namaste JavaScript (free, YouTube): Season 2 Ep 2, Promises",
+      "url": "https://www.youtube.com/watch?v=ap-6PPAuK1Y"
+    },
+    {
+      "title": "Namaste JavaScript (free, YouTube): Season 2 Ep 3, Creating a promise, chaining and error handling",
+      "url": "https://www.youtube.com/watch?v=U74BJcr8NeQ"
+    },
+    {
+      "title": "MDN: Using promises",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises"
+    },
+    {
+      "title": "Node.js docs: Discover promises in Node.js",
+      "url": "https://nodejs.org/en/learn/asynchronous-work/discover-promises-in-nodejs"
+    }
+  ]
+}

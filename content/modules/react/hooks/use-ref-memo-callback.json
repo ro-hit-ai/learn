@@ -1,0 +1,76 @@
+{
+  "slug": "use-ref-memo-callback",
+  "order": 7,
+  "title": "useRef, useMemo and useCallback",
+  "estMinutes": 120,
+  "objectives": [
+    "Hold mutable values and DOM nodes with useRef",
+    "Cache calculations with useMemo",
+    "Keep function identity with useCallback",
+    "Know when optimisation is not worth it"
+  ],
+  "examples": [
+    {
+      "title": "Focus and a render counter",
+      "language": "jsx",
+      "code": "import { useEffect, useRef, useState } from 'react';\n\nexport default function Search() {\n  const input = useRef(null);\n  const renders = useRef(0);\n  const [q, setQ] = useState('');\n  useEffect(() => {\n    renders.current += 1;\n  });\n  useEffect(() => input.current.focus(), []);\n  return (\n    <>\n      <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} />\n      <button onClick={() => alert(`Rendered ${renders.current} times`)}>Count</button>\n    </>\n  );\n}",
+      "explanation": "The counter lives in a ref, so counting does not itself cause another render."
+    }
+  ],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "Filter a list of 5000 numbers. Add an unrelated \"theme\" toggle and log inside the filter. Then use `useMemo` so toggling the theme no longer re-filters. Add a button that focuses the input with a ref.",
+    "starterFiles": {
+      "/App.js": "import { useState } from 'react';\n\nconst numbers = Array.from({ length: 5000 }, (_, i) => i);\n\nexport default function App() {\n  const [query, setQuery] = useState('');\n  const [dark, setDark] = useState(false);\n  console.log('filtering');\n  const matches = numbers.filter((n) => String(n).includes(query));\n\n  return (\n    <div style={{ padding: 24, background: dark ? '#222' : '#fff', color: dark ? '#fff' : '#000' }}>\n      <input value={query} onChange={(e) => setQuery(e.target.value)} />\n      <button onClick={() => setDark(!dark)}>Theme</button>\n      <p>{matches.length} matches</p>\n    </div>\n  );\n}\n"
+    }
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Understand the idea behind `useMemo`. Write `memoizeLast(fn)`: it returns a function that recomputes only when its arguments differ (by `Object.is`) from the **previous** call.",
+    "starterCode": "function memoizeLast(fn) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "returns the result",
+        "code": "const f = memoizeLast((a, b) => a + b); expect(f(1, 2)).toBe(3);"
+      },
+      {
+        "name": "same args do not recompute",
+        "code": "let n = 0; const f = memoizeLast((a) => { n++; return a; }); f(1); f(1); expect(n).toBe(1);"
+      },
+      {
+        "name": "new args recompute",
+        "code": "let n = 0; const f = memoizeLast((a) => { n++; return a; }); f(1); f(2); f(1); expect(n).toBe(3);"
+      },
+      {
+        "name": "compares by reference",
+        "code": "let n = 0; const f = memoizeLast((o) => { n++; return o; }); f({}); f({}); expect(n).toBe(2);"
+      }
+    ],
+    "rubric": "All tests pass; remembers only the last arguments.",
+    "hints": [
+      "Keep the previous arguments and result in a closure.",
+      "Compare each argument with Object.is.",
+      "The first call has no previous arguments."
+    ],
+    "solutionMd": "```js\nfunction memoizeLast(fn) {\n  let lastArgs;\n  let result;\n  return (...args) => {\n    const same = lastArgs && args.length === lastArgs.length && args.every((a, i) => Object.is(a, lastArgs[i]));\n    if (!same) {\n      result = fn(...args);\n      lastArgs = args;\n    }\n    return result;\n  };\n}\n```\nThis is why a freshly created object in a dependency array always counts as changed."
+  },
+  "tags": [
+    "useRef",
+    "useMemo",
+    "useCallback"
+  ],
+  "resources": [
+    {
+      "title": "react.dev: Referencing values with refs",
+      "url": "https://react.dev/learn/referencing-values-with-refs"
+    },
+    {
+      "title": "react.dev: useMemo",
+      "url": "https://react.dev/reference/react/useMemo"
+    },
+    {
+      "title": "react.dev: useCallback",
+      "url": "https://react.dev/reference/react/useCallback"
+    }
+  ]
+}

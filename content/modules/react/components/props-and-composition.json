@@ -1,0 +1,58 @@
+{
+  "slug": "props-and-composition",
+  "order": 3,
+  "title": "Props and composition",
+  "estMinutes": 120,
+  "objectives": [
+    "Pass data to components with props",
+    "Use defaults and destructuring",
+    "Wrap content with children",
+    "Choose composition over configuration"
+  ],
+  "examples": [
+    {
+      "title": "A reusable layout",
+      "language": "jsx",
+      "code": "function Card({ title, footer, children }) {\n  return (\n    <div style={{ border: '1px solid #ddd', borderRadius: 8, padding: 12 }}>\n      <h3>{title}</h3>\n      {children}\n      {footer && <small>{footer}</small>}\n    </div>\n  );\n}\n\nexport default function App() {\n  return (\n    <Card title=\"Order #12\" footer=\"Paid\">\n      <p>2 x Masala chai</p>\n    </Card>\n  );\n}",
+      "explanation": "`Card` knows about layout only. The caller decides the content."
+    }
+  ],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "Turn the repeated markup into a `ProductCard` component in `/ProductCard.js`, render the list from the `products` array, and add a `Panel` component that uses `children`.",
+    "starterFiles": {
+      "/App.js": "import ProductCard from './ProductCard';\n\nconst products = [\n  { id: 1, name: 'Chai', price: 40, inStock: true },\n  { id: 2, name: 'Samosa', price: 20, inStock: false },\n];\n\nexport default function App() {\n  return (\n    <div style={{ fontFamily: 'sans-serif', padding: 24 }}>\n      <ProductCard name={products[0].name} />\n    </div>\n  );\n}\n",
+      "/ProductCard.js": "export default function ProductCard({ name }) {\n  // TODO: also show price and a \"Sold out\" label\n  return <div>{name}</div>;\n}\n"
+    }
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Design (in code) a `<Modal>` component that takes a `title`, any body content, and a function to call when the close button is pressed. Paste it and explain which prop carries data down and which carries an event up.",
+    "rubric": "Uses title, children and an onClose callback; the button passes the function (not calls it); explanation identifies data down and event up.",
+    "hints": [
+      "Which special prop holds the body content?",
+      "The close button should not know how to close anything itself.",
+      "Write onClick={onClose}, not onClick={onClose()}."
+    ],
+    "solutionMd": "```jsx\nfunction Modal({ title, onClose, children }) {\n  return (\n    <div role=\"dialog\" aria-label={title}>\n      <h2>{title}</h2>\n      {children}\n      <button onClick={onClose}>Close</button>\n    </div>\n  );\n}\n```\n`title` and `children` carry data **down**; calling `onClose` sends the event **up** to the parent, which owns whether the modal is shown."
+  },
+  "tags": [
+    "props",
+    "composition",
+    "children"
+  ],
+  "resources": [
+    {
+      "title": "react.dev: Passing props to a component",
+      "url": "https://react.dev/learn/passing-props-to-a-component"
+    },
+    {
+      "title": "react.dev: Your UI as a tree",
+      "url": "https://react.dev/learn/understanding-your-ui-as-a-tree"
+    },
+    {
+      "title": "The Odin Project: React course",
+      "url": "https://www.theodinproject.com/paths/full-stack-javascript/courses/react"
+    }
+  ]
+}

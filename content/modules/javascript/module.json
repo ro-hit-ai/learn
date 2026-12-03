@@ -16,8 +16,29 @@
     ]
   },
   "topics": [
-    { "slug": "functions", "title": "Functions, scope and closures", "order": 1, "summary": "Variables, types, functions, scope, closures and this." },
-    { "slug": "arrays-objects", "title": "Arrays and objects", "order": 2, "summary": "map, filter, reduce, destructuring, spread and modules." },
-    { "slug": "async", "title": "Asynchronous JavaScript", "order": 3, "summary": "Callbacks, promises, async/await, the event loop and fetch." }
+    {
+      "slug": "functions",
+      "title": "Functions, scope and closures",
+      "order": 1,
+      "summary": "Variables, types, functions, scope, closures and this."
+    },
+    {
+      "slug": "arrays-objects",
+      "title": "Arrays and objects",
+      "order": 2,
+      "summary": "map, filter, reduce, destructuring, spread and modules."
+    },
+    {
+      "slug": "async",
+      "title": "Asynchronous JavaScript",
+      "order": 3,
+      "summary": "Callbacks, promises, async/await, the event loop and fetch."
+    },
+    {
+      "slug": "dom",
+      "title": "DOM and events",
+      "order": 4,
+      "summary": "Selecting and changing elements, events, bubbling and delegation."
+    }
   ]
 }

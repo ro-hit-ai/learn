@@ -1,0 +1,76 @@
+{
+  "slug": "testing-full-stack",
+  "order": 2,
+  "title": "Testing across the stack",
+  "estMinutes": 120,
+  "objectives": [
+    "Balance unit, integration and end-to-end tests",
+    "Measure coverage sensibly",
+    "Write regression tests",
+    "Run tests in CI"
+  ],
+  "examples": [
+    {
+      "title": "Regression test first",
+      "language": "javascript",
+      "code": "// Bug: total ignored quantity\ntest('total multiplies price by quantity', () => {\n  expect(cartTotals([{ price: 40, qty: 3 }]).total).toBe(120);\n});",
+      "explanation": "It fails before the fix, passes after, and guards the behaviour forever."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Raise the quality of your capstone's tests.",
+    "steps": [
+      {
+        "text": "Run coverage on server and client",
+        "command": "npx vitest run --coverage"
+      },
+      {
+        "text": "Pick the riskiest untested code and add tests"
+      },
+      {
+        "text": "Introduce a bug on purpose and confirm a test fails"
+      },
+      {
+        "text": "Add the GitHub Actions workflow in .github/workflows/test.yml"
+      },
+      {
+        "text": "Push and watch it run",
+        "command": "git push"
+      },
+      {
+        "text": "Make a pull request with a failing test and see the check fail"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your coverage summary before and after, and name one important behaviour that coverage would not prove correct.",
+    "rubric": "Real numbers, meaningful new tests, an example such as a weak assertion or missing edge case.",
+    "hints": [
+      "Which code handles money or permissions?",
+      "Can a line run without being checked?",
+      "Think about edge cases."
+    ],
+    "solutionMd": "Coverage only shows lines that ran. A test could execute the permission check without asserting that another user is refused; that behaviour needs an explicit assertion."
+  },
+  "tags": [
+    "testing",
+    "coverage",
+    "ci"
+  ],
+  "resources": [
+    {
+      "title": "Vitest: Coverage",
+      "url": "https://vitest.dev/guide/coverage"
+    },
+    {
+      "title": "Playwright: Introduction",
+      "url": "https://playwright.dev/docs/intro"
+    },
+    {
+      "title": "GitHub Actions: Building and testing Node.js",
+      "url": "https://docs.github.com/en/actions/use-cases-and-examples/building-and-testing/building-and-testing-nodejs"
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "slug": "jwt-sessions-cookies",
+  "order": 2,
+  "title": "Sessions, JWT and cookies",
+  "estMinutes": 150,
+  "objectives": [
+    "Compare sessions and JWT",
+    "Issue and verify a token",
+    "Store it in an httpOnly cookie",
+    "Log out and expire"
+  ],
+  "examples": [
+    {
+      "title": "Decoding is not verifying",
+      "language": "javascript",
+      "code": "const token = jwt.sign({ sub: '1', role: 'user' }, 'secret');\nconsole.log(jwt.decode(token));        // readable by anyone\njwt.verify(token, 'wrong-secret');     // throws: invalid signature",
+      "explanation": "Only `verify` proves the token came from your server."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Add token authentication to your API.",
+    "steps": [
+      {
+        "text": "Install the packages",
+        "command": "npm install jsonwebtoken cookie-parser"
+      },
+      {
+        "text": "Add JWT_SECRET to .env",
+        "command": "node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\""
+      },
+      {
+        "text": "Set an httpOnly cookie on login and add logout and GET /api/auth/me"
+      },
+      {
+        "text": "Write requireAuth and protect the notes routes"
+      },
+      {
+        "text": "Scope every note query by req.userId"
+      },
+      {
+        "text": "Log in and reuse the cookie",
+        "command": "curl -c jar -X POST http://localhost:3000/api/auth/login -H \"Content-Type: application/json\" -d \"{\\\"email\\\":\\\"a@b.co\\\",\\\"password\\\":\\\"password123\\\"}\" && curl -b jar http://localhost:3000/api/notes"
+      },
+      {
+        "text": "Confirm a second user cannot read the first user's note"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste `requireAuth` and your cookie options. Explain one advantage and one drawback of JWT compared with server sessions.",
+    "rubric": "Uses verify, httpOnly cookie; advantage such as statelessness, drawback such as revocation.",
+    "hints": [
+      "Which function checks the signature?",
+      "What does the server need to store for each approach?",
+      "How would you log out a stolen token?"
+    ],
+    "solutionMd": "Advantage: the server verifies a token without looking up session storage, which scales easily. Drawback: a token stays valid until it expires, so immediate revocation needs extra server-side state."
+  },
+  "tags": [
+    "auth",
+    "jwt",
+    "sessions",
+    "cookies"
+  ],
+  "resources": [
+    {
+      "title": "jwt.io: Introduction",
+      "url": "https://jwt.io/introduction"
+    },
+    {
+      "title": "MDN: Using HTTP cookies",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies"
+    },
+    {
+      "title": "OWASP: Session management",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+    },
+    {
+      "title": "Full Stack Open: Token authentication",
+      "url": "https://fullstackopen.com/en/part4/token_authentication"
+    }
+  ]
+}

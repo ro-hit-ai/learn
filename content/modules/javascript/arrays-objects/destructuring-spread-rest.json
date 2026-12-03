@@ -1,0 +1,101 @@
+{
+  "slug": "destructuring-spread-rest",
+  "order": 3,
+  "title": "Destructuring, spread and rest",
+  "estMinutes": 90,
+  "objectives": [
+    "Destructure objects (with renames and defaults) and arrays",
+    "Build new arrays and objects with spread",
+    "Collect leftovers with rest",
+    "Update nested data without mutating it"
+  ],
+  "examples": [
+    {
+      "title": "The React-style immutable update",
+      "language": "javascript",
+      "code": "const state = {\n  user: { name: 'Asha', theme: 'light' },\n  todos: [{ id: 1, text: 'Learn spread', done: false }],\n};\n\nconst next = {\n  ...state,                                   // copy top level\n  user: { ...state.user, theme: 'dark' },     // copy user, change one field\n  todos: [...state.todos, { id: 2, text: 'Learn rest', done: false }],\n};\n\nconst { user: { name }, todos: [firstTodo] } = next;   // nested destructuring\nconsole.log(name, firstTodo.text);  // 'Asha' 'Learn spread'\nconsole.log(state.user.theme);       // 'light' (unchanged)",
+      "explanation": "Every level you change is copied with spread; everything else is shared. This is exactly how you will update state in React."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Five small functions, each needing destructuring, spread or rest. Several tests check that you return **new** objects and leave the originals alone.",
+    "starterFiles": {
+      "index.js": "// Use destructuring, spread and rest. Don't mutate any argument.\n\n// 1. Return \"<name> (<age>) from <city>\". age defaults to 'age unknown', city to 'Nowhere'.\nfunction describeUser(user) {\n  // destructure user (including the nested address) here\n}\n\n// 2. Return the two values swapped: swap([1, 2]) -> [2, 1]\nfunction swap(pair) {}\n\n// 3. Return a NEW cart with item added to cart.items.\nfunction addItem(cart, item) {}\n\n// 4. Return a copy of user without the password key.\nfunction withoutPassword(user) {}\n\n// 5. Return the largest of any number of arguments: maxOf(3, 9, 2) -> 9\nfunction maxOf() {}\n"
+    },
+    "tests": [
+      {
+        "name": "describeUser with all fields",
+        "code": "expect(describeUser({ name: 'Asha', age: 24, address: { city: 'Pune' } })).toBe('Asha (24) from Pune');"
+      },
+      {
+        "name": "describeUser defaults",
+        "code": "expect(describeUser({ name: 'Ravi' })).toBe('Ravi (age unknown) from Nowhere');"
+      },
+      {
+        "name": "swap",
+        "code": "expect(swap([1, 2])).toEqual([2, 1]);"
+      },
+      {
+        "name": "addItem returns a new cart and new items array",
+        "code": "const cart = { id: 7, items: ['a'] }; const next = addItem(cart, 'b'); expect(next).toEqual({ id: 7, items: ['a', 'b'] }); expect(cart.items).toEqual(['a']); expect(next.items === cart.items).toBe(false);"
+      },
+      {
+        "name": "withoutPassword",
+        "code": "const u = { name: 'Asha', password: 'x' }; expect(withoutPassword(u)).toEqual({ name: 'Asha' }); expect(u.password).toBe('x');"
+      },
+      {
+        "name": "maxOf takes any number of arguments",
+        "code": "expect(maxOf(3, 9, 2)).toBe(9); expect(maxOf(-1)).toBe(-1);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write `updateTodo(state, id, changes)`. It returns a **new** state where the todo with that `id` has `changes` applied. Other todos must stay the **same objects**, and nothing may be mutated. This is the exact pattern you will use for React state next week.",
+    "starterCode": "// state = { todos: [{ id, text, done }, ...], filter: 'all' }\n// Return a NEW state where the todo with this id has changes applied.\n// Other todos must be the SAME objects (not copies); nothing may be mutated.\nfunction updateTodo(state, id, changes) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "applies the changes",
+        "code": "const s = { filter: 'all', todos: [{ id: 1, text: 'a', done: false }] }; expect(updateTodo(s, 1, { done: true }).todos[0]).toEqual({ id: 1, text: 'a', done: true });"
+      },
+      {
+        "name": "keeps other state keys",
+        "code": "const s = { filter: 'done', todos: [{ id: 1, text: 'a', done: false }] }; expect(updateTodo(s, 1, { done: true }).filter).toBe('done');"
+      },
+      {
+        "name": "other todos keep the same reference",
+        "code": "const t2 = { id: 2, text: 'b', done: false }; const s = { filter: 'all', todos: [{ id: 1, text: 'a', done: false }, t2] }; expect(updateTodo(s, 1, { done: true }).todos[1] === t2).toBe(true);"
+      },
+      {
+        "name": "nothing is mutated",
+        "code": "const s = { filter: 'all', todos: [{ id: 1, text: 'a', done: false }] }; const next = updateTodo(s, 1, { done: true }); expect(s.todos[0].done).toBe(false); expect(next === s).toBe(false); expect(next.todos === s.todos).toBe(false);"
+      }
+    ],
+    "rubric": "All tests pass: new state, new todos array, only the changed todo copied, nothing mutated.",
+    "hints": [
+      "You need a new state object AND a new todos array.",
+      "map over the todos: return a changed copy for the matching id, and the same object otherwise.",
+      "{ ...todo, ...changes } copies the todo and applies the changes."
+    ],
+    "solutionMd": "```js\nfunction updateTodo(state, id, changes) {\n  return {\n    ...state,\n    todos: state.todos.map((t) => (t.id === id ? { ...t, ...changes } : t)),\n  };\n}\n```\n\n`map` creates the new array; only the matching todo is copied. Keeping the other objects identical lets React skip re-rendering them."
+  },
+  "tags": [
+    "destructuring",
+    "spread"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Destructuring",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring"
+    },
+    {
+      "title": "MDN: Spread syntax",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax"
+    },
+    {
+      "title": "Full Stack Open: JavaScript (part 1b)",
+      "url": "https://fullstackopen.com/en/part1/java_script"
+    }
+  ]
+}

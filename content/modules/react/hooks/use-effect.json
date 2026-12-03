@@ -1,0 +1,56 @@
+{
+  "slug": "use-effect",
+  "order": 4,
+  "title": "useEffect and cleanup",
+  "estMinutes": 150,
+  "objectives": [
+    "Say what an effect is for",
+    "Control when effects run with dependencies",
+    "Write cleanup functions",
+    "Recognise when you do not need an effect"
+  ],
+  "examples": [
+    {
+      "title": "A timer with cleanup",
+      "language": "jsx",
+      "code": "import { useEffect, useState } from 'react';\n\nexport default function Stopwatch() {\n  const [running, setRunning] = useState(false);\n  const [secs, setSecs] = useState(0);\n\n  useEffect(() => {\n    if (!running) return;\n    const id = setInterval(() => setSecs((s) => s + 1), 1000);\n    return () => clearInterval(id);\n  }, [running]);\n\n  useEffect(() => {\n    document.title = `${secs}s`;\n  }, [secs]);\n\n  return <button onClick={() => setRunning((r) => !r)}>{running ? 'Stop' : 'Start'} ({secs}s)</button>;\n}",
+      "explanation": "The interval exists only while running. The updater `s => s + 1` means the effect does not depend on `secs`."
+    }
+  ],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "Show the window width and keep it updated while the window resizes. Add and remove the `resize` listener properly. Then add a countdown from 10 that stops at 0.",
+    "starterFiles": {
+      "/App.js": "import { useEffect, useState } from 'react';\n\nexport default function App() {\n  const [width, setWidth] = useState(window.innerWidth);\n  // TODO: subscribe to resize, and clean up\n\n  return <p style={{ fontFamily: 'sans-serif', padding: 24 }}>Width: {width}</p>;\n}\n"
+    }
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Find the two bugs in this code, rewrite it, and explain each fix.\n\n```jsx\nuseEffect(async () => {\n  window.addEventListener('keydown', () => setLast(Date.now()));\n});\n```",
+    "rubric": "Identifies: async effect callback, no cleanup (listener added on every render), missing dependency array. Fix uses a named handler, removeEventListener and [].",
+    "hints": [
+      "What does an async function return?",
+      "How many listeners exist after ten renders?",
+      "removeEventListener needs the same function reference you added."
+    ],
+    "solutionMd": "```jsx\nuseEffect(() => {\n  const onKey = () => setLast(Date.now());\n  window.addEventListener('keydown', onKey);\n  return () => window.removeEventListener('keydown', onKey);\n}, []);\n```\nThe async callback returned a promise instead of a cleanup; and without a dependency array or cleanup a new listener was added after every render."
+  },
+  "tags": [
+    "useEffect",
+    "cleanup"
+  ],
+  "resources": [
+    {
+      "title": "react.dev: Synchronizing with effects",
+      "url": "https://react.dev/learn/synchronizing-with-effects"
+    },
+    {
+      "title": "react.dev: You might not need an effect",
+      "url": "https://react.dev/learn/you-might-not-need-an-effect"
+    },
+    {
+      "title": "react.dev: Lifecycle of reactive effects",
+      "url": "https://react.dev/learn/lifecycle-of-reactive-effects"
+    }
+  ]
+}

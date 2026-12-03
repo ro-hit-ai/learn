@@ -1,0 +1,97 @@
+{
+  "slug": "rest-design-validation",
+  "order": 3,
+  "title": "REST design, status codes and validation",
+  "estMinutes": 120,
+  "objectives": [
+    "Design resource URLs and methods",
+    "Choose status codes",
+    "Validate input",
+    "Document an API"
+  ],
+  "examples": [
+    {
+      "title": "Create with validation",
+      "language": "javascript",
+      "code": "app.post('/notes', (req, res) => {\n  const parsed = noteSchema.safeParse(req.body);\n  if (!parsed.success) {\n    return res.status(400).json({ error: { message: parsed.error.issues[0].message } });\n  }\n  const note = { id: crypto.randomUUID(), ...parsed.data };\n  notes.push(note);\n  res.status(201).location(`/notes/${note.id}`).json(note);\n});",
+      "explanation": "Only validated fields are stored; the response says what was created and where."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Harden and document your notes API.",
+    "steps": [
+      {
+        "text": "Install zod",
+        "command": "npm install zod"
+      },
+      {
+        "text": "Validate POST and PATCH bodies and return 400 with clear messages"
+      },
+      {
+        "text": "Return 201 on create and 204 on delete"
+      },
+      {
+        "text": "Add ?search= and ?limit= to the list"
+      },
+      {
+        "text": "Try sending an extra field such as isAdmin and confirm it is not stored"
+      },
+      {
+        "text": "Document every endpoint in README.md"
+      },
+      {
+        "text": "Save a Thunder Client or Postman collection and commit it"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write `statusFor(outcome)` returning the right code for: `'created'`, `'ok'`, `'deleted'`, `'invalid'`, `'unauthenticated'`, `'forbidden'`, `'missing'`, `'conflict'`; anything else is 500.",
+    "starterCode": "function statusFor(outcome) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "success codes",
+        "code": "expect([statusFor('ok'), statusFor('created'), statusFor('deleted')]).toEqual([200, 201, 204]);"
+      },
+      {
+        "name": "client errors",
+        "code": "expect([statusFor('invalid'), statusFor('unauthenticated'), statusFor('forbidden'), statusFor('missing'), statusFor('conflict')]).toEqual([400, 401, 403, 404, 409]);"
+      },
+      {
+        "name": "unknown is 500",
+        "code": "expect(statusFor('boom')).toBe(500);"
+      }
+    ],
+    "rubric": "All tests pass; a lookup object is cleanest.",
+    "hints": [
+      "An object can map names to numbers.",
+      "Use ?? for the fallback.",
+      "204 means success with no body."
+    ],
+    "solutionMd": "```js\nconst codes = { ok: 200, created: 201, deleted: 204, invalid: 400, unauthenticated: 401, forbidden: 403, missing: 404, conflict: 409 };\nconst statusFor = (outcome) => codes[outcome] ?? 500;\n```"
+  },
+  "tags": [
+    "rest",
+    "status-codes",
+    "validation"
+  ],
+  "resources": [
+    {
+      "title": "MDN: HTTP request methods",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods"
+    },
+    {
+      "title": "MDN: HTTP status codes",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+    },
+    {
+      "title": "Zod documentation",
+      "url": "https://zod.dev/"
+    },
+    {
+      "title": "Full Stack Open: Validation",
+      "url": "https://fullstackopen.com/en/part3/validation_and_es_lint"
+    }
+  ]
+}

@@ -6,7 +6,11 @@
       "Terminal, Git, GitHub, VS Code, Node",
       "Build this app's MVP with Claude Code"
     ],
-    "lessonSlugs": [],
+    "lessonSlugs": [
+      "terminal-basics",
+      "git-basics",
+      "github-basics"
+    ],
     "practiceTasks": [
       "Push the project to GitHub"
     ],
@@ -19,14 +23,24 @@
   },
   {
     "day": 2,
-    "title": "HTML and CSS basics",
+    "title": "How the web works, HTML and CSS",
     "goals": [
+      "How the web works: DNS, HTTP requests and responses",
       "HTML semantics and forms",
-      "CSS box model and flexbox"
+      "CSS selectors, the cascade and specificity",
+      "The box model",
+      "Flexbox"
     ],
-    "lessonSlugs": [],
+    "lessonSlugs": [
+      "how-the-web-works",
+      "html-semantics-forms",
+      "css-basics",
+      "css-box-model",
+      "flexbox"
+    ],
     "practiceTasks": [
-      "Clone a simple landing page"
+      "Build the landing page structure and contact form",
+      "Lay it out with flexbox"
     ],
     "checklist": [
       "Read the theory",
@@ -43,7 +57,11 @@
       "Responsive design",
       "Tailwind basics"
     ],
-    "lessonSlugs": [],
+    "lessonSlugs": [
+      "css-grid",
+      "responsive-design",
+      "tailwind-basics"
+    ],
     "practiceTasks": [
       "Make the landing page responsive"
     ],
@@ -58,11 +76,18 @@
     "day": 4,
     "title": "JavaScript core",
     "goals": [
-      "Variables, types, functions",
-      "Scope, closures and this"
+      "Variables, types and functions",
+      "Execution context, call stack and hoisting",
+      "Scope chain, lexical environment, block scope and shadowing",
+      "Closures",
+      "The this keyword"
     ],
     "lessonSlugs": [
-      "closures"
+      "js-variables-types-functions",
+      "execution-context-hoisting",
+      "scope-and-lexical-environment",
+      "closures",
+      "this-keyword"
     ],
     "practiceTasks": [
       "15 function exercises"
@@ -78,10 +103,17 @@
     "day": 5,
     "title": "Arrays and objects",
     "goals": [
-      "map, filter, reduce",
-      "Destructuring, spread, modules"
+      "Objects, arrays and references",
+      "Higher-order functions: map, filter, reduce",
+      "Destructuring, spread and rest",
+      "ES modules"
     ],
-    "lessonSlugs": [],
+    "lessonSlugs": [
+      "objects-and-arrays",
+      "higher-order-functions",
+      "destructuring-spread-rest",
+      "es-modules"
+    ],
     "practiceTasks": [
       "Data-transformation exercises"
     ],
@@ -96,10 +128,19 @@
     "day": 6,
     "title": "Async JavaScript",
     "goals": [
-      "Callbacks, promises, async/await",
-      "Event loop, fetch, error handling"
+      "The event loop and setTimeout",
+      "Callbacks and callback hell",
+      "Promises: create, chain, handle errors",
+      "Promise.all, allSettled, race and any",
+      "async/await and fetch"
     ],
-    "lessonSlugs": [],
+    "lessonSlugs": [
+      "event-loop",
+      "callbacks-and-callback-hell",
+      "promises",
+      "promise-apis",
+      "async-await-fetch"
+    ],
     "practiceTasks": [
       "Fetch and render API data"
     ],
@@ -112,13 +153,15 @@
   },
   {
     "day": 7,
-    "title": "Week 1 review",
+    "title": "DOM, events and the Week 1 project",
     "goals": [
-      "Review the week",
-      "JavaScript assessment",
+      "The DOM and events",
+      "Take the Week 1 topic assessments",
       "Mini project: vanilla JS todo with a public API"
     ],
-    "lessonSlugs": [],
+    "lessonSlugs": [
+      "dom-and-events"
+    ],
     "practiceTasks": [
       "Explain the event loop out loud"
     ],
@@ -133,9 +176,14 @@
     "day": 8,
     "title": "JSX and components",
     "goals": [
-      "JSX, components, props, composition"
+      "JSX, components, props, composition",
+      "How Vite, npm and the JSX transform (Babel) build a React app"
     ],
-    "lessonSlugs": [],
+    "lessonSlugs": [
+      "react-setup-vite-jsx",
+      "jsx-and-components",
+      "props-and-composition"
+    ],
     "practiceTasks": [
       "Build a card list"
     ],
@@ -151,10 +199,15 @@
     "title": "State and events",
     "goals": [
       "State, events, controlled forms",
-      "Lists and keys"
+      "Lists and keys",
+      "Lifting state up",
+      "Controlled vs uncontrolled inputs"
     ],
     "lessonSlugs": [
-      "use-state"
+      "use-state",
+      "lists-keys-conditional",
+      "lifting-state-up",
+      "controlled-uncontrolled-inputs"
     ],
     "practiceTasks": [
       "Todo app in React"
@@ -171,9 +224,15 @@
     "title": "Effects and data fetching",
     "goals": [
       "useEffect",
-      "Loading and error states"
+      "Loading and error states",
+      "Effect cleanup",
+      "Intro to React Query (TanStack Query)"
     ],
-    "lessonSlugs": [],
+    "lessonSlugs": [
+      "use-effect",
+      "data-fetching",
+      "react-query-intro"
+    ],
     "practiceTasks": [
       "Movie search app"
     ],
@@ -189,9 +248,14 @@
     "title": "More hooks",
     "goals": [
       "useRef, useMemo, useCallback",
-      "Custom hooks"
+      "Custom hooks",
+      "Virtual DOM, reconciliation, render and commit"
     ],
-    "lessonSlugs": [],
+    "lessonSlugs": [
+      "use-ref-memo-callback",
+      "custom-hooks",
+      "rendering-reconciliation"
+    ],
     "practiceTasks": [
       "Extract 2 custom hooks"
     ],
@@ -206,9 +270,14 @@
     "day": 12,
     "title": "Context and reducers",
     "goals": [
-      "Context, useReducer, state design"
+      "Context, useReducer, state design",
+      "Redux Toolkit basics"
     ],
-    "lessonSlugs": [],
+    "lessonSlugs": [
+      "context-api",
+      "use-reducer",
+      "redux-toolkit-basics"
+    ],
     "practiceTasks": [
       "Shopping cart with context"
     ],
@@ -224,9 +293,14 @@
     "title": "Routing and forms",
     "goals": [
       "React Router",
-      "Forms and validation"
+      "Forms and validation",
+      "Lazy loading and Suspense"
     ],
-    "lessonSlugs": [],
+    "lessonSlugs": [
+      "react-router",
+      "forms-validation",
+      "lazy-suspense"
+    ],
     "practiceTasks": [
       "Multi-page app with routing"
     ],
@@ -245,7 +319,9 @@
       "React assessment",
       "Project: React app consuming a public API"
     ],
-    "lessonSlugs": [],
+    "lessonSlugs": [
+      "testing-react"
+    ],
     "practiceTasks": [
       "Add a Vitest/RTL test"
     ],
@@ -261,9 +337,14 @@
     "title": "Node basics",
     "goals": [
       "Modules, fs, npm",
-      "Event loop and http"
+      "Event loop and http",
+      "Environment variables"
     ],
-    "lessonSlugs": [],
+    "lessonSlugs": [
+      "node-runtime-modules",
+      "node-fs-path-cli",
+      "node-http-event-loop"
+    ],
     "practiceTasks": [
       "Small CLI tool"
     ],
@@ -281,7 +362,8 @@
       "Routing, middleware, error handling"
     ],
     "lessonSlugs": [
-      "express-routing"
+      "express-routing",
+      "express-middleware-errors"
     ],
     "practiceTasks": [
       "Notes API in memory"
@@ -301,7 +383,9 @@
       "Validation",
       "Postman or Thunder Client"
     ],
-    "lessonSlugs": [],
+    "lessonSlugs": [
+      "rest-design-validation"
+    ],
     "practiceTasks": [
       "Document your API"
     ],
@@ -320,7 +404,10 @@
       "Aggregation basics",
       "SQL vs NoSQL"
     ],
-    "lessonSlugs": [],
+    "lessonSlugs": [
+      "mongodb-crud-queries",
+      "mongodb-indexes-aggregation"
+    ],
     "practiceTasks": [
       "Practice in Atlas"
     ],
@@ -338,7 +425,10 @@
       "Schemas and validation",
       "Relations and populate"
     ],
-    "lessonSlugs": [],
+    "lessonSlugs": [
+      "mongoose-schemas",
+      "mongoose-relations-populate"
+    ],
     "practiceTasks": [
       "Persist the notes API"
     ],
@@ -354,9 +444,14 @@
     "title": "Authentication",
     "goals": [
       "bcrypt, JWT, cookies",
-      "CORS and protected routes"
+      "CORS and protected routes",
+      "Sessions vs JWT"
     ],
-    "lessonSlugs": [],
+    "lessonSlugs": [
+      "password-hashing-bcrypt",
+      "jwt-sessions-cookies",
+      "cors-protected-routes"
+    ],
     "practiceTasks": [
       "Register/login API"
     ],
@@ -375,7 +470,9 @@
       "Backend assessment",
       "Project: REST API with auth and tests"
     ],
-    "lessonSlugs": [],
+    "lessonSlugs": [
+      "testing-express-api"
+    ],
     "practiceTasks": [
       "Write 10 API tests"
     ],
@@ -393,7 +490,10 @@
       "API client",
       "Auth flow and protected routes"
     ],
-    "lessonSlugs": [],
+    "lessonSlugs": [
+      "api-client-react",
+      "auth-flow-protected-routes"
+    ],
     "practiceTasks": [
       "Login-enabled front end"
     ],
@@ -412,7 +512,10 @@
       "Search",
       "File upload"
     ],
-    "lessonSlugs": [],
+    "lessonSlugs": [
+      "pagination-search",
+      "file-upload"
+    ],
     "practiceTasks": [
       "Add them to the capstone"
     ],
@@ -430,7 +533,9 @@
       "Env vars, helmet, rate limiting",
       "Input validation, OWASP top issues"
     ],
-    "lessonSlugs": [],
+    "lessonSlugs": [
+      "security-basics"
+    ],
     "practiceTasks": [
       "Security checklist for your API"
     ],
@@ -445,9 +550,13 @@
     "day": 25,
     "title": "Testing across the stack",
     "goals": [
-      "Unit, integration and component tests"
+      "Unit, integration and component tests",
+      "Linting with ESLint"
     ],
-    "lessonSlugs": [],
+    "lessonSlugs": [
+      "testing-full-stack",
+      "linting-eslint"
+    ],
     "practiceTasks": [
       "Raise test coverage"
     ],
@@ -465,7 +574,9 @@
       "Atlas, Render, Vercel",
       "Environment config"
     ],
-    "lessonSlugs": [],
+    "lessonSlugs": [
+      "deploy-mern"
+    ],
     "practiceTasks": [
       "Get a live URL"
     ],

@@ -1,0 +1,91 @@
+{
+  "slug": "css-grid",
+  "order": 1,
+  "title": "CSS Grid",
+  "estMinutes": 120,
+  "objectives": [
+    "Define columns and rows with fr, repeat and minmax",
+    "Place items by line numbers and spans",
+    "Build a page layout with grid-template-areas",
+    "Choose between Grid and Flexbox"
+  ],
+  "examples": [
+    {
+      "title": "Responsive card gallery in two lines",
+      "language": "css",
+      "code": ".gallery {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));\n  gap: 1rem;\n}\n.gallery .featured {\n  grid-column: span 2;   /* twice as wide */\n}\n\n/* 360px phone: 1 column. 1280px laptop: 5 columns. No media queries. */",
+      "explanation": "`auto-fit` makes as many columns as fit; `minmax(220px, 1fr)` keeps each at least 220px and lets them stretch to fill the row."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Switch the landing page cards to Grid, then build a small dashboard layout. In Chrome DevTools, click the **grid** badge next to a grid container to see the lines and their numbers.",
+    "steps": [
+      {
+        "text": "Open the landing page",
+        "command": "cd ~/landing-page && code ."
+      },
+      {
+        "text": "Replace the flex rules on .features with display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;"
+      },
+      {
+        "text": "Change it to repeat(auto-fit, minmax(220px, 1fr)) and resize the window from narrow to wide"
+      },
+      {
+        "text": "Make the first card span two columns with grid-column: span 2"
+      },
+      {
+        "text": "Create a dashboard page",
+        "command": "touch dashboard.html dashboard.css"
+      },
+      {
+        "text": "In dashboard.html add header, aside, main and footer, and build the layout with grid-template-areas (header full width, sidebar 220px + main, footer full width, min-height: 100vh)"
+      },
+      {
+        "text": "Open it and turn on the grid overlay in DevTools",
+        "command": "start dashboard.html"
+      },
+      {
+        "text": "Play levels 1 to 12 of Grid Garden (cssgridgarden.com)"
+      },
+      {
+        "text": "Commit",
+        "command": "git add . && git commit -m \"Grid cards and dashboard layout\""
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Write the CSS (with `grid-template-areas`) for this layout: a header across the top, a main area on the left taking two-thirds of the width, a sidebar on the right taking one-third, and a footer across the bottom, with 1rem gaps. Then explain what `1fr` means and why `repeat(3, 1fr)` is better than `33.33% 33.33% 33.33%` when you use `gap`.",
+    "rubric": "Uses grid-template-columns: 2fr 1fr, three area rows with header and footer spanning both columns, and gap: 1rem. fr is described as a share of the free space; percentages plus gap overflow while fr subtracts the gap first.",
+    "hints": [
+      "Two columns: what fr values give two-thirds and one-third?",
+      "A full-width area repeats its name in each column: \"header header\".",
+      "Add up 3 x 33.33% plus two gaps. Is it more than 100%?"
+    ],
+    "solutionMd": "```css\n.page {\n  display: grid;\n  grid-template-columns: 2fr 1fr;\n  grid-template-areas:\n    \"header header\"\n    \"main   sidebar\"\n    \"footer footer\";\n  gap: 1rem;\n}\nheader { grid-area: header; }\nmain   { grid-area: main; }\naside  { grid-area: sidebar; }\nfooter { grid-area: footer; }\n```\n\n`1fr` is one share of the space left after fixed sizes and gaps. Three columns of 33.33% plus two gaps add up to more than 100% and overflow; `repeat(3, 1fr)` divides what is left after the gaps."
+  },
+  "tags": [
+    "css",
+    "css-grid",
+    "layout"
+  ],
+  "resources": [
+    {
+      "title": "The Odin Project: Introduction to Grid",
+      "url": "https://www.theodinproject.com/lessons/node-path-intermediate-html-and-css-introduction-to-grid"
+    },
+    {
+      "title": "The Odin Project: Positioning Grid Elements",
+      "url": "https://www.theodinproject.com/lessons/node-path-intermediate-html-and-css-positioning-grid-elements"
+    },
+    {
+      "title": "The Odin Project: Using Flexbox and Grid",
+      "url": "https://www.theodinproject.com/lessons/node-path-intermediate-html-and-css-using-flexbox-and-grid"
+    },
+    {
+      "title": "MDN: CSS grid layout",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Grids"
+    }
+  ]
+}

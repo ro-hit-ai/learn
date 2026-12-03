@@ -23,6 +23,10 @@ const paths = {
   fire: 'M12 22c4 0 7-3 7-7 0-5-5-7-5-12-3 2-4 5-4 7-1-1-2-2-2-4-2 2-3 5-3 9 0 4 3 7 7 7z',
   clock: 'M12 7v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18z',
   logout: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11',
+  // Status icons: different shapes, so status never depends on colour alone.
+  circle: 'M12 3a9 9 0 100 18 9 9 0 000-18z',
+  circleDot: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 10.5a1.5 1.5 0 100 3 1.5 1.5 0 000-3z',
+  checkCircle: 'M12 3a9 9 0 100 18 9 9 0 000-18zM8 12.5l2.5 2.5L16 9.5',
 };
 
 export default function Icon({ name, className = 'h-4 w-4' }) {

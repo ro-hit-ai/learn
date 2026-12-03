@@ -1,0 +1,81 @@
+{
+  "slug": "tailwind-basics",
+  "order": 3,
+  "title": "Tailwind CSS basics",
+  "estMinutes": 90,
+  "objectives": [
+    "Explain utility-first CSS",
+    "Style spacing, color, typography and layout with utility classes",
+    "Use hover:, md: and dark: prefixes",
+    "Avoid the dynamic class name trap"
+  ],
+  "examples": [
+    {
+      "title": "A responsive card grid in Tailwind",
+      "language": "html",
+      "code": "<section class=\"mx-auto max-w-5xl p-6\">\n  <h2 class=\"mb-4 text-2xl font-bold text-slate-900 dark:text-white\">Menu</h2>\n  <div class=\"grid grid-cols-1 gap-4 md:grid-cols-3\">\n    <article class=\"rounded-xl border border-slate-200 bg-white p-4 shadow-sm hover:shadow-md\">\n      <h3 class=\"font-semibold\">Masala chai</h3>\n      <p class=\"text-sm text-slate-600\">Spiced and sweet.</p>\n      <button class=\"mt-3 rounded-lg bg-indigo-600 px-3 py-1.5 text-sm text-white hover:bg-indigo-500\">Order</button>\n    </article>\n    <!-- more cards -->\n  </div>\n</section>",
+      "explanation": "One column on phones, three from 768px (`md:`). Spacing comes from the scale (`p-4` = 16px), and hover and dark-mode styles are prefixes."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build a page with Tailwind using the Play CDN (learning only; real projects install it with npm). Add this inside `<head>`:\n\n```html\n<script src=\"https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4\"></script>\n```",
+    "steps": [
+      {
+        "text": "Create a practice folder and file",
+        "command": "mkdir -p ~/tailwind-lab && cd ~/tailwind-lab && touch index.html && code ."
+      },
+      {
+        "text": "Add the HTML skeleton (! then Tab) and the Play CDN script tag from the prompt above inside <head>"
+      },
+      {
+        "text": "Build a navbar: a header with flex items-center justify-between p-4, a logo and three links with gap-4"
+      },
+      {
+        "text": "Build three cards with rounded-xl border p-4 shadow-sm, inside grid grid-cols-1 gap-4 md:grid-cols-3"
+      },
+      {
+        "text": "Add hover:shadow-md to the cards and hover:bg-indigo-500 to a button"
+      },
+      {
+        "text": "Add dark: classes (dark:bg-slate-900 dark:text-white) and test them with DevTools: Rendering panel, Emulate CSS prefers-color-scheme: dark"
+      },
+      {
+        "text": "Open the page and resize it across the md breakpoint (768px)",
+        "command": "start index.html"
+      },
+      {
+        "text": "Rebuild your landing page hero in Tailwind and compare it with your plain CSS version"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste the markup for one of your Tailwind cards. Then:\n\n1. Give two advantages and two disadvantages of utility-first CSS.\n2. A teammate writes `` className={`text-${color}-600`} `` and the color never appears. Explain why, and show a fix.",
+    "rubric": "A real card using spacing, color, border/radius and a hover or responsive prefix. Pros like speed, consistency and no naming; cons like long class lists and learning the names. The bug: Tailwind generates CSS only for complete class names it finds in the source; the fix writes full class names (for example a lookup object).",
+    "hints": [
+      "Tailwind reads your files when it builds the CSS. What text does it see in that line?",
+      "A lookup object like { red: \"text-red-600\" } contains complete names.",
+      "Think about what happens when the same 12 classes appear on 20 buttons."
+    ],
+    "solutionMd": "1. Pros: fast to build, consistent spacing and colors, no class naming, small final CSS. Cons: long class lists in markup, a vocabulary to learn, repetition unless you extract components.\n2. Tailwind scans your source for **complete** class names when it builds. It never sees `text-red-600`, only a template string, so that CSS is never generated. Fix:\n\n```js\nconst colors = { red: 'text-red-600', green: 'text-green-600' };\n<p className={colors[color]}>...</p>\n```"
+  },
+  "tags": [
+    "css",
+    "tailwind"
+  ],
+  "resources": [
+    {
+      "title": "Tailwind CSS docs: Styling with utility classes",
+      "url": "https://tailwindcss.com/docs/styling-with-utility-classes"
+    },
+    {
+      "title": "Tailwind CSS docs: Responsive design",
+      "url": "https://tailwindcss.com/docs/responsive-design"
+    },
+    {
+      "title": "The Odin Project: Frameworks and Preprocessors",
+      "url": "https://www.theodinproject.com/lessons/node-path-intermediate-html-and-css-frameworks-and-preprocessors"
+    }
+  ]
+}

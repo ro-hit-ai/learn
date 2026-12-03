@@ -1,0 +1,93 @@
+{
+  "slug": "use-reducer",
+  "order": 2,
+  "title": "useReducer and state design",
+  "estMinutes": 120,
+  "objectives": [
+    "Write a pure reducer",
+    "Dispatch actions",
+    "Combine useReducer with context",
+    "Design state without contradictions"
+  ],
+  "examples": [
+    {
+      "title": "Counter with actions",
+      "language": "jsx",
+      "code": "import { useReducer } from 'react';\n\nfunction reducer(count, action) {\n  switch (action.type) {\n    case 'inc': return count + 1;\n    case 'add': return count + action.by;\n    case 'reset': return 0;\n    default: throw new Error('Unknown action');\n  }\n}\n\nexport default function App() {\n  const [count, dispatch] = useReducer(reducer, 0);\n  return (\n    <>\n      <p>{count}</p>\n      <button onClick={() => dispatch({ type: 'inc' })}>+1</button>\n      <button onClick={() => dispatch({ type: 'add', by: 10 })}>+10</button>\n      <button onClick={() => dispatch({ type: 'reset' })}>Reset</button>\n    </>\n  );\n}",
+      "explanation": "The component only says what happened; the reducer decides what it means."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Write the cart reducer. State is an array of `{ id, name, price, qty }`. Actions: `added` (adds with qty 1, or increments if present), `removed` (by id), `cleared`. Never mutate.",
+    "starterFiles": {
+      "index.js": "function cartReducer(state, action) {\n  // your code\n  return state;\n}\n\nconsole.log(cartReducer([], { type: 'added', item: { id: 1, name: 'Chai', price: 40 } }));\n"
+    },
+    "tests": [
+      {
+        "name": "adds a new item with qty 1",
+        "code": "expect(cartReducer([], { type: 'added', item: { id: 1, name: 'Chai', price: 40 } })).toEqual([{ id: 1, name: 'Chai', price: 40, qty: 1 }]);"
+      },
+      {
+        "name": "increments an existing item",
+        "code": "const s = [{ id: 1, qty: 1 }]; expect(cartReducer(s, { type: 'added', item: { id: 1 } })[0].qty).toBe(2);"
+      },
+      {
+        "name": "removes by id",
+        "code": "expect(cartReducer([{ id: 1, qty: 1 }, { id: 2, qty: 1 }], { type: 'removed', id: 1 })).toEqual([{ id: 2, qty: 1 }]);"
+      },
+      {
+        "name": "clears",
+        "code": "expect(cartReducer([{ id: 1, qty: 1 }], { type: 'cleared' })).toEqual([]);"
+      },
+      {
+        "name": "does not mutate",
+        "code": "const s = [{ id: 1, qty: 1 }]; cartReducer(s, { type: 'added', item: { id: 1 } }); expect(s).toEqual([{ id: 1, qty: 1 }]);"
+      },
+      {
+        "name": "unknown actions throw",
+        "code": "expect(() => cartReducer([], { type: 'nope' })).toThrow();"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write `cartTotals(state)` returning `{ count, total }`: the total number of units and the total price. These are derived, so they don't belong in state.",
+    "starterCode": "function cartTotals(state) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "empty cart",
+        "code": "expect(cartTotals([])).toEqual({ count: 0, total: 0 });"
+      },
+      {
+        "name": "sums quantities and prices",
+        "code": "expect(cartTotals([{ price: 40, qty: 2 }, { price: 25, qty: 1 }])).toEqual({ count: 3, total: 105 });"
+      }
+    ],
+    "rubric": "All tests pass, ideally with one reduce.",
+    "hints": [
+      "Start from { count: 0, total: 0 }.",
+      "Use reduce.",
+      "Add qty to count and qty * price to total."
+    ],
+    "solutionMd": "```js\nfunction cartTotals(state) {\n  return state.reduce(\n    (a, i) => ({ count: a.count + i.qty, total: a.total + i.qty * i.price }),\n    { count: 0, total: 0 },\n  );\n}\n```"
+  },
+  "tags": [
+    "useReducer",
+    "state-design"
+  ],
+  "resources": [
+    {
+      "title": "react.dev: Extracting state logic into a reducer",
+      "url": "https://react.dev/learn/extracting-state-logic-into-a-reducer"
+    },
+    {
+      "title": "react.dev: Scaling up with reducer and context",
+      "url": "https://react.dev/learn/scaling-up-with-reducer-and-context"
+    },
+    {
+      "title": "react.dev: Choosing the state structure",
+      "url": "https://react.dev/learn/choosing-the-state-structure"
+    }
+  ]
+}

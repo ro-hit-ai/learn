@@ -1,0 +1,83 @@
+{
+  "slug": "mongodb-crud-queries",
+  "order": 1,
+  "title": "MongoDB documents, CRUD and queries",
+  "estMinutes": 150,
+  "objectives": [
+    "Explain documents and collections",
+    "Insert, find, update and delete",
+    "Use query and update operators",
+    "Sort, limit and project"
+  ],
+  "examples": [
+    {
+      "title": "A small query session",
+      "language": "javascript",
+      "code": "db.orders.insertMany([\n  { customer: 'Asha', total: 450, status: 'paid' },\n  { customer: 'Ravi', total: 120, status: 'pending' },\n])\ndb.orders.find({ status: 'paid', total: { $gt: 200 } }, { customer: 1, _id: 0 })\ndb.orders.updateMany({ status: 'pending' }, { $set: { status: 'cancelled' } })",
+      "explanation": "Filter, projection and update operator in three lines."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Practise in mongosh. MERN Sprint's own database runs on port 27018; use a separate database called practice. A free Atlas cluster works too.",
+    "steps": [
+      {
+        "text": "Connect to a practice database",
+        "command": "mongosh mongodb://127.0.0.1:27018/practice"
+      },
+      {
+        "text": "Insert at least five products with price, category and tags",
+        "command": "db.products.insertMany([...])"
+      },
+      {
+        "text": "Find products under a price, then by tag",
+        "command": "db.products.find({ price: { $lt: 100 } })"
+      },
+      {
+        "text": "Use $in and $or in two queries"
+      },
+      {
+        "text": "Increase one category's prices with $inc",
+        "command": "db.products.updateMany({ category: 'snacks' }, { $inc: { price: 5 } })"
+      },
+      {
+        "text": "Add a tag with $addToSet and remove one with $pull"
+      },
+      {
+        "text": "Sort, skip and limit to get page 2"
+      },
+      {
+        "text": "Delete one document after checking the filter with find"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste three queries with their results. Explain why `db.users.findOne({ email: req.body.email, password: req.body.password })` is dangerous.",
+    "rubric": "Real queries and output; explains operator injection and also that passwords must be hashed and compared in code.",
+    "hints": [
+      "What if req.body.password is an object?",
+      "Think about { \"$ne\": null }.",
+      "Should a password ever be stored as plain text?"
+    ],
+    "solutionMd": "If a client sends `{\"password\": {\"$ne\": null}}`, the query matches any password. Validate that inputs are strings, find by email only, and compare a **hashed** password in code."
+  },
+  "tags": [
+    "mongodb",
+    "crud"
+  ],
+  "resources": [
+    {
+      "title": "MongoDB: CRUD operations",
+      "url": "https://www.mongodb.com/docs/manual/crud/"
+    },
+    {
+      "title": "MongoDB: Query documents",
+      "url": "https://www.mongodb.com/docs/manual/tutorial/query-documents/"
+    },
+    {
+      "title": "Full Stack Open: Saving data to MongoDB",
+      "url": "https://fullstackopen.com/en/part3/saving_data_to_mongo_db"
+    }
+  ]
+}

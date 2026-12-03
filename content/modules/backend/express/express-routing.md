@@ -16,6 +16,11 @@ app.get('/health', (req, res) => {
 app.listen(3000, () => console.log('Listening on http://localhost:3000'));
 ```
 
+
+## Mental model
+
+An Express app is a **switchboard**. Each incoming call states a method and a path; the switchboard connects it to the first matching handler.
+
 ## The request and the response
 
 - `req.params`: values from the path, e.g. `/notes/:id` -> `req.params.id`
@@ -75,3 +80,34 @@ app.use((req, res, next) => {
 | 400 | Bad request (invalid input) |
 | 404 | Not found |
 | 500 | Server error |
+
+## Common mistakes
+
+- Forgetting `express.json()` and finding `req.body` undefined.
+- Comparing a string param with a number.
+- Sending two responses for one request.
+- Returning 200 for errors.
+- Forgetting `return` after sending an early error response.
+
+## Interview questions
+
+**1. What is a route?**
+A combination of HTTP method and path pattern with a handler.
+
+**2. Difference between params, query and body?**
+Path segments, the string after ?, and the data sent in the request payload.
+
+**3. What type is req.params.id?**
+Always a string.
+
+**4. What does express.json() do?**
+Parses JSON request bodies into req.body.
+
+**5. Which status after a successful delete with no content?**
+204.
+
+## Key points
+
+- Routes pair a method and path with a handler.
+- Read input from params, query and body.
+- Answer with the right status code.

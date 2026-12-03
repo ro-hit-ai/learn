@@ -1,0 +1,57 @@
+{
+  "slug": "jsx-and-components",
+  "order": 2,
+  "title": "JSX and components",
+  "estMinutes": 120,
+  "objectives": [
+    "Write valid JSX",
+    "Embed JavaScript expressions in markup",
+    "Create and compose function components",
+    "Fix common JSX errors"
+  ],
+  "examples": [
+    {
+      "title": "A page made of small components",
+      "language": "jsx",
+      "code": "function Header() {\n  return <header><h1>Chai &amp; Code</h1></header>;\n}\n\nfunction Special() {\n  const item = { name: 'Masala chai', price: 40 };\n  return <p>Today: <strong>{item.name}</strong> at Rs {item.price}</p>;\n}\n\nexport default function App() {\n  return (\n    <>\n      <Header />\n      <Special />\n    </>\n  );\n}",
+      "explanation": "`App` composes two smaller components. Each one can be changed without touching the others."
+    }
+  ],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "Build a profile page from three components: `Avatar`, `Bio` and `SkillList`. Show values from the `person` object using curly braces. The preview updates as you type.",
+    "starterFiles": {
+      "/App.js": "const person = {\n  name: 'Asha Rao',\n  role: 'Learning React',\n  skills: ['HTML', 'CSS', 'JavaScript'],\n};\n\n// TODO: create Avatar (show initials), Bio (name and role) and SkillList\n\nexport default function App() {\n  return (\n    <div style={{ fontFamily: 'sans-serif', padding: 24 }}>\n      <h1>{person.name}</h1>\n    </div>\n  );\n}\n"
+    }
+  },
+  "assignment": {
+    "type": "code",
+    "question": "This snippet has five JSX mistakes. Rewrite it correctly and add a comment explaining each fix.\n\n```jsx\nfunction card() {\n  const title = 'Hello';\n  return\n    <h2 class=\"title\">{title}</h2>\n    <img src=\"/a.png\">\n    <label for=\"name\">Name</label>\n}\n```",
+    "starterCode": "// Write the corrected component here\n",
+    "rubric": "Capitalised name, parentheses after return, a fragment or wrapper, className, self-closed img with alt, htmlFor.",
+    "hints": [
+      "Look at the component's name and the line with return.",
+      "How many top-level elements are returned?",
+      "Which two attributes are spelled differently in JSX?"
+    ],
+    "solutionMd": "```jsx\nfunction Card() {                       // capital letter\n  const title = 'Hello';\n  return (                              // parentheses: a bare \"return\" returns undefined\n    <>                                  {/* one root */}\n      <h2 className=\"title\">{title}</h2>\n      <img src=\"/a.png\" alt=\"\" />       {/* self-closing */}\n      <label htmlFor=\"name\">Name</label>\n    </>\n  );\n}\n```"
+  },
+  "tags": [
+    "jsx",
+    "components"
+  ],
+  "resources": [
+    {
+      "title": "react.dev: Writing markup with JSX",
+      "url": "https://react.dev/learn/writing-markup-with-jsx"
+    },
+    {
+      "title": "react.dev: Your first component",
+      "url": "https://react.dev/learn/your-first-component"
+    },
+    {
+      "title": "react.dev: JavaScript in JSX with curly braces",
+      "url": "https://react.dev/learn/javascript-in-jsx-with-curly-braces"
+    }
+  ]
+}

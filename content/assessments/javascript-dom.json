@@ -1,0 +1,89 @@
+{
+  "slug": "javascript-dom",
+  "title": "DOM and events: topic assessment",
+  "scope": "topic",
+  "ref": "javascript/dom",
+  "passMark": 70,
+  "timeLimitMin": 10,
+  "questions": [
+    {
+      "id": "d1",
+      "type": "mcq",
+      "tag": "dom",
+      "prompt": "What does `document.querySelector('.missing')` return when nothing matches?",
+      "options": [
+        "undefined",
+        "null",
+        "an empty NodeList",
+        "it throws an error"
+      ],
+      "answer": 1,
+      "explanation": "querySelector returns null, so the next property access throws \"Cannot read properties of null\"."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "tag": "dom",
+      "prompt": "Which are **safe** ways to show text a user typed?",
+      "options": [
+        "el.textContent = text",
+        "el.innerHTML = text",
+        "el.append(document.createTextNode(text))",
+        "el.innerText = text"
+      ],
+      "answer": [
+        0,
+        2,
+        3
+      ],
+      "explanation": "innerHTML parses the text as HTML, which allows XSS. The others insert plain text."
+    },
+    {
+      "id": "d3",
+      "type": "short",
+      "tag": "events",
+      "prompt": "Which event method stops a form submit from reloading the page?",
+      "answer": [
+        "preventDefault"
+      ],
+      "explanation": "`event.preventDefault()` cancels the browser's default action."
+    },
+    {
+      "id": "d4",
+      "type": "predict-output",
+      "tag": "events",
+      "prompt": "The user clicks the button. What is logged? (one per line)",
+      "code": "<div id=\"outer\"><button id=\"inner\">Click</button></div>\n\nouter.addEventListener('click', () => console.log('outer'));\ninner.addEventListener('click', () => console.log('inner'));",
+      "answer": "inner\nouter",
+      "explanation": "The event fires on the button first, then bubbles up to the div."
+    },
+    {
+      "id": "d5",
+      "type": "mcq",
+      "tag": "events",
+      "prompt": "What is event delegation?",
+      "options": [
+        "Adding the same listener to every child element",
+        "Handling events for many children with one listener on a common parent",
+        "Calling dispatchEvent from another element",
+        "Removing listeners automatically"
+      ],
+      "answer": 1,
+      "explanation": "It relies on bubbling and works for children added later."
+    },
+    {
+      "id": "d6",
+      "type": "mcq",
+      "tag": "dom",
+      "prompt": "A `<script src=\"app.js\">` in the `<head>` (no defer) calls `document.querySelector('#list')` and gets null, although the page has `<ul id=\"list\">`. Why?",
+      "options": [
+        "IDs cannot be selected with querySelector",
+        "The script ran before the HTML below it was parsed",
+        "The browser blocks scripts in the head",
+        "querySelector only works inside functions"
+      ],
+      "answer": 1,
+      "explanation": "Use `defer` (or `type=\"module\"`, or put the script at the end of body) so the elements exist first."
+    }
+  ]
+}

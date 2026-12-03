@@ -1,0 +1,87 @@
+{
+  "slug": "how-the-web-works",
+  "order": 1,
+  "title": "How the web works",
+  "estMinutes": 60,
+  "objectives": [
+    "Describe what happens between typing a URL and seeing a page",
+    "Explain DNS, HTTP requests and responses",
+    "Read status codes and headers",
+    "Use the Network tab in DevTools"
+  ],
+  "examples": [
+    {
+      "title": "Looking at a real response with curl",
+      "language": "bash",
+      "code": "$ curl -I https://example.com\nHTTP/2 200\ncontent-type: text/html\ncontent-length: 1256\n...\n\n$ curl -I http://github.com\nHTTP/1.1 301 Moved Permanently\nLocation: https://github.com/",
+      "explanation": "`-I` asks only for the headers. The first answer is 200 OK with HTML. The second is a redirect: plain HTTP is moved to HTTPS, and the `Location` header says where to go."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Use your terminal and your browser to watch real HTTP traffic. Nothing here changes anything on your machine.",
+    "steps": [
+      {
+        "text": "Ask a server for just the response headers. Note the status code and Content-Type",
+        "command": "curl -I https://example.com"
+      },
+      {
+        "text": "Look at the start of the HTML body the server sends",
+        "command": "curl -s https://example.com | head -n 15"
+      },
+      {
+        "text": "Look up the IP address behind a name (DNS)",
+        "command": "nslookup example.com"
+      },
+      {
+        "text": "See a redirect from HTTP to HTTPS (status 301 and a Location header)",
+        "command": "curl -I http://github.com"
+      },
+      {
+        "text": "See a 404 status code",
+        "command": "curl -s -o /dev/null -w \"%{http_code}\\n\" https://github.com/this-page-does-not-exist-12345"
+      },
+      {
+        "text": "Call a JSON API instead of a web page",
+        "command": "curl -s https://api.github.com/users/octocat"
+      },
+      {
+        "text": "In your browser open any site, press F12, open the Network tab and reload. Count the requests and find the first (document) one"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "In your own words, explain what happens when you type `https://example.com` and press Enter, step by step. Include: the IP address `nslookup` showed you, the status codes you saw in the lab (200, 301, 404), and how many requests the Network tab showed for the site you opened.",
+    "rubric": "Mentions DNS lookup, connection (TLS for HTTPS), the HTTP request, the response with status code, headers and body, and the extra requests for CSS/JS/images. Uses real values from the lab.",
+    "hints": [
+      "Start with: the browser splits the URL into protocol, host and path.",
+      "Before it can connect, the browser needs a number, not a name. Where does it get it?",
+      "Why does one page cause many requests? Look at the Type column in the Network tab."
+    ],
+    "solutionMd": "1. The browser splits the URL: protocol `https`, host `example.com`, path `/`.\n2. **DNS** turns `example.com` into an IP address.\n3. The browser connects to that IP on port 443 and sets up TLS encryption.\n4. It sends an **HTTP request**: `GET /` with headers like `Host` and `Accept`.\n5. The server sends a **response**: status `200 OK`, headers (`Content-Type: text/html`) and the HTML body.\n6. The browser parses the HTML and makes **more requests** for each CSS file, script and image, then renders the page."
+  },
+  "tags": [
+    "http",
+    "dns",
+    "web"
+  ],
+  "resources": [
+    {
+      "title": "The Odin Project: How Does the Web Work?",
+      "url": "https://www.theodinproject.com/lessons/foundations-how-does-the-web-work"
+    },
+    {
+      "title": "MDN: How the web works",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Web_standards/How_the_web_works"
+    },
+    {
+      "title": "Full Stack Open: Fundamentals of web apps",
+      "url": "https://fullstackopen.com/en/part0/fundamentals_of_web_apps"
+    },
+    {
+      "title": "MDN: An overview of HTTP",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview"
+    }
+  ]
+}

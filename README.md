@@ -25,32 +25,41 @@ You need Node 20+ and MongoDB (local, or a free Atlas cluster).
 ```bash
 npm install
 cp server/.env.example server/.env     # then edit it (see below)
-npm run seed                           # import /content into MongoDB
-npm run dev                            # API on http://localhost:5050, app on http://localhost:5173
+npm run dev                            # database on :27018, API on :5050, app on :5173
 ```
 
 Open the URL Vite prints (if 5173 is busy it picks the next port), create an account, and that day is Day 1.
+The first start imports `/content` automatically; after changing content, run `npm run seed`.
+Run only **one** `npm run dev` per project: stop it with Ctrl+C before starting another.
 
 ### server/.env
 
 | Variable | Meaning |
 |---|---|
 | `PORT` | API port (default 5050) |
-| `MONGO_URL` | `mongodb://127.0.0.1:27017/mern-sprint` locally, or your Atlas connection string |
+| `MONGO_URL` | `mongodb://127.0.0.1:27018/mern-sprint` (the app's own local database), or your Atlas connection string |
 | `JWT_SECRET` | long random string: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
 | `CLIENT_ORIGIN` | URL of the React app (used for CORS) |
 | `NODE_ENV` | `development` or `production` |
 
-### MongoDB on Windows
+### The local database
 
-If the "MongoDB" Windows service won't start, you can run the server by hand:
+`npm run dev` starts MERN Sprint's **own** MongoDB on port **27018**, with its data in `.mongo-data/` (git-ignored),
+using the `mongod` you installed with MongoDB Community Server. It is separate from the system-wide
+"MongoDB" Windows service on port 27017 on purpose: that service may be shared with other projects, and if it
+stops or crashes this app would lose its database. If `mongod` exits, the script restarts it.
+
+Set `MONGOD_PATH` if `mongod` isn't found automatically, or point `MONGO_URL` at a free Atlas cluster instead.
+
+### Forgot your password?
+
+With the database running (`npm run dev`), open a second terminal in the project folder:
 
 ```bash
-mkdir C:\data\mern-sprint
-"C:\Program Files\MongoDB\Server\8.2\bin\mongod.exe" --dbpath C:\data\mern-sprint
+npm run reset-password
 ```
 
-Or skip local MongoDB and use a free Atlas cluster: put its connection string in `MONGO_URL`.
+It asks for your email and a new password (typed hidden). Your progress is kept.
 
 ## Tests
 

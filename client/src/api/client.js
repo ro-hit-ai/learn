@@ -31,6 +31,10 @@ export async function api(path, { method = 'GET', body } = {}) {
   const data = await res.json().catch(() => null);
   if (!res.ok) {
     const e = data?.error;
+    // No JSON error body on a 5xx means the API itself didn't answer (in dev, Vite's proxy replies instead).
+    if (!e && res.status >= 500) {
+      throw new ApiError(res.status, 'API_DOWN', 'The API server is not responding. Start it with npm run dev.');
+    }
     const err = new ApiError(res.status, e?.code ?? `HTTP_${res.status}`, e?.message ?? res.statusText, e?.details);
     if (res.status === 401 && !path.startsWith('/api/auth/')) onUnauthorized();
     throw err;
@@ -42,6 +46,7 @@ const tz = () => new Date().getTimezoneOffset();
 const enc = encodeURIComponent;
 
 export const endpoints = {
+  health: () => api('/api/health'),
   me: () => api('/api/auth/me'),
   login: (body) => api('/api/auth/login', { method: 'POST', body }),
   register: (body) => api('/api/auth/register', { method: 'POST', body }),

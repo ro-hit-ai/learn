@@ -1,0 +1,79 @@
+{
+  "slug": "data-fetching",
+  "order": 5,
+  "title": "Fetching data: loading, error and race conditions",
+  "estMinutes": 150,
+  "objectives": [
+    "Fetch data in an effect",
+    "Show loading, error, empty and success states",
+    "Cancel or ignore stale requests",
+    "Check res.ok"
+  ],
+  "examples": [
+    {
+      "title": "A reusable status switch",
+      "language": "jsx",
+      "code": "function Status({ loading, error, items, children }) {\n  if (loading) return <p>Loading...</p>;\n  if (error) return <p role=\"alert\">Something went wrong: {error}</p>;\n  if (items.length === 0) return <p>No results.</p>;\n  return children;\n}",
+      "explanation": "Putting the four states in one place stops each screen from forgetting one."
+    }
+  ],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "Build a user finder with `https://jsonplaceholder.typicode.com/users`. Add a search box that filters by name, and show loading, error and empty states. Break the URL to test the error state.",
+    "starterFiles": {
+      "/App.js": "import { useEffect, useState } from 'react';\n\nexport default function App() {\n  const [users, setUsers] = useState([]);\n\n  useEffect(() => {\n    // TODO: fetch users, handle loading and errors, clean up\n  }, []);\n\n  return <ul style={{ fontFamily: 'sans-serif' }}>{users.map((u) => <li key={u.id}>{u.name}</li>)}</ul>;\n}\n"
+    }
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write `viewState({ loading, error, items })` which returns `'loading'`, `'error'`, `'empty'` or `'data'`. Loading wins over everything; then error; `items` may be undefined.",
+    "starterCode": "function viewState({ loading, error, items }) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "loading first",
+        "code": "expect(viewState({ loading: true, error: 'x', items: [1] })).toBe('loading');"
+      },
+      {
+        "name": "then error",
+        "code": "expect(viewState({ loading: false, error: 'x', items: [1] })).toBe('error');"
+      },
+      {
+        "name": "empty list",
+        "code": "expect(viewState({ loading: false, error: null, items: [] })).toBe('empty');"
+      },
+      {
+        "name": "missing list is empty",
+        "code": "expect(viewState({ loading: false, error: null })).toBe('empty');"
+      },
+      {
+        "name": "data",
+        "code": "expect(viewState({ loading: false, error: null, items: [1] })).toBe('data');"
+      }
+    ],
+    "rubric": "All tests pass with early returns.",
+    "hints": [
+      "Check the conditions in priority order.",
+      "Return early.",
+      "items?.length is falsy for both undefined and an empty array."
+    ],
+    "solutionMd": "```js\nfunction viewState({ loading, error, items }) {\n  if (loading) return 'loading';\n  if (error) return 'error';\n  if (!items?.length) return 'empty';\n  return 'data';\n}\n```"
+  },
+  "tags": [
+    "data-fetching",
+    "useEffect"
+  ],
+  "resources": [
+    {
+      "title": "react.dev: useEffect, fetching data",
+      "url": "https://react.dev/reference/react/useEffect"
+    },
+    {
+      "title": "Full Stack Open: Getting data from server",
+      "url": "https://fullstackopen.com/en/part2/getting_data_from_server"
+    },
+    {
+      "title": "MDN: AbortController",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/AbortController"
+    }
+  ]
+}

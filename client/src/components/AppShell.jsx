@@ -1,15 +1,17 @@
 import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar.jsx';
+import { CurriculumProvider } from '../context/CurriculumContext.jsx';
 import Icon from './Icon.jsx';
 
 export default function AppShell() {
   const [open, setOpen] = useState(false);
   return (
+    <CurriculumProvider>
     <div className="min-h-screen lg:flex">
       {/* Desktop sidebar */}
-      <aside className="hidden w-64 shrink-0 border-r border-slate-200 bg-white lg:block dark:border-slate-800 dark:bg-slate-900">
-        <div className="sticky top-0 h-screen overflow-y-auto"><Sidebar /></div>
+      <aside className="hidden w-72 shrink-0 border-r border-slate-200 bg-white lg:block dark:border-slate-800 dark:bg-slate-900">
+        <div className="sticky top-0 h-screen"><Sidebar /></div>
       </aside>
 
       {/* Mobile top bar + drawer */}
@@ -20,7 +22,7 @@ export default function AppShell() {
       {open && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 w-72 overflow-y-auto bg-white dark:bg-slate-900">
+          <aside className="absolute inset-y-0 left-0 w-80 max-w-[90vw] bg-white dark:bg-slate-900">
             <Sidebar onNavigate={() => setOpen(false)} />
           </aside>
         </div>
@@ -30,5 +32,6 @@ export default function AppShell() {
         <Outlet />
       </main>
     </div>
+    </CurriculumProvider>
   );
 }

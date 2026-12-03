@@ -1,0 +1,87 @@
+{
+  "slug": "testing-react",
+  "order": 1,
+  "title": "Testing React with Vitest and Testing Library",
+  "estMinutes": 150,
+  "objectives": [
+    "Set up Vitest and React Testing Library",
+    "Query the screen the way users do",
+    "Simulate interaction",
+    "Test async behaviour"
+  ],
+  "examples": [
+    {
+      "title": "Testing an async list",
+      "language": "jsx",
+      "code": "it('shows users after loading', async () => {\n  globalThis.fetch = async () => ({ ok: true, json: async () => [{ id: 1, name: 'Asha' }] });\n  render(<Users />);\n  expect(screen.getByText('Loading...')).toBeInTheDocument();\n  expect(await screen.findByText('Asha')).toBeInTheDocument();\n});",
+      "explanation": "`findByText` waits for the data to appear, and the fake fetch keeps the test offline."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Add tests to the todo or user app you built.",
+    "steps": [
+      {
+        "text": "Install the test tools",
+        "command": "npm install -D vitest jsdom @testing-library/react @testing-library/jest-dom @testing-library/user-event"
+      },
+      {
+        "text": "Add the test block to vite.config.js and create src/setup.js"
+      },
+      {
+        "text": "Add a test script",
+        "command": "npm pkg set scripts.test=\"vitest run\""
+      },
+      {
+        "text": "Write a test that renders App and finds the heading",
+        "command": "npm test"
+      },
+      {
+        "text": "Test adding a todo by typing and clicking"
+      },
+      {
+        "text": "Test that an empty todo is not added (use queryBy)"
+      },
+      {
+        "text": "Test a loading then success state with a fake fetch"
+      },
+      {
+        "text": "Break the component on purpose and read the failure",
+        "command": "npm test"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your three tests and one failure message you caused. Explain why testing `state` directly would be a worse test.",
+    "rubric": "Tests use role/label queries and userEvent; includes an absence check and an async check; explains implementation-detail tests break on refactors.",
+    "hints": [
+      "screen.getByRole('textbox', { name: /new todo/i })",
+      "Use queryByText to assert something is not there.",
+      "What happens to a state-based test if you switch to useReducer?"
+    ],
+    "solutionMd": "A test that inspects state breaks when you refactor (for example `useState` to `useReducer`) even though users see no difference, and it can pass while the screen is broken. Querying the screen tests the behaviour that matters."
+  },
+  "tags": [
+    "testing",
+    "react-testing-library"
+  ],
+  "resources": [
+    {
+      "title": "Testing Library: React intro",
+      "url": "https://testing-library.com/docs/react-testing-library/intro/"
+    },
+    {
+      "title": "Vitest: Getting started",
+      "url": "https://vitest.dev/guide/"
+    },
+    {
+      "title": "Testing Library: Query priority",
+      "url": "https://testing-library.com/docs/queries/about/"
+    },
+    {
+      "title": "Full Stack Open: Testing React apps",
+      "url": "https://fullstackopen.com/en/part5"
+    }
+  ]
+}

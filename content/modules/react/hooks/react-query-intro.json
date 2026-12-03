@@ -1,0 +1,79 @@
+{
+  "slug": "react-query-intro",
+  "order": 6,
+  "title": "Server state with React Query",
+  "estMinutes": 90,
+  "objectives": [
+    "Explain server state versus client state",
+    "Fetch with useQuery",
+    "Change data with useMutation and invalidate queries",
+    "Understand query keys and caching"
+  ],
+  "examples": [
+    {
+      "title": "Query with a variable",
+      "language": "jsx",
+      "code": "function Posts({ userId }) {\n  const { data, isPending, error } = useQuery({\n    queryKey: ['posts', userId],\n    queryFn: () =>\n      fetch(`https://jsonplaceholder.typicode.com/posts?userId=${userId}`).then((r) => {\n        if (!r.ok) throw new Error(r.statusText);\n        return r.json();\n      }),\n  });\n  if (isPending) return <p>Loading...</p>;\n  if (error) return <p>{error.message}</p>;\n  return <ul>{data.map((p) => <li key={p.id}>{p.title}</li>)}</ul>;\n}",
+      "explanation": "Changing `userId` changes the key, so each user's posts are cached separately."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "The live preview can't load extra packages, so do this in your own Vite project.",
+    "steps": [
+      {
+        "text": "Create a project",
+        "command": "npm create vite@latest query-lab -- --template react"
+      },
+      {
+        "text": "Install React Query",
+        "command": "cd query-lab && npm install && npm install @tanstack/react-query"
+      },
+      {
+        "text": "Wrap App in QueryClientProvider in main.jsx"
+      },
+      {
+        "text": "Fetch todos from jsonplaceholder with useQuery, showing pending and error states"
+      },
+      {
+        "text": "Switch browser tabs and back, and watch the refetch in the Network tab",
+        "command": "npm run dev"
+      },
+      {
+        "text": "Add a mutation that posts a todo and invalidates the todos query"
+      },
+      {
+        "text": "Add a userId select and put userId in the query key"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Compare your React Query version with the hand-written `useEffect` version from the previous lesson. List three things you no longer had to write, and one thing that is still your job.",
+    "rubric": "Names things like loading/error state, race handling, caching, retries; still your job: UI states, correct keys, throwing on bad responses.",
+    "hints": [
+      "Count the useState calls in the old version.",
+      "What happened to your AbortController?",
+      "Does fetch throw on a 404 by itself?"
+    ],
+    "solutionMd": "No longer written: loading/error/data state, stale-response handling, caching and refetching, retries. Still yours: rendering each state, choosing query keys that include every input, and throwing in the query function when `res.ok` is false."
+  },
+  "tags": [
+    "react-query",
+    "server-state"
+  ],
+  "resources": [
+    {
+      "title": "TanStack Query: Overview",
+      "url": "https://tanstack.com/query/latest/docs/framework/react/overview"
+    },
+    {
+      "title": "TanStack Query: Query keys",
+      "url": "https://tanstack.com/query/latest/docs/framework/react/guides/query-keys"
+    },
+    {
+      "title": "Full Stack Open: React Query and state management",
+      "url": "https://fullstackopen.com/en/part6"
+    }
+  ]
+}

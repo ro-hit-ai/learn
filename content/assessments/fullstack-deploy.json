@@ -1,0 +1,89 @@
+{
+  "slug": "fullstack-deploy",
+  "title": "Deploy: topic assessment",
+  "scope": "topic",
+  "ref": "fullstack/deploy",
+  "passMark": 70,
+  "timeLimitMin": 10,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "deploy",
+      "prompt": "Why use process.env.PORT?",
+      "options": [
+        "It is faster",
+        "The host chooses the port",
+        "MongoDB needs it",
+        "For CSS"
+      ],
+      "answer": 1,
+      "explanation": "Platforms assign the port."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "env-variables",
+      "prompt": "PORT is not set. What is logged?",
+      "code": "const env = {};\nconsole.log(env.PORT || 5050);",
+      "answer": "5050",
+      "explanation": "The fallback is used."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "env-variables",
+      "prompt": "Which belong in the host's environment settings?",
+      "options": [
+        "JWT secret",
+        "Database URL",
+        "React components",
+        "Client origin"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Components are code."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "deploy",
+      "prompt": "What should you read first when a deploy fails? (one word)",
+      "answer": [
+        "log"
+      ],
+      "explanation": "Build and runtime logs."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "deploy",
+      "prompt": "Refreshing /notes on the live site gives 404. Likely fix?",
+      "options": [
+        "Add an index",
+        "Rewrite unknown paths to index.html",
+        "Disable cookies",
+        "Change the port"
+      ],
+      "answer": 1,
+      "explanation": "Client routing needs the rewrite."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "deploy",
+      "prompt": "Which service hosts the database in this stack?",
+      "options": [
+        "Vercel",
+        "MongoDB Atlas",
+        "GitHub",
+        "npm"
+      ],
+      "answer": 1,
+      "explanation": "Atlas is managed MongoDB."
+    }
+  ]
+}

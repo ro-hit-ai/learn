@@ -1,0 +1,79 @@
+{
+  "slug": "deploy-mern",
+  "order": 1,
+  "title": "Deploying: Atlas, Render and Vercel",
+  "estMinutes": 150,
+  "objectives": [
+    "Separate development and production settings",
+    "Create a cloud database",
+    "Deploy the API and the client",
+    "Debug a failed deploy"
+  ],
+  "examples": [
+    {
+      "title": "Production-ready startup",
+      "language": "javascript",
+      "code": "const port = process.env.PORT || 5050;\nfor (const name of ['MONGO_URL', 'JWT_SECRET']) {\n  if (!process.env[name]) throw new Error(`${name} is required`);\n}\nawait mongoose.connect(process.env.MONGO_URL);\napp.listen(port);",
+      "explanation": "The service fails loudly at startup if it is misconfigured."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Deploy your capstone (or this app) following the README.",
+    "steps": [
+      {
+        "text": "Push the project to GitHub",
+        "command": "git push"
+      },
+      {
+        "text": "Create an Atlas cluster and database user, and copy the connection string"
+      },
+      {
+        "text": "Create a Render web service and set the environment variables"
+      },
+      {
+        "text": "Check the health route",
+        "command": "curl https://YOUR-SERVICE.onrender.com/api/health"
+      },
+      {
+        "text": "Deploy the client on Vercel with rewrites"
+      },
+      {
+        "text": "Register, log in and refresh on a deep link on the live site"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Give your live URL, list the environment variables (names only), and describe one problem you hit and how the logs helped.",
+    "rubric": "A working URL, no secret values, a concrete debugging story.",
+    "hints": [
+      "Never paste secret values.",
+      "Open the logs tab on the host.",
+      "Test the health route before the UI."
+    ],
+    "solutionMd": "Example: `MONGO_URL`, `JWT_SECRET`, `NODE_ENV`, `CLIENT_ORIGIN`. A common problem is a database timeout caused by Atlas network access rules, visible in the logs as a server selection error."
+  },
+  "tags": [
+    "deploy",
+    "env-variables"
+  ],
+  "resources": [
+    {
+      "title": "MongoDB Atlas: Get started",
+      "url": "https://www.mongodb.com/docs/atlas/getting-started/"
+    },
+    {
+      "title": "Render: Deploy a Node Express app",
+      "url": "https://render.com/docs/deploy-node-express-app"
+    },
+    {
+      "title": "Vercel: Vite",
+      "url": "https://vercel.com/docs/frameworks/frontend/vite"
+    },
+    {
+      "title": "The Odin Project: Deployment",
+      "url": "https://www.theodinproject.com/lessons/node-path-nodejs-deployment"
+    }
+  ]
+}

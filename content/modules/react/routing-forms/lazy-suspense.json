@@ -1,0 +1,64 @@
+{
+  "slug": "lazy-suspense",
+  "order": 3,
+  "title": "Lazy loading and Suspense",
+  "estMinutes": 60,
+  "objectives": [
+    "Explain code splitting",
+    "Load components with React.lazy",
+    "Show fallbacks with Suspense",
+    "Handle load errors"
+  ],
+  "examples": [
+    {
+      "title": "Lazy routes",
+      "language": "jsx",
+      "code": "const Admin = lazy(() => import('./Admin.jsx'));\n\n<Route path=\"/admin\" element={\n  <Suspense fallback={<Spinner />}>\n    <Admin />\n  </Suspense>\n} />",
+      "explanation": "Admin code is downloaded only by people who visit `/admin`."
+    }
+  ],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "Load `/Heavy.js` lazily when a button is clicked, with a fallback message.",
+    "starterFiles": {
+      "/App.js": "import { useState } from 'react';\nimport Heavy from './Heavy';\n\nexport default function App() {\n  const [show, setShow] = useState(false);\n  return (\n    <>\n      <button onClick={() => setShow(true)}>Show report</button>\n      {show && <Heavy />}\n    </>\n  );\n}\n",
+      "/Heavy.js": "export default function Heavy() {\n  return <p>A very large report.</p>;\n}\n"
+    }
+  },
+  "assignment": {
+    "type": "mcq",
+    "question": "Where should `const Chart = lazy(() => import('./Chart'))` be written?",
+    "options": [
+      "Inside the component that renders it",
+      "At the top level of the module, outside components",
+      "Inside a useEffect",
+      "Inside the Suspense fallback"
+    ],
+    "answer": 1,
+    "rubric": "Explain why in your notes.",
+    "hints": [
+      "What happens on every render if it is inside the component?",
+      "A new lazy component is a new type.",
+      "New type at the same position means state is lost."
+    ],
+    "solutionMd": "At the **top level** of the module. Inside a component it would create a new component type on every render, remounting it and losing state."
+  },
+  "tags": [
+    "lazy-loading",
+    "suspense"
+  ],
+  "resources": [
+    {
+      "title": "react.dev: lazy",
+      "url": "https://react.dev/reference/react/lazy"
+    },
+    {
+      "title": "react.dev: Suspense",
+      "url": "https://react.dev/reference/react/Suspense"
+    },
+    {
+      "title": "Vite: Features",
+      "url": "https://vite.dev/guide/features"
+    }
+  ]
+}

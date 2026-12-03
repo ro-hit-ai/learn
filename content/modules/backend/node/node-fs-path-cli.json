@@ -1,0 +1,101 @@
+{
+  "slug": "node-fs-path-cli",
+  "order": 2,
+  "title": "Files, paths and command-line tools",
+  "estMinutes": 120,
+  "objectives": [
+    "Read and write files with fs/promises",
+    "Build safe paths",
+    "Parse command-line arguments",
+    "Set exit codes"
+  ],
+  "examples": [
+    {
+      "title": "A word counter",
+      "language": "javascript",
+      "code": "import { readFile } from 'node:fs/promises';\n\nconst file = process.argv[2];\nif (!file) {\n  console.error('Usage: node count.js <file>');\n  process.exit(1);\n}\nconst text = await readFile(file, 'utf8');\nconsole.log(text.split(/\\s+/).filter(Boolean).length, 'words');",
+      "explanation": "A complete tool in a few lines: argument check, read, compute, print."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build a todo CLI that stores data in a JSON file.",
+    "steps": [
+      {
+        "text": "Create the project",
+        "command": "mkdir todo-cli && cd todo-cli && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Create todo.js that reads the command from process.argv"
+      },
+      {
+        "text": "Implement add: append to todos.json",
+        "command": "node todo.js add \"Learn fs\""
+      },
+      {
+        "text": "Implement list, handling a missing file",
+        "command": "node todo.js list"
+      },
+      {
+        "text": "Implement done <number> and remove <number>"
+      },
+      {
+        "text": "Print usage and exit 1 for unknown commands",
+        "command": "node todo.js nonsense; echo $?"
+      },
+      {
+        "text": "Run it from another folder and fix the path if it breaks",
+        "command": "cd .. && node todo-cli/todo.js list"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write `parseArgs(argv)`. Input is the array after the script name. Return `{ command, args, flags }`: the first non-flag is the command, other non-flags are args, and `--name=value` or `--name` become flags (`true` when no value).",
+    "starterCode": "function parseArgs(argv) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "command and args",
+        "code": "expect(parseArgs(['add', 'milk', 'eggs'])).toEqual({ command: 'add', args: ['milk', 'eggs'], flags: {} });"
+      },
+      {
+        "name": "flag with value",
+        "code": "expect(parseArgs(['list', '--limit=5']).flags).toEqual({ limit: '5' });"
+      },
+      {
+        "name": "bare flag",
+        "code": "expect(parseArgs(['--verbose', 'list'])).toEqual({ command: 'list', args: [], flags: { verbose: true } });"
+      },
+      {
+        "name": "empty input",
+        "code": "expect(parseArgs([]).command).toBe(undefined);"
+      }
+    ],
+    "rubric": "All tests pass.",
+    "hints": [
+      "Loop and separate items starting with --.",
+      "Split a flag on \"=\".",
+      "Destructure: const [command, ...args] = positional."
+    ],
+    "solutionMd": "```js\nfunction parseArgs(argv) {\n  const flags = {};\n  const positional = [];\n  for (const item of argv) {\n    if (item.startsWith('--')) {\n      const [key, value] = item.slice(2).split('=');\n      flags[key] = value ?? true;\n    } else positional.push(item);\n  }\n  const [command, ...args] = positional;\n  return { command, args, flags };\n}\n```"
+  },
+  "tags": [
+    "node",
+    "fs",
+    "cli"
+  ],
+  "resources": [
+    {
+      "title": "Node.js: File system",
+      "url": "https://nodejs.org/api/fs.html"
+    },
+    {
+      "title": "Node.js: File paths",
+      "url": "https://nodejs.org/en/learn/manipulating-files/nodejs-file-paths"
+    },
+    {
+      "title": "Node.js: Accept input from the command line",
+      "url": "https://nodejs.org/en/learn/command-line/accept-input-from-the-command-line-in-nodejs"
+    }
+  ]
+}

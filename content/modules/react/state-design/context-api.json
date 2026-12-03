@@ -1,0 +1,55 @@
+{
+  "slug": "context-api",
+  "order": 1,
+  "title": "Context",
+  "estMinutes": 90,
+  "objectives": [
+    "Avoid prop drilling with context",
+    "Create, provide and consume a context",
+    "Build a custom provider and hook",
+    "Know the re-render cost"
+  ],
+  "examples": [
+    {
+      "title": "A language context",
+      "language": "jsx",
+      "code": "import { createContext, useContext, useState } from 'react';\n\nconst Lang = createContext('en');\nconst words = { en: 'Hello', hi: 'Namaste' };\n\nfunction Greeting() {\n  return <h2>{words[useContext(Lang)]}</h2>;\n}\n\nexport default function App() {\n  const [lang, setLang] = useState('en');\n  return (\n    <Lang.Provider value={lang}>\n      <Greeting />\n      <button onClick={() => setLang(lang === 'en' ? 'hi' : 'en')}>Switch</button>\n    </Lang.Provider>\n  );\n}",
+      "explanation": "`Greeting` takes no props, yet reacts to the language chosen at the top."
+    }
+  ],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "Create a theme context with a toggle button in a deeply nested component. Add a `useTheme` hook that throws if used outside the provider.",
+    "starterFiles": {
+      "/App.js": "import { createContext, useState } from 'react';\n\nconst ThemeContext = createContext(null);\n\nfunction Toolbar() {\n  return <div>{/* TODO: a deeply nested toggle button */}</div>;\n}\n\nexport default function App() {\n  const [theme, setTheme] = useState('light');\n  return (\n    <ThemeContext.Provider value={theme}>\n      <Toolbar />\n    </ThemeContext.Provider>\n  );\n}\n"
+    }
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Give one example from a shopping app of data that belongs in context and one that should stay as local state. Explain both choices.",
+    "rubric": "Context: widely used data such as the current user, cart or theme. Local: input text, open/closed UI. Reasons mention who needs it and how often it changes.",
+    "hints": [
+      "Who needs the data?",
+      "How often does it change?",
+      "What would happen if every keystroke updated a context?"
+    ],
+    "solutionMd": "Context: the logged-in user or cart, needed by header, product pages and checkout. Local: the text in a search box, used by one component and changing on every keystroke."
+  },
+  "tags": [
+    "context"
+  ],
+  "resources": [
+    {
+      "title": "react.dev: Passing data deeply with context",
+      "url": "https://react.dev/learn/passing-data-deeply-with-context"
+    },
+    {
+      "title": "react.dev: useContext",
+      "url": "https://react.dev/reference/react/useContext"
+    },
+    {
+      "title": "The Odin Project: React course",
+      "url": "https://www.theodinproject.com/paths/full-stack-javascript/courses/react"
+    }
+  ]
+}

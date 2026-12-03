@@ -1,0 +1,98 @@
+{
+  "slug": "auth-flow-protected-routes",
+  "order": 2,
+  "title": "Login flow and protected routes",
+  "estMinutes": 150,
+  "objectives": [
+    "Keep the current user in context",
+    "Restore the session on load",
+    "Protect routes",
+    "Handle expiry and logout"
+  ],
+  "examples": [
+    {
+      "title": "Handling 401 once",
+      "language": "javascript",
+      "code": "let onUnauthorized = () => {};\nexport const setUnauthorizedHandler = (fn) => (onUnauthorized = fn);\n\n// inside api()\nif (res.status === 401 && !path.startsWith('/api/auth/')) onUnauthorized();",
+      "explanation": "Every request benefits, and the auth endpoints are excluded so a wrong password doesn't trigger it."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Add a login flow to your client.",
+    "steps": [
+      {
+        "text": "Add register and login pages"
+      },
+      {
+        "text": "Create AuthProvider with loading, authed and guest"
+      },
+      {
+        "text": "Protect the notes route and redirect back after login",
+        "command": "npm run dev"
+      },
+      {
+        "text": "Add logout"
+      },
+      {
+        "text": "Shorten the token lifetime to 30 seconds and watch the expiry behaviour"
+      },
+      {
+        "text": "Refresh while logged in and confirm no flash of the login page"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write `routeDecision(status, path)` returning `'wait'`, `'allow'` or `'redirect:/login'`. Paths `/login` and `/register` are public: allow guests there, and for signed-in users return `'redirect:/'`.",
+    "starterCode": "function routeDecision(status, path) {\n  // status: 'loading' | 'authed' | 'guest'\n}\n",
+    "tests": [
+      {
+        "name": "waits while loading",
+        "code": "expect(routeDecision('loading', '/notes')).toBe('wait');"
+      },
+      {
+        "name": "guests are redirected",
+        "code": "expect(routeDecision('guest', '/notes')).toBe('redirect:/login');"
+      },
+      {
+        "name": "users are allowed",
+        "code": "expect(routeDecision('authed', '/notes')).toBe('allow');"
+      },
+      {
+        "name": "guests can see login",
+        "code": "expect(routeDecision('guest', '/register')).toBe('allow');"
+      },
+      {
+        "name": "users skip login",
+        "code": "expect(routeDecision('authed', '/login')).toBe('redirect:/');"
+      }
+    ],
+    "rubric": "All tests pass.",
+    "hints": [
+      "Handle loading first.",
+      "Decide whether the path is public.",
+      "Then there are only two statuses left."
+    ],
+    "solutionMd": "```js\nfunction routeDecision(status, path) {\n  if (status === 'loading') return 'wait';\n  if (path === '/login' || path === '/register') return status === 'authed' ? 'redirect:/' : 'allow';\n  return status === 'authed' ? 'allow' : 'redirect:/login';\n}\n```"
+  },
+  "tags": [
+    "auth",
+    "react-router",
+    "context"
+  ],
+  "resources": [
+    {
+      "title": "react.dev: Scaling up with reducer and context",
+      "url": "https://react.dev/learn/scaling-up-with-reducer-and-context"
+    },
+    {
+      "title": "React Router docs",
+      "url": "https://reactrouter.com/home"
+    },
+    {
+      "title": "Full Stack Open: Login in frontend",
+      "url": "https://fullstackopen.com/en/part5/login_in_frontend"
+    }
+  ]
+}

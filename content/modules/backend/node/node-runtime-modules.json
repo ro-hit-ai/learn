@@ -1,0 +1,78 @@
+{
+  "slug": "node-runtime-modules",
+  "order": 1,
+  "title": "Node.js, npm and environment variables",
+  "estMinutes": 120,
+  "objectives": [
+    "Explain what Node is and how it differs from the browser",
+    "Use ES modules and CommonJS",
+    "Manage packages and scripts with npm",
+    "Read configuration from environment variables"
+  ],
+  "examples": [
+    {
+      "title": "Config with validation",
+      "language": "javascript",
+      "code": "function readConfig(env) {\n  const port = Number(env.PORT ?? 3000);\n  if (!Number.isInteger(port)) throw new Error('PORT must be a number');\n  if (!env.DB_URL) throw new Error('DB_URL is required');\n  return { port, dbUrl: env.DB_URL, debug: env.DEBUG === 'true' };\n}\nconsole.log(readConfig(process.env));",
+      "explanation": "Failing at startup with a clear message is far better than a mysterious error later."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Create a small configured Node program.",
+    "steps": [
+      {
+        "text": "Create a project with ES modules",
+        "command": "mkdir node-lab && cd node-lab && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Create index.js that prints process.version and process.argv",
+        "command": "node index.js hello world"
+      },
+      {
+        "text": "Read GREETING from the environment with a default"
+      },
+      {
+        "text": "Create .env with GREETING=Namaste and run with it",
+        "command": "node --env-file=.env index.js"
+      },
+      {
+        "text": "Add .gitignore with node_modules and .env, plus a committed .env.example"
+      },
+      {
+        "text": "Add a start script and use it",
+        "command": "npm start"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your index.js and .env.example. Explain why `process.env.DEBUG = 'false'` still counts as truthy and how you fix it.",
+    "rubric": "Reads env with defaults, .env.example holds names only; explains env values are strings and compares with === 'true'.",
+    "hints": [
+      "What type is every environment variable?",
+      "Which strings are falsy in JavaScript?",
+      "Compare to the exact string you expect."
+    ],
+    "solutionMd": "Environment variables are always **strings**, and any non-empty string is truthy, so `'false'` passes an `if`. Compare explicitly: `const debug = process.env.DEBUG === 'true';`"
+  },
+  "tags": [
+    "node",
+    "npm",
+    "env-variables"
+  ],
+  "resources": [
+    {
+      "title": "Node.js: Introduction",
+      "url": "https://nodejs.org/en/learn/getting-started/introduction-to-nodejs"
+    },
+    {
+      "title": "Node.js: Reading environment variables",
+      "url": "https://nodejs.org/en/learn/command-line/how-to-read-environment-variables-from-nodejs"
+    },
+    {
+      "title": "The Odin Project: Environment variables",
+      "url": "https://www.theodinproject.com/lessons/nodejs-environment-variables"
+    }
+  ]
+}

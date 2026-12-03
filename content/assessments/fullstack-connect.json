@@ -1,0 +1,89 @@
+{
+  "slug": "fullstack-connect",
+  "title": "Connecting React to your API: topic assessment",
+  "scope": "topic",
+  "ref": "fullstack/connect",
+  "passMark": 70,
+  "timeLimitMin": 10,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "api-client",
+      "prompt": "fetch receives a 500 response. What happens?",
+      "options": [
+        "The promise rejects",
+        "It resolves; you must check res.ok",
+        "The page reloads",
+        "It retries"
+      ],
+      "answer": 1,
+      "explanation": "Only network failures reject."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "auth",
+      "prompt": "What is logged?",
+      "code": "let status = 'loading';\nconsole.log(status === 'guest' ? 'redirect' : 'wait or allow');",
+      "answer": "wait or allow",
+      "explanation": "Loading is not the same as guest."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "full-stack",
+      "prompt": "Which belong in one API client module?",
+      "options": [
+        "Base URL handling",
+        "JSON parsing",
+        "Error conversion",
+        "Page layout"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Layout belongs in components."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "fetch",
+      "prompt": "Which fetch option value of credentials sends cookies cross-origin?",
+      "answer": [
+        "include"
+      ],
+      "explanation": "credentials: 'include'."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "react-router",
+      "prompt": "How should a React app learn who is logged in when using httpOnly cookies?",
+      "options": [
+        "Read document.cookie",
+        "Ask a /me endpoint",
+        "Check localStorage",
+        "Decode the URL"
+      ],
+      "answer": 1,
+      "explanation": "Scripts cannot read httpOnly cookies."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "context",
+      "prompt": "Where is a good place to keep the current user?",
+      "options": [
+        "In every component's own state",
+        "In an auth context",
+        "In a global var",
+        "In CSS"
+      ],
+      "answer": 1,
+      "explanation": "Many components need it."
+    }
+  ]
+}

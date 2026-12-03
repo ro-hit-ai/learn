@@ -1,0 +1,95 @@
+{
+  "slug": "api-client-react",
+  "order": 1,
+  "title": "Connecting React to your API",
+  "estMinutes": 150,
+  "objectives": [
+    "Build a small API client",
+    "Proxy requests in development",
+    "Handle errors consistently",
+    "Manage loading and refresh after writes"
+  ],
+  "examples": [
+    {
+      "title": "Optimistic delete",
+      "language": "jsx",
+      "code": "async function remove(id) {\n  const before = notes;\n  setNotes(notes.filter((n) => n._id !== id));\n  try {\n    await notesApi.remove(id);\n  } catch (err) {\n    setNotes(before);\n    setError(err.message);\n  }\n}",
+      "explanation": "The list updates instantly, and returns if the server refuses."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Connect a React front end to your notes API.",
+    "steps": [
+      {
+        "text": "Create client with Vite beside your server",
+        "command": "npm create vite@latest client -- --template react"
+      },
+      {
+        "text": "Add the /api proxy to vite.config.js"
+      },
+      {
+        "text": "Write api.js and notesApi"
+      },
+      {
+        "text": "Build list, create and delete with loading and error states",
+        "command": "npm run dev"
+      },
+      {
+        "text": "Stop the server and confirm the UI shows a clear error with retry"
+      },
+      {
+        "text": "Make delete optimistic with rollback"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write `applyOptimisticDelete(notes, id)` returning `{ next, rollback }`: `next` is the list without the note, `rollback()` returns the original list. Don't mutate.",
+    "starterCode": "function applyOptimisticDelete(notes, id) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "removes the note",
+        "code": "expect(applyOptimisticDelete([{ id: 1 }, { id: 2 }], 1).next).toEqual([{ id: 2 }]);"
+      },
+      {
+        "name": "rollback restores",
+        "code": "expect(applyOptimisticDelete([{ id: 1 }], 1).rollback()).toEqual([{ id: 1 }]);"
+      },
+      {
+        "name": "does not mutate",
+        "code": "const n = [{ id: 1 }]; applyOptimisticDelete(n, 1); expect(n.length).toBe(1);"
+      }
+    ],
+    "rubric": "All tests pass.",
+    "hints": [
+      "filter returns a new array.",
+      "rollback can close over the original.",
+      "Return an object with two properties."
+    ],
+    "solutionMd": "```js\nfunction applyOptimisticDelete(notes, id) {\n  return { next: notes.filter((n) => n.id !== id), rollback: () => notes };\n}\n```"
+  },
+  "tags": [
+    "api-client",
+    "fetch",
+    "full-stack"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Using the Fetch API",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
+    },
+    {
+      "title": "Vite: server.proxy",
+      "url": "https://vite.dev/config/server-options"
+    },
+    {
+      "title": "Full Stack Open: Getting data from server",
+      "url": "https://fullstackopen.com/en/part2/getting_data_from_server"
+    },
+    {
+      "title": "Full Stack Open: Altering data in server",
+      "url": "https://fullstackopen.com/en/part2/altering_data_in_server"
+    }
+  ]
+}

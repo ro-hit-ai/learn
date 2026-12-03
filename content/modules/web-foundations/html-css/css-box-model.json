@@ -1,0 +1,85 @@
+{
+  "slug": "css-box-model",
+  "order": 4,
+  "title": "The CSS box model",
+  "estMinutes": 90,
+  "objectives": [
+    "Name the four layers of the box model",
+    "Calculate an element's rendered size",
+    "Use box-sizing: border-box",
+    "Explain margin collapse and block vs inline"
+  ],
+  "examples": [
+    {
+      "title": "Same CSS, two box-sizing modes",
+      "language": "css",
+      "code": ".card {\n  width: 300px;\n  padding: 20px;\n  border: 2px solid #ccc;\n  margin: 16px;\n}\n/* content-box (default): visible width = 300 + 2*20 + 2*2 = 344px */\n\n.card { box-sizing: border-box; }\n/* border-box: visible width = 300px, content = 300 - 40 - 4 = 256px */\n\n/* space taken in the layout = visible width + 2*16 margin */",
+      "explanation": "With border-box, the number you write is the number you see, so layouts add up. That is why projects set it globally."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Continue `~/landing-page`. Use DevTools (Inspect, then the **Computed** tab) to check every number you calculate.",
+    "steps": [
+      {
+        "text": "Open the project",
+        "command": "cd ~/landing-page && code ."
+      },
+      {
+        "text": "Give your feature articles class=\"card\" and add .card { width: 300px; padding: 20px; border: 2px solid #ddd; margin: 16px; }"
+      },
+      {
+        "text": "Open the page, inspect a card and read the box diagram in the Computed tab",
+        "command": "start index.html"
+      },
+      {
+        "text": "Calculate the card's visible width by hand and compare it with DevTools (it should be 344px)"
+      },
+      {
+        "text": "Add *, *::before, *::after { box-sizing: border-box; } at the top of styles.css, reload and check the width again (300px)"
+      },
+      {
+        "text": "Change the card padding to 40px: the box stays 300px wide and the content gets narrower"
+      },
+      {
+        "text": "Give two stacked sections margin-bottom: 20px and margin-top: 30px and measure the gap (margin collapse: 30px)"
+      },
+      {
+        "text": "Give a nav link padding: 8px 16px, then display: inline-block, and compare how it sits in the line"
+      },
+      {
+        "text": "Commit",
+        "command": "git add . && git commit -m \"Box model and cards\""
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Given `.box { width: 400px; padding: 25px; border: 5px solid; margin: 30px; }`:\n\n1. What is the visible width with the default `content-box`, and how much horizontal space does it take including margins?\n2. What are the visible width and the content width with `border-box`?\n3. Why do most projects set `box-sizing: border-box` on everything?",
+    "rubric": "content-box: 460px visible, 520px with margins. border-box: 400px visible, 340px content (460px with margins). Answer 3 mentions predictable widths that add up.",
+    "hints": [
+      "Padding and border count on both sides.",
+      "Margins are outside the visible box but still take space.",
+      "With border-box, the content shrinks to make room for padding and border."
+    ],
+    "solutionMd": "1. content-box: 400 + 2x25 + 2x5 = **460px** visible; plus 2x30 margin = **520px** of space.\n2. border-box: **400px** visible; content = 400 - 50 - 10 = **340px** (460px including margins).\n3. With border-box, the width you set is the width you see, so columns and percentages add up without surprise overflow."
+  },
+  "tags": [
+    "css",
+    "box-model"
+  ],
+  "resources": [
+    {
+      "title": "The Odin Project: The Box Model",
+      "url": "https://www.theodinproject.com/lessons/foundations-the-box-model"
+    },
+    {
+      "title": "The Odin Project: Block and Inline",
+      "url": "https://www.theodinproject.com/lessons/foundations-block-and-inline"
+    },
+    {
+      "title": "MDN: The box model",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Box_model"
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "slug": "css-basics",
+  "order": 3,
+  "title": "CSS basics: selectors, cascade and specificity",
+  "estMinutes": 90,
+  "objectives": [
+    "Write rules with type, class, descendant and pseudo-class selectors",
+    "Predict which rule wins using specificity and source order",
+    "Explain inheritance",
+    "Use rem and DevTools to debug styles"
+  ],
+  "examples": [
+    {
+      "title": "Which color wins?",
+      "language": "css",
+      "code": "/* <p class=\"intro\" id=\"lead\">Hello</p> */\n\np         { color: gray;  }   /* (0,0,1) */\n.intro    { color: navy;  }   /* (0,1,0) */\np.intro   { color: teal;  }   /* (0,1,1)  <- wins */\np         { color: green; }   /* later, but less specific: loses */\n\n/* adding #lead { color: red; } (1,0,0) would beat all of them */",
+      "explanation": "Specificity is compared first; source order only breaks ties. In DevTools the losing rules appear crossed out."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Keep working on `~/landing-page`. After each change, reload the page and right-click, **Inspect** to see which rules apply and which are crossed out.",
+    "steps": [
+      {
+        "text": "Open the project",
+        "command": "cd ~/landing-page && code ."
+      },
+      {
+        "text": "In styles.css set a font-family, a color and line-height: 1.6 on body. Check that every element inherits them"
+      },
+      {
+        "text": "Add p { color: gray; } and .intro { color: navy; }, give your hero paragraph class=\"intro\", and see which wins in DevTools"
+      },
+      {
+        "text": "Add p { color: green; } at the very end of the file. Does the intro change? Explain why in a comment"
+      },
+      {
+        "text": "Style links: nav a { text-decoration: none; } and nav a:hover { text-decoration: underline; }"
+      },
+      {
+        "text": "Set font sizes in rem (h1 2.5rem, h2 1.5rem). Change your browser default font size in settings and watch them scale"
+      },
+      {
+        "text": "Open the page and inspect a crossed-out rule in the Styles panel",
+        "command": "start index.html"
+      },
+      {
+        "text": "Commit",
+        "command": "git add . && git commit -m \"Base styles\""
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "For the element `<a class=\"btn primary\" id=\"cta\">` inside `<nav class=\"top\">`, write the specificity of each selector and say which one wins for `color`:\n\n```css\na { color: black; }\nnav a { color: gray; }\n.top .btn { color: blue; }\na.primary { color: green; }\n#cta { color: red; }\n```\n\nThen remove `#cta` and say which wins. Finally explain why setting `font-family` on `body` affects every paragraph, but setting `padding` on `body` does not.",
+    "rubric": "Scores: (0,0,1), (0,0,2), (0,2,0), (0,1,1), (1,0,0). With the ID rule red wins; without it blue wins (0,2,0) beats (0,1,1). Inheritance: font properties inherit, box properties do not.",
+    "hints": [
+      "Count (IDs, classes, elements) for each selector.",
+      "Compare left to right: the first different number decides.",
+      "Is padding a text property or a box property?"
+    ],
+    "solutionMd": "| Selector | Specificity |\n|---|---|\n| `a` | (0,0,1) |\n| `nav a` | (0,0,2) |\n| `.top .btn` | (0,2,0) |\n| `a.primary` | (0,1,1) |\n| `#cta` | (1,0,0) |\n\n**Red** wins (the ID). Without it, **blue** wins: two classes beat one class plus an element.\n\n`font-family` is an inherited property, so children take the value from `body`. `padding` is not inherited; it only applies to `body` itself."
+  },
+  "tags": [
+    "css",
+    "css-cascade",
+    "selectors"
+  ],
+  "resources": [
+    {
+      "title": "The Odin Project: Intro to CSS",
+      "url": "https://www.theodinproject.com/lessons/foundations-intro-to-css"
+    },
+    {
+      "title": "The Odin Project: The Cascade",
+      "url": "https://www.theodinproject.com/lessons/foundations-the-cascade"
+    },
+    {
+      "title": "The Odin Project: Inspecting HTML and CSS",
+      "url": "https://www.theodinproject.com/lessons/foundations-inspecting-html-and-css"
+    },
+    {
+      "title": "MDN: Specificity",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Specificity"
+    }
+  ]
+}

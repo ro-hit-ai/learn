@@ -1,0 +1,106 @@
+{
+  "slug": "js-variables-types-functions",
+  "order": 1,
+  "title": "Variables, types and functions",
+  "estMinutes": 120,
+  "objectives": [
+    "Choose between const, let and var",
+    "Name the primitive types and the falsy values",
+    "Compare with === and explain why == is risky",
+    "Write functions as declarations, expressions and arrows, and pass them around"
+  ],
+  "examples": [
+    {
+      "title": "Functions as values",
+      "language": "javascript",
+      "code": "const shout = (text) => text.toUpperCase() + '!';\nconst whisper = (text) => text.toLowerCase() + '...';\n\nfunction speak(text, style) {   // style is a callback\n  return style(text);\n}\n\nspeak('Hello', shout);    // 'HELLO!'\nspeak('Hello', whisper);  // 'hello...'\n\nconst styles = { shout, whisper };   // functions stored in an object\nspeak('Hi', styles.shout);           // 'HI!'",
+      "explanation": "`speak` does not know or care which style it gets: it just calls it. Passing behaviour around like this is what first-class functions make possible."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Complete the four functions in `index.js`. Press **Run** (Ctrl+Enter) and open the **Tests** tab until all 6 pass.",
+    "starterFiles": {
+      "index.js": "// 1. Return 'array' for arrays, 'null' for null, otherwise what typeof returns.\nfunction describeType(value) {\n  // your code\n}\n\n// 2. Return true if the value is falsy, false otherwise. (No if/else needed!)\nfunction isFalsy(value) {\n  // your code\n}\n\n// 3. Call fn on x, then call fn again on that result.\nconst applyTwice = (fn, x) => {\n  // your code\n};\n\n// 4. Return \"Hello, <name>!\" and use \"friend\" when no name is given.\nfunction greet(name) {\n  // your code\n}\n\nconsole.log(describeType([]), describeType(null), isFalsy(0), applyTwice((n) => n * 3, 2), greet());\n"
+    },
+    "tests": [
+      {
+        "name": "describeType: arrays and null",
+        "code": "expect(describeType([])).toBe('array'); expect(describeType(null)).toBe('null');"
+      },
+      {
+        "name": "describeType: primitives use typeof",
+        "code": "expect(describeType(5)).toBe('number'); expect(describeType('a')).toBe('string'); expect(describeType(undefined)).toBe('undefined');"
+      },
+      {
+        "name": "isFalsy: the falsy values",
+        "code": "expect(isFalsy(0)).toBe(true); expect(isFalsy('')).toBe(true); expect(isFalsy(NaN)).toBe(true); expect(isFalsy(null)).toBe(true);"
+      },
+      {
+        "name": "isFalsy: tricky truthy values",
+        "code": "expect(isFalsy('0')).toBe(false); expect(isFalsy([])).toBe(false); expect(isFalsy({})).toBe(false);"
+      },
+      {
+        "name": "applyTwice calls the function twice",
+        "code": "expect(applyTwice((n) => n * 3, 2)).toBe(18); expect(applyTwice((s) => s + \"!\", \"hi\")).toBe(\"hi!!\");"
+      },
+      {
+        "name": "greet uses a default parameter",
+        "code": "expect(greet()).toBe('Hello, friend!'); expect(greet('Asha')).toBe('Hello, Asha!');"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write two functions that **return functions**:\n\n- `makeMultiplier(factor)` returns a function that multiplies its argument by `factor`.\n- `compose(f, g)` returns a function that applies `g` first and then `f`.",
+    "starterCode": "// makeMultiplier(3) returns a function that multiplies its argument by 3.\nfunction makeMultiplier(factor) {\n  // your code\n}\n\n// compose(f, g) returns a function that runs g first, then f: x => f(g(x)).\nfunction compose(f, g) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "makeMultiplier returns a function",
+        "code": "expect(typeof makeMultiplier(2)).toBe('function'); expect(makeMultiplier(3)(5)).toBe(15);"
+      },
+      {
+        "name": "each multiplier remembers its own factor",
+        "code": "const double = makeMultiplier(2); const triple = makeMultiplier(3); expect(double(10)).toBe(20); expect(triple(10)).toBe(30);"
+      },
+      {
+        "name": "compose runs g first, then f",
+        "code": "const addOne = (n) => n + 1; const square = (n) => n * n; expect(compose(square, addOne)(2)).toBe(9); expect(compose(addOne, square)(2)).toBe(5);"
+      }
+    ],
+    "rubric": "All tests pass. Both functions return new functions; no global variables.",
+    "hints": [
+      "A function can `return` another function, for example `return (n) => ...`.",
+      "The returned function can still use `factor`: it was in scope when the function was created.",
+      "compose(f, g)(x) should equal f(g(x))."
+    ],
+    "solutionMd": "```js\nfunction makeMultiplier(factor) {\n  return (n) => n * factor;\n}\n\nfunction compose(f, g) {\n  return (x) => f(g(x));\n}\n```\n\nBoth return new functions that remember the arguments passed in (`factor`, `f`, `g`). That memory is a closure, which you'll study in detail later today."
+  },
+  "tags": [
+    "types",
+    "functions",
+    "equality"
+  ],
+  "resources": [
+    {
+      "title": "The Odin Project: Data Types and Conditionals",
+      "url": "https://www.theodinproject.com/lessons/foundations-data-types-and-conditionals"
+    },
+    {
+      "title": "The Odin Project: Function Basics",
+      "url": "https://www.theodinproject.com/lessons/foundations-function-basics"
+    },
+    {
+      "title": "MDN: Grammar and types",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Grammar_and_types"
+    },
+    {
+      "title": "Namaste JavaScript (free, YouTube): Ep 13, First-class functions",
+      "url": "https://www.youtube.com/watch?v=SHINoHxvTso"
+    },
+    {
+      "title": "Full Stack Open: JavaScript (part 1b)",
+      "url": "https://fullstackopen.com/en/part1/java_script"
+    }
+  ]
+}

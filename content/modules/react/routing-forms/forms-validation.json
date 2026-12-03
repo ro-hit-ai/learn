@@ -1,0 +1,78 @@
+{
+  "slug": "forms-validation",
+  "order": 2,
+  "title": "Forms and validation",
+  "estMinutes": 90,
+  "objectives": [
+    "Validate on the client",
+    "Show accessible error messages",
+    "Handle submitting and server errors",
+    "Know why the server validates too"
+  ],
+  "examples": [
+    {
+      "title": "Submitting state",
+      "language": "jsx",
+      "code": "async function handleSubmit(e) {\n  e.preventDefault();\n  const found = validate(values);\n  setErrors(found);\n  if (Object.keys(found).length) return;\n  setSubmitting(true);\n  try {\n    await save(values);\n  } catch (err) {\n    setErrors({ form: err.message });\n  } finally {\n    setSubmitting(false);\n  }\n}",
+      "explanation": "Validation first, then a guarded request, with errors kept on screen next to the data."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Write `validate(values)` for a signup form: `name` required, `email` valid, `password` at least 8 characters, `confirm` equal to password. Return only the fields with errors.",
+    "starterFiles": {
+      "index.js": "function validate(values) {\n  const errors = {};\n  // your code\n  return errors;\n}\n\nconsole.log(validate({ name: '', email: 'x', password: '1', confirm: '2' }));\n"
+    },
+    "tests": [
+      {
+        "name": "valid input has no errors",
+        "code": "expect(validate({ name: 'A', email: 'a@b.co', password: 'password1', confirm: 'password1' })).toEqual({});"
+      },
+      {
+        "name": "requires a name",
+        "code": "expect(Boolean(validate({ name: '  ', email: 'a@b.co', password: 'password1', confirm: 'password1' }).name)).toBe(true);"
+      },
+      {
+        "name": "checks email",
+        "code": "expect(Boolean(validate({ name: 'A', email: 'nope', password: 'password1', confirm: 'password1' }).email)).toBe(true);"
+      },
+      {
+        "name": "checks password length",
+        "code": "expect(Boolean(validate({ name: 'A', email: 'a@b.co', password: 'short', confirm: 'short' }).password)).toBe(true);"
+      },
+      {
+        "name": "checks confirm",
+        "code": "expect(Object.keys(validate({ name: 'A', email: 'a@b.co', password: 'password1', confirm: 'password2' }))).toEqual(['confirm']);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Build the signup form around your `validate` function. Paste it and describe how a screen reader user learns which field is wrong.",
+    "rubric": "Uses labels, aria-invalid and aria-describedby; errors shown after blur or submit; focus moves to first error.",
+    "hints": [
+      "Each input needs an id and a label.",
+      "Point aria-describedby at the error element's id.",
+      "document.getElementById(firstErrorField).focus()"
+    ],
+    "solutionMd": "Each input has a `<label>`, `aria-invalid` when wrong, and `aria-describedby` pointing at its message. On a failed submit, focus the first invalid input so its label and error are announced."
+  },
+  "tags": [
+    "forms",
+    "validation"
+  ],
+  "resources": [
+    {
+      "title": "react.dev: Reacting to input with state",
+      "url": "https://react.dev/learn/reacting-to-input-with-state"
+    },
+    {
+      "title": "MDN: Client-side form validation",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Form_validation"
+    },
+    {
+      "title": "React Hook Form",
+      "url": "https://react-hook-form.com/get-started"
+    }
+  ]
+}

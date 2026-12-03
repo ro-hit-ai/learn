@@ -1,0 +1,89 @@
+{
+  "slug": "react-routing-forms",
+  "title": "Routing and forms: topic assessment",
+  "scope": "topic",
+  "ref": "react/routing-forms",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "react-router",
+      "prompt": "Where do child routes render inside a layout route?",
+      "options": [
+        "<Link>",
+        "<Outlet />",
+        "<Routes>",
+        "<Navigate>"
+      ],
+      "answer": 1,
+      "explanation": "Outlet marks the spot."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "react-router",
+      "prompt": "The URL is /products/7. What is logged?",
+      "code": "// route path: products/:id\nconst { id } = useParams();\nconsole.log(id + 1);",
+      "answer": "71",
+      "explanation": "Params are strings, so + concatenates."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "validation",
+      "prompt": "Which make form errors accessible?",
+      "options": [
+        "aria-invalid on the input",
+        "aria-describedby pointing at the message",
+        "Only a red border",
+        "A label for each input"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Colour alone is not enough."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "suspense",
+      "prompt": "Which Suspense prop shows content while loading?",
+      "answer": [
+        "fallback"
+      ],
+      "explanation": "fallback is rendered until children are ready."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "validation",
+      "prompt": "Why validate again on the server?",
+      "options": [
+        "Browsers are slow",
+        "Clients can be bypassed",
+        "It is faster",
+        "React requires it"
+      ],
+      "answer": 1,
+      "explanation": "Anyone can send requests directly."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "react-router",
+      "prompt": "What is wrong with <a href=\"/cart\"> in a single-page app?",
+      "options": [
+        "Nothing",
+        "It reloads the whole app",
+        "It cannot navigate",
+        "It breaks CSS"
+      ],
+      "answer": 1,
+      "explanation": "Use Link to keep the app running."
+    }
+  ]
+}

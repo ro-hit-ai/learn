@@ -1,0 +1,89 @@
+{
+  "slug": "backend-express",
+  "title": "Express and REST: topic assessment",
+  "scope": "topic",
+  "ref": "backend/express",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "middleware",
+      "prompt": "How does Express identify error-handling middleware?",
+      "options": [
+        "Its name",
+        "It has four parameters",
+        "It is last in the file",
+        "It is async"
+      ],
+      "answer": 1,
+      "explanation": "(err, req, res, next)."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "middleware",
+      "prompt": "What is logged for GET /? (one per line)",
+      "code": "app.use((req, res, next) => { console.log('A'); next(); console.log('C'); });\napp.get('/', (req, res) => { console.log('B'); res.end(); });",
+      "answer": "A\nB\nC",
+      "explanation": "next() runs the following handler, then control returns."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "rest",
+      "prompt": "Which are idempotent?",
+      "options": [
+        "GET",
+        "PUT",
+        "POST",
+        "DELETE"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "POST creates something new each time."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "status-codes",
+      "prompt": "Status code after successfully creating a resource?",
+      "answer": [
+        "201"
+      ],
+      "explanation": "201 Created."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "status-codes",
+      "prompt": "A logged-in user requests someone else's private note. Best code?",
+      "options": [
+        "401",
+        "403",
+        "500",
+        "201"
+      ],
+      "answer": 1,
+      "explanation": "Authenticated but not allowed (404 is also used to hide existence)."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "validation",
+      "prompt": "What is risky about Note.create(req.body)?",
+      "options": [
+        "Nothing",
+        "Users can set fields they should not",
+        "It is slow",
+        "It needs PUT"
+      ],
+      "answer": 1,
+      "explanation": "Mass assignment: whitelist fields."
+    }
+  ]
+}

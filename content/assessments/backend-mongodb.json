@@ -1,0 +1,89 @@
+{
+  "slug": "backend-mongodb",
+  "title": "MongoDB and Mongoose: topic assessment",
+  "scope": "topic",
+  "ref": "backend/mongodb",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "crud",
+      "prompt": "What does updateOne(filter, { $set: { price: 5 } }) do?",
+      "options": [
+        "Replaces the document",
+        "Changes only price",
+        "Deletes price",
+        "Creates five documents"
+      ],
+      "answer": 1,
+      "explanation": "$set changes named fields."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "aggregation",
+      "prompt": "Documents have totals 10, 20 and 30. What number is the result?",
+      "code": "{ $group: { _id: null, sum: { $sum: '$total' } } }",
+      "answer": "60",
+      "explanation": "$sum adds the field across the group."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "indexes",
+      "prompt": "Which are true about indexes?",
+      "options": [
+        "They speed up matching queries",
+        "They use extra storage",
+        "They speed up all writes",
+        "A unique index prevents duplicates"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Writes get slightly slower."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "populate",
+      "prompt": "Which Mongoose method replaces referenced ids with documents?",
+      "answer": [
+        "populate"
+      ],
+      "explanation": "populate runs the extra query."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "data-modeling",
+      "prompt": "Thousands of comments per post should usually be...",
+      "options": [
+        "Embedded in the post",
+        "Stored in their own collection referencing the post",
+        "Stored as a string",
+        "Put in the user document"
+      ],
+      "answer": 1,
+      "explanation": "Unbounded data should be referenced."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "validation",
+      "prompt": "Which option makes findOneAndUpdate apply schema rules?",
+      "options": [
+        "strict",
+        "runValidators",
+        "lean",
+        "upsert"
+      ],
+      "answer": 1,
+      "explanation": "Updates skip validators by default."
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "slug": "node-http-event-loop",
+  "order": 3,
+  "title": "The http module and Node's event loop",
+  "estMinutes": 120,
+  "objectives": [
+    "Create a server with node:http",
+    "Read the request and write the response",
+    "Explain blocking vs non-blocking",
+    "Describe Node's concurrency model"
+  ],
+  "examples": [
+    {
+      "title": "Blocking demonstrated",
+      "language": "javascript",
+      "code": "import http from 'node:http';\n\nhttp.createServer((req, res) => {\n  if (req.url === '/slow') {\n    const end = Date.now() + 5000;\n    while (Date.now() < end) {}        // blocks everyone\n  }\n  res.end('done\\n');\n}).listen(3000);",
+      "explanation": "While `/slow` runs, even `/fast` cannot be answered."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build a tiny API using only `node:http`.",
+    "steps": [
+      {
+        "text": "Create the project",
+        "command": "mkdir http-lab && cd http-lab && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Write a server with GET /health returning JSON",
+        "command": "node --watch server.js"
+      },
+      {
+        "text": "Test it",
+        "command": "curl -i http://localhost:3000/health"
+      },
+      {
+        "text": "Add POST /echo that reads and returns the JSON body",
+        "command": "curl -i -X POST http://localhost:3000/echo -d \"{\\\"a\\\":1}\""
+      },
+      {
+        "text": "Return 400 for invalid JSON"
+      },
+      {
+        "text": "Add the /slow route, then call /health in a second terminal and time it",
+        "command": "curl http://localhost:3000/slow"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your server. Explain what happened to `/health` while `/slow` was running and how you would avoid it.",
+    "rubric": "Working routes with status codes and JSON error handling; explains the event loop was blocked and suggests async I/O, chunking or worker threads.",
+    "hints": [
+      "How many threads run your JavaScript?",
+      "Does a while loop ever give control back?",
+      "Where could heavy work run instead?"
+    ],
+    "solutionMd": "`/health` waited because the `while` loop occupied the only JavaScript thread. Avoid synchronous heavy work: use asynchronous APIs, split the work, or move it to a worker thread or queue."
+  },
+  "tags": [
+    "node",
+    "http",
+    "event-loop"
+  ],
+  "resources": [
+    {
+      "title": "Node.js: Anatomy of an HTTP transaction",
+      "url": "https://nodejs.org/en/learn/http/anatomy-of-an-http-transaction"
+    },
+    {
+      "title": "Node.js: Blocking vs non-blocking",
+      "url": "https://nodejs.org/en/learn/asynchronous-work/overview-of-blocking-vs-non-blocking"
+    },
+    {
+      "title": "Node.js: The event loop",
+      "url": "https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick"
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "slug": "redux-toolkit-basics",
+  "order": 3,
+  "title": "Redux Toolkit basics",
+  "estMinutes": 120,
+  "objectives": [
+    "Explain store, action, reducer and selector",
+    "Create a slice with Redux Toolkit",
+    "Use useSelector and useDispatch",
+    "Decide when Redux is worth it"
+  ],
+  "examples": [
+    {
+      "title": "A counter slice",
+      "language": "javascript",
+      "code": "const counter = createSlice({\n  name: 'counter',\n  initialState: { value: 0 },\n  reducers: {\n    incremented: (state) => { state.value += 1; },\n    addedBy: (state, action) => { state.value += action.payload; },\n  },\n});\n\nconst store = configureStore({ reducer: { counter: counter.reducer } });\nstore.dispatch(counter.actions.addedBy(5));\nconsole.log(store.getState().counter.value); // 5",
+      "explanation": "Redux works without React, which makes slices easy to test."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Move your cart from the useReducer lesson into Redux Toolkit in your own Vite project.",
+    "steps": [
+      {
+        "text": "Create the project",
+        "command": "npm create vite@latest redux-lab -- --template react"
+      },
+      {
+        "text": "Install the packages",
+        "command": "cd redux-lab && npm install && npm install @reduxjs/toolkit react-redux"
+      },
+      {
+        "text": "Create cartSlice.js with added, removed and cleared"
+      },
+      {
+        "text": "Create the store and wrap App in a Provider"
+      },
+      {
+        "text": "Build a product list that dispatches added, and a cart that uses useSelector"
+      },
+      {
+        "text": "Install Redux DevTools in your browser and watch each action",
+        "command": "npm run dev"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your `cartSlice`. Then explain what Immer does for `state.push(...)`, and name one piece of state in your lab that should NOT go in Redux.",
+    "rubric": "A working slice with three reducers; explains draft copying; names local UI state such as an input value.",
+    "hints": [
+      "createSlice needs name, initialState and reducers.",
+      "Is the original state object really changed?",
+      "What does only one component care about?"
+    ],
+    "solutionMd": "Immer gives the reducer a **draft**. `push` records a change on the draft and Immer builds a new state, leaving the old one untouched. Local UI state such as a search box's text or a dropdown's open flag should stay in the component."
+  },
+  "tags": [
+    "redux"
+  ],
+  "resources": [
+    {
+      "title": "Redux Toolkit: Quick start",
+      "url": "https://redux-toolkit.js.org/tutorials/quick-start"
+    },
+    {
+      "title": "Redux: Essentials tutorial",
+      "url": "https://redux.js.org/tutorials/essentials/part-1-overview-concepts"
+    },
+    {
+      "title": "Full Stack Open: State management",
+      "url": "https://fullstackopen.com/en/part6"
+    }
+  ]
+}

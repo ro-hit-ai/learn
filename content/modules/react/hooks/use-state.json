@@ -43,7 +43,8 @@
     "rubric": "Explain your choice in one sentence in your notes.",
     "hints": [
       "Does calling the setter change the `count` variable in the current render?",
-      "Think of state as a snapshot taken when this render started."
+      "Think of state as a snapshot taken when this render started.",
+      "Compare the value inside this render with the value in the next render."
     ],
     "solutionMd": "**`0`**. The setter does not change `count` in the current render. It asks React to render the component again, and only in that *next* render will `count` be `1`. This is what \"state is a snapshot\" means."
   },
@@ -61,6 +62,10 @@
     {
       "title": "react.dev: State as a snapshot",
       "url": "https://react.dev/learn/state-as-a-snapshot"
+    },
+    {
+      "title": "react.dev: Updating objects in state",
+      "url": "https://react.dev/learn/updating-objects-in-state"
     }
   ]
 }

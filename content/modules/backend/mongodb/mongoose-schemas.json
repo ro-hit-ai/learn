@@ -1,0 +1,79 @@
+{
+  "slug": "mongoose-schemas",
+  "order": 3,
+  "title": "Mongoose schemas, models and validation",
+  "estMinutes": 120,
+  "objectives": [
+    "Define schemas and models",
+    "Validate data",
+    "Perform CRUD with Mongoose",
+    "Use timestamps, indexes and toJSON"
+  ],
+  "examples": [
+    {
+      "title": "Mapping errors",
+      "language": "javascript",
+      "code": "app.use((err, req, res, next) => {\n  if (err.name === 'ValidationError') return res.status(400).json({ error: err.message });\n  if (err.name === 'CastError') return res.status(400).json({ error: 'Invalid id' });\n  if (err.code === 11000) return res.status(409).json({ error: 'Already exists' });\n  console.error(err);\n  res.status(500).json({ error: 'Something went wrong' });\n});",
+      "explanation": "Database errors become meaningful HTTP answers in one place."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Make your notes API persistent.",
+    "steps": [
+      {
+        "text": "Install Mongoose",
+        "command": "npm install mongoose"
+      },
+      {
+        "text": "Add MONGO_URL to .env and connect before listening",
+        "command": "node --env-file=.env --watch index.js"
+      },
+      {
+        "text": "Create models/Note.js with required title, enum priority and timestamps"
+      },
+      {
+        "text": "Replace the array with Note queries"
+      },
+      {
+        "text": "Restart the server and confirm the data is still there",
+        "command": "curl http://localhost:3000/api/notes"
+      },
+      {
+        "text": "Send an empty title and a bad id, and check both return 400"
+      },
+      {
+        "text": "Update with an invalid priority and confirm validators run"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your schema and update route. Explain what happens without `runValidators` and why `unique: true` is not a validator.",
+    "rubric": "Schema has validation; update uses runValidators; explains unique creates an index and fails with a database error.",
+    "hints": [
+      "Which operations run validators by default?",
+      "What error code do duplicates produce?",
+      "unique is implemented by the database."
+    ],
+    "solutionMd": "Without `runValidators`, `findOneAndUpdate` writes values that break the schema rules. `unique: true` only asks MongoDB to build a unique index; a duplicate raises a server error (code 11000), which you must handle."
+  },
+  "tags": [
+    "mongoose",
+    "validation"
+  ],
+  "resources": [
+    {
+      "title": "Mongoose: Getting started",
+      "url": "https://mongoosejs.com/docs/"
+    },
+    {
+      "title": "Mongoose: Validation",
+      "url": "https://mongoosejs.com/docs/validation.html"
+    },
+    {
+      "title": "Mongoose: Queries",
+      "url": "https://mongoosejs.com/docs/queries.html"
+    }
+  ]
+}

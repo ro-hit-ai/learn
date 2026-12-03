@@ -1,0 +1,72 @@
+{
+  "slug": "websockets-intro",
+  "order": 2,
+  "title": "STRETCH: WebSockets introduction",
+  "estMinutes": 90,
+  "objectives": [
+    "Compare HTTP and WebSockets",
+    "Open a connection and exchange messages",
+    "Broadcast to clients",
+    "Handle disconnects"
+  ],
+  "examples": [
+    {
+      "title": "A hook for a socket",
+      "language": "jsx",
+      "code": "useEffect(() => {\n  const socket = new WebSocket(url);\n  socket.onmessage = (e) => setMessages((m) => [...m, e.data]);\n  return () => socket.close();\n}, [url]);",
+      "explanation": "The cleanup closes the old connection when the URL changes or the component leaves."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build a two-window chat.",
+    "steps": [
+      {
+        "text": "Create the project",
+        "command": "mkdir ws-lab && cd ws-lab && npm init -y && npm pkg set type=module && npm install ws"
+      },
+      {
+        "text": "Write the broadcasting server",
+        "command": "node server.js"
+      },
+      {
+        "text": "Write an HTML page that connects and sends messages"
+      },
+      {
+        "text": "Open it in two windows"
+      },
+      {
+        "text": "Restart the server and add reconnection"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your server and reconnect code. Name one feature where polling would be good enough.",
+    "rubric": "Working broadcast and reconnect; sensible polling example such as infrequent status checks.",
+    "hints": [
+      "Check readyState before sending.",
+      "Use setTimeout in onclose.",
+      "How fresh must the data be?"
+    ],
+    "solutionMd": "Polling is fine where updates are rare and a delay is acceptable, such as checking a nightly report's status every minute."
+  },
+  "tags": [
+    "websockets",
+    "stretch"
+  ],
+  "resources": [
+    {
+      "title": "MDN: WebSocket API",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API"
+    },
+    {
+      "title": "Node.js: WebSocket client",
+      "url": "https://nodejs.org/en/learn/getting-started/websocket"
+    },
+    {
+      "title": "Socket.IO: Introduction",
+      "url": "https://socket.io/docs/v4/"
+    }
+  ]
+}

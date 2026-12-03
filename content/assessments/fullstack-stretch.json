@@ -1,0 +1,89 @@
+{
+  "slug": "fullstack-stretch",
+  "title": "Stretch: TypeScript and WebSockets: topic assessment",
+  "scope": "topic",
+  "ref": "fullstack/stretch",
+  "passMark": 70,
+  "timeLimitMin": 10,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "typescript",
+      "prompt": "What happens to types when TypeScript is built?",
+      "options": [
+        "They run in the browser",
+        "They are removed",
+        "They become comments",
+        "They are sent to the server"
+      ],
+      "answer": 1,
+      "explanation": "Types are erased."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "typescript",
+      "prompt": "What is logged after types are removed?",
+      "code": "const n: number = 2;\nconsole.log(n * 3);",
+      "answer": "6",
+      "explanation": "The runtime code is ordinary JavaScript."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "websockets",
+      "prompt": "Which suit WebSockets well?",
+      "options": [
+        "Chat",
+        "Live collaboration",
+        "A one-time form submit",
+        "Real-time prices"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "A single submit is a normal request."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "typescript",
+      "prompt": "Which type is safer than any for unknown values?",
+      "answer": [
+        "unknown"
+      ],
+      "explanation": "unknown forces narrowing."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "websockets",
+      "prompt": "What should a React effect do with a socket on cleanup?",
+      "options": [
+        "Nothing",
+        "Close it",
+        "Reload",
+        "Send a message"
+      ],
+      "answer": 1,
+      "explanation": "Otherwise connections pile up."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "websockets",
+      "prompt": "A WebSocket differs from HTTP because it...",
+      "options": [
+        "Is encrypted always",
+        "Keeps a two-way connection open",
+        "Uses no network",
+        "Only sends images"
+      ],
+      "answer": 1,
+      "explanation": "Either side can send at any time."
+    }
+  ]
+}

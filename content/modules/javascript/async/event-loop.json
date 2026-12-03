@@ -1,0 +1,81 @@
+{
+  "slug": "event-loop",
+  "order": 1,
+  "title": "The event loop and setTimeout",
+  "estMinutes": 120,
+  "objectives": [
+    "Name the call stack, Web/Node APIs, task queue and microtask queue",
+    "Predict the order of sync code, promises and timers",
+    "Explain why setTimeout delays are minimums",
+    "Explain why blocking the main thread is harmful"
+  ],
+  "examples": [
+    {
+      "title": "Predict the order",
+      "language": "javascript",
+      "code": "console.log('A');\nsetTimeout(() => console.log('B'), 0);\nPromise.resolve()\n  .then(() => console.log('C'))\n  .then(() => console.log('D'));\nqueueMicrotask(() => console.log('E'));\nconsole.log('F');\n\n// A F C E D B\n// sync first (A, F); then ALL microtasks in order:\n// C and E were queued first; D is queued when C finishes;\n// then one task: B",
+      "explanation": "Microtasks queued while the microtask queue is being emptied (D) still run before the next timer task (B)."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "> The in-browser runner only shows synchronous output, so async code runs in **Node** on your machine. Node 18+ is required (you have it: this app needs Node 20+).\n\nBefore every `node` command, **write down your prediction**, then run it.\n\n```js\n// order.js\nconsole.log('1 sync');\nsetTimeout(() => console.log('timer 0ms'), 0);\nsetTimeout(() => console.log('timer 10ms'), 10);\nPromise.resolve().then(() => console.log('promise'));\nconsole.log('2 sync');\n```\n\n```js\n// blocking.js\nconst start = Date.now();\nsetTimeout(() => console.log(`timer fired after ${Date.now() - start}ms`), 100);\nwhile (Date.now() - start < 2000) {}   // block for 2 seconds\nconsole.log('loop finished');\n```\n\n```js\n// puzzle.js\nsetTimeout(() => {\n  console.log('t1');\n  Promise.resolve().then(() => console.log('p inside t1'));\n}, 0);\nsetTimeout(() => console.log('t2'), 0);\nPromise.resolve().then(() => console.log('p1'));\n```",
+    "steps": [
+      {
+        "text": "Create a lab folder and the three files from the prompt",
+        "command": "mkdir -p ~/async-lab && cd ~/async-lab && touch order.js blocking.js puzzle.js && code ."
+      },
+      {
+        "text": "Predict the order, then run order.js",
+        "command": "node order.js"
+      },
+      {
+        "text": "Predict how long the 100ms timer really waits, then run blocking.js",
+        "command": "node blocking.js"
+      },
+      {
+        "text": "Predict puzzle.js (hint: microtasks run after EACH task), then run it",
+        "command": "node puzzle.js"
+      },
+      {
+        "text": "In blocking.js shorten the loop to 50ms and run again. What changed and why?",
+        "command": "node blocking.js"
+      },
+      {
+        "text": "Open loupe (latentflip.com/loupe), paste order.js and watch the stack and queues animate"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Predict the exact output of this code, **then** run it with Node and paste the real output. Explain each line using the words call stack, microtask queue and task queue.\n\n```js\nconsole.log('start');\nsetTimeout(() => console.log('timeout 1'), 0);\nPromise.resolve().then(() => {\n  console.log('promise 1');\n  setTimeout(() => console.log('timeout 2'), 0);\n});\nPromise.resolve().then(() => console.log('promise 2'));\nconsole.log('end');\n```",
+    "rubric": "Output: start, end, promise 1, promise 2, timeout 1, timeout 2. The explanation: sync code first; both promise callbacks are microtasks drained before any task; timeout 2 is queued during a microtask, so it lands behind timeout 1.",
+    "hints": [
+      "Do all the synchronous console.logs first.",
+      "Both .then callbacks are microtasks: they run before ANY setTimeout.",
+      "timeout 2 is only added to the task queue while promise 1 runs. Where does that put it?"
+    ],
+    "solutionMd": "```\nstart\nend\npromise 1\npromise 2\ntimeout 1\ntimeout 2\n```\n\n- `start` and `end` run on the call stack immediately.\n- The two `.then` callbacks are **microtasks**, drained as soon as the stack is empty: `promise 1`, `promise 2`. While `promise 1` runs it schedules `timeout 2`.\n- Then the **task queue**: `timeout 1` was queued first, `timeout 2` after it."
+  },
+  "tags": [
+    "event-loop"
+  ],
+  "resources": [
+    {
+      "title": "Namaste JavaScript (free, YouTube): Ep 15, Asynchronous JavaScript and the event loop",
+      "url": "https://www.youtube.com/watch?v=8zKuNo4ay8E"
+    },
+    {
+      "title": "Namaste JavaScript (free, YouTube): Ep 17, Trust issues with setTimeout()",
+      "url": "https://www.youtube.com/watch?v=nqsPmuicJJc"
+    },
+    {
+      "title": "Node.js docs: The Node.js event loop",
+      "url": "https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick"
+    },
+    {
+      "title": "MDN: JavaScript execution model",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+    }
+  ]
+}

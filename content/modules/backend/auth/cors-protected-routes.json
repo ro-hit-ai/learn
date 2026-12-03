@@ -1,0 +1,76 @@
+{
+  "slug": "cors-protected-routes",
+  "order": 3,
+  "title": "CORS and protecting routes",
+  "estMinutes": 90,
+  "objectives": [
+    "Explain the same-origin policy",
+    "Configure CORS safely",
+    "Send cookies cross-origin",
+    "Separate authentication from authorisation"
+  ],
+  "examples": [
+    {
+      "title": "Owner-only update",
+      "language": "javascript",
+      "code": "app.patch('/notes/:id', requireAuth, async (req, res) => {\n  const note = await Note.findOneAndUpdate(\n    { _id: req.params.id, userId: req.userId },\n    { title: req.body.title },\n    { returnDocument: 'after', runValidators: true },\n  );\n  if (!note) return res.status(404).json({ error: 'Not found' });\n  res.json(note);\n});",
+      "explanation": "Ownership is part of the query, so another user's id simply matches nothing."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Call your API from a separate front end.",
+    "steps": [
+      {
+        "text": "Create a small Vite app that fetches your API"
+      },
+      {
+        "text": "Observe the CORS error in the browser console",
+        "command": "npm run dev"
+      },
+      {
+        "text": "Install and configure cors with your client origin",
+        "command": "npm install cors"
+      },
+      {
+        "text": "Add credentials: 'include' and confirm the cookie is sent"
+      },
+      {
+        "text": "Replace CORS with a Vite proxy and compare"
+      },
+      {
+        "text": "Try to fetch another user's note id and confirm 404"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain why a request that is blocked by CORS in the browser still works from curl, and what actually protects your data.",
+    "rubric": "CORS is enforced by browsers; protection comes from authentication and authorisation on the server.",
+    "hints": [
+      "Who enforces CORS?",
+      "Does curl care about origins?",
+      "What runs on every request on your server?"
+    ],
+    "solutionMd": "CORS is enforced by the **browser**; curl doesn't implement it. Data is protected by server-side authentication and per-user authorisation checks on every request."
+  },
+  "tags": [
+    "cors",
+    "authorization",
+    "auth"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Cross-Origin Resource Sharing",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS"
+    },
+    {
+      "title": "Express: cors middleware",
+      "url": "https://expressjs.com/en/resources/middleware/cors.html"
+    },
+    {
+      "title": "OWASP: Authorization cheat sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+    }
+  ]
+}

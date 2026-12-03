@@ -1,0 +1,74 @@
+{
+  "slug": "file-upload",
+  "order": 2,
+  "title": "File uploads",
+  "estMinutes": 120,
+  "objectives": [
+    "Send files with FormData",
+    "Receive them with multer",
+    "Validate size and type",
+    "Choose where to store files"
+  ],
+  "examples": [
+    {
+      "title": "Handling multer errors",
+      "language": "javascript",
+      "code": "app.use((err, req, res, next) => {\n  if (err.code === 'LIMIT_FILE_SIZE') return res.status(413).json({ error: 'File too large' });\n  next(err);\n});",
+      "explanation": "A too-large upload gets a clear 413 instead of a generic 500."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Add an image upload to your project.",
+    "steps": [
+      {
+        "text": "Install multer",
+        "command": "npm install multer"
+      },
+      {
+        "text": "Add the route with size limit and type filter"
+      },
+      {
+        "text": "Add uploads/ to .gitignore"
+      },
+      {
+        "text": "Test with a small image",
+        "command": "curl -i -F \"avatar=@photo.png\" http://localhost:3000/api/avatar"
+      },
+      {
+        "text": "Test a large file and a text file"
+      },
+      {
+        "text": "Add a React file input with a preview using URL.createObjectURL"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your multer configuration and list three checks you perform. Where would you store files after deploying, and why?",
+    "rubric": "Size limit, type filter, auth and own file names; object storage because host disks are temporary.",
+    "hints": [
+      "What can the client lie about?",
+      "What happens to a server's disk on redeploy?",
+      "Name services made for storing files."
+    ],
+    "solutionMd": "Checks: logged-in user, size limit, allowed types, server-generated names. After deploying, use object storage (for example S3 or Cloudinary) because many hosts erase the local disk on redeploy and multiple instances don't share it."
+  },
+  "tags": [
+    "file-upload"
+  ],
+  "resources": [
+    {
+      "title": "Express: multer",
+      "url": "https://expressjs.com/en/resources/middleware/multer.html"
+    },
+    {
+      "title": "MDN: Using FormData objects",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest_API/Using_FormData_Objects"
+    },
+    {
+      "title": "OWASP: File upload cheat sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html"
+    }
+  ]
+}

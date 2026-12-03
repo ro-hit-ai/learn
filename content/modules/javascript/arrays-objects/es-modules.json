@@ -1,0 +1,86 @@
+{
+  "slug": "es-modules",
+  "order": 4,
+  "title": "ES modules: import and export",
+  "estMinutes": 60,
+  "objectives": [
+    "Split code into modules with named and default exports",
+    "Import with braces, renames and namespaces",
+    "Run ES modules in Node",
+    "Recognise CommonJS and common module errors"
+  ],
+  "examples": [
+    {
+      "title": "Named + default exports in one project",
+      "language": "javascript",
+      "code": "// format.js\nexport const rupees = (n) => `Rs ${n.toFixed(2)}`;\nexport const percent = (n) => `${Math.round(n * 100)}%`;\n\n// Cart.js\nimport { rupees } from './format.js';\nexport default function cartSummary(items) {\n  const total = items.reduce((s, i) => s + i.price, 0);\n  return `${items.length} items, ${rupees(total)}`;\n}\n\n// main.js\nimport cartSummary from './Cart.js';           // default: any name, no braces\nimport { percent as pct } from './format.js';  // named, renamed\nconsole.log(cartSummary([{ price: 40 }, { price: 25 }]));  // 2 items, Rs 65.00\nconsole.log(pct(0.18));                                     // 18%",
+      "explanation": "format.js exports helpers by name; Cart.js has one main thing, so it is the default export."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "The in-browser runner cannot run `import`/`export`, so this lab uses **Node** on your machine. Create these three files in the folder from step 1:\n\n```js\n// math.js\nconsole.log('math.js is running');\nexport const PI = 3.14159;\nexport function add(a, b) { return a + b; }\n```\n\n```js\n// logger.js\nimport { add } from './math.js';\nexport default function log(msg) { console.log(`[log] ${msg} (2+2=${add(2, 2)})`); }\n```\n\n```js\n// index.js\nimport log from './logger.js';\nimport { add, PI } from './math.js';\nimport * as math from './math.js';\nlog('hello');\nconsole.log(add(1, 2), PI, math.add(5, 5));\n```",
+    "steps": [
+      {
+        "text": "Create a folder and a package.json",
+        "command": "mkdir -p ~/modules-lab && cd ~/modules-lab && npm init -y"
+      },
+      {
+        "text": "Turn on ES modules for this project",
+        "command": "npm pkg set type=module"
+      },
+      {
+        "text": "Create math.js, logger.js and index.js with the code from the prompt",
+        "command": "touch math.js logger.js index.js && code ."
+      },
+      {
+        "text": "Run it. Notice \"math.js is running\" appears only ONCE, even though two files import it",
+        "command": "node index.js"
+      },
+      {
+        "text": "In index.js change ./math.js to ./math (no extension) and run again: read the error, then undo",
+        "command": "node index.js"
+      },
+      {
+        "text": "Change import log from to import { log } from and run: read the error, then undo",
+        "command": "node index.js"
+      },
+      {
+        "text": "Remove \"type\": \"module\" from package.json and run: read the error, then put it back",
+        "command": "node index.js"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste the output of `node index.js` from the working version and the three error messages you saw (missing extension, wrong default import, missing type: module). For each error, explain the cause in one sentence. Finally, explain why \"math.js is running\" printed only once.",
+    "rubric": "Working output shows the log line, 3 3.14159 10, and \"math.js is running\" once. Each error is matched to its cause. The last answer says modules are evaluated once and cached.",
+    "hints": [
+      "Node ESM resolves relative paths exactly as written.",
+      "export default is imported without braces; braces look for a named export.",
+      "How many times does a module's top-level code run when two files import it?"
+    ],
+    "solutionMd": "- **Missing extension:** `ERR_MODULE_NOT_FOUND`, because Node ESM needs the full file name `./math.js`.\n- **`import { log }`:** a SyntaxError saying the module does not provide an export named `log`; it only has a **default** export.\n- **No `type: module`:** `SyntaxError: Cannot use import statement outside a module`, because Node treats `.js` as CommonJS by default.\n- **Printed once:** a module is evaluated the first time it is imported, then cached; every other importer gets the same instance."
+  },
+  "tags": [
+    "es-modules"
+  ],
+  "resources": [
+    {
+      "title": "The Odin Project: ES6 Modules",
+      "url": "https://www.theodinproject.com/lessons/javascript-es6-modules"
+    },
+    {
+      "title": "MDN: JavaScript modules",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules"
+    },
+    {
+      "title": "Node.js docs: ECMAScript modules",
+      "url": "https://nodejs.org/api/esm.html"
+    },
+    {
+      "title": "The Odin Project: npm",
+      "url": "https://www.theodinproject.com/lessons/node-path-javascript-npm"
+    }
+  ]
+}

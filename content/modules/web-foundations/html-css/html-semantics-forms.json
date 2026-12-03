@@ -1,0 +1,95 @@
+{
+  "slug": "html-semantics-forms",
+  "order": 2,
+  "title": "HTML semantics and forms",
+  "estMinutes": 120,
+  "objectives": [
+    "Write a valid HTML page skeleton",
+    "Structure a page with semantic elements",
+    "Build an accessible form with labels",
+    "Use input types and built-in validation"
+  ],
+  "examples": [
+    {
+      "title": "A small semantic page with a contact form",
+      "language": "html",
+      "code": "<body>\n  <header>\n    <a href=\"/\" class=\"logo\">Chai &amp; Code</a>\n    <nav>\n      <ul>\n        <li><a href=\"#menu\">Menu</a></li>\n        <li><a href=\"#contact\">Contact</a></li>\n      </ul>\n    </nav>\n  </header>\n  <main>\n    <section id=\"menu\">\n      <h1>Fresh chai, fast Wi-Fi</h1>\n      <article>\n        <h2>Masala chai</h2>\n        <p>Spiced and sweet. Rs 40.</p>\n      </article>\n    </section>\n    <section id=\"contact\">\n      <h2>Book a table</h2>\n      <form action=\"/book\" method=\"post\">\n        <label for=\"name\">Name</label>\n        <input id=\"name\" name=\"name\" required />\n        <label for=\"email\">Email</label>\n        <input id=\"email\" name=\"email\" type=\"email\" required />\n        <button type=\"submit\">Book</button>\n      </form>\n    </section>\n  </main>\n  <footer>Open 8am to 10pm</footer>\n</body>",
+      "explanation": "One `h1`, headings in order, every input has a matching label and a `name`, and `type=\"email\"` plus `required` give free browser validation."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Start the **landing page** you will keep improving through Day 3. You work in VS Code and open the file in your browser. On macOS use `open` instead of `start`.",
+    "steps": [
+      {
+        "text": "Create the project folder",
+        "command": "mkdir -p ~/landing-page && cd ~/landing-page"
+      },
+      {
+        "text": "Create the files and open the folder in VS Code",
+        "command": "touch index.html styles.css && code ."
+      },
+      {
+        "text": "In index.html type ! and press Tab to get the skeleton. Set the title and link styles.css in the head"
+      },
+      {
+        "text": "Add a header with a logo link and a nav containing a list of 3 links"
+      },
+      {
+        "text": "Add a main with a hero section (one h1 and a paragraph) and a features section with 3 article cards, each with an h2"
+      },
+      {
+        "text": "Add a contact section with a form: name (required), email (type email, required), message (textarea, minlength 10) and a submit button. Every field gets a label with a matching for/id and a name"
+      },
+      {
+        "text": "Add a footer, then open the page in your browser",
+        "command": "start index.html"
+      },
+      {
+        "text": "Submit the empty form, then a bad email. The browser should block both and explain why"
+      },
+      {
+        "text": "Paste your HTML into the W3C validator (validator.w3.org, Validate by Direct Input) and fix every error"
+      },
+      {
+        "text": "Commit your work",
+        "command": "git init && git add . && git commit -m \"Landing page structure and contact form\""
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your contact form HTML. Then answer:\n\n1. Why does every input need a `<label>`, and how did you connect them?\n2. What does the `name` attribute do?\n3. Why is `<nav>` better than `<div class=\"nav\">`?",
+    "rubric": "The form has labels whose `for` matches each input `id`, a `name` on every field, the right `type`s and validation attributes. The answers mention screen readers and click-to-focus, form data keys, and accessibility/meaning.",
+    "hints": [
+      "Click a label in your page. What happens if `for` and `id` match?",
+      "Open DevTools, Network tab, then submit the form: the names appear as the keys of the sent data.",
+      "Think about how a screen reader user jumps around a page."
+    ],
+    "solutionMd": "```html\n<form action=\"/contact\" method=\"post\">\n  <label for=\"name\">Name</label>\n  <input id=\"name\" name=\"name\" required />\n  <label for=\"email\">Email</label>\n  <input id=\"email\" name=\"email\" type=\"email\" required />\n  <label for=\"message\">Message</label>\n  <textarea id=\"message\" name=\"message\" minlength=\"10\" required></textarea>\n  <button type=\"submit\">Send</button>\n</form>\n```\n\n1. Labels tell screen readers what a field is, and clicking the label focuses the field. `for` on the label matches `id` on the input.\n2. `name` is the key the value is sent under; without it the field is not submitted.\n3. `<nav>` tells browsers and assistive technology \"this is navigation\", so users can jump to it; a div means nothing."
+  },
+  "tags": [
+    "html",
+    "semantics",
+    "forms",
+    "accessibility"
+  ],
+  "resources": [
+    {
+      "title": "The Odin Project: HTML Boilerplate",
+      "url": "https://www.theodinproject.com/lessons/foundations-html-boilerplate"
+    },
+    {
+      "title": "The Odin Project: Semantic HTML",
+      "url": "https://www.theodinproject.com/lessons/node-path-advanced-html-and-css-semantic-html"
+    },
+    {
+      "title": "The Odin Project: Form Basics",
+      "url": "https://www.theodinproject.com/lessons/node-path-intermediate-html-and-css-form-basics"
+    },
+    {
+      "title": "MDN: Web forms",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms"
+    }
+  ]
+}

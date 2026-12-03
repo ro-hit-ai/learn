@@ -1,0 +1,75 @@
+{
+  "slug": "controlled-uncontrolled-inputs",
+  "order": 3,
+  "title": "Controlled vs uncontrolled inputs",
+  "estMinutes": 90,
+  "objectives": [
+    "Build controlled inputs, textareas, checkboxes and selects",
+    "Read uncontrolled inputs with FormData or refs",
+    "Handle form submission",
+    "Choose between the two styles"
+  ],
+  "examples": [
+    {
+      "title": "A controlled signup form",
+      "language": "jsx",
+      "code": "import { useState } from 'react';\n\nexport default function Signup() {\n  const [form, setForm] = useState({ name: '', agree: false });\n  const valid = form.name.trim() !== '' && form.agree;\n\n  function handleSubmit(e) {\n    e.preventDefault();\n    alert(`Welcome ${form.name}`);\n  }\n\n  return (\n    <form onSubmit={handleSubmit}>\n      <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />\n      <label>\n        <input type=\"checkbox\" checked={form.agree} onChange={(e) => setForm({ ...form, agree: e.target.checked })} />\n        I agree\n      </label>\n      <button disabled={!valid}>Sign up</button>\n    </form>\n  );\n}",
+      "explanation": "`valid` is derived from state on every render, so the button enables itself at the right moment."
+    }
+  ],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "Build a feedback form with a name input, a rating select (1-5), a comment textarea with a live character counter (max 140), and a submit button that is disabled until the form is valid. Show the submitted data below.",
+    "starterFiles": {
+      "/App.js": "import { useState } from 'react';\n\nexport default function App() {\n  const [name, setName] = useState('');\n  return (\n    <form style={{ fontFamily: 'sans-serif', padding: 24 }}>\n      <input value={name} onChange={(e) => setName(e.target.value)} placeholder=\"Name\" />\n      {/* TODO */}\n    </form>\n  );\n}\n"
+    }
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write `updateField(form, event)` for a multi-field form. `event.target` has `name`, `type`, `value` and `checked`. Return a **new** form object; checkboxes use `checked`, number inputs become numbers.",
+    "starterCode": "function updateField(form, event) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "text fields use value",
+        "code": "expect(updateField({ name: '' }, { target: { name: 'name', type: 'text', value: 'Asha' } })).toEqual({ name: 'Asha' });"
+      },
+      {
+        "name": "checkboxes use checked",
+        "code": "expect(updateField({ ok: false }, { target: { name: 'ok', type: 'checkbox', value: 'on', checked: true } }).ok).toBe(true);"
+      },
+      {
+        "name": "number inputs become numbers",
+        "code": "expect(updateField({ age: 0 }, { target: { name: 'age', type: 'number', value: '21' } }).age).toBe(21);"
+      },
+      {
+        "name": "does not mutate",
+        "code": "const f = { name: 'a' }; updateField(f, { target: { name: 'name', type: 'text', value: 'b' } }); expect(f.name).toBe('a');"
+      }
+    ],
+    "rubric": "All tests pass using a computed key and no mutation.",
+    "hints": [
+      "Destructure name, type, value and checked from event.target.",
+      "Pick the value based on type.",
+      "Use { ...form, [name]: nextValue }."
+    ],
+    "solutionMd": "```js\nfunction updateField(form, event) {\n  const { name, type, value, checked } = event.target;\n  const next = type === 'checkbox' ? checked : type === 'number' ? Number(value) : value;\n  return { ...form, [name]: next };\n}\n```"
+  },
+  "tags": [
+    "forms",
+    "controlled-inputs"
+  ],
+  "resources": [
+    {
+      "title": "react.dev: input",
+      "url": "https://react.dev/reference/react-dom/components/input"
+    },
+    {
+      "title": "react.dev: Reacting to input with state",
+      "url": "https://react.dev/learn/reacting-to-input-with-state"
+    },
+    {
+      "title": "MDN: FormData",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/FormData"
+    }
+  ]
+}

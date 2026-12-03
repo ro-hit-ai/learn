@@ -1,0 +1,84 @@
+{
+  "slug": "javascript-async",
+  "title": "Asynchronous JavaScript: topic assessment",
+  "scope": "topic",
+  "ref": "javascript/async",
+  "passMark": 70,
+  "timeLimitMin": 20,
+  "questions": [
+    {
+      "id": "s1",
+      "type": "predict-output",
+      "tag": "event-loop",
+      "prompt": "What does this log? (one value per line)",
+      "code": "console.log('A');\nsetTimeout(() => console.log('B'), 0);\nPromise.resolve().then(() => console.log('C'));\nconsole.log('D');",
+      "answer": "A\nD\nC\nB",
+      "explanation": "Synchronous code first (A, D), then microtasks (C), then the timer task (B)."
+    },
+    {
+      "id": "s2",
+      "type": "mcq",
+      "tag": "promise-apis",
+      "prompt": "Which method rejects **only if every** promise rejects?",
+      "options": [
+        "Promise.all",
+        "Promise.allSettled",
+        "Promise.race",
+        "Promise.any"
+      ],
+      "answer": 3,
+      "explanation": "`Promise.any` fulfills with the first success and rejects with an AggregateError only if all fail."
+    },
+    {
+      "id": "s3",
+      "type": "multi",
+      "tag": "fetch",
+      "prompt": "Which statements about `fetch` are true?",
+      "options": [
+        "It rejects when the server answers 404",
+        "You must check res.ok to detect HTTP errors",
+        "res.json() returns a promise",
+        "It returns the parsed data directly"
+      ],
+      "answer": [
+        1,
+        2
+      ],
+      "explanation": "fetch only rejects on network errors; it resolves with a Response whose body you read with the promise-returning res.json()."
+    },
+    {
+      "id": "s4",
+      "type": "predict-output",
+      "tag": "async-await",
+      "prompt": "What does this log?",
+      "code": "async function f() {\n  return 1;\n}\nconsole.log(typeof f());",
+      "answer": "object",
+      "explanation": "An async function always returns a promise, and typeof a promise is \"object\"."
+    },
+    {
+      "id": "s5",
+      "type": "short",
+      "tag": "callbacks",
+      "prompt": "What is the common name for deeply nested callbacks used for dependent async steps?",
+      "answer": [
+        "callback hell",
+        "pyramid of doom"
+      ],
+      "explanation": "Callback hell: hard to read, with error handling repeated at every level."
+    },
+    {
+      "id": "s6",
+      "type": "mcq",
+      "tag": "promises",
+      "prompt": "What does `.then()` return?",
+      "options": [
+        "The value passed to the callback",
+        "undefined",
+        "A new promise",
+        "The same promise it was called on"
+      ],
+      "answer": 2,
+      "explanation": "A new promise, resolved with whatever the callback returns. That is what makes chaining work."
+    }
+  ]
+}

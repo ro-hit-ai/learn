@@ -1,0 +1,90 @@
+{
+  "slug": "dom-and-events",
+  "order": 1,
+  "title": "The DOM and events",
+  "estMinutes": 150,
+  "objectives": [
+    "Select, create, update and remove elements",
+    "Handle click, input and submit events",
+    "Explain bubbling and use event delegation",
+    "Render a list from an array of data safely"
+  ],
+  "examples": [
+    {
+      "title": "A tiny todo list: render from data, delegate events",
+      "language": "javascript",
+      "code": "const form = document.querySelector('#todo-form');\nconst input = document.querySelector('#todo-input');\nconst list = document.querySelector('#todo-list');\nlet todos = [];\n\nfunction render() {\n  list.replaceChildren();\n  for (const todo of todos) {\n    const li = document.createElement('li');\n    li.dataset.id = todo.id;\n    li.classList.toggle('done', todo.done);\n    const text = document.createElement('span');\n    text.textContent = todo.text;              // safe: never innerHTML for user text\n    const del = document.createElement('button');\n    del.textContent = 'Delete';\n    del.className = 'delete';\n    li.append(text, del);\n    list.append(li);\n  }\n}\n\nform.addEventListener('submit', (e) => {\n  e.preventDefault();\n  const text = input.value.trim();\n  if (!text) return;\n  todos = [...todos, { id: Date.now(), text, done: false }];\n  form.reset();\n  render();\n});\n\nlist.addEventListener('click', (e) => {          // one listener for every item\n  const li = e.target.closest('li');\n  if (!li) return;\n  const id = Number(li.dataset.id);\n  if (e.target.matches('button.delete')) todos = todos.filter((t) => t.id !== id);\n  else todos = todos.map((t) => (t.id === id ? { ...t, done: !t.done } : t));\n  render();\n});",
+      "explanation": "Data lives in the `todos` array; every change creates a new array and calls `render()`. That is the React idea, done by hand."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build the start of your **Day 7 todo project** in plain HTML and JavaScript. Use this `index.html`:\n\n```html\n<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  <title>Todos</title>\n  <style> .done span { text-decoration: line-through; opacity: 0.6; } </style>\n  <script src=\"app.js\" defer></script>\n</head>\n<body>\n  <h1>Todos</h1>\n  <form id=\"todo-form\">\n    <label for=\"todo-input\">New todo</label>\n    <input id=\"todo-input\" name=\"todo\" required />\n    <button type=\"submit\">Add</button>\n  </form>\n  <p id=\"count\"></p>\n  <ul id=\"todo-list\"></ul>\n</body>\n</html>\n```",
+    "steps": [
+      {
+        "text": "Create the project",
+        "command": "mkdir -p ~/vanilla-todo && cd ~/vanilla-todo && touch index.html app.js && code ."
+      },
+      {
+        "text": "Paste the index.html from the prompt. In app.js select the form, input and list with querySelector and console.log them"
+      },
+      {
+        "text": "Open the page and the DevTools console: the three elements should be logged, not null",
+        "command": "start index.html"
+      },
+      {
+        "text": "Keep a todos array and write render() that rebuilds the list with createElement and textContent"
+      },
+      {
+        "text": "Handle the form submit: preventDefault, add the todo, reset the form, render"
+      },
+      {
+        "text": "Add a Delete button per item and handle clicks with ONE listener on the list (event delegation)"
+      },
+      {
+        "text": "Clicking an item toggles a done class. Show \"3 todos, 1 done\" in #count on every render"
+      },
+      {
+        "text": "Try adding a todo with the text <b>hi</b>. It must show the tags as text, not bold"
+      },
+      {
+        "text": "Commit",
+        "command": "git init && git add . && git commit -m \"Vanilla JS todo: add, toggle, delete\""
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Paste your `app.js`. It must: render from a `todos` array, add todos on submit (with `preventDefault`), toggle and delete with **one** delegated listener on the list, show the count, and never use `innerHTML` with user text. Below the code, add a comment explaining why one listener on the `<ul>` works for items that did not exist when the page loaded.",
+    "starterCode": "// app.js\n",
+    "rubric": "All five behaviours work; user text only through textContent; a single click listener on the list using event.target / closest; the comment explains bubbling.",
+    "hints": [
+      "Store each todo's id in li.dataset.id so the listener knows which one was clicked.",
+      "event.target.closest('li') finds the item even if the click landed on the inner span.",
+      "Clicks bubble from the item up to the ul, whenever the item was created."
+    ],
+    "solutionMd": "See the worked example in the Examples tab: it is a complete solution. The key idea for the comment: **events bubble**. A click on any `li` (or the button inside it) travels up to the `ul`, so a single listener on the `ul` sees clicks for items created later, and `event.target` tells it which item was clicked."
+  },
+  "tags": [
+    "dom",
+    "events"
+  ],
+  "resources": [
+    {
+      "title": "The Odin Project: DOM Manipulation and Events",
+      "url": "https://www.theodinproject.com/lessons/foundations-dom-manipulation-and-events"
+    },
+    {
+      "title": "MDN: DOM scripting introduction",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/DOM_scripting"
+    },
+    {
+      "title": "MDN: Introduction to events",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Events"
+    },
+    {
+      "title": "Namaste JavaScript (free, YouTube): Ep 14, Callback functions and event listeners",
+      "url": "https://www.youtube.com/watch?v=btj35dh3_U8"
+    }
+  ]
+}

@@ -18,9 +18,35 @@
     ]
   },
   "topics": [
-    { "slug": "components", "title": "JSX, components and props", "order": 1, "summary": "Building UIs from small pieces." },
-    { "slug": "hooks", "title": "Hooks", "order": 2, "summary": "useState, useEffect, useRef, useMemo, useCallback and custom hooks." },
-    { "slug": "state-design", "title": "Context and useReducer", "order": 3, "summary": "Sharing state and designing it well." },
-    { "slug": "routing-forms", "title": "Routing and forms", "order": 4, "summary": "React Router, forms and validation." }
+    {
+      "slug": "components",
+      "title": "JSX, components and props",
+      "order": 1,
+      "summary": "Building UIs from small pieces."
+    },
+    {
+      "slug": "hooks",
+      "title": "Hooks",
+      "order": 2,
+      "summary": "useState, useEffect, useRef, useMemo, useCallback and custom hooks."
+    },
+    {
+      "slug": "state-design",
+      "title": "Context and useReducer",
+      "order": 3,
+      "summary": "Sharing state and designing it well."
+    },
+    {
+      "slug": "routing-forms",
+      "title": "Routing and forms",
+      "order": 4,
+      "summary": "React Router, forms and validation."
+    },
+    {
+      "slug": "testing",
+      "title": "Testing React",
+      "order": 5,
+      "summary": "Vitest and React Testing Library."
+    }
   ]
 }

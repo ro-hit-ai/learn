@@ -60,7 +60,8 @@
     "rubric": "Output shows HTTP 201 for the POST and the new note in the GET list. Explanation mentions that express.json() parses JSON bodies into req.body, and that without it req.body is undefined.",
     "hints": [
       "Use `curl -i` to see the status line and headers.",
-      "Try removing app.use(express.json()) and POST again. What does req.body log?"
+      "Try removing app.use(express.json()) and POST again. What does req.body log?",
+      "Check the Content-Type header you send with curl."
     ],
     "solutionMd": "`express.json()` is middleware that reads the request body, and if the `Content-Type` is `application/json` it parses it and puts the result on `req.body`. Without it, `req.body` is `undefined`, so `req.body.text` throws a TypeError (500) and your 400 validation never runs correctly."
   },
@@ -78,6 +79,10 @@
     {
       "title": "MDN: HTTP response status codes",
       "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status"
+    },
+    {
+      "title": "Full Stack Open: Node.js and Express",
+      "url": "https://fullstackopen.com/en/part3/node_js_and_express"
     }
   ]
 }

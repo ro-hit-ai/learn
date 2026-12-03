@@ -1,0 +1,63 @@
+{
+  "slug": "lists-keys-conditional",
+  "order": 4,
+  "title": "Lists, keys and conditional rendering",
+  "estMinutes": 90,
+  "objectives": [
+    "Render arrays with map",
+    "Choose stable keys",
+    "Show or hide UI with &&, ternaries and early returns",
+    "Handle empty states"
+  ],
+  "examples": [
+    {
+      "title": "A filterable list",
+      "language": "jsx",
+      "code": "const tasks = [\n  { id: 'a', text: 'Learn keys', done: true },\n  { id: 'b', text: 'Build a list', done: false },\n];\n\nexport default function App() {\n  const open = tasks.filter((t) => !t.done);\n  return (\n    <>\n      <h2>{open.length === 0 ? 'All done!' : `${open.length} left`}</h2>\n      <ul>\n        {tasks.map((t) => (\n          <li key={t.id}>{t.done ? <s>{t.text}</s> : t.text}</li>\n        ))}\n      </ul>\n    </>\n  );\n}",
+      "explanation": "The key is the task id, the heading depends on a condition, and finished tasks are struck through."
+    }
+  ],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "Render the `students` as a list sorted by score (highest first). Add a \"Pass\"/\"Fail\" label (pass is 50) and an empty message when the array is empty. Try removing the keys and read the console warning.",
+    "starterFiles": {
+      "/App.js": "const students = [\n  { id: 1, name: 'Asha', score: 82 },\n  { id: 2, name: 'Ravi', score: 47 },\n  { id: 3, name: 'Meera', score: 91 },\n];\n\nexport default function App() {\n  return (\n    <div style={{ fontFamily: 'sans-serif', padding: 24 }}>\n      <h2>Results</h2>\n      {/* TODO */}\n    </div>\n  );\n}\n"
+    }
+  },
+  "assignment": {
+    "type": "mcq",
+    "question": "A todo list uses `key={index}`. Each row has a text input holding a private note. You delete the **first** todo. What happens?",
+    "options": [
+      "The notes stay with their correct todos",
+      "The notes shift: each remaining todo shows the note of the row above its old position",
+      "All inputs are cleared",
+      "React throws an error"
+    ],
+    "answer": 1,
+    "rubric": "Explain in your notes why the key caused it.",
+    "hints": [
+      "After deletion, what index does the second todo get?",
+      "React matches old and new rows by key.",
+      "The DOM input with key 0 is reused for whatever now has key 0."
+    ],
+    "solutionMd": "The inputs stay attached to the **keys** (positions), not to the todos. The former second todo now has key 0 and inherits the first row's input and its note. Using `key={todo.id}` fixes it."
+  },
+  "tags": [
+    "lists-keys",
+    "conditional-rendering"
+  ],
+  "resources": [
+    {
+      "title": "react.dev: Rendering lists",
+      "url": "https://react.dev/learn/rendering-lists"
+    },
+    {
+      "title": "react.dev: Conditional rendering",
+      "url": "https://react.dev/learn/conditional-rendering"
+    },
+    {
+      "title": "react.dev: Preserving and resetting state",
+      "url": "https://react.dev/learn/preserving-and-resetting-state"
+    }
+  ]
+}

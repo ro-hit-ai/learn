@@ -1,13 +1,13 @@
 {
   "slug": "closures",
-  "order": 1,
+  "order": 4,
   "title": "Closures",
-  "estMinutes": 150,
+  "estMinutes": 120,
   "objectives": [
-    "Explain lexical scope",
     "Explain what a closure is in one sentence",
     "Use a closure to keep private state",
-    "Spot the var-in-a-loop bug"
+    "Solve the classic setTimeout + loop puzzle",
+    "Recognise closures in callbacks, timers and React handlers"
   ],
   "examples": [
     {
@@ -15,12 +15,6 @@
       "language": "javascript",
       "code": "function multiplier(factor) {\n  return (n) => n * factor;\n}\n\nconst double = multiplier(2);\nconst triple = multiplier(3);\nconsole.log(double(5)); // 10\nconsole.log(triple(5)); // 15",
       "explanation": "Each call to multiplier creates a new scope with its own `factor`. The returned arrow function closes over it."
-    },
-    {
-      "title": "Private state",
-      "language": "javascript",
-      "code": "function makeWallet() {\n  let balance = 0;\n  return {\n    deposit(amount) { balance += amount; },\n    getBalance() { return balance; },\n  };\n}\n\nconst w = makeWallet();\nw.deposit(50);\nconsole.log(w.getBalance()); // 50\nconsole.log(w.balance);      // undefined",
-      "explanation": "`balance` is not a property of the returned object. Only `deposit` and `getBalance` can reach it."
     }
   ],
   "practice": {
@@ -89,12 +83,24 @@
   ],
   "resources": [
     {
-      "title": "MDN: Closures",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Closures"
+      "title": "Namaste JavaScript (free, YouTube): Ep 10, Closures",
+      "url": "https://www.youtube.com/watch?v=qikxEIxsXco"
     },
     {
-      "title": "javascript.info: Variable scope, closure",
-      "url": "https://javascript.info/closure"
+      "title": "Namaste JavaScript (free, YouTube): Ep 11, setTimeout + closures interview question",
+      "url": "https://www.youtube.com/watch?v=eBTBG4nda2A"
+    },
+    {
+      "title": "Namaste JavaScript (free, YouTube): Ep 12, Closure interview questions",
+      "url": "https://www.youtube.com/watch?v=t1nFAMws5FI"
+    },
+    {
+      "title": "MDN: Closures",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures"
+    },
+    {
+      "title": "The Odin Project: Factory Functions and the Module Pattern",
+      "url": "https://www.theodinproject.com/lessons/node-path-javascript-factory-functions-and-the-module-pattern"
     }
   ]
 }

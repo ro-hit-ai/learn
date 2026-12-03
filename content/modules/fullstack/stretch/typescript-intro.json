@@ -1,0 +1,75 @@
+{
+  "slug": "typescript-intro",
+  "order": 1,
+  "title": "STRETCH: TypeScript introduction",
+  "estMinutes": 90,
+  "objectives": [
+    "Explain static types",
+    "Annotate variables and functions",
+    "Describe object shapes and unions",
+    "Type React props"
+  ],
+  "examples": [
+    {
+      "title": "Narrowing",
+      "language": "typescript",
+      "code": "function format(value: string | number) {\n  if (typeof value === 'number') return value.toFixed(2);\n  return value.trim();\n}",
+      "explanation": "Inside each branch TypeScript knows the exact type."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Type a small module.",
+    "steps": [
+      {
+        "text": "Create a React TypeScript app",
+        "command": "npm create vite@latest ts-lab -- --template react-ts"
+      },
+      {
+        "text": "Define a Todo type and a Status union"
+      },
+      {
+        "text": "Write typed add and toggle functions"
+      },
+      {
+        "text": "Type a component's props"
+      },
+      {
+        "text": "Introduce a wrong type and read the error",
+        "command": "npx tsc --noEmit"
+      },
+      {
+        "text": "Replace any with unknown and narrow it"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your types and one compiler error. Explain why you still need runtime validation.",
+    "rubric": "Meaningful types, a real error, explains types are erased.",
+    "hints": [
+      "Where does data come from that the compiler can't see?",
+      "Read the error from the first line.",
+      "What exists in the built JavaScript?"
+    ],
+    "solutionMd": "Types disappear at build time, so a server could send anything. Validate external data at runtime."
+  },
+  "tags": [
+    "typescript",
+    "stretch"
+  ],
+  "resources": [
+    {
+      "title": "TypeScript Handbook",
+      "url": "https://www.typescriptlang.org/docs/handbook/intro.html"
+    },
+    {
+      "title": "react.dev: Using TypeScript",
+      "url": "https://react.dev/learn/typescript"
+    },
+    {
+      "title": "Node.js: TypeScript",
+      "url": "https://nodejs.org/en/learn/typescript/introduction"
+    }
+  ]
+}

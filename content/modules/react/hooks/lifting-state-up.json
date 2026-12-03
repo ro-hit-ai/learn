@@ -1,0 +1,71 @@
+{
+  "slug": "lifting-state-up",
+  "order": 2,
+  "title": "Lifting state up",
+  "estMinutes": 90,
+  "objectives": [
+    "Decide where state should live",
+    "Share state between sibling components",
+    "Pass values down and events up",
+    "Avoid duplicated state"
+  ],
+  "examples": [
+    {
+      "title": "Two inputs that stay in sync",
+      "language": "jsx",
+      "code": "import { useState } from 'react';\n\nfunction Field({ label, value, onChange }) {\n  return (\n    <label>\n      {label} <input value={value} onChange={(e) => onChange(e.target.value)} />\n    </label>\n  );\n}\n\nexport default function Converter() {\n  const [celsius, setCelsius] = useState('25');\n  const fahrenheit = celsius === '' ? '' : String((Number(celsius) * 9) / 5 + 32);\n  return (\n    <>\n      <Field label=\"C\" value={celsius} onChange={setCelsius} />\n      <Field label=\"F\" value={fahrenheit} onChange={(f) => setCelsius(String(((Number(f) - 32) * 5) / 9))} />\n    </>\n  );\n}",
+      "explanation": "Only Celsius is stored. Fahrenheit is derived, so the two fields can never disagree."
+    }
+  ],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "Build a shopping list: `AddItem` (an input and button) and `ItemList` must share the same items. Put the state in `App`, and show the total count in a third component.",
+    "starterFiles": {
+      "/App.js": "import { useState } from 'react';\n\nfunction AddItem() {\n  // TODO: receive an onAdd callback\n  return <input placeholder=\"Item\" />;\n}\n\nfunction ItemList() {\n  // TODO: receive items\n  return <ul></ul>;\n}\n\nexport default function App() {\n  return (\n    <div style={{ fontFamily: 'sans-serif', padding: 24 }}>\n      <AddItem />\n      <ItemList />\n    </div>\n  );\n}\n"
+    }
+  },
+  "assignment": {
+    "type": "code",
+    "question": "An `Accordion` has several panels and only **one** may be open at a time. Write `nextOpenId(currentOpenId, clickedId)`: it returns the id that should be open after a header is clicked (clicking the open panel closes it, returning `null`).",
+    "starterCode": "function nextOpenId(currentOpenId, clickedId) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "opens a closed panel",
+        "code": "expect(nextOpenId(null, 'a')).toBe('a');"
+      },
+      {
+        "name": "switches to another panel",
+        "code": "expect(nextOpenId('a', 'b')).toBe('b');"
+      },
+      {
+        "name": "closes the open panel",
+        "code": "expect(nextOpenId('a', 'a')).toBe(null);"
+      }
+    ],
+    "rubric": "All tests pass. In your notes: explain why the open id must live in the parent, not in each panel.",
+    "hints": [
+      "There are only two cases.",
+      "Compare the clicked id with the current one.",
+      "If each panel held its own isOpen, how would one panel close another?"
+    ],
+    "solutionMd": "```js\nfunction nextOpenId(currentOpenId, clickedId) {\n  return currentOpenId === clickedId ? null : clickedId;\n}\n```\n\"Only one open\" is a rule about **all** panels, so the state belongs to their parent: `const [openId, setOpenId] = useState(null)`."
+  },
+  "tags": [
+    "lifting-state",
+    "state-design"
+  ],
+  "resources": [
+    {
+      "title": "react.dev: Sharing state between components",
+      "url": "https://react.dev/learn/sharing-state-between-components"
+    },
+    {
+      "title": "react.dev: Choosing the state structure",
+      "url": "https://react.dev/learn/choosing-the-state-structure"
+    },
+    {
+      "title": "react.dev: Thinking in React",
+      "url": "https://react.dev/learn/thinking-in-react"
+    }
+  ]
+}

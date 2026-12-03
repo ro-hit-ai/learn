@@ -1,0 +1,79 @@
+{
+  "slug": "scope-and-lexical-environment",
+  "order": 3,
+  "title": "Scope, scope chain and lexical environment",
+  "estMinutes": 90,
+  "objectives": [
+    "Tell global, function and block scope apart",
+    "Follow the scope chain to resolve a variable",
+    "Explain why scope is lexical",
+    "Spot shadowing and var-in-loop bugs"
+  ],
+  "examples": [
+    {
+      "title": "Following the scope chain",
+      "language": "javascript",
+      "code": "const level = 'global';\n\nfunction outer() {\n  const level = 'outer';      // shadows the global level\n  function inner() {\n    console.log(level);        // 'outer': found one room out\n    console.log(typeof secret); // 'undefined': secret lives inside deeper(), we can't look in\n  }\n  function deeper() { const secret = 42; }\n  inner();\n}\nouter();\nconsole.log(level);            // 'global': the shadow only exists inside outer",
+      "explanation": "`inner` searches its own scope, then `outer`, then global, and stops at the first match. It can never see into `deeper`, a sibling, not a parent."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Each function has a scope bug. Run the starter first and read each failing test and error, then fix the bugs one at a time.",
+    "starterFiles": {
+      "index.js": "// Three bugs, all about scope. Fix each one.\n\n// 1. Should return [0, 1, 2] when you call each function. It returns [3, 3, 3].\nfunction makeFunctions() {\n  const fns = [];\n  for (var i = 0; i < 3; i++) {\n    fns.push(() => i);\n  }\n  return fns;\n}\n\n// 2. Should add up the prices. It throws instead.\nfunction totalPrice(items) {\n  let total = 0;\n  for (const item of items) {\n    let total = total + item.price;\n  }\n  return total;\n}\n\n// 3. Should return the user called name, or null. It throws instead.\nfunction findUser(users, name) {\n  if (users.length > 0) {\n    const found = users.find((u) => u.name === name);\n  }\n  return found ?? null;\n}\n"
+    },
+    "tests": [
+      {
+        "name": "makeFunctions: each function keeps its own i",
+        "code": "expect(makeFunctions().map((f) => f())).toEqual([0, 1, 2]);"
+      },
+      {
+        "name": "totalPrice: no shadowing, adds up",
+        "code": "expect(totalPrice([{ price: 2 }, { price: 3 }])).toBe(5); expect(totalPrice([])).toBe(0);"
+      },
+      {
+        "name": "findUser: finds a user",
+        "code": "expect(findUser([{ name: 'Asha' }], 'Asha')).toEqual({ name: 'Asha' });"
+      },
+      {
+        "name": "findUser: returns null when missing or empty",
+        "code": "expect(findUser([{ name: 'Asha' }], 'Ravi')).toBe(null); expect(findUser([], 'Asha')).toBe(null);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Without running it, write down what this logs and draw (in text) the scope chain for `log`. Then explain why the answer depends on where `log` is **written**, not where it is **called**.\n\n```js\nconst color = 'red';\nfunction log() {\n  console.log(color);\n}\nfunction paint() {\n  const color = 'blue';\n  log();\n  {\n    const color = 'green';\n    console.log(color);\n  }\n  console.log(color);\n}\npaint();\n```",
+    "rubric": "Output: red, green, blue. Scope chain for log: log -> global. The explanation says JavaScript uses lexical scope: log was written in the global scope, so it never sees paint's variables.",
+    "hints": [
+      "Where is `log` written? That decides its parent scope.",
+      "The block `{ ... }` creates a new scope for the green `const`.",
+      "After the block ends, which `color` is visible inside paint?"
+    ],
+    "solutionMd": "Output: **red**, **green**, **blue**.\n\nScope chain for `log`: `log` -> global. `log` was written in the global scope, so it finds the global `color` (red), even though it is called from inside `paint`. That is **lexical scope**. The block creates its own scope where `color` is green; after the block, `paint`'s own `color` (blue) is visible again."
+  },
+  "tags": [
+    "scope",
+    "shadowing",
+    "lexical-environment"
+  ],
+  "resources": [
+    {
+      "title": "Namaste JavaScript (free, YouTube): Ep 7, Scope chain and lexical environment",
+      "url": "https://www.youtube.com/watch?v=uH-tVP8MUs8"
+    },
+    {
+      "title": "Namaste JavaScript (free, YouTube): Ep 9, Block scope and shadowing",
+      "url": "https://www.youtube.com/watch?v=lW_erSjyMeM"
+    },
+    {
+      "title": "Namaste JavaScript (free, YouTube): Ep 6, undefined vs not defined",
+      "url": "https://www.youtube.com/watch?v=B7iF6G3EyIk"
+    },
+    {
+      "title": "MDN: Scope",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/Scope"
+    }
+  ]
+}

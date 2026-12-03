@@ -3,6 +3,7 @@ import request from 'supertest';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import { createApp } from '../src/app.js';
 import { seedContent } from '../src/seed/seedContent.js';
+import { resetPassword } from '../src/services/password.js';
 import { Attempt, Assessment } from '../src/models/index.js';
 
 let mongod;
@@ -43,6 +44,19 @@ test('register validates input', async () => {
   const res = await request(app).post('/api/auth/register').send({ name: '', email: 'nope', password: '1' });
   expect(res.status).toBe(400);
   expect(res.body.error.code).toBe('VALIDATION_ERROR');
+  expect(res.body.error.details.fields).toMatchObject({
+    name: 'Name is required',
+    email: 'Enter a valid email',
+    password: 'Password must be at least 8 characters',
+  });
+});
+
+test('registering the same email twice points at the email field', async () => {
+  await newUser('twice@test.dev');
+  const res = await request(app).post('/api/auth/register').send({ name: 'X', email: 'Twice@Test.dev ', password: 'password123' });
+  expect(res.status).toBe(409);
+  expect(res.body.error.code).toBe('EMAIL_TAKEN');
+  expect(res.body.error.details.fields.email).toBeTruthy();
 });
 
 test('login, me and logout', async () => {
@@ -88,9 +102,21 @@ test('topic assessment is locked until lessons are complete, then grades and bui
 
   expect((await agent.get(`/api/assessments/${a._id}`)).status).toBe(403);
 
-  await agent.patch('/api/lessons/use-state/progress').send({ theoryRead: true, practiceRun: true });
-  const sub = await agent.post('/api/lessons/use-state/submit').send({ answerText: '1' });
-  expect(sub.body.progress.status).toBe('complete');
+  // Complete every lesson in the topic (however many there are) through the API.
+  const mod0 = await agent.get('/api/modules/react');
+  const hookLessons = mod0.body.topics.find((t) => t.slug === 'hooks').lessons;
+  for (const { slug } of hookLessons) {
+    const { lesson } = (await agent.get(`/api/lessons/${slug}`)).body;
+    await agent.patch(`/api/lessons/${slug}/progress`).send({
+      theoryRead: true,
+      practiceRun: true,
+      stepsDone: (lesson.practice.steps ?? []).map((_, i) => i),
+    });
+    const type = lesson.assignment.type;
+    const body = type === 'code' ? { code: '// done' } : { answerText: type === 'mcq' ? '1' : 'A long enough written answer.' };
+    const sub = await agent.post(`/api/lessons/${slug}/submit`).send(body);
+    expect(sub.body.progress.status).toBe('complete');
+  }
 
   const get = await agent.get(`/api/assessments/${a._id}`);
   expect(get.status).toBe(200);
@@ -104,7 +130,7 @@ test('topic assessment is locked until lessons are complete, then grades and bui
   expect(attempt.status).toBe(201);
   expect(attempt.body.attempt.passed).toBe(false);
   expect(attempt.body.attempt.weakTags).toEqual(expect.arrayContaining(['state-updates', 'immutability']));
-  expect(attempt.body.weakLessons[0].slug).toBe('use-state');
+  expect(attempt.body.weakLessons.map((l) => l.slug)).toContain('use-state');
 
   // Retake blocked for an hour
   const retake = await agent.post(`/api/assessments/${a._id}/attempt`).send({ answers: {} });
@@ -118,15 +144,20 @@ test('topic assessment is locked until lessons are complete, then grades and bui
 
   // Pretend an hour passed, then pass with all correct answers
   await Attempt.updateMany({}, { $set: { takenAt: new Date(Date.now() - 2 * 3600_000) } });
-  const pass = await agent
-    .post(`/api/assessments/${a._id}/attempt`)
-    .send({ answers: { q1: 1, q2: '1', q3: 'c => c + 1', q4: [0, 2], q5: 2, q6: 'undefined' } });
+  const right = Object.fromEntries(
+    a.questions.map((q) => [q.key, q.type === 'short' ? [].concat(q.answer)[0] : q.answer]),
+  );
+  const pass = await agent.post(`/api/assessments/${a._id}/attempt`).send({ answers: right });
   expect(pass.body.attempt.score).toBe(100);
   expect(pass.body.attempt.passed).toBe(true);
 
-  // Module test is now unlocked
+  // The module test stays locked until every topic assessment in the module is passed.
   const mod = await agent.get('/api/modules/react');
-  expect(mod.body.moduleTest.unlocked).toBe(true);
+  expect(mod.body.moduleTest.unlocked).toBe(false);
+  const { _id: userId } = (await agent.get('/api/auth/me')).body.user;
+  const others = mod.body.topics.map((t) => t.assessment).filter((x) => x.id !== String(a._id));
+  await Attempt.insertMany(others.map((x) => ({ userId, assessmentId: x.id, score: 100, passed: true })));
+  expect((await agent.get('/api/modules/react')).body.moduleTest.unlocked).toBe(true);
 });
 
 test('local-lab: ticking every step marks practice as run', async () => {
@@ -151,4 +182,14 @@ test('unknown routes return 404 in the standard shape', async () => {
   const res = await request(app).get('/api/nope');
   expect(res.status).toBe(404);
   expect(res.body.error.code).toBe('NOT_FOUND');
+});
+
+test('reset-password: the new password works and the old one stops working', async () => {
+  const email = 'forgot@test.dev';
+  await newUser(email);
+  await expect(resetPassword('nobody@test.dev', 'brand-new-pass')).rejects.toThrow('not found');
+  await expect(resetPassword(email, 'short')).rejects.toThrow('at least 8');
+  await resetPassword(' Forgot@Test.dev ', 'brand-new-pass');
+  expect((await request(app).post('/api/auth/login').send({ email, password: 'password123' })).status).toBe(401);
+  expect((await request(app).post('/api/auth/login').send({ email, password: 'brand-new-pass' })).status).toBe(200);
 });

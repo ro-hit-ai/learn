@@ -78,6 +78,64 @@
       "code": "const [user, setUser] = useState({ name: 'Asha', age: 20 });\n\n// in a click handler:\nsetUser({ age: 21 });\n\n// next render:\nconsole.log(user.name);",
       "answer": "undefined",
       "explanation": "The setter replaces the whole value; it does not merge. Use `setUser({ ...user, age: 21 })`."
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "tag": "useEffect",
+      "prompt": "When does an effect with `[]` as dependencies run?",
+      "options": [
+        "After every render",
+        "Only after the first mount",
+        "Before rendering",
+        "Never"
+      ],
+      "answer": 1,
+      "explanation": "After the initial mount; its cleanup runs on unmount."
+    },
+    {
+      "id": "q8",
+      "type": "short",
+      "tag": "cleanup",
+      "prompt": "What is the name for the function an effect returns to undo its work?",
+      "answer": [
+        "cleanup",
+        "clean-up",
+        "clean up"
+      ],
+      "explanation": "The cleanup runs before the next effect and on unmount."
+    },
+    {
+      "id": "q9",
+      "type": "multi",
+      "tag": "useRef",
+      "prompt": "Which are true about `useRef`?",
+      "options": [
+        "Changing current does not re-render",
+        "It can hold a DOM node",
+        "It resets on every render",
+        "It can store a timer id"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "A ref persists across renders silently."
+    },
+    {
+      "id": "q10",
+      "type": "mcq",
+      "tag": "custom-hooks",
+      "prompt": "Two components call the same custom hook. Do they share state?",
+      "options": [
+        "Yes, always",
+        "No, each call has its own state",
+        "Only in development",
+        "Only if memoised"
+      ],
+      "answer": 1,
+      "explanation": "Hooks share logic, not state."
     }
   ]
 }

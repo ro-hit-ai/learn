@@ -1,0 +1,88 @@
+{
+  "slug": "async-await-fetch",
+  "order": 5,
+  "title": "async/await and fetch",
+  "estMinutes": 150,
+  "objectives": [
+    "Write async functions and use await",
+    "Handle errors with try/catch/finally",
+    "Call an API with fetch, check res.ok and parse JSON",
+    "Choose sequential or parallel awaits"
+  ],
+  "examples": [
+    {
+      "title": "A robust fetch helper",
+      "language": "javascript",
+      "code": "async function getJson(url) {\n  const res = await fetch(url);\n  if (!res.ok) {\n    throw new Error(`${url} answered ${res.status} ${res.statusText}`);\n  }\n  return res.json();\n}\n\nasync function main() {\n  try {\n    const [user, repos] = await Promise.all([\n      getJson('https://api.github.com/users/octocat'),\n      getJson('https://api.github.com/users/octocat/repos'),\n    ]);\n    console.log(user.name, 'has', repos.length, 'public repos (first page)');\n  } catch (err) {\n    console.error('Could not load:', err.message);\n  }\n}\nmain();",
+      "explanation": "One helper turns HTTP errors into thrown errors, so a single try/catch handles network failures and 4xx/5xx alike. The two independent requests run in parallel."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "> The in-browser runner only shows synchronous output, so async code runs in **Node** on your machine. Node 18+ is required (you have it: this app needs Node 20+).\n\nNode 18+ has `fetch` built in. The GitHub API allows about 60 requests an hour without a login, which is plenty.\n\n```js\n// github.js\nasync function getUser(name) {\n  const res = await fetch(`https://api.github.com/users/${name}`);\n  if (!res.ok) throw new Error(`GitHub said ${res.status} for ${name}`);\n  return res.json();\n}\n\nconst name = process.argv[2] ?? 'octocat';\ntry {\n  const user = await getUser(name);\n  console.log(`${user.login}: ${user.public_repos} public repos`);\n} catch (err) {\n  console.error(err.message);\n}\n```",
+    "steps": [
+      {
+        "text": "Create github.js from the prompt in your async lab",
+        "command": "cd ~/async-lab && touch github.js && code github.js"
+      },
+      {
+        "text": "Fetch a real user",
+        "command": "node github.js octocat"
+      },
+      {
+        "text": "Fetch a user that does not exist and see your error message (not a crash)",
+        "command": "node github.js this-user-should-not-exist-98765"
+      },
+      {
+        "text": "Remove the res.ok check and run the missing user again: what gets printed now, and why is that worse?",
+        "command": "node github.js this-user-should-not-exist-98765"
+      },
+      {
+        "text": "Add a function that loads three users with Promise.all and time it with console.time, then time three sequential awaits",
+        "command": "node github.js"
+      },
+      {
+        "text": "Try ids.forEach(async (id) => ...) with a log after it and see that forEach does not wait",
+        "command": "node github.js"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write `async function compareStars(repoA, repoB)` where each repo is `'owner/name'` (for example `'facebook/react'`). It fetches both from `https://api.github.com/repos/<owner>/<name>` **in parallel**, throws a clear error if either request is not ok, and returns `{ winner, stars: { [repoA]: n, [repoB]: n } }` using each repo's `stargazers_count`. Run it with Node and paste the code.",
+    "starterCode": "export async function compareStars(repoA, repoB) {\n  // your code\n}\n\n// compareStars('facebook/react', 'vuejs/core').then(console.log).catch((e) => console.error(e.message));\n",
+    "rubric": "Both requests start together (Promise.all), res.ok is checked with a helpful message, JSON is parsed with await, and the return shape is correct.",
+    "hints": [
+      "Write a small getJson(url) helper first, with the res.ok check.",
+      "Start both requests, then await Promise.all([...]).",
+      "Computed keys: { [repoA]: a.stargazers_count }."
+    ],
+    "solutionMd": "```js\nasync function getJson(url) {\n  const res = await fetch(url);\n  if (!res.ok) throw new Error(`${url} answered ${res.status}`);\n  return res.json();\n}\n\nexport async function compareStars(repoA, repoB) {\n  const [a, b] = await Promise.all([\n    getJson(`https://api.github.com/repos/${repoA}`),\n    getJson(`https://api.github.com/repos/${repoB}`),\n  ]);\n  return {\n    winner: a.stargazers_count >= b.stargazers_count ? repoA : repoB,\n    stars: { [repoA]: a.stargazers_count, [repoB]: b.stargazers_count },\n  };\n}\n```"
+  },
+  "tags": [
+    "async-await",
+    "fetch"
+  ],
+  "resources": [
+    {
+      "title": "Namaste JavaScript (free, YouTube): Season 2 Ep 4, async await",
+      "url": "https://www.youtube.com/watch?v=6nv3qy3oNkc"
+    },
+    {
+      "title": "The Odin Project: Async and Await",
+      "url": "https://www.theodinproject.com/lessons/node-path-javascript-async-and-await"
+    },
+    {
+      "title": "The Odin Project: Working with APIs",
+      "url": "https://www.theodinproject.com/lessons/node-path-javascript-working-with-apis"
+    },
+    {
+      "title": "MDN: Using the Fetch API",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
+    },
+    {
+      "title": "Full Stack Open: Getting data from server",
+      "url": "https://fullstackopen.com/en/part2/getting_data_from_server"
+    }
+  ]
+}

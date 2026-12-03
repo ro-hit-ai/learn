@@ -1,0 +1,82 @@
+{
+  "slug": "javascript-functions",
+  "title": "Functions, scope and closures: topic assessment",
+  "scope": "topic",
+  "ref": "javascript/functions",
+  "passMark": 70,
+  "timeLimitMin": 20,
+  "questions": [
+    {
+      "id": "f1",
+      "type": "predict-output",
+      "tag": "hoisting",
+      "prompt": "What does this log? (one value per line)",
+      "code": "console.log(a);\nvar a = 10;\nconsole.log(typeof b);\nfunction b() {}",
+      "answer": "undefined\nfunction",
+      "explanation": "`var a` is hoisted as `undefined`; the function declaration `b` is hoisted whole, so `typeof b` is \"function\"."
+    },
+    {
+      "id": "f2",
+      "type": "mcq",
+      "tag": "tdz",
+      "prompt": "What happens when this runs?\n\n```js\nconsole.log(x);\nlet x = 1;\n```",
+      "options": [
+        "It logs undefined",
+        "It logs 1",
+        "It throws a ReferenceError",
+        "It logs null"
+      ],
+      "answer": 2,
+      "explanation": "`x` is hoisted but stays in the temporal dead zone until its declaration line, so reading it throws."
+    },
+    {
+      "id": "f3",
+      "type": "predict-output",
+      "tag": "closures",
+      "prompt": "What does this log? (one value per line)",
+      "code": "for (var i = 0; i < 3; i++) {\n  setTimeout(() => console.log(i), 0);\n}",
+      "answer": "3\n3\n3",
+      "explanation": "All three callbacks share one `var i`, which is 3 by the time they run. With `let` it would print 0, 1, 2."
+    },
+    {
+      "id": "f4",
+      "type": "multi",
+      "tag": "types",
+      "prompt": "Which of these values are **falsy**?",
+      "options": [
+        "0",
+        "'0'",
+        "null",
+        "[]",
+        "NaN",
+        "''"
+      ],
+      "answer": [
+        0,
+        2,
+        4,
+        5
+      ],
+      "explanation": "The string '0' and an empty array are truthy. The falsy values are false, 0, -0, 0n, '', null, undefined and NaN."
+    },
+    {
+      "id": "f5",
+      "type": "short",
+      "tag": "this",
+      "prompt": "Which function method returns a **new** function with `this` permanently set, without calling it?",
+      "answer": [
+        "bind"
+      ],
+      "explanation": "`bind` returns a bound function. `call` and `apply` call the function immediately."
+    },
+    {
+      "id": "f6",
+      "type": "predict-output",
+      "tag": "scope",
+      "prompt": "What does this log?",
+      "code": "let x = 1;\nfunction show() { console.log(x); }\nfunction run() {\n  let x = 2;\n  show();\n}\nrun();",
+      "answer": "1",
+      "explanation": "Scope is lexical: `show` was written in the global scope, so it sees the global `x`, not the `x` inside `run`."
+    }
+  ]
+}

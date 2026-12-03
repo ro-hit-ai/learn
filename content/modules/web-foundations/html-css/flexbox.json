@@ -1,0 +1,90 @@
+{
+  "slug": "flexbox",
+  "order": 5,
+  "title": "Flexbox",
+  "estMinutes": 120,
+  "objectives": [
+    "Turn a container into a flex container",
+    "Align items on the main and cross axes",
+    "Use gap, flex-wrap and the flex shorthand",
+    "Build a navbar and a row of cards"
+  ],
+  "examples": [
+    {
+      "title": "Header: logo left, links right, vertically centered",
+      "language": "html",
+      "code": "<header class=\"site-header\">\n  <a class=\"logo\" href=\"/\">Chai &amp; Code</a>\n  <nav>\n    <ul class=\"links\">\n      <li><a href=\"#menu\">Menu</a></li>\n      <li><a href=\"#contact\">Contact</a></li>\n    </ul>\n  </nav>\n</header>\n\n<style>\n  .site-header {\n    display: flex;\n    justify-content: space-between; /* main axis: push apart */\n    align-items: center;            /* cross axis: center vertically */\n    padding: 1rem 2rem;\n  }\n  .links { display: flex; gap: 1rem; list-style: none; margin: 0; padding: 0; }\n</style>",
+      "explanation": "Two flex containers: the header spreads logo and nav apart; the list lays its links in a row with a gap."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Lay out `~/landing-page` with flexbox. Firefox and Chrome DevTools show a **flex** badge next to flex containers in the Elements panel; click it to see an overlay.",
+    "steps": [
+      {
+        "text": "Open the project",
+        "command": "cd ~/landing-page && code ."
+      },
+      {
+        "text": "Make the header a flex row: display: flex; justify-content: space-between; align-items: center;"
+      },
+      {
+        "text": "Make the nav list a row: display: flex; gap: 1rem; list-style: none;"
+      },
+      {
+        "text": "Put the feature cards in a row: .features { display: flex; gap: 1rem; } and give .card flex: 1 (remove the fixed 300px width)"
+      },
+      {
+        "text": "Let cards wrap on small screens: add flex-wrap: wrap to .features and flex: 1 1 250px to .card, then resize the window"
+      },
+      {
+        "text": "Center the hero: display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 60vh; text-align: center;"
+      },
+      {
+        "text": "Open the page and turn on the flex overlay in DevTools",
+        "command": "start index.html"
+      },
+      {
+        "text": "Play levels 1 to 12 of Flexbox Froggy (flexboxfroggy.com)"
+      },
+      {
+        "text": "Commit",
+        "command": "git add . && git commit -m \"Layout with flexbox\""
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Write the CSS for a footer bar that has copyright text on the left and three social links on the right, vertically centered, with 16px between the links. Then explain the difference between `justify-content` and `align-items`, and what happens to them when you set `flex-direction: column`.",
+    "rubric": "Uses display:flex with justify-content: space-between and align-items: center on the footer, and a flex row with gap: 16px (or 1rem) for the links. The explanation names main vs cross axis and that they swap with column.",
+    "hints": [
+      "The footer and the group of links are two separate flex containers.",
+      "Use gap for space between the links, not margins.",
+      "With column, which direction is the main axis?"
+    ],
+    "solutionMd": "```css\n.footer { display: flex; justify-content: space-between; align-items: center; padding: 1rem 2rem; }\n.social { display: flex; gap: 16px; list-style: none; margin: 0; padding: 0; }\n```\n\n`justify-content` aligns items along the **main axis** (horizontal in a row); `align-items` aligns them on the **cross axis** (vertical in a row). With `flex-direction: column`, the main axis becomes vertical, so `justify-content` works vertically and `align-items` horizontally."
+  },
+  "tags": [
+    "css",
+    "flexbox",
+    "layout"
+  ],
+  "resources": [
+    {
+      "title": "The Odin Project: Introduction to Flexbox",
+      "url": "https://www.theodinproject.com/lessons/foundations-introduction-to-flexbox"
+    },
+    {
+      "title": "The Odin Project: Axes",
+      "url": "https://www.theodinproject.com/lessons/foundations-axes"
+    },
+    {
+      "title": "The Odin Project: Alignment",
+      "url": "https://www.theodinproject.com/lessons/foundations-alignment"
+    },
+    {
+      "title": "MDN: Flexbox",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Flexbox"
+    }
+  ]
+}

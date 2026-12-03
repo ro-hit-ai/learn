@@ -4,6 +4,7 @@ import cookieParser from 'cookie-parser';
 import mongoose from 'mongoose';
 import { config } from './config.js';
 import { requireAuth } from './middleware/auth.js';
+import { requireDb } from './middleware/requireDb.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import authRoutes from './routes/auth.js';
 import moduleRoutes from './routes/modules.js';
@@ -25,6 +26,9 @@ export function createApp() {
   app.get('/api/health', (req, res) => {
     res.json({ status: 'ok', db: mongoose.connection.readyState === 1 ? 'up' : 'down' });
   });
+
+  // Every route below needs the database.
+  app.use('/api', requireDb);
 
   app.use('/api/auth', authRoutes);
   app.use('/api/modules', requireAuth, moduleRoutes);

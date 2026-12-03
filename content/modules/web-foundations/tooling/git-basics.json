@@ -1,0 +1,113 @@
+{
+  "slug": "git-basics",
+  "order": 2,
+  "title": "Git basics",
+  "estMinutes": 120,
+  "objectives": [
+    "Configure Git and create a repository",
+    "Use the edit, add, commit cycle and read git status",
+    "Read history with git log and changes with git diff",
+    "Create, switch and merge branches"
+  ],
+  "examples": [
+    {
+      "title": "A feature on a branch, merged back",
+      "language": "bash",
+      "code": "$ git switch -c add-footer          # new branch\n$ echo \"<footer>(c) 2026</footer>\" >> index.html\n$ git status\nOn branch add-footer\nChanges not staged for commit:\n        modified:   index.html\n$ git add index.html\n$ git commit -m \"Add footer\"\n$ git switch main\n$ git merge add-footer\nUpdating 3f2a1c9..8b7d0e4\nFast-forward\n index.html | 1 +\n$ git log --oneline\n8b7d0e4 (HEAD -> main, add-footer) Add footer\n3f2a1c9 Add README",
+      "explanation": "Because main had no new commits, Git just moved the main label forward (\"fast-forward\"). `git status` at every step tells you exactly where you are."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Create your first repository and practise the full cycle: edit, stage, commit, branch, merge. Run `git status` whenever you are unsure what state you are in.",
+    "steps": [
+      {
+        "text": "Check that Git is installed",
+        "command": "git --version"
+      },
+      {
+        "text": "Tell Git your name (once per computer)",
+        "command": "git config --global user.name \"Your Name\""
+      },
+      {
+        "text": "Tell Git your email (use the one you will use on GitHub)",
+        "command": "git config --global user.email \"you@example.com\""
+      },
+      {
+        "text": "Make main the default branch name",
+        "command": "git config --global init.defaultBranch main"
+      },
+      {
+        "text": "Create a project folder and turn it into a repository",
+        "command": "mkdir ~/hello-git && cd ~/hello-git && git init"
+      },
+      {
+        "text": "Create a file and look at the status (untracked)",
+        "command": "echo \"# Hello Git\" > README.md && git status"
+      },
+      {
+        "text": "Stage and commit it",
+        "command": "git add README.md && git commit -m \"Add README\""
+      },
+      {
+        "text": "Change the file and see the diff",
+        "command": "echo \"Learning Git on Day 1\" >> README.md && git diff"
+      },
+      {
+        "text": "Stage and commit the tracked change in one step",
+        "command": "git commit -am \"Describe the project\""
+      },
+      {
+        "text": "Create a branch and switch to it",
+        "command": "git switch -c add-notes"
+      },
+      {
+        "text": "Commit a new file on the branch",
+        "command": "echo \"- commits are snapshots\" > notes.md && git add notes.md && git commit -m \"Add notes\""
+      },
+      {
+        "text": "Go back to main and merge the branch",
+        "command": "git switch main && git merge add-notes"
+      },
+      {
+        "text": "Look at the history as a graph",
+        "command": "git log --oneline --graph --all"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste the output of `git log --oneline --graph --all` and `git status` from `~/hello-git`. Then explain in your own words:\n\n1. The working directory, the staging area and a commit, and how a change moves between them.\n2. Why you would make a branch instead of working directly on `main`.",
+    "rubric": "Log shows at least 3 commits and the merged add-notes branch; status says \"nothing to commit, working tree clean\". The explanation names the three areas in order and the commands that move changes (git add, git commit). The branch answer mentions keeping main working while experimenting.",
+    "hints": [
+      "If `git status` is not clean, commit or discard your changes first.",
+      "Follow one change: you edit the file, then `git add`, then `git commit`. Where does it live after each step?",
+      "What happens to main if your experiment on a branch goes badly?"
+    ],
+    "solutionMd": "- **Working directory:** the files you edit. **Staging area:** the changes you picked for the next commit (`git add`). **Commit:** a saved snapshot in history (`git commit`).\n- A branch keeps unfinished or risky work away from `main`, so `main` always works. If the experiment fails, delete the branch; if it works, merge it."
+  },
+  "tags": [
+    "git",
+    "staging",
+    "commits",
+    "branches"
+  ],
+  "resources": [
+    {
+      "title": "The Odin Project: Git Basics",
+      "url": "https://www.theodinproject.com/lessons/foundations-git-basics"
+    },
+    {
+      "title": "The Odin Project: Commit Messages",
+      "url": "https://www.theodinproject.com/lessons/foundations-commit-messages"
+    },
+    {
+      "title": "Pro Git (free book): Getting a Git repository",
+      "url": "https://git-scm.com/book/en/v2/Git-Basics-Getting-a-Git-Repository"
+    },
+    {
+      "title": "Pro Git: Branches in a nutshell",
+      "url": "https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell"
+    }
+  ]
+}

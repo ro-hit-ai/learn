@@ -1,0 +1,62 @@
+// Pure calculations for the dashboard (no React), so they are easy to test.
+
+// Every lesson with where it lives: slug -> { ...lesson, moduleTitle, moduleSlug, topicTitle }
+export function lessonIndex(modules) {
+  const index = new Map();
+  for (const m of modules) {
+    for (const t of m.topics) {
+      for (const l of t.lessons) {
+        index.set(l.slug, { ...l, moduleTitle: m.module.title, moduleSlug: m.module.slug, topicTitle: t.title });
+      }
+    }
+  }
+  return index;
+}
+
+// Lesson slugs in the order the 30-day plan teaches them, then anything not in the plan.
+function planOrder(days, index) {
+  const ordered = days.flatMap((d) => d.lessons.map((l) => l.slug)).filter((s) => index.has(s));
+  return [...new Set([...ordered, ...index.keys()])];
+}
+
+// What to open next: a lesson you already started, otherwise the first unfinished one in the plan.
+export function nextLesson(days, index) {
+  const open = planOrder(days, index).map((s) => index.get(s)).filter((l) => l.status !== 'complete');
+  return open.find((l) => l.status === 'in_progress') ?? open[0] ?? null;
+}
+
+// How you compare with the plan: lessons scheduled before today that are not complete are "behind".
+export function pace(days, today, index) {
+  const unfinished = (test) =>
+    [...new Set(days.filter(test).flatMap((d) => d.lessons.map((l) => l.slug)))]
+      .map((s) => index.get(s))
+      .filter((l) => l && l.status !== 'complete');
+  const todayOpen = unfinished((d) => d.day === today);
+  return {
+    behind: unfinished((d) => d.day < today).length,
+    todayOpen: todayOpen.length,
+    todayMinutes: todayOpen.reduce((sum, l) => sum + (l.estMinutes ?? 0), 0),
+  };
+}
+
+export function totals(modules) {
+  const topics = modules.flatMap((m) => m.topics);
+  const lessons = topics.flatMap((t) => t.lessons);
+  const assessments = topics.map((t) => t.assessment).filter(Boolean);
+  return {
+    lessons: lessons.length,
+    completed: lessons.filter((l) => l.status === 'complete').length,
+    inProgress: lessons.filter((l) => l.status === 'in_progress').length,
+    minutesLeft: lessons.filter((l) => l.status !== 'complete').reduce((s, l) => s + (l.estMinutes ?? 0), 0),
+    assessments: assessments.length,
+    passed: assessments.filter((a) => a.passed).length,
+    ready: assessments.filter((a) => a.unlocked && !a.passed),
+  };
+}
+
+export function formatMinutes(min) {
+  if (!min) return '0 min';
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return [h && `${h} h`, m && `${m} min`].filter(Boolean).join(' ');
+}

@@ -1,0 +1,93 @@
+{
+  "slug": "this-keyword",
+  "order": 5,
+  "title": "The this keyword",
+  "estMinutes": 120,
+  "objectives": [
+    "Work out this from the call site",
+    "Explain how arrow functions treat this",
+    "Use call, apply and bind",
+    "Fix \"lost this\" bugs in callbacks"
+  ],
+  "examples": [
+    {
+      "title": "Losing this, and three fixes",
+      "language": "javascript",
+      "code": "const user = {\n  name: 'Asha',\n  greet() { return 'Hi, ' + this.name; },\n};\n\nconst fn = user.greet;\nfn();                              // this is undefined (strict): TypeError\n\nsetTimeout(user.greet, 0);         // same problem: called with no dot\n\n// Fix 1: arrow wrapper keeps the dot\nsetTimeout(() => user.greet(), 0);\n// Fix 2: bind creates a function with this fixed\nsetTimeout(user.greet.bind(user), 0);\n// Fix 3: call it with an explicit this\nfn.call(user);                     // 'Hi, Asha'",
+      "explanation": "Taking a method out of its object loses the \"left of the dot\" information. Arrow wrappers, bind and call all put it back."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Three classic `this` bugs. For each one, decide **how the function is called** and fix it. (Exercises run in non-strict mode, so a lost `this` is the global object rather than `undefined`; the tests still fail.)",
+    "starterFiles": {
+      "index.js": "// 1. increment() should add 1 to count and return the new count.\nconst counter = {\n  count: 0,\n  increment: () => {\n    this.count++;\n    return this.count;\n  },\n};\n\n// 2. boundGetName() should always return 'Asha'.\nfunction getName() {\n  return this.name;\n}\nconst asha = { name: 'Asha' };\nconst boundGetName = getName;\n\n// 3. labels() should return ['Asha: 1', 'Asha: 2', 'Asha: 3'].\nconst team = {\n  name: 'Asha',\n  scores: [1, 2, 3],\n  labels() {\n    return this.scores.map(function (score) {\n      return this.name + ': ' + score;\n    });\n  },\n};\n"
+    },
+    "tests": [
+      {
+        "name": "counter.increment uses the object as this",
+        "code": "expect(counter.increment()).toBe(1); expect(counter.increment()).toBe(2);"
+      },
+      {
+        "name": "boundGetName is bound to asha",
+        "code": "expect(boundGetName()).toBe('Asha');"
+      },
+      {
+        "name": "the callback inside labels keeps this",
+        "code": "expect(team.labels()).toEqual(['Asha: 1', 'Asha: 2', 'Asha: 3']);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write `myBind(fn, thisArg, ...presetArgs)`: your own version of `Function.prototype.bind`. It must **return a new function** that calls `fn` with `this` set to `thisArg` and the preset arguments followed by any new ones. Do not use `.bind`.",
+    "starterCode": "// Re-implement bind without using .bind():\n// myBind(fn, thisArg, ...presetArgs) returns a NEW function that, when called with more args,\n// calls fn with this = thisArg and arguments = presetArgs followed by the new args.\nfunction myBind(fn, thisArg, ...presetArgs) {\n  // your code (hint: fn.apply or fn.call)\n}\n",
+    "tests": [
+      {
+        "name": "returns a function and does not call fn yet",
+        "code": "let calls = 0; const f = myBind(function () { calls++; }, {}); expect(typeof f).toBe('function'); expect(calls).toBe(0);"
+      },
+      {
+        "name": "sets this",
+        "code": "function who() { return this.name; } expect(myBind(who, { name: 'Asha' })()).toBe('Asha');"
+      },
+      {
+        "name": "passes preset args first, then later args",
+        "code": "function intro(greeting, city) { return greeting + ', ' + this.name + ' from ' + city; } const hi = myBind(intro, { name: 'Ravi' }, 'Hi'); expect(hi('Pune')).toBe('Hi, Ravi from Pune');"
+      },
+      {
+        "name": "does not use .bind",
+        "code": "expect(String(myBind).includes('.bind(')).toBe(false);"
+      }
+    ],
+    "rubric": "All tests pass, using apply or call; fn is not called until the returned function is called.",
+    "hints": [
+      "Return a function; do not call fn straight away.",
+      "Collect the later arguments with a rest parameter: (...laterArgs) => ...",
+      "fn.apply(thisArg, arrayOfArgs) calls fn with a chosen this."
+    ],
+    "solutionMd": "```js\nfunction myBind(fn, thisArg, ...presetArgs) {\n  return (...laterArgs) => fn.apply(thisArg, [...presetArgs, ...laterArgs]);\n}\n```\n\nThe returned arrow function closes over `fn`, `thisArg` and `presetArgs`. When called, it uses `apply` to run `fn` with the chosen `this` and all the arguments combined."
+  },
+  "tags": [
+    "this",
+    "call-apply-bind"
+  ],
+  "resources": [
+    {
+      "title": "Namaste JavaScript (free, YouTube): Season 2 Ep 6, this keyword",
+      "url": "https://www.youtube.com/watch?v=9T4z98JcHR0"
+    },
+    {
+      "title": "Namaste JavaScript (free, YouTube): Ep 5, window and this",
+      "url": "https://www.youtube.com/watch?v=QCRpVw2KXf8"
+    },
+    {
+      "title": "MDN: this",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/this"
+    },
+    {
+      "title": "MDN: Function.prototype.bind()",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/bind"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "slug": "custom-hooks",
+  "order": 8,
+  "title": "Custom hooks",
+  "estMinutes": 120,
+  "objectives": [
+    "Extract stateful logic into a hook",
+    "Follow the rules of hooks",
+    "Design a clear hook API",
+    "Reuse logic without sharing state"
+  ],
+  "examples": [
+    {
+      "title": "useToggle",
+      "language": "jsx",
+      "code": "import { useCallback, useState } from 'react';\n\nfunction useToggle(initial = false) {\n  const [on, setOn] = useState(initial);\n  const toggle = useCallback(() => setOn((v) => !v), []);\n  return [on, toggle];\n}\n\nexport default function App() {\n  const [open, toggleOpen] = useToggle();\n  return (\n    <>\n      <button onClick={toggleOpen}>Details</button>\n      {open && <p>Here they are.</p>}\n    </>\n  );\n}",
+      "explanation": "Any component can now get open/close behaviour in one line."
+    }
+  ],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "Write `useLocalStorage` in `/useLocalStorage.js` and use it to keep a name field across preview reloads. Then write `useWindowWidth` and show it.",
+    "starterFiles": {
+      "/App.js": "import useLocalStorage from './useLocalStorage';\n\nexport default function App() {\n  const [name, setName] = useLocalStorage('name', '');\n  return <input value={name} onChange={(e) => setName(e.target.value)} placeholder=\"Your name\" />;\n}\n",
+      "/useLocalStorage.js": "import { useState } from 'react';\n\nexport default function useLocalStorage(key, initial) {\n  const [value, setValue] = useState(initial);\n  // TODO: load from and save to localStorage\n  return [value, setValue];\n}\n"
+    }
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Take the data fetching code from the earlier lesson and extract `useFetch(url)` returning `{ data, loading, error }`. Paste it and explain why two components calling `useFetch` with the same URL send two requests.",
+    "rubric": "Hook handles loading, error and abort with url as dependency; explanation says each call has independent state and effects.",
+    "hints": [
+      "Move the three useState calls and the effect into the new function.",
+      "url belongs in the dependency array.",
+      "What does a hook share: logic or state?"
+    ],
+    "solutionMd": "```jsx\nfunction useFetch(url) {\n  const [state, setState] = useState({ data: null, loading: true, error: null });\n  useEffect(() => {\n    const controller = new AbortController();\n    setState({ data: null, loading: true, error: null });\n    fetch(url, { signal: controller.signal })\n      .then((r) => {\n        if (!r.ok) throw new Error(`HTTP ${r.status}`);\n        return r.json();\n      })\n      .then((data) => setState({ data, loading: false, error: null }))\n      .catch((e) => e.name !== 'AbortError' && setState({ data: null, loading: false, error: e.message }));\n    return () => controller.abort();\n  }, [url]);\n  return state;\n}\n```\nEach call creates separate state and its own effect, so each requests independently. Caching across components needs a library or context."
+  },
+  "tags": [
+    "custom-hooks"
+  ],
+  "resources": [
+    {
+      "title": "react.dev: Reusing logic with custom hooks",
+      "url": "https://react.dev/learn/reusing-logic-with-custom-hooks"
+    },
+    {
+      "title": "react.dev: Rules of hooks",
+      "url": "https://react.dev/reference/rules/rules-of-hooks"
+    },
+    {
+      "title": "Full Stack Open: Custom hooks",
+      "url": "https://fullstackopen.com/en/part7"
+    }
+  ]
+}

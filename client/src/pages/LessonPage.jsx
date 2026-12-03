@@ -4,6 +4,7 @@ import { endpoints } from '../api/client.js';
 import { useApi } from '../hooks/useApi.js';
 import { useDebouncedCallback } from '../hooks/useDebouncedCallback.js';
 import { useToast } from '../context/ToastContext.jsx';
+import { useCurriculum } from '../context/CurriculumContext.jsx';
 import { runJs } from '../lib/runJs.js';
 import { ErrorState, Loading } from '../components/PageState.jsx';
 import MarkdownView from '../components/MarkdownView.jsx';
@@ -56,6 +57,15 @@ function LessonView({ data, setData }) {
   const [hintsShown, setHintsShown] = useState(0);
   const [notes, setNotes] = useState(progress.notes);
   const [saveState, setSaveState] = useState('saved');
+
+  // When this lesson's status changes, refresh the sidebar's ticks and percentages.
+  const { refresh: refreshCurriculum } = useCurriculum();
+  const lastStatus = useRef(progress.status);
+  useEffect(() => {
+    if (lastStatus.current === progress.status) return;
+    lastStatus.current = progress.status;
+    refreshCurriculum();
+  }, [progress.status, refreshCurriculum]);
 
   const setProgress = useCallback((p) => setData((d) => ({ ...d, progress: p })), [setData]);
 

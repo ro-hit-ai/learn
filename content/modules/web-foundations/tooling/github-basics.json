@@ -1,0 +1,96 @@
+{
+  "slug": "github-basics",
+  "order": 3,
+  "title": "GitHub: remotes, push, pull and pull requests",
+  "estMinutes": 120,
+  "objectives": [
+    "Connect a local repository to GitHub",
+    "Push, pull and clone",
+    "Open, review and merge a pull request",
+    "Push this MERN Sprint project to GitHub"
+  ],
+  "examples": [
+    {
+      "title": "From local repo to merged pull request",
+      "language": "bash",
+      "code": "$ git remote add origin https://github.com/asha/hello-git.git\n$ git push -u origin main            # first push: links main to origin/main\n$ git switch -c update-readme\n$ echo \"Now on GitHub!\" >> README.md\n$ git commit -am \"Update README\"\n$ git push -u origin update-readme   # GitHub prints a link to open a PR\n# ...open the PR on github.com, review \"Files changed\", click Merge...\n$ git switch main\n$ git pull                           # bring the merged commit down\n$ git branch -d update-readme",
+      "explanation": "The branch goes up, the merge happens on GitHub, and `git pull` brings the result back to your machine. Deleting the merged branch keeps things tidy."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "You need a free GitHub account. Replace `YOUR-USERNAME` in the commands with your GitHub username. The first `git push` opens a browser window to sign in (Git Credential Manager); that is expected.",
+    "steps": [
+      {
+        "text": "Create a GitHub account at github.com (skip if you have one)"
+      },
+      {
+        "text": "On github.com click New repository, name it hello-git, and leave README, .gitignore and license UNCHECKED"
+      },
+      {
+        "text": "Connect your local repo from the Git lesson to GitHub",
+        "command": "cd ~/hello-git && git remote add origin https://github.com/YOUR-USERNAME/hello-git.git"
+      },
+      {
+        "text": "Check the remote",
+        "command": "git remote -v"
+      },
+      {
+        "text": "Push main (sign in when the browser opens)",
+        "command": "git push -u origin main"
+      },
+      {
+        "text": "Refresh the repo page on GitHub: your README and commits are there"
+      },
+      {
+        "text": "Make a change on a new branch and push the branch",
+        "command": "git switch -c update-readme && echo \"Now on GitHub!\" >> README.md && git commit -am \"Update README\" && git push -u origin update-readme"
+      },
+      {
+        "text": "On GitHub, click Compare & pull request, create the PR, read the Files changed tab, then click Merge pull request"
+      },
+      {
+        "text": "Bring the merged change back to your machine",
+        "command": "git switch main && git pull"
+      },
+      {
+        "text": "Clone the repo into a new folder to see a fresh copy",
+        "command": "cd ~ && git clone https://github.com/YOUR-USERNAME/hello-git.git hello-git-copy && cd hello-git-copy && git log --oneline"
+      },
+      {
+        "text": "Create an empty GitHub repo called mern-sprint, then push this app (run from the mern-sprint folder)",
+        "command": "git remote add origin https://github.com/YOUR-USERNAME/mern-sprint.git && git push -u origin main"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste the URL of your merged pull request and the output of `git log --oneline -5` on `main` after `git pull`. Then explain in your own words the difference between `git push`, `git pull` and `git clone`, and what a pull request is for.",
+    "rubric": "A real PR URL, and a log that contains the \"Update README\" commit. Push/pull/clone are described by direction (up, down, full copy). The PR answer mentions review and discussion before merging.",
+    "hints": [
+      "Your PR URL looks like https://github.com/YOUR-USERNAME/hello-git/pull/1.",
+      "If the Update README commit is missing locally, did you run `git pull` on main?",
+      "Think in directions: which command sends, which receives, which starts from nothing?"
+    ],
+    "solutionMd": "- `git push` uploads your new commits to GitHub.\n- `git pull` downloads new commits from GitHub and merges them into your current branch.\n- `git clone` downloads an entire repository (all history) into a new folder and sets up `origin`.\n- A **pull request** proposes merging a branch. It shows the diff so changes can be reviewed, discussed and checked before they reach `main`."
+  },
+  "tags": [
+    "github",
+    "remotes",
+    "pull-requests"
+  ],
+  "resources": [
+    {
+      "title": "Pro Git: Working with remotes",
+      "url": "https://git-scm.com/book/en/v2/Git-Basics-Working-with-Remotes"
+    },
+    {
+      "title": "GitHub Docs: About pull requests",
+      "url": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests"
+    },
+    {
+      "title": "The Odin Project: Working with Remotes",
+      "url": "https://www.theodinproject.com/lessons/javascript-working-with-remotes"
+    }
+  ]
+}

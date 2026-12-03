@@ -1,0 +1,74 @@
+{
+  "slug": "mongoose-relations-populate",
+  "order": 4,
+  "title": "Relationships and populate",
+  "estMinutes": 90,
+  "objectives": [
+    "Choose embedding or referencing",
+    "Use ref and populate",
+    "Model one-to-many and many-to-many",
+    "Avoid unbounded arrays"
+  ],
+  "examples": [
+    {
+      "title": "Comments by reference",
+      "language": "javascript",
+      "code": "const comments = await Comment.find({ postId })\n  .sort('createdAt')\n  .populate('author', 'name')\n  .lean();",
+      "explanation": "The child holds the parent id, so a post with ten thousand comments stays small."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Add users, notes and tags with relationships.",
+    "steps": [
+      {
+        "text": "Create a User model and put userId on Note with ref: 'User'"
+      },
+      {
+        "text": "Seed two users with a few notes each"
+      },
+      {
+        "text": "List notes with populate showing only the author's name"
+      },
+      {
+        "text": "Add an embedded checklist array to a note"
+      },
+      {
+        "text": "Add GET /api/users/:id/notes using an indexed query"
+      },
+      {
+        "text": "Delete a user and remove their notes too"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "For a blog with posts, comments, tags and authors, say which are embedded and which referenced, and why.",
+    "rubric": "Comments referenced (unbounded), authors referenced (shared), tags embedded as strings or referenced with a reason.",
+    "hints": [
+      "What can grow forever?",
+      "What is shared by many documents?",
+      "What is always read together?"
+    ],
+    "solutionMd": "Reference **authors** (shared) and **comments** (unbounded, queried by page). **Tags** are small and bounded, so an embedded string array is fine unless tags need their own data."
+  },
+  "tags": [
+    "mongoose",
+    "populate",
+    "data-modeling"
+  ],
+  "resources": [
+    {
+      "title": "Mongoose: Populate",
+      "url": "https://mongoosejs.com/docs/populate.html"
+    },
+    {
+      "title": "MongoDB: Data modeling",
+      "url": "https://www.mongodb.com/docs/manual/data-modeling/"
+    },
+    {
+      "title": "Mongoose: Subdocuments",
+      "url": "https://mongoosejs.com/docs/subdocs.html"
+    }
+  ]
+}

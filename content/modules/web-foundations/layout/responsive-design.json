@@ -1,0 +1,89 @@
+{
+  "slug": "responsive-design",
+  "order": 2,
+  "title": "Responsive design",
+  "estMinutes": 120,
+  "objectives": [
+    "Explain the viewport meta tag",
+    "Make layouts fluid with max-width, clamp and auto-fit",
+    "Write mobile-first media queries",
+    "Test layouts with the DevTools device toolbar"
+  ],
+  "examples": [
+    {
+      "title": "Mobile-first page layout",
+      "language": "css",
+      "code": "/* Base: phones, one column */\n.layout {\n  display: grid;\n  gap: 1rem;\n  grid-template-areas: \"header\" \"main\" \"sidebar\" \"footer\";\n}\nimg { max-width: 100%; height: auto; }\nh1 { font-size: clamp(1.75rem, 5vw, 3rem); }\n\n/* Tablets and up: sidebar next to main */\n@media (min-width: 768px) {\n  .layout {\n    grid-template-columns: 1fr 260px;\n    grid-template-areas: \"header header\" \"main sidebar\" \"footer footer\";\n  }\n}",
+      "explanation": "Phones get the simple stacked layout; one `min-width` query adds the sidebar column on wider screens. Images and the heading scale on their own."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Make `~/landing-page` (and the dashboard) work from 320px to 1440px. Open DevTools and press **Ctrl+Shift+M** for the device toolbar.",
+    "steps": [
+      {
+        "text": "Open the project",
+        "command": "cd ~/landing-page && code ."
+      },
+      {
+        "text": "Check that both pages have <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />"
+      },
+      {
+        "text": "Open the page, switch on the device toolbar and set the width to 375px. Write down every problem you see",
+        "command": "start index.html"
+      },
+      {
+        "text": "Add img { max-width: 100%; height: auto; } and a .container { width: min(1100px, 100% - 2rem); margin-inline: auto; }"
+      },
+      {
+        "text": "Make the header stack on phones: flex-direction: column by default, and row inside @media (min-width: 768px)"
+      },
+      {
+        "text": "Make the h1 fluid with font-size: clamp(1.75rem, 5vw, 3rem)"
+      },
+      {
+        "text": "In dashboard.css stack the areas on phones and add the sidebar column at min-width: 768px"
+      },
+      {
+        "text": "Test at 320px, 375px, 768px, 1024px and 1440px. No horizontal scrolling anywhere"
+      },
+      {
+        "text": "Commit",
+        "command": "git add . && git commit -m \"Responsive landing page and dashboard\""
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your media queries. Then list three problems you found at 375px and how you fixed each one, and explain why you wrote the queries with `min-width` (mobile first) instead of `max-width`.",
+    "rubric": "Real media queries using min-width. Three concrete problems with fixes (for example overflow from a fixed width, a header that did not fit, images too wide). Mobile-first reasoning: simple base styles, add complexity for bigger screens, less overriding.",
+    "hints": [
+      "Typical phone problems: horizontal scrolling, tiny text, a navbar that does not fit, images overflowing.",
+      "Look for any fixed px width larger than about 320px.",
+      "Compare how many lines you would need to undo desktop styles for phones."
+    ],
+    "solutionMd": "Example:\n\n```css\n@media (min-width: 768px) {\n  .site-header { flex-direction: row; justify-content: space-between; }\n  .layout { grid-template-columns: 1fr 260px; }\n}\n```\n\nProblems and fixes: (1) cards with `width: 300px` plus margins caused horizontal scrolling, fixed with an auto-fit grid; (2) nav links overflowed, fixed by stacking the header and using `flex-wrap`; (3) the hero image was wider than the screen, fixed with `max-width: 100%`.\n\nMobile first means the base CSS is the simplest layout, and `min-width` queries only *add* columns for bigger screens, so there is less to override and phones load less complex CSS."
+  },
+  "tags": [
+    "css",
+    "responsive"
+  ],
+  "resources": [
+    {
+      "title": "The Odin Project: Introduction to Responsive Design",
+      "url": "https://www.theodinproject.com/lessons/node-path-advanced-html-and-css-introduction-to-responsive-design"
+    },
+    {
+      "title": "The Odin Project: Natural Responsiveness",
+      "url": "https://www.theodinproject.com/lessons/node-path-advanced-html-and-css-natural-responsiveness"
+    },
+    {
+      "title": "The Odin Project: Media Queries",
+      "url": "https://www.theodinproject.com/lessons/node-path-advanced-html-and-css-media-queries"
+    },
+    {
+      "title": "MDN: Responsive design",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design"
+    }
+  ]
+}

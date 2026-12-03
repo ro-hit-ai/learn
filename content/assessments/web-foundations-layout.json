@@ -1,0 +1,89 @@
+{
+  "slug": "web-foundations-layout",
+  "title": "Grid, responsive design and Tailwind: topic assessment",
+  "scope": "topic",
+  "ref": "web-foundations/layout",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "l1",
+      "type": "mcq",
+      "tag": "css-grid",
+      "prompt": "How many columns does an item with `grid-column: 2 / 4` span?",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": 1,
+      "explanation": "It goes from line 2 to line 4, which covers two columns."
+    },
+    {
+      "id": "l2",
+      "type": "predict-output",
+      "tag": "css-grid",
+      "prompt": "What number is logged?",
+      "code": "<div class=\"grid\"><div></div><div></div><div></div></div>\n<style>\n  .grid { display: grid; width: 700px; grid-template-columns: 100px 1fr 2fr; }\n</style>\n<script>\n  console.log(document.querySelector('.grid > :nth-child(3)').offsetWidth);\n</script>",
+      "answer": "400",
+      "explanation": "700 - 100 = 600px of free space, split into 3 shares of 200px. The third column gets 2fr = 400px."
+    },
+    {
+      "id": "l3",
+      "type": "multi",
+      "tag": "responsive",
+      "prompt": "Which of these help a page work well on phones?",
+      "options": [
+        "The viewport meta tag",
+        "img { max-width: 100%; }",
+        "width: 1200px on the main container",
+        "grid-template-columns: repeat(auto-fit, minmax(240px, 1fr))"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "A fixed 1200px width causes horizontal scrolling on phones; the others make the layout fluid."
+    },
+    {
+      "id": "l4",
+      "type": "short",
+      "tag": "responsive",
+      "prompt": "Mobile-first media queries use which feature: `min-width` or `max-width`?",
+      "answer": [
+        "min-width"
+      ],
+      "explanation": "Base styles target phones; `min-width` queries add layout for larger screens."
+    },
+    {
+      "id": "l5",
+      "type": "mcq",
+      "tag": "tailwind",
+      "prompt": "In Tailwind, what does `md:flex` mean?",
+      "options": [
+        "flex only on medium screens",
+        "flex from the md breakpoint (768px) and up",
+        "flex below 768px",
+        "flex on mobile only"
+      ],
+      "answer": 1,
+      "explanation": "Breakpoint prefixes are min-width: they apply from that width and larger."
+    },
+    {
+      "id": "l6",
+      "type": "mcq",
+      "tag": "tailwind",
+      "prompt": "Why does `` className={`bg-${color}-500`} `` often produce no background?",
+      "options": [
+        "Tailwind does not support colors in React",
+        "Tailwind only generates CSS for complete class names it finds in your source files",
+        "Template strings are not allowed in className",
+        "The class needs !important"
+      ],
+      "answer": 1,
+      "explanation": "Write complete class names (for example in a lookup object) so Tailwind can find them at build time."
+    }
+  ]
+}

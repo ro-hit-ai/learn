@@ -1,0 +1,113 @@
+{
+  "slug": "higher-order-functions",
+  "order": 2,
+  "title": "Higher-order functions: map, filter, reduce",
+  "estMinutes": 150,
+  "objectives": [
+    "Explain what a higher-order function is",
+    "Transform, select and combine data with map, filter and reduce",
+    "Use find, some, every and sort correctly",
+    "Chain array methods into readable pipelines"
+  ],
+  "examples": [
+    {
+      "title": "One pipeline instead of a loop",
+      "language": "javascript",
+      "code": "const orders = [\n  { id: 1, total: 450, status: 'paid' },\n  { id: 2, total: 120, status: 'pending' },\n  { id: 3, total: 990, status: 'paid' },\n];\n\n// Revenue from paid orders, with a loop:\nlet revenue = 0;\nfor (let i = 0; i < orders.length; i++) {\n  if (orders[i].status === 'paid') revenue += orders[i].total;\n}\n\n// The same, as a pipeline:\nconst revenue2 = orders\n  .filter((o) => o.status === 'paid')\n  .reduce((sum, o) => sum + o.total, 0);   // 1440",
+      "explanation": "The pipeline reads like the requirement: keep the paid orders, add up their totals. No index variable, no mutation."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Answer five questions about the `products` data using array methods only. One test checks that you used **no `for` loops**.",
+    "starterFiles": {
+      "index.js": "const products = [\n  { name: 'Chai', price: 40, qty: 10, category: 'drinks' },\n  { name: 'Samosa', price: 20, qty: 0, category: 'snacks' },\n  { name: 'Coffee', price: 60, qty: 5, category: 'drinks' },\n  { name: 'Vada pav', price: 25, qty: 8, category: 'snacks' },\n];\n\n// Use map, filter, reduce (and friends). No for loops!\n\n// 1. Products with qty > 0\nfunction inStock(list) {}\n\n// 2. Just the names\nfunction names(list) {}\n\n// 3. Sum of price * qty\nfunction stockValue(list) {}\n\n// 4. Name of the cheapest product\nfunction cheapestName(list) {}\n\n// 5. { drinks: ['Chai', 'Coffee'], snacks: ['Samosa', 'Vada pav'] }\nfunction namesByCategory(list) {}\n\nconsole.log(stockValue(products));\n"
+    },
+    "tests": [
+      {
+        "name": "inStock filters out qty 0",
+        "code": "expect(names(inStock(products))).toEqual(['Chai', 'Coffee', 'Vada pav']);"
+      },
+      {
+        "name": "names maps to names",
+        "code": "expect(names(products)).toEqual(['Chai', 'Samosa', 'Coffee', 'Vada pav']);"
+      },
+      {
+        "name": "stockValue reduces to a number",
+        "code": "expect(stockValue(products)).toBe(900); expect(stockValue([])).toBe(0);"
+      },
+      {
+        "name": "cheapestName finds the minimum",
+        "code": "expect(cheapestName(products)).toBe('Samosa');"
+      },
+      {
+        "name": "namesByCategory groups",
+        "code": "expect(namesByCategory(products)).toEqual({ drinks: ['Chai', 'Coffee'], snacks: ['Samosa', 'Vada pav'] });"
+      },
+      {
+        "name": "no for loops used",
+        "code": "expect(/for\\s*\\(/.test(String(inStock) + String(names) + String(stockValue) + String(cheapestName) + String(namesByCategory))).toBe(false);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Re-create `map` and `filter` as `myMap(arr, fn)` and `myFilter(arr, fn)` **without** using the built-in `.map` or `.filter`. The callback must receive `(item, index)`, and the original array must not change.",
+    "starterCode": "// Re-create map and filter WITHOUT using .map or .filter.\n// Like the real ones, the callback receives (item, index).\nfunction myMap(arr, fn) {\n  // your code\n}\n\nfunction myFilter(arr, fn) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "myMap transforms",
+        "code": "expect(myMap([1, 2, 3], (n) => n * 2)).toEqual([2, 4, 6]);"
+      },
+      {
+        "name": "myMap passes the index",
+        "code": "expect(myMap(['a', 'b'], (x, i) => x + i)).toEqual(['a0', 'b1']);"
+      },
+      {
+        "name": "myFilter keeps matches",
+        "code": "expect(myFilter([1, 2, 3, 4], (n) => n % 2 === 0)).toEqual([2, 4]);"
+      },
+      {
+        "name": "myFilter passes the index",
+        "code": "expect(myFilter(['a', 'b', 'c'], (_, i) => i !== 1)).toEqual(['a', 'c']);"
+      },
+      {
+        "name": "neither mutates the input",
+        "code": "const a = [1, 2, 3]; myMap(a, (n) => n * 10); myFilter(a, () => false); expect(a).toEqual([1, 2, 3]);"
+      },
+      {
+        "name": "does not call the built-in map or filter",
+        "code": "expect(/\\.(map|filter)\\(/.test(String(myMap) + String(myFilter))).toBe(false);"
+      }
+    ],
+    "rubric": "All tests pass. Returns new arrays; callbacks get the index; no built-in map/filter.",
+    "hints": [
+      "Start with an empty array and push into it.",
+      "A classic for loop gives you the index for free.",
+      "myFilter only pushes when fn(item, index) is truthy."
+    ],
+    "solutionMd": "```js\nfunction myMap(arr, fn) {\n  const out = [];\n  for (let i = 0; i < arr.length; i++) out.push(fn(arr[i], i));\n  return out;\n}\n\nfunction myFilter(arr, fn) {\n  const out = [];\n  for (let i = 0; i < arr.length; i++) if (fn(arr[i], i)) out.push(arr[i]);\n  return out;\n}\n```\n\nThis is what the built-ins do for you: a loop, a new array, and your callback called for each item."
+  },
+  "tags": [
+    "higher-order-functions",
+    "map-filter-reduce"
+  ],
+  "resources": [
+    {
+      "title": "Namaste JavaScript (free, YouTube): Ep 18, Higher-order functions",
+      "url": "https://www.youtube.com/watch?v=HkWxvB1RJq0"
+    },
+    {
+      "title": "Namaste JavaScript (free, YouTube): Ep 19, map, filter and reduce",
+      "url": "https://www.youtube.com/watch?v=zdp0zrpKzIE"
+    },
+    {
+      "title": "MDN: Array.prototype.reduce()",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce"
+    },
+    {
+      "title": "Full Stack Open: Rendering a collection",
+      "url": "https://fullstackopen.com/en/part2/rendering_a_collection_modules"
+    }
+  ]
+}

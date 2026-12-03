@@ -1,0 +1,84 @@
+{
+  "slug": "mongodb-indexes-aggregation",
+  "order": 2,
+  "title": "Indexes, aggregation and SQL vs NoSQL",
+  "estMinutes": 120,
+  "objectives": [
+    "Create indexes and read explain output",
+    "Build aggregation pipelines",
+    "Compare SQL and NoSQL",
+    "Know what an ORM or ODM is"
+  ],
+  "examples": [
+    {
+      "title": "Orders per day",
+      "language": "javascript",
+      "code": "db.orders.aggregate([\n  { $group: {\n      _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } },\n      orders: { $sum: 1 },\n      revenue: { $sum: '$total' },\n  } },\n  { $sort: { _id: 1 } },\n])",
+      "explanation": "Grouping by a formatted date gives a ready-made daily report."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Measure an index and write two pipelines.",
+    "steps": [
+      {
+        "text": "Connect",
+        "command": "mongosh mongodb://127.0.0.1:27018/practice"
+      },
+      {
+        "text": "Insert 20000 sample documents with a loop and insertMany"
+      },
+      {
+        "text": "Run a filtered query with explain and note docs examined",
+        "command": "db.items.find({ sku: 'sku-19999' }).explain('executionStats')"
+      },
+      {
+        "text": "Create an index and run explain again",
+        "command": "db.items.createIndex({ sku: 1 })"
+      },
+      {
+        "text": "Write a pipeline that totals price per category"
+      },
+      {
+        "text": "Add a $match and a $sort and take the top 3"
+      },
+      {
+        "text": "Write the SQL equivalent of your pipeline"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste both explain results (docs examined before and after) and your top-3 pipeline.",
+    "rubric": "Shows COLLSCAN to IXSCAN with far fewer documents examined; a working pipeline with $match, $group, $sort, $limit.",
+    "hints": [
+      "Look for totalDocsExamined.",
+      "$group needs an _id.",
+      "$sort by -1 for descending."
+    ],
+    "solutionMd": "Before the index the plan is `COLLSCAN` and examines all 20000 documents; afterwards `IXSCAN` examines 1.\n\n```js\ndb.items.aggregate([\n  { $match: { price: { $gt: 0 } } },\n  { $group: { _id: '$category', total: { $sum: '$price' } } },\n  { $sort: { total: -1 } },\n  { $limit: 3 },\n])\n```"
+  },
+  "tags": [
+    "indexes",
+    "aggregation",
+    "sql"
+  ],
+  "resources": [
+    {
+      "title": "MongoDB: Indexes",
+      "url": "https://www.mongodb.com/docs/manual/indexes/"
+    },
+    {
+      "title": "MongoDB: Aggregation pipeline",
+      "url": "https://www.mongodb.com/docs/manual/core/aggregation-pipeline/"
+    },
+    {
+      "title": "The Odin Project: Using PostgreSQL",
+      "url": "https://www.theodinproject.com/lessons/nodejs-using-postgresql"
+    },
+    {
+      "title": "Prisma documentation",
+      "url": "https://www.prisma.io/docs"
+    }
+  ]
+}

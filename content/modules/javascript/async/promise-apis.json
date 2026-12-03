@@ -1,0 +1,70 @@
+{
+  "slug": "promise-apis",
+  "order": 4,
+  "title": "Promise.all, allSettled, race and any",
+  "estMinutes": 90,
+  "objectives": [
+    "Choose the right combinator for a situation",
+    "Run independent work in parallel",
+    "Add a timeout with Promise.race",
+    "Read allSettled results and AggregateError"
+  ],
+  "examples": [
+    {
+      "title": "A dashboard that tolerates failures",
+      "language": "javascript",
+      "code": "const [profile, posts, ads] = await Promise.allSettled([\n  getProfile(),\n  getPosts(),\n  getAds(),          // if the ad server is down, the page still loads\n]);\n\nif (profile.status === 'rejected') throw profile.reason;   // this one is essential\nrender({\n  profile: profile.value,\n  posts: posts.status === 'fulfilled' ? posts.value : [],\n  ads: ads.status === 'fulfilled' ? ads.value : null,\n});",
+      "explanation": "allSettled lets you decide per result which failures are fatal. Promise.all would have thrown away everything because of the ads."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "> The in-browser runner only shows synchronous output, so async code runs in **Node** on your machine. Node 18+ is required (you have it: this app needs Node 20+).\n\n```js\n// apis.js\nimport { wait, failAfter } from './wait.js';   // from the promises lesson\n\nconst fast = () => wait(100, 'fast');\nconst slow = () => wait(500, 'slow');\nconst broken = () => failAfter(200, 'broken');\n\nconsole.time('all');\nconst r1 = await Promise.all([fast(), slow()]);\nconsole.timeEnd('all');\nconsole.log('all:', r1);\n\nconsole.log('allSettled:', await Promise.allSettled([fast(), broken()]));\nconsole.log('race:', await Promise.race([fast(), slow()]));\nconsole.log('any:', await Promise.any([broken(), slow()]));\n\ntry { await Promise.all([fast(), broken()]); } catch (e) { console.log('all failed with:', e.message); }\ntry { await Promise.any([broken(), broken()]); } catch (e) { console.log(e.name, e.errors.map((x) => x.message)); }\n```",
+    "steps": [
+      {
+        "text": "Create apis.js from the prompt in your async lab (it reuses wait.js)",
+        "command": "cd ~/async-lab && touch apis.js && code apis.js"
+      },
+      {
+        "text": "Predict every line, then run it",
+        "command": "node apis.js"
+      },
+      {
+        "text": "Time sequential awaits: change the first part to await fast(); await slow(); and compare console.time",
+        "command": "node apis.js"
+      },
+      {
+        "text": "Change race to Promise.race([broken(), slow()]) (wrap it in try/catch). Who wins and why?",
+        "command": "node apis.js"
+      },
+      {
+        "text": "Write the four rows of the comparison table from memory, then check them against the theory"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write `withTimeout(promise, ms)`. It returns a promise that settles like `promise` if that settles within `ms` milliseconds, and otherwise **rejects** with `new Error('Timed out after <ms>ms')`. Use `Promise.race`. Test it with the check script.",
+    "starterCode": "export function withTimeout(promise, ms) {\n  // your code\n}\n\n// Check script (withTimeout-check.js):\n// import { withTimeout } from './withTimeout.js';\n// import { wait } from './wait.js';\n// withTimeout(wait(100, 'fast'), 500).then(console.log);                     // fast\n// withTimeout(wait(1000, 'slow'), 300).catch((e) => console.log(e.message)); // Timed out after 300ms\n",
+    "rubric": "Uses Promise.race between the input and a timer promise that rejects with the exact message. (Bonus: clears the timer when the input settles first.)",
+    "hints": [
+      "Create a second promise that rejects after ms using setTimeout.",
+      "Race the two: whichever settles first wins.",
+      "Bonus: keep the timer id and clearTimeout in .finally so Node can exit sooner."
+    ],
+    "solutionMd": "```js\nexport function withTimeout(promise, ms) {\n  let timer;\n  const timeout = new Promise((_, reject) => {\n    timer = setTimeout(() => reject(new Error(`Timed out after ${ms}ms`)), ms);\n  });\n  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));\n}\n```\n\nThe original operation is not cancelled, just no longer waited for. To really cancel a fetch you'd use `AbortController`."
+  },
+  "tags": [
+    "promise-apis"
+  ],
+  "resources": [
+    {
+      "title": "Namaste JavaScript (free, YouTube): Season 2 Ep 5, Promise APIs (all, allSettled, race, any)",
+      "url": "https://www.youtube.com/watch?v=DlTVt1rZjIo"
+    },
+    {
+      "title": "MDN: Promise (static methods)",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise"
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "slug": "callbacks-and-callback-hell",
+  "order": 2,
+  "title": "Callbacks and callback hell",
+  "estMinutes": 90,
+  "objectives": [
+    "Tell synchronous and asynchronous callbacks apart",
+    "Use Node error-first callbacks",
+    "Explain callback hell and inversion of control",
+    "Flatten nested callbacks with named functions"
+  ],
+  "examples": [
+    {
+      "title": "Pyramid vs named steps",
+      "language": "javascript",
+      "code": "// Pyramid\nreadConfig((err, config) => {\n  if (err) return fail(err);\n  connect(config.url, (err, db) => {\n    if (err) return fail(err);\n    db.query('SELECT 1', (err, rows) => {\n      if (err) return fail(err);\n      console.log(rows);\n    });\n  });\n});\n\n// Same logic, named steps: flatter, but still callback-driven\nfunction start() { readConfig(onConfig); }\nfunction onConfig(err, config) { if (err) return fail(err); connect(config.url, onConnect); }\nfunction onConnect(err, db) { if (err) return fail(err); db.query('SELECT 1', onRows); }\nfunction onRows(err, rows) { if (err) return fail(err); console.log(rows); }",
+      "explanation": "Naming the steps fixes the shape, not the trust problem. Promises fix both, which is the next lesson."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "> The in-browser runner only shows synchronous output, so async code runs in **Node** on your machine. Node 18+ is required (you have it: this app needs Node 20+).\n\n```js\n// read.js\nimport fs from 'node:fs';\nfs.readFile(process.argv[2], 'utf8', (err, data) => {\n  if (err) {\n    console.error('Could not read:', err.code);\n    return;\n  }\n  console.log(`Read ${data.length} characters`);\n});\nconsole.log('readFile called, waiting...');\n```\n\n```js\n// hell.js: fake async steps with setTimeout\nconst step = (name, cb) => setTimeout(() => { console.log(name); cb(null, name); }, 300);\nstep('get user', (err) => {\n  step('get orders', (err) => {\n    step('get payment', (err) => {\n      step('send receipt', () => console.log('done'));\n    });\n  });\n});\n```",
+    "steps": [
+      {
+        "text": "Go to your async lab and add package.json with ES modules on",
+        "command": "cd ~/async-lab && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Create read.js and hell.js from the prompt and a small text file",
+        "command": "touch read.js hell.js && echo \"hello callbacks\" > notes.txt && code ."
+      },
+      {
+        "text": "Read an existing file. Which line prints first, and why?",
+        "command": "node read.js notes.txt"
+      },
+      {
+        "text": "Read a missing file and see the error-first callback handle it",
+        "command": "node read.js missing.txt"
+      },
+      {
+        "text": "Run the pyramid",
+        "command": "node hell.js"
+      },
+      {
+        "text": "Rewrite hell.js with four named functions (no nesting deeper than one level) and run it again",
+        "command": "node hell.js"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "In your async lab, write `readBoth(fileA, fileB, callback)` using `fs.readFile`. It must call `callback(err)` **once** if either read fails, or `callback(null, [textA, textB])` once both succeed. Read the files **in parallel**, not one after the other. Paste your code here and test it with Node (with two real files, then with a missing one).",
+    "starterCode": "import fs from 'node:fs';\n\nexport function readBoth(fileA, fileB, callback) {\n  // your code: start both reads at once\n}\n\n// Try it:\n// readBoth('notes.txt', 'read.js', (err, texts) => console.log(err?.code, texts?.map((t) => t.length)));\n",
+    "rubric": "Starts both reads immediately; keeps results in order; calls the callback exactly once on error (guards against a second call) and once on success.",
+    "hints": [
+      "Keep a results array and a counter of finished reads.",
+      "If one read fails, the other one still finishes later. How do you stop calling back twice?",
+      "Use a `done` flag: set it before calling the callback."
+    ],
+    "solutionMd": "```js\nimport fs from 'node:fs';\n\nexport function readBoth(fileA, fileB, callback) {\n  const results = [];\n  let finished = 0;\n  let done = false;\n\n  [fileA, fileB].forEach((file, i) => {\n    fs.readFile(file, 'utf8', (err, text) => {\n      if (done) return;            // already reported an error\n      if (err) {\n        done = true;\n        return callback(err);\n      }\n      results[i] = text;           // keep the original order\n      finished += 1;\n      if (finished === 2) {\n        done = true;\n        callback(null, results);\n      }\n    });\n  });\n}\n```\n\nNotice how much bookkeeping (counter, flag, order) this needs. `Promise.all` does all of it for you, as you'll see in two lessons."
+  },
+  "tags": [
+    "callbacks"
+  ],
+  "resources": [
+    {
+      "title": "Namaste JavaScript (free, YouTube): Ep 14, Callback functions and event listeners",
+      "url": "https://www.youtube.com/watch?v=btj35dh3_U8"
+    },
+    {
+      "title": "Namaste JavaScript (free, YouTube): Season 2 Ep 1, Callback hell",
+      "url": "https://www.youtube.com/watch?v=yEKtJGha3yM"
+    },
+    {
+      "title": "Node.js docs: Asynchronous programming and callbacks",
+      "url": "https://nodejs.org/en/learn/asynchronous-work/javascript-asynchronous-programming-and-callbacks"
+    },
+    {
+      "title": "The Odin Project: Asynchronous Code",
+      "url": "https://www.theodinproject.com/lessons/node-path-javascript-asynchronous-code"
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "slug": "terminal-basics",
+  "order": 1,
+  "title": "Terminal basics",
+  "estMinutes": 90,
+  "objectives": [
+    "Move around the file system with pwd, ls and cd",
+    "Create, read, copy, move and delete files from the terminal",
+    "Explain absolute vs relative paths",
+    "Use Tab completion, history and Ctrl+C"
+  ],
+  "examples": [
+    {
+      "title": "Setting up a project folder in one go",
+      "language": "bash",
+      "code": "$ cd ~                                  # start from home\n$ mkdir -p projects/portfolio/css      # nested folders in one command\n$ cd projects/portfolio\n$ touch index.html css/styles.css\n$ echo \"# Portfolio\" > README.md\n$ ls -R\n.:\nREADME.md  css  index.html\n\n./css:\nstyles.css\n$ pwd\n/c/Users/asha/projects/portfolio",
+      "explanation": "`-p` creates the parent folders too. `ls -R` lists folders recursively. Every path after `cd projects/portfolio` is relative to that folder."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Open **Git Bash** (Windows) or **Terminal** (macOS/Linux) and work through the steps. Type the commands yourself rather than pasting; your fingers need the practice. Use **Tab** to complete names.",
+    "steps": [
+      {
+        "text": "Check which folder you are in",
+        "command": "pwd"
+      },
+      {
+        "text": "List everything here, including hidden files",
+        "command": "ls -la"
+      },
+      {
+        "text": "Go home and create a practice folder with a notes subfolder",
+        "command": "cd ~ && mkdir -p terminal-practice/notes"
+      },
+      {
+        "text": "Move into the practice folder",
+        "command": "cd terminal-practice"
+      },
+      {
+        "text": "Create a file with one line of text",
+        "command": "echo \"Day 1: learning the terminal\" > notes/day1.txt"
+      },
+      {
+        "text": "Append a second line (note: >> not >)",
+        "command": "echo \"pwd, ls, cd, mkdir\" >> notes/day1.txt"
+      },
+      {
+        "text": "Print the file",
+        "command": "cat notes/day1.txt"
+      },
+      {
+        "text": "Copy the file, then rename the copy",
+        "command": "cp notes/day1.txt notes/day1-backup.txt && mv notes/day1-backup.txt notes/backup.txt"
+      },
+      {
+        "text": "Delete the backup and check it is gone",
+        "command": "rm notes/backup.txt && ls notes"
+      },
+      {
+        "text": "Go up one level and confirm where you are",
+        "command": "cd .. && pwd"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Run `cd ~/terminal-practice && pwd && ls -R` and paste the output. Then explain, in your own words:\n\n1. The difference between an absolute and a relative path, with one example of each from **your** machine.\n2. Why `rm` is more dangerous than deleting a file in File Explorer.",
+    "rubric": "Output shows the practice folder and notes/day1.txt. Both paths are real paths from your machine. The rm answer mentions that there is no Recycle Bin or undo.",
+    "hints": [
+      "`pwd` prints an absolute path; use part of it for your relative example.",
+      "A relative path depends on the folder you are standing in. From ~, what is the relative path to day1.txt?",
+      "Think about what happens after `rm`: where would you go to get the file back?"
+    ],
+    "solutionMd": "Example answer:\n\n- **Absolute:** `/c/Users/asha/terminal-practice/notes/day1.txt` works from any folder.\n- **Relative:** from `~`, the same file is `terminal-practice/notes/day1.txt`; from inside `terminal-practice` it is `notes/day1.txt`.\n- `rm` deletes immediately. There is no Recycle Bin and no undo, so a typo (or `rm -r` on the wrong folder) loses work for good. Check with `ls` first."
+  },
+  "tags": [
+    "terminal",
+    "file-system",
+    "command-line"
+  ],
+  "resources": [
+    {
+      "title": "The Odin Project: Command Line Basics",
+      "url": "https://www.theodinproject.com/lessons/foundations-command-line-basics"
+    },
+    {
+      "title": "MDN: Command line crash course",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Environment_setup/Command_line"
+    }
+  ]
+}

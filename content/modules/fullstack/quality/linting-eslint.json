@@ -1,0 +1,88 @@
+{
+  "slug": "linting-eslint",
+  "order": 3,
+  "title": "Linting with ESLint",
+  "estMinutes": 60,
+  "objectives": [
+    "Explain what a linter finds",
+    "Set up ESLint with React hooks rules",
+    "Format consistently with Prettier",
+    "Run checks automatically"
+  ],
+  "examples": [
+    {
+      "title": "A bug lint finds",
+      "language": "javascript",
+      "code": "useEffect(() => {\n  fetchUser(userId).then(setUser);\n}, []);   // react-hooks/exhaustive-deps: userId is missing",
+      "explanation": "Without `userId` the screen would keep showing the first user."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Lint your project.",
+    "steps": [
+      {
+        "text": "Set up ESLint",
+        "command": "npm init @eslint/config@latest"
+      },
+      {
+        "text": "Run it and read every message",
+        "command": "npx eslint ."
+      },
+      {
+        "text": "Add the React hooks plugin",
+        "command": "npm install -D eslint-plugin-react-hooks"
+      },
+      {
+        "text": "Fix the problems without disabling rules"
+      },
+      {
+        "text": "Add Prettier and format",
+        "command": "npm install -D prettier && npx prettier --write ."
+      },
+      {
+        "text": "Add lint to your CI workflow"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "mcq",
+    "question": "ESLint warns that `userId` is missing from an effect's dependency array. What is the right response?",
+    "options": [
+      "Add an eslint-disable comment",
+      "Add userId to the array, adding cleanup if needed",
+      "Remove the dependency array",
+      "Copy userId into a global variable"
+    ],
+    "answer": 1,
+    "rubric": "Explain in your notes what goes wrong if you just silence it.",
+    "hints": [
+      "What happens when userId changes?",
+      "The effect reads userId.",
+      "The rule is describing a real bug."
+    ],
+    "solutionMd": "Add `userId` to the dependencies (and cancel stale requests in cleanup). Silencing the rule leaves a **stale closure**: the screen never updates for a new user."
+  },
+  "tags": [
+    "linting",
+    "eslint"
+  ],
+  "resources": [
+    {
+      "title": "ESLint: Getting started",
+      "url": "https://eslint.org/docs/latest/use/getting-started"
+    },
+    {
+      "title": "react.dev: eslint-plugin-react-hooks",
+      "url": "https://react.dev/reference/eslint-plugin-react-hooks"
+    },
+    {
+      "title": "Prettier docs",
+      "url": "https://prettier.io/docs/"
+    },
+    {
+      "title": "The Odin Project: Linting",
+      "url": "https://www.theodinproject.com/lessons/node-path-javascript-linting"
+    }
+  ]
+}

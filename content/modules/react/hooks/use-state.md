@@ -16,6 +16,11 @@ function Counter() {
 - `0` is the initial value. It is only used on the first render.
 - Calling `setCount` **schedules a re-render** with the new value.
 
+
+## Mental model
+
+State is a component's **memory**, and each render is a **photograph** of it. The setter doesn't edit the photo you are holding; it asks React to take a new one.
+
 ## State is a snapshot
 
 Inside one render, `count` never changes. The setter does not change the variable; it asks React to
@@ -65,6 +70,31 @@ setUser({ ...user, age: 21 }); // keep the other fields!
 - Never inside loops, conditions or nested functions.
 
 React tracks hooks by call order, so the order must be the same on every render.
+
+## Common mistakes
+
+- Reading the new value right after calling the setter.
+- Mutating objects or arrays and passing the same reference.
+- Calling `setX(x + 1)` several times and expecting several increments.
+- Calling hooks inside conditions or loops.
+- Storing values that can be derived from other state.
+
+## Interview questions
+
+**1. What is state in React?**
+Data a component remembers between renders; changing it triggers a re-render.
+
+**2. Why is state called a snapshot?**
+Within one render the value never changes; updates appear in the next render.
+
+**3. When use the updater form?**
+When the next value depends on the previous one.
+
+**4. Why not mutate state?**
+React compares references, so a mutated object looks unchanged.
+
+**5. What are the rules of hooks?**
+Call them only at the top level of components or custom hooks.
 
 ## Key points
 

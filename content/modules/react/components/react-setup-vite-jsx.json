@@ -1,0 +1,87 @@
+{
+  "slug": "react-setup-vite-jsx",
+  "order": 1,
+  "title": "How React apps are built: npm, Vite and JSX",
+  "estMinutes": 90,
+  "objectives": [
+    "Create and run a React project with Vite",
+    "Explain what npm, a bundler and a transpiler do",
+    "Describe how JSX becomes JavaScript",
+    "Read the file structure of a React project"
+  ],
+  "examples": [
+    {
+      "title": "Look at what JSX compiles to",
+      "language": "jsx",
+      "code": "// You write\nfunction Greeting({ name }) {\n  return <p className=\"hi\">Hello {name}</p>;\n}\n\n// The build tool produces roughly\nimport { jsx } from 'react/jsx-runtime';\nfunction Greeting({ name }) {\n  return jsx('p', { className: 'hi', children: ['Hello ', name] });\n}",
+      "explanation": "There is no HTML at runtime: `Greeting` is a normal function that returns a description object."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Create your first Vite + React project on your machine. The in-browser editor can't run npm, so this one is a Local Lab.",
+    "steps": [
+      {
+        "text": "Create the project",
+        "command": "npm create vite@latest hello-react -- --template react"
+      },
+      {
+        "text": "Install the packages",
+        "command": "cd hello-react && npm install"
+      },
+      {
+        "text": "Start the dev server and open the printed URL",
+        "command": "npm run dev"
+      },
+      {
+        "text": "Edit the heading in src/App.jsx and watch the page update without a reload"
+      },
+      {
+        "text": "Build for production",
+        "command": "npm run build"
+      },
+      {
+        "text": "Look at the generated files",
+        "command": "ls dist dist/assets"
+      },
+      {
+        "text": "Serve the build locally",
+        "command": "npm run preview"
+      },
+      {
+        "text": "Commit it",
+        "command": "git init && git add . && git commit -m \"Vite React starter\""
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste the contents of your `dist/` listing and the `scripts` section of `package.json`. Then explain in your own words what happens to `src/App.jsx` between your editor and the browser.",
+    "rubric": "Shows real build output and scripts. Mentions that JSX is compiled to JavaScript, imports are bundled and minified, and index.html loads the result.",
+    "hints": [
+      "Open package.json and read the scripts section.",
+      "Open a file in dist/assets: can you still find any angle-bracket JSX?",
+      "Describe two stages: compile, then bundle."
+    ],
+    "solutionMd": "Vite compiles the JSX in `App.jsx` into `jsx()` calls, follows the imports from `main.jsx`, bundles and minifies everything into `dist/assets/*.js` and `.css`, and writes a `dist/index.html` that references those files. In dev mode it skips bundling and serves modules one by one."
+  },
+  "tags": [
+    "react-setup",
+    "jsx",
+    "tooling"
+  ],
+  "resources": [
+    {
+      "title": "react.dev: Build a React app from scratch",
+      "url": "https://react.dev/learn/build-a-react-app-from-scratch"
+    },
+    {
+      "title": "Vite: Getting started",
+      "url": "https://vite.dev/guide/"
+    },
+    {
+      "title": "Full Stack Open: Introduction to React",
+      "url": "https://fullstackopen.com/en/part1/introduction_to_react"
+    }
+  ]
+}

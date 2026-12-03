@@ -1,0 +1,107 @@
+{
+  "slug": "objects-and-arrays",
+  "order": 1,
+  "title": "Objects, arrays and references",
+  "estMinutes": 120,
+  "objectives": [
+    "Create, read, update and loop over objects and arrays",
+    "Explain reference vs value",
+    "Make shallow and deep copies",
+    "Convert data with JSON.stringify and JSON.parse"
+  ],
+  "examples": [
+    {
+      "title": "The reference trap, and the fix",
+      "language": "javascript",
+      "code": "const original = { name: 'Asha', tags: ['js'] };\n\nconst sameObject = original;          // copies the reference\nsameObject.name = 'Ravi';\nconsole.log(original.name);          // 'Ravi'  <- surprise!\n\nconst shallow = { ...original };      // new outer object\nshallow.name = 'Meera';\nconsole.log(original.name);          // 'Ravi'  (top level is separate)\nshallow.tags.push('css');\nconsole.log(original.tags);          // ['js', 'css'] <- nested array still shared\n\nconst deep = structuredClone(original);\ndeep.tags.push('react');\nconsole.log(original.tags);          // ['js', 'css'] (fully separate)",
+      "explanation": "Assignment shares, spread copies one level, structuredClone copies everything."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the four helpers. Watch for the tests that check you **did not mutate** the original data.",
+    "starterFiles": {
+      "index.js": "// 1. Return user.address.city, or 'Unknown' if anything on the way is missing.\nfunction getCity(user) {\n  // your code\n}\n\n// 2. Return a NEW array without the item at index. Do not change the original.\nfunction removeAt(list, index) {\n  // your code\n}\n\n// 3. Return a deep copy: changing the copy's nested objects must not change the original.\nfunction cloneUser(user) {\n  // your code\n}\n\n// 4. Parse a JSON string. Return {} if the text is not valid JSON.\nfunction parseSettings(text) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "getCity reads nested data safely",
+        "code": "expect(getCity({ address: { city: 'Pune' } })).toBe('Pune'); expect(getCity({})).toBe('Unknown'); expect(getCity(undefined)).toBe('Unknown');"
+      },
+      {
+        "name": "removeAt returns a new array",
+        "code": "const list = ['a', 'b', 'c']; expect(removeAt(list, 1)).toEqual(['a', 'c']);"
+      },
+      {
+        "name": "removeAt does not mutate",
+        "code": "const list = ['a', 'b', 'c']; removeAt(list, 0); expect(list).toEqual(['a', 'b', 'c']);"
+      },
+      {
+        "name": "cloneUser is a deep copy",
+        "code": "const u = { name: 'Asha', address: { city: 'Pune' } }; const c = cloneUser(u); c.address.city = 'Goa'; expect(u.address.city).toBe('Pune'); expect(c === u).toBe(false);"
+      },
+      {
+        "name": "parseSettings parses valid JSON",
+        "code": "expect(parseSettings('{\"theme\":\"dark\"}')).toEqual({ theme: \"dark\" });"
+      },
+      {
+        "name": "parseSettings survives invalid JSON",
+        "code": "expect(parseSettings('not json')).toEqual({});"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write `mergeSettings(defaults, overrides)`. It returns a **new** settings object where `overrides` win, the nested `editor` object is merged too (default editor keys the user did not set are kept), and neither input is changed.",
+    "starterCode": "// Merge user settings over defaults WITHOUT changing either object.\n// The nested \"editor\" object must be merged too (keep default editor keys the user didn't set).\nfunction mergeSettings(defaults, overrides) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "top-level keys: overrides win",
+        "code": "const r = mergeSettings({ theme: 'light', lang: 'en', editor: {} }, { theme: 'dark' }); expect(r.theme).toBe('dark'); expect(r.lang).toBe('en');"
+      },
+      {
+        "name": "nested editor is merged, not replaced",
+        "code": "const r = mergeSettings({ editor: { tabSize: 2, wrap: true } }, { editor: { tabSize: 4 } }); expect(r.editor).toEqual({ tabSize: 4, wrap: true });"
+      },
+      {
+        "name": "works when overrides has no editor",
+        "code": "const r = mergeSettings({ editor: { tabSize: 2 } }, {}); expect(r.editor).toEqual({ tabSize: 2 });"
+      },
+      {
+        "name": "does not mutate the inputs",
+        "code": "const d = { theme: 'light', editor: { tabSize: 2 } }; const o = { editor: { tabSize: 4 } }; mergeSettings(d, o); expect(d).toEqual({ theme: 'light', editor: { tabSize: 2 } }); expect(o).toEqual({ editor: { tabSize: 4 } });"
+      }
+    ],
+    "rubric": "All tests pass. Uses spread (or similar) without mutating either argument.",
+    "hints": [
+      "{ ...a, ...b } gives b's values priority.",
+      "A plain spread replaces the whole editor object. Merge editor separately.",
+      "Spreading undefined is fine: { ...undefined } is {}."
+    ],
+    "solutionMd": "```js\nfunction mergeSettings(defaults, overrides) {\n  return {\n    ...defaults,\n    ...overrides,\n    editor: { ...defaults.editor, ...overrides.editor },\n  };\n}\n```\n\nThe last `editor` key overrides the one copied by the spreads with a merged copy of both editor objects."
+  },
+  "tags": [
+    "objects",
+    "arrays",
+    "references",
+    "json"
+  ],
+  "resources": [
+    {
+      "title": "The Odin Project: Object Basics",
+      "url": "https://www.theodinproject.com/lessons/foundations-object-basics"
+    },
+    {
+      "title": "The Odin Project: Loops and Arrays",
+      "url": "https://www.theodinproject.com/lessons/foundations-loops-and-arrays"
+    },
+    {
+      "title": "The Odin Project: JSON",
+      "url": "https://www.theodinproject.com/lessons/node-path-javascript-json"
+    },
+    {
+      "title": "MDN: Working with objects",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Working_with_objects"
+    }
+  ]
+}

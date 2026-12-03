@@ -1,0 +1,89 @@
+{
+  "slug": "fullstack-features",
+  "title": "Pagination, search and uploads: topic assessment",
+  "scope": "topic",
+  "ref": "fullstack/features",
+  "passMark": 70,
+  "timeLimitMin": 10,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "predict-output",
+      "tag": "pagination",
+      "prompt": "What is logged?",
+      "code": "const page = 3, limit = 10;\nconsole.log((page - 1) * limit);",
+      "answer": "20",
+      "explanation": "Page 3 skips the first 20."
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "tag": "search",
+      "prompt": "Why escape user text used in a regex?",
+      "options": [
+        "To make it shorter",
+        "To stop special characters changing the query",
+        "To encrypt it",
+        "To sort results"
+      ],
+      "answer": 1,
+      "explanation": "It also avoids pathological patterns."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "file-upload",
+      "prompt": "Which checks should an upload route perform?",
+      "options": [
+        "Size limit",
+        "Allowed types",
+        "Authentication",
+        "Trusting the original file name"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Generate your own names."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "file-upload",
+      "prompt": "Which browser object is used to send files with fetch?",
+      "answer": [
+        "FormData"
+      ],
+      "explanation": "FormData produces multipart requests."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "pagination",
+      "prompt": "Why clamp the limit parameter?",
+      "options": [
+        "For colour",
+        "To prevent huge responses",
+        "To enable CORS",
+        "It is required by MongoDB"
+      ],
+      "answer": 1,
+      "explanation": "Clients must not request unlimited data."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "file-upload",
+      "prompt": "Where should production uploads usually live?",
+      "options": [
+        "The server's temporary disk",
+        "Object storage",
+        "localStorage",
+        "In Git"
+      ],
+      "answer": 1,
+      "explanation": "Host disks are often ephemeral."
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "slug": "javascript-arrays-objects",
+  "title": "Arrays and objects: topic assessment",
+  "scope": "topic",
+  "ref": "javascript/arrays-objects",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "a1",
+      "type": "predict-output",
+      "tag": "references",
+      "prompt": "What does this log?",
+      "code": "const a = { n: 1 };\nconst b = a;\nb.n = 2;\nconsole.log(a.n);",
+      "answer": "2",
+      "explanation": "`b = a` copies the reference; both variables point to the same object."
+    },
+    {
+      "id": "a2",
+      "type": "predict-output",
+      "tag": "map-filter-reduce",
+      "prompt": "What does this log?",
+      "code": "const result = [1, 2, 3, 4]\n  .filter((n) => n % 2 === 0)\n  .map((n) => n * 10)\n  .reduce((sum, n) => sum + n, 0);\nconsole.log(result);",
+      "answer": "60",
+      "explanation": "filter keeps 2 and 4, map gives 20 and 40, reduce adds them: 60."
+    },
+    {
+      "id": "a3",
+      "type": "mcq",
+      "tag": "higher-order-functions",
+      "prompt": "What is the main difference between `map` and `forEach`?",
+      "options": [
+        "forEach is faster",
+        "map returns a new array; forEach returns undefined",
+        "map mutates the array; forEach does not",
+        "Only forEach can access the index"
+      ],
+      "answer": 1,
+      "explanation": "Use map to build a new array and forEach only for side effects."
+    },
+    {
+      "id": "a4",
+      "type": "multi",
+      "tag": "spread",
+      "prompt": "Which of these create a **new** array and leave `arr` unchanged?",
+      "options": [
+        "[...arr, 4]",
+        "arr.push(4)",
+        "arr.concat(4)",
+        "arr.slice()",
+        "arr.sort()"
+      ],
+      "answer": [
+        0,
+        2,
+        3
+      ],
+      "explanation": "`push` and `sort` change the original array in place."
+    },
+    {
+      "id": "a5",
+      "type": "short",
+      "tag": "es-modules",
+      "prompt": "Which keyword exports the one main value of a module, so it can be imported **without braces**?",
+      "answer": [
+        "default"
+      ],
+      "explanation": "`export default` is imported as `import anyName from './file.js'`."
+    },
+    {
+      "id": "a6",
+      "type": "mcq",
+      "tag": "destructuring",
+      "prompt": "After `const { a, ...rest } = { a: 1, b: 2, c: 3 };` what is `rest`?",
+      "options": [
+        "[2, 3]",
+        "{ b: 2, c: 3 }",
+        "{ a: 1, b: 2, c: 3 }",
+        "undefined"
+      ],
+      "answer": 1,
+      "explanation": "Object rest collects the remaining properties into a new object."
+    }
+  ]
+}

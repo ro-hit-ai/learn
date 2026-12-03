@@ -1,0 +1,77 @@
+{
+  "slug": "express-middleware-errors",
+  "order": 2,
+  "title": "Express middleware and error handling",
+  "estMinutes": 150,
+  "objectives": [
+    "Explain the middleware chain",
+    "Write logging, auth and 404 middleware",
+    "Handle errors centrally",
+    "Structure routers"
+  ],
+  "examples": [
+    {
+      "title": "An API key check",
+      "language": "javascript",
+      "code": "function requireKey(req, res, next) {\n  if (req.get('x-api-key') !== process.env.API_KEY) {\n    return res.status(401).json({ error: { message: 'Missing or wrong API key' } });\n  }\n  next();\n}\napp.use('/admin', requireKey);",
+      "explanation": "Only `/admin` routes are protected, and the function either responds or continues."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Add middleware and error handling to your notes API from the routing lesson.",
+    "steps": [
+      {
+        "text": "Move the notes routes into a Router mounted at /api/notes"
+      },
+      {
+        "text": "Add a logger that prints method, URL, status and time taken (listen for res 'finish')"
+      },
+      {
+        "text": "Add AppError and a central error handler"
+      },
+      {
+        "text": "Add a 404 handler for unknown routes",
+        "command": "curl -i http://localhost:3000/nope"
+      },
+      {
+        "text": "Throw inside an async route and confirm the handler answers",
+        "command": "curl -i http://localhost:3000/api/notes/999"
+      },
+      {
+        "text": "Send invalid JSON and return a 400",
+        "command": "curl -i -X POST http://localhost:3000/api/notes -H \"Content-Type: application/json\" -d \"{bad\""
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your error handler and logger. Explain what happens to a request when a middleware neither responds nor calls next.",
+    "rubric": "Four-argument handler, consistent JSON, no stack traces to client; says the request hangs.",
+    "hints": [
+      "res.on('finish', ...) runs after the response is sent.",
+      "Count the parameters of your error handler.",
+      "Who sends the response if nobody does?"
+    ],
+    "solutionMd": "If a middleware neither sends a response nor calls `next()`, the request **hangs** until the client times out."
+  },
+  "tags": [
+    "express",
+    "middleware",
+    "error-handling"
+  ],
+  "resources": [
+    {
+      "title": "Express: Using middleware",
+      "url": "https://expressjs.com/en/guide/using-middleware.html"
+    },
+    {
+      "title": "Express: Error handling",
+      "url": "https://expressjs.com/en/guide/error-handling.html"
+    },
+    {
+      "title": "Full Stack Open: Node.js and Express",
+      "url": "https://fullstackopen.com/en/part3/node_js_and_express"
+    }
+  ]
+}
