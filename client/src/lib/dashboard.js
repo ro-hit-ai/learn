@@ -1,5 +1,13 @@
 // Pure calculations for the dashboard (no React), so they are easy to test.
 
+// The 30-day modules and the Senior Track are measured separately.
+export function splitTracks(modules) {
+  return {
+    core: modules.filter((m) => m.module.track !== 'senior'),
+    senior: modules.filter((m) => m.module.track === 'senior'),
+  };
+}
+
 // Every lesson with where it lives: slug -> { ...lesson, moduleTitle, moduleSlug, topicTitle }
 export function lessonIndex(modules) {
   const index = new Map();

@@ -11,6 +11,7 @@ export const moduleFile = z.object({
   order: z.number(),
   summary: z.string().optional(),
   estimatedHours: z.number().optional(),
+  track: z.enum(['core', 'senior']).default('core'),
   projectBrief: z
     .object({ title: z.string(), description: z.string(), milestones: z.array(z.string()) })
     .optional(),

@@ -78,6 +78,7 @@ export async function getModuleState(userId, mod) {
       order: mod.order,
       summary: mod.summary,
       estimatedHours: mod.estimatedHours,
+      track: mod.track ?? 'core',
       projectBrief: mod.projectBrief,
     },
     topics: topicsOut,

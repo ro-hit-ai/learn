@@ -6,6 +6,8 @@ const moduleSchema = new mongoose.Schema({
   order: { type: Number, required: true },
   summary: String,
   estimatedHours: Number,
+  // 'core' modules belong to the 30-day plan; 'senior' ones are the long-term Senior Track.
+  track: { type: String, enum: ['core', 'senior'], default: 'core' },
   projectBrief: {
     title: String,
     description: String,

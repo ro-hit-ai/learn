@@ -1,0 +1,14 @@
+{
+  "slug": "senior-js",
+  "title": "Senior · JavaScript Mastery",
+  "order": 6,
+  "track": "senior",
+  "summary": "Senior Track. The object model, the runtime, async patterns and predict-the-output practice.",
+  "estimatedHours": 40,
+  "topics": [
+    { "slug": "objects", "title": "Objects and the object model", "order": 1, "summary": "CORE. Prototypes, classes, descriptors, Proxy, iterators." },
+    { "slug": "runtime", "title": "Runtime and memory", "order": 2, "summary": "CORE. Garbage collection, modules, event loop, error handling." },
+    { "slug": "async-functional", "title": "Async and functional patterns", "order": 3, "summary": "CORE, with one STRETCH lesson." },
+    { "slug": "output", "title": "Predict the output", "order": 4, "summary": "CORE. Closures, this, hoisting, event loop and promises." }
+  ]
+}

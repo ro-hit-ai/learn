@@ -1,4 +1,4 @@
-import { formatMinutes, lessonIndex, nextLesson, pace, totals } from './dashboard.js';
+import { formatMinutes, lessonIndex, nextLesson, pace, splitTracks, totals } from './dashboard.js';
 
 const modules = [{
   module: { slug: 'js', title: 'JavaScript' },
@@ -32,4 +32,11 @@ it('totals lessons and assessments', () => {
 
 it('formats minutes', () => {
   expect([formatMinutes(0), formatMinutes(45), formatMinutes(120), formatMinutes(150)]).toEqual(['0 min', '45 min', '2 h', '2 h 30 min']);
+});
+
+it('keeps the Senior Track out of the 30-day numbers', () => {
+  const senior = { module: { slug: 's', track: 'senior' }, topics: [{ lessons: [{ slug: 'z', status: 'not_started' }] }] };
+  const split = splitTracks([...modules, senior]);
+  expect(totals(split.core).lessons).toBe(3);
+  expect(split.senior).toEqual([senior]);
 });

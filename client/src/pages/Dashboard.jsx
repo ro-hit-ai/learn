@@ -9,7 +9,7 @@ import DayStrip from '../components/DayStrip.jsx';
 import Icon from '../components/Icon.jsx';
 import { lessonStatus } from '../components/LessonCard.jsx';
 import { formatDate, formatDateTime } from '../lib/format.js';
-import { formatMinutes, lessonIndex, nextLesson, pace, totals } from '../lib/dashboard.js';
+import { formatMinutes, lessonIndex, nextLesson, pace, splitTracks, totals } from '../lib/dashboard.js';
 
 const textLink = 'font-medium text-indigo-700 hover:underline dark:text-indigo-300';
 const soft = 'text-slate-600 dark:text-slate-300';
@@ -126,9 +126,10 @@ export default function Dashboard() {
 
   const { plan, stats, review, notes } = data;
   const today = plan.days.find((d) => d.day === plan.today);
-  const index = lessonIndex(modules);
+  const { core, senior } = splitTracks(modules);
+  const index = lessonIndex(core);
   const next = nextLesson(plan.days, index);
-  const t = totals(modules);
+  const t = totals(core);
   const p = pace(plan.days, plan.today, index);
 
   async function tick(i) {
@@ -182,9 +183,15 @@ export default function Dashboard() {
       <div className="grid gap-5 lg:grid-cols-5">
         {today && <TodayPanel day={today} index={index} onTick={tick} />}
         <Section title="Module progress" className="lg:col-span-2">
-          <ModuleProgress modules={modules} />
+          <ModuleProgress modules={core} />
         </Section>
       </div>
+
+      {senior.length > 0 && (
+        <Section title="Senior Track" action={<span className={`text-sm ${soft}`}>Long-term, not part of the 30 days</span>}>
+          <ModuleProgress modules={senior} />
+        </Section>
+      )}
 
       <div className="grid gap-5 md:grid-cols-3">
         <Section title="Assessments ready">
