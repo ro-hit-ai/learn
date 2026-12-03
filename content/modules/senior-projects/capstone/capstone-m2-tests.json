@@ -1,0 +1,73 @@
+{
+  "slug": "capstone-m2-tests",
+  "order": 3,
+  "title": "Milestone 2: tests",
+  "estMinutes": 120,
+  "objectives": [
+    "Write meaningful API and UI tests",
+    "Run them with one command",
+    "Cover failure cases"
+  ],
+  "examples": [
+    {
+      "title": "Injected clock",
+      "language": "javascript",
+      "code": "const expired = (until, now) => now() > until;\nconsole.log(expired(10, () => 5), expired(10, () => 11));   // -> false true",
+      "explanation": "The test controls time instead of waiting for it."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Add tests until the check passes. It runs `npm test` and requires at least ten passing tests.\n\n**capstone/m2.check.mjs** (also in `mern-sprint/content/reference/acceptance/`):\n\n```text\n// Capstone, milestone 2: tests.  Run from your project folder: node acceptance/m2.check.mjs\nimport { spawnSync } from 'node:child_process';\nimport fs from 'node:fs';\n\nconst MINIMUM = 10;\nconst pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));\nif (!pkg.scripts?.test) fail('package.json has no \"test\" script');\n\nconst run = spawnSync('npm', ['test'], { encoding: 'utf8', shell: true });\nconst out = `${run.stdout}\\n${run.stderr}`.replace(/\\u001b\\[[0-9;]*m/g, '');\nif (run.status !== 0) fail(`npm test failed:\\n${out.slice(-1500)}`);\n\n// Understands node:test (\"# pass 12\" / \"ℹ pass 12\"), Jest and Vitest summaries.\nconst counts = [...out.matchAll(/^(?:#|ℹ) pass (\\d+)/gm), ...out.matchAll(/Tests:?\\s+(\\d+) passed/g)].map((m) => Number(m[1]));\nconst passed = counts.reduce((a, b) => a + b, 0);\nif (passed < MINIMUM) fail(`only ${passed} passing tests found, need at least ${MINIMUM}`);\nconsole.log(`OK: ${passed} tests pass`);\n\nfunction fail(message) {\n  console.error(`NOT YET: ${message}`);\n  process.exit(1);\n}\n```",
+    "steps": [
+      {
+        "text": "Write tests for auth, validation and ownership"
+      },
+      {
+        "text": "Add a root test script"
+      },
+      {
+        "text": "Save m2.check.mjs into acceptance/ and run it",
+        "command": "node acceptance/m2.check.mjs"
+      },
+      {
+        "text": "Break one permission check and confirm a test fails"
+      },
+      {
+        "text": "Commit",
+        "command": "git add -A && git commit -m \"Tests\""
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your test names and the check output, plus the bug you introduced and which test caught it.",
+    "rubric": "Ten or more meaningful tests and a demonstrated catch.",
+    "hints": [
+      "Which rule would be worst to break silently?",
+      "Does a test cover another user's record?",
+      "Does a test cover invalid input?"
+    ],
+    "solutionMd": "A strong set includes registration rules, login failures, 401 without a session, cross-user access refused, validation of each field, pagination bounds and the main happy path."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "project",
+    "testing"
+  ],
+  "resources": [
+    {
+      "title": "Node.js: Test runner",
+      "url": "https://nodejs.org/api/test.html"
+    },
+    {
+      "title": "Vitest",
+      "url": "https://vitest.dev/guide/"
+    },
+    {
+      "title": "supertest",
+      "url": "https://github.com/forwardemail/supertest"
+    }
+  ]
+}

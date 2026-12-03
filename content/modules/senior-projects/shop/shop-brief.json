@@ -1,0 +1,79 @@
+{
+  "slug": "shop-brief",
+  "order": 1,
+  "title": "Brief: shop with cart and payments sandbox",
+  "estMinutes": 100,
+  "objectives": [
+    "Model catalogue, cart, order and payment",
+    "Design for money and concurrency",
+    "Define webhook behaviour",
+    "Plan milestones"
+  ],
+  "examples": [
+    {
+      "title": "A state machine",
+      "language": "javascript",
+      "code": "const next = { pending: ['paid', 'failed'], paid: [], failed: [] };\nconst can = (from, to) => next[from].includes(to);\nconsole.log(can('pending', 'paid'), can('paid', 'failed'));   // -> true false",
+      "explanation": "Writing allowed transitions down makes late or repeated events harmless."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Prepare the project and copy the helpers into `server/acceptance/`.\n\n**helpers.mjs** (also in `mern-sprint/content/reference/acceptance/`):\n\n```text\n// Shared helpers for the acceptance tests. Copy into your project's acceptance/ folder.\nimport assert from 'node:assert/strict';\n\nexport const BASE = process.env.BASE_URL ?? 'http://localhost:4000';\n\n// A tiny HTTP client that remembers cookies, so each client is \"one browser\".\nexport function client() {\n  let cookie = '';\n  return async function call(path, { method = 'GET', body, raw, headers = {} } = {}) {\n    const hasBody = body !== undefined || raw !== undefined;\n    const res = await fetch(BASE + path, {\n      method,\n      headers: { ...(hasBody ? { 'Content-Type': 'application/json' } : {}), ...(cookie ? { Cookie: cookie } : {}), ...headers },\n      body: raw ?? (body !== undefined ? JSON.stringify(body) : undefined),\n    });\n    const set = res.headers.getSetCookie();\n    if (set.length) cookie = set.map((c) => c.split(';')[0]).join('; ');\n    const text = await res.text();\n    let data = null;\n    try { data = text ? JSON.parse(text) : null; } catch { data = text; }\n    return { status: res.status, data, setCookie: set, headers: res.headers };\n  };\n}\n\nexport const unique = () => `u${Date.now()}${Math.random().toString(36).slice(2, 8)}@test.dev`;\n\nexport async function signUp(call, { name = 'Tester', email = unique(), password = 'password123' } = {}) {\n  const res = await call('/api/auth/register', { method: 'POST', body: { name, email, password } });\n  assert.equal(res.status, 201, `register failed: ${JSON.stringify(res.data)}`);\n  return { email, password, user: res.data.user, res };\n}\n```\n\n**shop/shop-helpers.mjs** (also in `mern-sprint/content/reference/acceptance/`):\n\n```text\n// Project 2 helpers. Start your server with:\n//   ADMIN_EMAIL=admin@shop.dev  WEBHOOK_SECRET=test-webhook-secret\nimport assert from 'node:assert/strict';\nimport crypto from 'node:crypto';\nimport { client, signUp } from './helpers.mjs';\n\nexport const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? 'admin@shop.dev';\nexport const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET ?? 'test-webhook-secret';\n\nexport async function admin() {\n  const call = client();\n  const body = { name: 'Admin', email: ADMIN_EMAIL, password: 'password123' };\n  const made = await call('/api/auth/register', { method: 'POST', body });\n  if (made.status !== 201) assert.equal((await call('/api/auth/login', { method: 'POST', body })).status, 200);\n  return call;\n}\nexport async function shopper() { const call = client(); await signUp(call); return call; }\nexport async function product(fields = {}) {\n  const res = await (await admin())('/api/products', { method: 'POST', body: { name: `Item ${Math.random().toString(36).slice(2, 8)}`, priceCents: 500, stock: 10, ...fields } });\n  assert.equal(res.status, 201, JSON.stringify(res.data));\n  return res.data.product;\n}\nexport const setItem = (call, productId, quantity, extra = {}) => call('/api/cart/items', { method: 'PUT', body: { productId, quantity, ...extra } });\nexport const checkout = (call, key = crypto.randomUUID()) => call('/api/checkout', { method: 'POST', body: {}, headers: { 'Idempotency-Key': key } });\nexport const stockOf = async (id) => (await client()(`/api/products/${id}`)).data.product.stock;\n\n// What the payment provider would send: the raw body signed with the shared secret.\nexport function webhook(event, secret = WEBHOOK_SECRET) {\n  const raw = JSON.stringify(event);\n  const signature = crypto.createHmac('sha256', secret).update(raw).digest('hex');\n  return client()('/api/webhooks/payments', { method: 'POST', raw, headers: { 'x-signature': signature } });\n}\n```",
+    "steps": [
+      {
+        "text": "Create folders and initialise Git, .gitignore and npm",
+        "command": "mkdir -p ~/projects/shop/server/acceptance && cd ~/projects/shop && git init"
+      },
+      {
+        "text": "Reuse your auth code from Project 1, typing it again rather than copying"
+      },
+      {
+        "text": "Write .env with PORT, MONGO_URL, JWT_SECRET, ADMIN_EMAIL=admin@shop.dev, WEBHOOK_SECRET=test-webhook-secret"
+      },
+      {
+        "text": "Save the two helper files into acceptance/"
+      },
+      {
+        "text": "Write the README with the contract and order state machine",
+        "command": "git add -A && git commit -m \"Shop contract\""
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your state machine and README contract. Explain what your system does if the buyer closes the browser immediately after paying.",
+    "rubric": "States and transitions are explicit; the answer relies on the webhook and mentions reconciliation.",
+    "hints": [
+      "Who tells your server the money arrived?",
+      "Does that depend on the browser?",
+      "What if that message is lost too?"
+    ],
+    "solutionMd": "The provider calls your webhook regardless of the browser, so the order becomes paid. If delivery fails, the provider retries; a reconciliation job should also query pending orders and expire abandoned ones."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "project",
+    "payments",
+    "planning"
+  ],
+  "resources": [
+    {
+      "title": "Stripe: Test mode",
+      "url": "https://docs.stripe.com/testing"
+    },
+    {
+      "title": "Stripe: Webhooks",
+      "url": "https://docs.stripe.com/webhooks"
+    },
+    {
+      "title": "Stripe: Idempotent requests",
+      "url": "https://docs.stripe.com/api/idempotent_requests"
+    },
+    {
+      "title": "MongoDB: Atomicity",
+      "url": "https://www.mongodb.com/docs/manual/core/write-operations-atomicity/"
+    }
+  ]
+}

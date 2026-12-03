@@ -1,0 +1,90 @@
+{
+  "slug": "senior-projects-tasks",
+  "title": "Project 1: topic assessment",
+  "scope": "topic",
+  "ref": "senior-projects/tasks",
+  "passMark": 70,
+  "timeLimitMin": 10,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "project",
+      "prompt": "User A requests user B's task id. Best response?",
+      "options": [
+        "200",
+        "404",
+        "500",
+        "201"
+      ],
+      "answer": 1,
+      "explanation": "Do not reveal it exists."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "rest",
+      "prompt": "What is logged?",
+      "code": "console.log(Math.max(1, Math.ceil(0 / 10)));",
+      "answer": "1",
+      "explanation": "An empty list still has one page."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "auth",
+      "prompt": "Which belong in the session design?",
+      "options": [
+        "httpOnly cookie",
+        "Password in the token",
+        "Expiry",
+        "Secure flag in production"
+      ],
+      "answer": [
+        0,
+        2,
+        3
+      ],
+      "explanation": "Never put secrets in tokens."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "express",
+      "prompt": "How many parameters does an Express error handler take? (number)",
+      "answer": [
+        "4",
+        "four"
+      ],
+      "explanation": "err, req, res, next."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "react",
+      "prompt": "Which query should a component test prefer?",
+      "options": [
+        "By CSS class",
+        "By role and name",
+        "By DOM index",
+        "By component name"
+      ],
+      "answer": 1,
+      "explanation": "It mirrors users."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "planning",
+      "prompt": "What defines a finished milestone here?",
+      "options": [
+        "Time spent",
+        "Passing acceptance tests",
+        "Line count",
+        "A demo only"
+      ],
+      "answer": 1,
+      "explanation": "Tests are the definition of done."
+    }
+  ]
+}

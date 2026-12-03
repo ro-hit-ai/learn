@@ -1,0 +1,72 @@
+{
+  "slug": "chat-m4-limits",
+  "order": 5,
+  "title": "Milestone 4: limits, health and scaling",
+  "estMinutes": 120,
+  "objectives": [
+    "Rate limit per connection",
+    "Limit frame size",
+    "Add heartbeats",
+    "Design multi-server fan-out"
+  ],
+  "examples": [
+    {
+      "title": "An in-memory bus",
+      "language": "javascript",
+      "code": "function createBus() {\n  const subs = new Set();\n  return { subscribe: (f) => { subs.add(f); return () => subs.delete(f); }, publish: (m) => subs.forEach((f) => f(m)) };\n}\nconst bus = createBus();\nconst got = [];\nbus.subscribe((m) => got.push('A:' + m));\nbus.subscribe((m) => got.push('B:' + m));\nbus.publish('hi');\nconsole.log(got.join());   // -> A:hi,B:hi",
+      "explanation": "Swapping this object for a Redis-backed one is the only change fan-out needs."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Harden the server. The multi-instance Redis test is optional and **not run**.\n\n**chat/m4.test.mjs** (also in `mern-sprint/content/reference/acceptance/`):\n\n```text\n// Project 3, milestone 4: limits and health of connections.  Run: node --test acceptance/m4.test.mjs\n// (Running several server instances behind Redis pub/sub is NOT covered by these tests.)\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { client } from './helpers.mjs';\nimport { connect, joined, member, room } from './chat-helpers.mjs';\n\ntest('ping gets pong', async () => {\n  const s = await connect(await member('P'));\n  s.send({ type: 'ping' });\n  await s.next('pong');\n  s.close();\n});\n\ntest('flooding is rate limited: at most 5 messages a second', async () => {\n  const call = await member('F');\n  const id = await room(call);\n  const s = await joined(call, id);\n  for (let i = 0; i < 12; i++) s.send({ type: 'message', roomId: id, text: `m${i}` });\n  assert.equal((await s.next('error', (e) => e.code === 'rate_limited')).code, 'rate_limited');\n  await new Promise((r) => setTimeout(r, 300));\n  const stored = (await call(`/api/rooms/${id}/messages?limit=50`)).data.items;\n  assert.equal(stored.length, 5);\n  await new Promise((r) => setTimeout(r, 1000));\n  s.send({ type: 'message', roomId: id, text: 'later' });\n  await s.next('message', (m) => m.message.text === 'later');\n  s.close();\n});\n\ntest('an oversized frame closes the connection without hurting the server', async () => {\n  const s = await connect(await member('Big'));\n  s.raw('x'.repeat(20_000));\n  assert.equal(await s.closed, 1009);\n  assert.equal((await client()('/api/health')).status, 200);\n});\n```",
+    "steps": [
+      {
+        "text": "Add ping handling, the rate limit and the frame cap"
+      },
+      {
+        "text": "Save m4.test.mjs and run it",
+        "command": "node --test acceptance/m4.test.mjs"
+      },
+      {
+        "text": "Refactor broadcasting behind a MessageBus interface and re-run every milestone",
+        "command": "node --test --test-concurrency=1 \"acceptance/*.test.mjs\""
+      },
+      {
+        "text": "Optional: write a Redis bus and run two instances (needs Redis)"
+      },
+      {
+        "text": "Commit",
+        "command": "git add -A && git commit -m \"Milestone 4: limits and bus\""
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your limiter and bus interface. Explain where tickets must live once you run two instances.",
+    "rubric": "Three passing tests, all milestones still passing, and tickets moved to a shared store.",
+    "hints": [
+      "Which server issued the ticket?",
+      "Which server receives the upgrade?",
+      "What storage do both see, with expiry?"
+    ],
+    "solutionMd": "Tickets must be in a shared store such as Redis or the database with a short expiry and atomic delete-on-read, because the upgrade may reach a different instance from the one that issued them."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "project",
+    "rate-limiting",
+    "scaling"
+  ],
+  "resources": [
+    {
+      "title": "Redis: Pub/sub",
+      "url": "https://redis.io/docs/latest/develop/pubsub/"
+    },
+    {
+      "title": "OWASP: WebSocket security",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/WebSocket_Security_Cheat_Sheet.html"
+    }
+  ]
+}

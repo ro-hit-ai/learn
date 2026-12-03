@@ -1,0 +1,79 @@
+{
+  "slug": "shop-m3-checkout",
+  "order": 4,
+  "title": "Milestone 3: checkout and payment sandbox",
+  "estMinutes": 120,
+  "objectives": [
+    "Reserve stock without overselling",
+    "Make checkout idempotent",
+    "Roll back partial work",
+    "Abstract the payment provider"
+  ],
+  "examples": [
+    {
+      "title": "Compensation",
+      "language": "javascript",
+      "code": "function reserveAll(stock, wanted) {\n  const done = [];\n  for (const [id, q] of wanted) {\n    if ((stock[id] ?? 0) < q) { for (const [d, n] of done) stock[d] += n; return false; }\n    stock[id] -= q;\n    done.push([id, q]);\n  }\n  return true;\n}\nconst stock = { a: 2, b: 0 };\nconsole.log(reserveAll(stock, [['a', 1], ['b', 1]]), stock.a);   // -> false 2",
+      "explanation": "The failed second line returns the first reservation."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build checkout with your fake provider.\n\n**shop/m3.test.mjs** (also in `mern-sprint/content/reference/acceptance/`):\n\n```text\n// Project 2, milestone 3: checkout with a payment sandbox.  Run: node --test acceptance/m3.test.mjs\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport crypto from 'node:crypto';\nimport { checkout, product, setItem, shopper, stockOf } from './shop-helpers.mjs';\n\nasync function filled(quantity = 2, fields = {}) {\n  const call = await shopper();\n  const p = await product({ priceCents: 300, stock: 5, ...fields });\n  await setItem(call, p.id, quantity);\n  return { call, p };\n}\n\ntest('checkout creates a pending order, a payment and reserves stock', async () => {\n  const { call, p } = await filled();\n  const res = await checkout(call);\n  assert.equal(res.status, 201);\n  assert.equal(res.data.order.status, 'pending');\n  assert.equal(res.data.order.totalCents, 600);\n  assert.equal(res.data.payment.amountCents, 600);\n  assert.equal(await stockOf(p.id), 3);\n});\n\ntest('the same Idempotency-Key never creates a second order', async () => {\n  const { call, p } = await filled();\n  const key = crypto.randomUUID();\n  const first = await checkout(call, key);\n  const second = await checkout(call, key);\n  assert.equal(second.status, 200);\n  assert.equal(second.data.order.id, first.data.order.id);\n  assert.equal(await stockOf(p.id), 3);\n});\n\ntest('missing key and empty cart are 400', async () => {\n  const { call } = await filled();\n  assert.equal((await call('/api/checkout', { method: 'POST', body: {} })).status, 400);\n  assert.equal((await checkout(await shopper())).status, 400);\n});\n\ntest('two buyers cannot both buy the last item', async () => {\n  const p = await product({ stock: 1 });\n  const [a, b] = [await shopper(), await shopper()];\n  await setItem(a, p.id, 1);\n  await setItem(b, p.id, 1);\n  const statuses = (await Promise.all([checkout(a), checkout(b)])).map((r) => r.status).sort();\n  assert.deepEqual(statuses, [201, 409]);\n  assert.equal(await stockOf(p.id), 0);\n});\n\ntest('orders are private', async () => {\n  const { call } = await filled();\n  const { data } = await checkout(call);\n  assert.equal((await call(`/api/orders/${data.order.id}`)).status, 200);\n  assert.equal((await (await shopper())(`/api/orders/${data.order.id}`)).status, 404);\n});\n```",
+    "steps": [
+      {
+        "text": "Write the order model with the unique (userId, key) index"
+      },
+      {
+        "text": "Implement the conditional reservation and release"
+      },
+      {
+        "text": "Implement checkout and order lookup"
+      },
+      {
+        "text": "Save m3.test.mjs and run it",
+        "command": "node --test acceptance/m3.test.mjs"
+      },
+      {
+        "text": "Run the concurrency test ten times",
+        "command": "for i in $(seq 1 10); do node --test acceptance/m3.test.mjs || break; done"
+      },
+      {
+        "text": "Commit",
+        "command": "git add -A && git commit -m \"Milestone 3: checkout\""
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your checkout handler. Describe the crash-in-the-middle case and your plan for it, and what two simultaneous requests with the same key do.",
+    "rubric": "Five passing tests repeatedly; honest handling of the crash window and the duplicate-key race.",
+    "hints": [
+      "List each await in order and imagine dying after it.",
+      "What error does the second insert throw?",
+      "What must the loser undo?"
+    ],
+    "solutionMd": "Without a transaction a crash after reservation leaks stock: add reservation records with expiry and a sweeper, or use a replica set transaction. For simultaneous same-key requests, catch the duplicate key error, release that request's reservation and return the existing order."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "project",
+    "payments",
+    "concurrency"
+  ],
+  "resources": [
+    {
+      "title": "Stripe: Idempotent requests",
+      "url": "https://docs.stripe.com/api/idempotent_requests"
+    },
+    {
+      "title": "MongoDB: Transactions",
+      "url": "https://www.mongodb.com/docs/manual/core/transactions/"
+    },
+    {
+      "title": "MongoDB: updateOne",
+      "url": "https://www.mongodb.com/docs/manual/reference/method/db.collection.updateOne/"
+    }
+  ]
+}

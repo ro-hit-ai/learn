@@ -1,0 +1,73 @@
+{
+  "slug": "tasks-m2-auth",
+  "order": 3,
+  "title": "Milestone 2: authentication",
+  "estMinutes": 120,
+  "objectives": [
+    "Register and log in securely",
+    "Issue a cookie session",
+    "Protect routes",
+    "Pass the auth tests"
+  ],
+  "examples": [
+    {
+      "title": "Public fields only",
+      "language": "javascript",
+      "code": "const publicUser = ({ id, name, email }) => ({ id, name, email });\nconsole.log(Object.keys(publicUser({ id: 1, name: 'A', email: 'a@b.co', passwordHash: 'x' })).join());\n// -> id,name,email",
+      "explanation": "Whitelist what leaves the server rather than deleting what must not."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Add authentication to your server. Keep `helpers.mjs` from the brief in `acceptance/`.\n\n**tasks/m2.test.mjs** (also in `mern-sprint/content/reference/acceptance/`):\n\n```text\n// Project 1, milestone 2: authentication.  Run: node --test acceptance/m2.test.mjs\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { client, signUp, unique } from './helpers.mjs';\n\ntest('register creates a session with an httpOnly cookie and hides the hash', async () => {\n  const call = client();\n  const { res, email } = await signUp(call);\n  assert.match(res.setCookie.join(), /HttpOnly/i);\n  assert.equal(res.data.user.email, email);\n  assert.ok(!JSON.stringify(res.data).toLowerCase().includes('hash'));\n  assert.equal((await call('/api/auth/me')).data.user.email, email);\n});\n\ntest('duplicate email is 409 and weak input is 400', async () => {\n  const { email } = await signUp(client());\n  const again = await client()('/api/auth/register', { method: 'POST', body: { name: 'x', email, password: 'password123' } });\n  assert.equal(again.status, 409);\n  const weak = await client()('/api/auth/register', { method: 'POST', body: { name: '', email: 'nope', password: '1' } });\n  assert.equal(weak.status, 400);\n});\n\ntest('wrong password and unknown email look the same', async () => {\n  const { email } = await signUp(client());\n  const wrong = await client()('/api/auth/login', { method: 'POST', body: { email, password: 'wrong-password' } });\n  const unknown = await client()('/api/auth/login', { method: 'POST', body: { email: unique(), password: 'wrong-password' } });\n  assert.equal(wrong.status, 401);\n  assert.equal(unknown.status, 401);\n  assert.equal(wrong.data.error.message, unknown.data.error.message);\n});\n\ntest('login, then logout', async () => {\n  const { email, password } = await signUp(client());\n  const call = client();\n  assert.equal((await call('/api/auth/me')).status, 401);\n  assert.equal((await call('/api/auth/login', { method: 'POST', body: { email, password } })).status, 200);\n  assert.equal((await call('/api/auth/me')).status, 200);\n  assert.equal((await call('/api/auth/logout', { method: 'POST' })).status, 204);\n  assert.equal((await call('/api/auth/me')).status, 401);\n});\n```",
+    "steps": [
+      {
+        "text": "Write the User model and validation schemas yourself"
+      },
+      {
+        "text": "Add register, login, logout and me"
+      },
+      {
+        "text": "Add requireAuth and JWT_SECRET in .env"
+      },
+      {
+        "text": "Save m2.test.mjs and run it",
+        "command": "node --test acceptance/m2.test.mjs"
+      },
+      {
+        "text": "Check the database holds only hashes"
+      },
+      {
+        "text": "Re-run milestone 1 and commit",
+        "command": "node --test acceptance/m1.test.mjs && git add -A && git commit -m \"Milestone 2: auth\""
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste the passing output and your login handler. List two attacks this does not yet stop and how you would add protection.",
+    "rubric": "Four passing tests; handler uses await and a generic message; two real gaps such as brute force and CSRF.",
+    "hints": [
+      "Think about someone trying thousands of passwords.",
+      "Think about another site making your browser send requests.",
+      "What if a token is stolen?"
+    ],
+    "solutionMd": "Not yet stopped: brute force (add rate limiting and lockout alerts), CSRF if cookies become cross-site (SameSite plus tokens), stolen tokens (short expiry, refresh rotation)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "project",
+    "auth"
+  ],
+  "resources": [
+    {
+      "title": "OWASP: Authentication cheat sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"
+    },
+    {
+      "title": "MDN: Cookies",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "slug": "capstone-brief",
+  "order": 1,
+  "title": "Brief and proposal: your capstone",
+  "estMinutes": 90,
+  "objectives": [
+    "Choose a project you can finish",
+    "Write a one-page proposal",
+    "Define a core resource and scope",
+    "Plan risks"
+  ],
+  "examples": [
+    {
+      "title": "Scoring ideas",
+      "language": "javascript",
+      "code": "const ideas = [{ name: 'tracker', value: 4, effort: 2 }, { name: 'social network', value: 4, effort: 9 }];\nconsole.log(ideas.sort((a, b) => b.value / b.effort - a.value / a.effort)[0].name);   // -> tracker",
+      "explanation": "Value per effort is a simple way to choose."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Write your proposal and set up the repository. Copy `helpers.mjs` and `capstone.config.json` into `acceptance/` and edit the config for your resource.\n\n**helpers.mjs** (also in `mern-sprint/content/reference/acceptance/`):\n\n```text\n// Shared helpers for the acceptance tests. Copy into your project's acceptance/ folder.\nimport assert from 'node:assert/strict';\n\nexport const BASE = process.env.BASE_URL ?? 'http://localhost:4000';\n\n// A tiny HTTP client that remembers cookies, so each client is \"one browser\".\nexport function client() {\n  let cookie = '';\n  return async function call(path, { method = 'GET', body, raw, headers = {} } = {}) {\n    const hasBody = body !== undefined || raw !== undefined;\n    const res = await fetch(BASE + path, {\n      method,\n      headers: { ...(hasBody ? { 'Content-Type': 'application/json' } : {}), ...(cookie ? { Cookie: cookie } : {}), ...headers },\n      body: raw ?? (body !== undefined ? JSON.stringify(body) : undefined),\n    });\n    const set = res.headers.getSetCookie();\n    if (set.length) cookie = set.map((c) => c.split(';')[0]).join('; ');\n    const text = await res.text();\n    let data = null;\n    try { data = text ? JSON.parse(text) : null; } catch { data = text; }\n    return { status: res.status, data, setCookie: set, headers: res.headers };\n  };\n}\n\nexport const unique = () => `u${Date.now()}${Math.random().toString(36).slice(2, 8)}@test.dev`;\n\nexport async function signUp(call, { name = 'Tester', email = unique(), password = 'password123' } = {}) {\n  const res = await call('/api/auth/register', { method: 'POST', body: { name, email, password } });\n  assert.equal(res.status, 201, `register failed: ${JSON.stringify(res.data)}`);\n  return { email, password, user: res.data.user, res };\n}\n```\n\n**capstone/capstone.config.json** (also in `mern-sprint/content/reference/acceptance/`):\n\n```json\n{\n  \"resourcePath\": \"/api/tasks\",\n  \"responseKey\": \"task\",\n  \"createBody\": { \"title\": \"first\" },\n  \"updateBody\": { \"title\": \"second\" }\n}\n```",
+    "steps": [
+      {
+        "text": "Create the repository and README with your proposal",
+        "command": "mkdir -p ~/projects/capstone/acceptance && cd ~/projects/capstone && git init"
+      },
+      {
+        "text": "Edit capstone.config.json to match your resource"
+      },
+      {
+        "text": "Draw the data model and API table"
+      },
+      {
+        "text": "Create a private GitHub repository for it yourself and push"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your proposal using the template.",
+    "rubric": "All sections filled, explicit non-goals, two real risks with mitigations.",
+    "hints": [
+      "If you had only one week, what would remain?",
+      "What is the single most uncertain technical part?",
+      "How will you demonstrate it in two minutes?"
+    ],
+    "solutionMd": "A strong proposal fits on one page, names one primary user action, lists clear non-goals, and schedules a deployment in the first milestone rather than the last."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "project",
+    "capstone",
+    "planning"
+  ],
+  "resources": [
+    {
+      "title": "Full Stack Open: Course contents",
+      "url": "https://fullstackopen.com/en/"
+    },
+    {
+      "title": "The Odin Project: Full Stack JavaScript",
+      "url": "https://www.theodinproject.com/paths/full-stack-javascript"
+    },
+    {
+      "title": "roadmap.sh: Projects",
+      "url": "https://roadmap.sh/projects"
+    }
+  ]
+}

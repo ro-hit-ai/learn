@@ -1,0 +1,69 @@
+{
+  "slug": "capstone-m1-core",
+  "order": 2,
+  "title": "Milestone 1: build the core",
+  "estMinutes": 120,
+  "objectives": [
+    "Deliver auth and your core resource",
+    "Match the contract",
+    "Keep ownership strict"
+  ],
+  "examples": [
+    {
+      "title": "Slice checklist",
+      "language": "javascript",
+      "code": "const slice = { schema: true, route: true, ui: false, test: true };\nconsole.log(Object.entries(slice).filter(([, v]) => !v).map(([k]) => k).join());   // -> ui",
+      "explanation": "A slice is done only when every layer is."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build your core, then run the contract test against your running server.\n\n**capstone/m1.test.mjs** (also in `mern-sprint/content/reference/acceptance/`):\n\n```text\n// Capstone, milestone 1: your core resource.  Edit capstone.config.json to match your app.\n// Run from your project folder: node --test acceptance/m1.test.mjs\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport fs from 'node:fs';\nimport { client, signUp } from './helpers.mjs';\n\nconst cfg = JSON.parse(fs.readFileSync(new URL('./capstone.config.json', import.meta.url)));\nconst { resourcePath: path, responseKey: key } = cfg;\nasync function user() { const call = client(); await signUp(call); return call; }\n\ntest('health is up', async () => {\n  assert.equal((await client()('/api/health')).data.status, 'ok');\n});\n\ntest('your resource needs a login', async () => {\n  assert.equal((await client()(path)).status, 401);\n});\n\ntest('full create, read, update, delete', async () => {\n  const call = await user();\n  const made = await call(path, { method: 'POST', body: cfg.createBody });\n  assert.equal(made.status, 201, JSON.stringify(made.data));\n  const id = made.data[key].id;\n  assert.ok((await call(path)).data.items.some((x) => x.id === id));\n  assert.equal((await call(`${path}/${id}`, { method: 'PATCH', body: cfg.updateBody })).status, 200);\n  assert.equal((await call(`${path}/${id}`, { method: 'DELETE' })).status, 204);\n  assert.ok(!(await call(path)).data.items.some((x) => x.id === id));\n});\n\ntest('other users cannot reach your records', async () => {\n  const owner = await user();\n  const id = (await owner(path, { method: 'POST', body: cfg.createBody })).data[key].id;\n  const other = await user();\n  assert.equal((await other(`${path}/${id}`, { method: 'DELETE' })).status, 404);\n  assert.ok(!(await other(path)).data.items.some((x) => x.id === id));\n});\n```",
+    "steps": [
+      {
+        "text": "Implement auth and your resource"
+      },
+      {
+        "text": "Save m1.test.mjs into acceptance/ and run it",
+        "command": "node --test acceptance/m1.test.mjs"
+      },
+      {
+        "text": "Build the main screen"
+      },
+      {
+        "text": "Record a 60 second demo for yourself"
+      },
+      {
+        "text": "Commit and push",
+        "command": "git add -A && git commit -m \"Core slice\" && git push"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste the passing output and your config. Describe your data model and one alternative you rejected.",
+    "rubric": "Four passing checks; a reasoned alternative.",
+    "hints": [
+      "Check the response key matches your config.",
+      "What did you embed versus reference?",
+      "What would the other design have made harder?"
+    ],
+    "solutionMd": "State the entities and relationships, then a specific alternative (for example embedding comments) and the reason it lost (unbounded growth, separate queries)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "project",
+    "capstone"
+  ],
+  "resources": [
+    {
+      "title": "Express: Production best practices",
+      "url": "https://expressjs.com/en/advanced/best-practice-performance.html"
+    },
+    {
+      "title": "react.dev: Thinking in React",
+      "url": "https://react.dev/learn/thinking-in-react"
+    }
+  ]
+}

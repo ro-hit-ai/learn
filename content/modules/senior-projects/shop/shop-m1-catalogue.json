@@ -1,0 +1,69 @@
+{
+  "slug": "shop-m1-catalogue",
+  "order": 2,
+  "title": "Milestone 1: catalogue API",
+  "estMinutes": 110,
+  "objectives": [
+    "Add roles",
+    "Validate money and stock",
+    "Search and paginate safely"
+  ],
+  "examples": [
+    {
+      "title": "Integer money",
+      "language": "javascript",
+      "code": "const format = (cents) => `Rs ${(cents / 100).toFixed(2)}`;\nconsole.log(format(1999));   // -> Rs 19.99",
+      "explanation": "Convert to decimals only for display."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build the catalogue. Start the server with `ADMIN_EMAIL=admin@shop.dev`.\n\n**shop/m1.test.mjs** (also in `mern-sprint/content/reference/acceptance/`):\n\n```text\n// Project 2, milestone 1: catalogue.  Run: node --test acceptance/m1.test.mjs\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { client } from './helpers.mjs';\nimport { admin, product, shopper } from './shop-helpers.mjs';\n\ntest('only admins can create products', async () => {\n  const body = { name: 'x', priceCents: 1, stock: 1 };\n  assert.equal((await client()('/api/products', { method: 'POST', body })).status, 401);\n  assert.equal((await (await shopper())('/api/products', { method: 'POST', body })).status, 403);\n});\n\ntest('prices are whole numbers of cents and stock cannot be negative', async () => {\n  const call = await admin();\n  for (const bad of [{ priceCents: 9.99 }, { priceCents: -5 }, { stock: -1 }, { name: '' }]) {\n    const res = await call('/api/products', { method: 'POST', body: { name: 'ok', priceCents: 100, stock: 1, ...bad } });\n    assert.equal(res.status, 400, JSON.stringify(bad));\n  }\n});\n\ntest('anyone can browse, search and page', async () => {\n  const tag = `zz${Date.now()}`;\n  for (const n of [1, 2, 3]) await product({ name: `${tag} ${n}` });\n  const res = await client()(`/api/products?q=${tag}&limit=2`);\n  assert.equal(res.data.total, 3);\n  assert.equal(res.data.items.length, 2);\n  assert.equal(res.data.pages, 2);\n  assert.equal((await client()('/api/products?q=.*')).status, 200);\n});\n\ntest('a single product, or 404', async () => {\n  const p = await product();\n  assert.equal((await client()(`/api/products/${p.id}`)).data.product.name, p.name);\n  assert.equal((await client()('/api/products/000000000000000000000000')).status, 404);\n});\n```",
+    "steps": [
+      {
+        "text": "Write the product model and admin middleware"
+      },
+      {
+        "text": "Implement create, list and detail"
+      },
+      {
+        "text": "Save m1.test.mjs and run it",
+        "command": "node --test acceptance/m1.test.mjs"
+      },
+      {
+        "text": "Add a small seed script with 20 products"
+      },
+      {
+        "text": "Commit",
+        "command": "git add -A && git commit -m \"Milestone 1: catalogue\""
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste the passing output and your list handler. How would the query change for 1 million products?",
+    "rubric": "Four passing tests; the scaling answer covers indexes, cursor pagination and search tooling.",
+    "hints": [
+      "What does skip cost at page 50000?",
+      "Can an unanchored regex use an index well?",
+      "Where would a search service fit?"
+    ],
+    "solutionMd": "Use cursor pagination on an indexed sort key, anchored or dedicated search (text index or search engine) instead of unanchored regex, and cache popular pages."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "project",
+    "catalogue"
+  ],
+  "resources": [
+    {
+      "title": "MongoDB: $regex",
+      "url": "https://www.mongodb.com/docs/manual/reference/operator/query/regex/"
+    },
+    {
+      "title": "OWASP: Authorization",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+    }
+  ]
+}

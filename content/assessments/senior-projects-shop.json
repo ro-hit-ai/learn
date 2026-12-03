@@ -1,0 +1,89 @@
+{
+  "slug": "senior-projects-shop",
+  "title": "Project 2: topic assessment",
+  "scope": "topic",
+  "ref": "senior-projects/shop",
+  "passMark": 70,
+  "timeLimitMin": 10,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "predict-output",
+      "tag": "payments",
+      "prompt": "What is logged?",
+      "code": "console.log(0.1 + 0.2 > 0.3);",
+      "answer": "true",
+      "explanation": "Floating point error: use integer cents."
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "tag": "concurrency",
+      "prompt": "How do you stop two buyers taking the last item?",
+      "options": [
+        "Check then write",
+        "One conditional atomic update",
+        "A longer timeout",
+        "A client lock"
+      ],
+      "answer": 1,
+      "explanation": "Check and decrement together."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "webhooks",
+      "prompt": "A webhook handler should...",
+      "options": [
+        "Verify the signature",
+        "Expect duplicates",
+        "Trust the order of events",
+        "Use the raw body for verification"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Order is not guaranteed."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "payments",
+      "prompt": "What is the name of the request header that makes checkout safe to retry? (…-Key)",
+      "answer": [
+        "Idempotency"
+      ],
+      "explanation": "Idempotency-Key."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "cart",
+      "prompt": "Who decides the price charged?",
+      "options": [
+        "The browser",
+        "The server",
+        "The cart cookie",
+        "The user"
+      ],
+      "answer": 1,
+      "explanation": "Never trust client prices."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "webhooks",
+      "prompt": "A failure event arrives after the order is paid. What happens?",
+      "options": [
+        "Mark failed",
+        "Ignore it: only pending can transition",
+        "Delete the order",
+        "Refund automatically"
+      ],
+      "answer": 1,
+      "explanation": "Transitions are conditional."
+    }
+  ]
+}

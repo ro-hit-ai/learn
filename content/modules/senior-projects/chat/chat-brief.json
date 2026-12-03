@@ -1,0 +1,75 @@
+{
+  "slug": "chat-brief",
+  "order": 1,
+  "title": "Brief: real-time chat",
+  "estMinutes": 90,
+  "objectives": [
+    "Design a WebSocket protocol",
+    "Authenticate socket connections",
+    "Plan presence, history and reconnection"
+  ],
+  "examples": [
+    {
+      "title": "Dispatching by type",
+      "language": "javascript",
+      "code": "const handlers = { ping: () => 'pong' };\nconst dispatch = (m) => (Object.hasOwn(handlers, m.type) ? handlers[m.type]() : 'invalid');\nconsole.log(dispatch({ type: 'ping' }), dispatch({ type: 'toString' }));   // -> pong invalid",
+      "explanation": "An own-property check stops message types matching inherited names."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Prepare the project and copy both helper files. The chat tests use the WebSocket client built into Node 22 or newer.\n\n**helpers.mjs** (also in `mern-sprint/content/reference/acceptance/`):\n\n```text\n// Shared helpers for the acceptance tests. Copy into your project's acceptance/ folder.\nimport assert from 'node:assert/strict';\n\nexport const BASE = process.env.BASE_URL ?? 'http://localhost:4000';\n\n// A tiny HTTP client that remembers cookies, so each client is \"one browser\".\nexport function client() {\n  let cookie = '';\n  return async function call(path, { method = 'GET', body, raw, headers = {} } = {}) {\n    const hasBody = body !== undefined || raw !== undefined;\n    const res = await fetch(BASE + path, {\n      method,\n      headers: { ...(hasBody ? { 'Content-Type': 'application/json' } : {}), ...(cookie ? { Cookie: cookie } : {}), ...headers },\n      body: raw ?? (body !== undefined ? JSON.stringify(body) : undefined),\n    });\n    const set = res.headers.getSetCookie();\n    if (set.length) cookie = set.map((c) => c.split(';')[0]).join('; ');\n    const text = await res.text();\n    let data = null;\n    try { data = text ? JSON.parse(text) : null; } catch { data = text; }\n    return { status: res.status, data, setCookie: set, headers: res.headers };\n  };\n}\n\nexport const unique = () => `u${Date.now()}${Math.random().toString(36).slice(2, 8)}@test.dev`;\n\nexport async function signUp(call, { name = 'Tester', email = unique(), password = 'password123' } = {}) {\n  const res = await call('/api/auth/register', { method: 'POST', body: { name, email, password } });\n  assert.equal(res.status, 201, `register failed: ${JSON.stringify(res.data)}`);\n  return { email, password, user: res.data.user, res };\n}\n```\n\n**chat/chat-helpers.mjs** (also in `mern-sprint/content/reference/acceptance/`):\n\n```text\n// Project 3 helpers. Uses the WebSocket client built into Node 22+.\nimport assert from 'node:assert/strict';\nimport { BASE, client, signUp } from './helpers.mjs';\n\nexport async function member(name) { const call = client(); await signUp(call, { name }); return call; }\nexport async function room(owner, ...others) {\n  const res = await owner('/api/rooms', { method: 'POST', body: { name: 'general' } });\n  assert.equal(res.status, 201);\n  for (const o of others) assert.equal((await o(`/api/rooms/${res.data.room.id}/join`, { method: 'POST' })).status, 200);\n  return res.data.room.id;\n}\nexport async function ticketFor(call) { return (await call('/api/ws-ticket', { method: 'POST', body: {} })).data.ticket; }\n\n// A socket with a mailbox: next(type) waits for the next message of that type.\nexport function open(ticket) {\n  const ws = new WebSocket(`${BASE.replace(/^http/, 'ws')}/ws?ticket=${ticket}`);\n  const inbox = [];\n  const waiting = [];\n  let closed = null;\n  ws.addEventListener('message', (e) => {\n    const msg = JSON.parse(e.data);\n    const i = waiting.findIndex((w) => w.match(msg));\n    if (i >= 0) waiting.splice(i, 1)[0].resolve(msg);\n    else inbox.push(msg);\n  });\n  const done = new Promise((resolve) => ws.addEventListener('close', (e) => { closed = e.code; resolve(e.code); }));\n  const next = (type, test = () => true, ms = 3000) => {\n    const match = (m) => m.type === type && test(m);\n    const i = inbox.findIndex(match);\n    if (i >= 0) return Promise.resolve(inbox.splice(i, 1)[0]);\n    return new Promise((resolve, reject) => {\n      const timer = setTimeout(() => reject(new Error(`no \"${type}\" within ${ms}ms (socket ${closed ?? 'open'})`)), ms);\n      waiting.push({ match, resolve: (m) => { clearTimeout(timer); resolve(m); } });\n    });\n  };\n  const ready = new Promise((resolve) => { ws.addEventListener('open', resolve); done.then(resolve); });\n  return { ws, next, ready, closed: done, send: (m) => ws.send(JSON.stringify(m)), raw: (s) => ws.send(s), close: () => ws.close() };\n}\nexport async function connect(call) { const socket = open(await ticketFor(call)); await socket.ready; return socket; }\nexport async function joined(call, roomId, extra = {}) {\n  const socket = await connect(call);\n  socket.send({ type: 'join', roomId, ...extra });\n  socket.first = await socket.next('joined');\n  return socket;\n}\n```",
+    "steps": [
+      {
+        "text": "Create folders, Git, .gitignore and npm",
+        "command": "mkdir -p ~/projects/chat/server/acceptance && cd ~/projects/chat && git init"
+      },
+      {
+        "text": "Check your Node version",
+        "command": "node -v"
+      },
+      {
+        "text": "Install packages",
+        "command": "cd server && npm init -y && npm pkg set type=module && npm install express ws mongoose zod bcryptjs jsonwebtoken cookie-parser"
+      },
+      {
+        "text": "Save the helper files into acceptance/"
+      },
+      {
+        "text": "Write the protocol in the README and commit"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your sequence diagram and protocol. Explain one thing that goes wrong if the session token itself is put in the socket URL.",
+    "rubric": "A complete sequence and an explanation mentioning logs or history exposing long-lived credentials.",
+    "hints": [
+      "Where do URLs get recorded?",
+      "How long does a session live?",
+      "What does single use buy you?"
+    ],
+    "solutionMd": "URLs are commonly written to proxy and server logs and browser history; a long-lived token there can be replayed. A ticket expires in seconds and works once."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "project",
+    "websockets",
+    "planning"
+  ],
+  "resources": [
+    {
+      "title": "MDN: WebSockets API",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API"
+    },
+    {
+      "title": "ws library",
+      "url": "https://github.com/websockets/ws"
+    },
+    {
+      "title": "MDN: WebSocket close codes",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/CloseEvent/code"
+    }
+  ]
+}

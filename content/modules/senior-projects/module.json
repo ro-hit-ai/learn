@@ -1,0 +1,15 @@
+{
+  "slug": "senior-projects",
+  "title": "Senior · Build From Scratch",
+  "order": 8,
+  "track": "senior",
+  "summary": "Senior Track. Four projects you build from an empty folder, with acceptance tests for every milestone.",
+  "estimatedHours": 60,
+  "topics": [
+    { "slug": "ide", "title": "IDE workflow", "order": 1, "summary": "CORE. VS Code, debugging, terminal, Git and reading unfamiliar code." },
+    { "slug": "tasks", "title": "Project 1: auth and task manager", "order": 2, "summary": "CORE. Brief and 4 milestones." },
+    { "slug": "shop", "title": "Project 2: shop with cart and payments sandbox", "order": 3, "summary": "CORE. Brief and 4 milestones." },
+    { "slug": "chat", "title": "Project 3: real-time chat", "order": 4, "summary": "CORE. Brief and 4 milestones." },
+    { "slug": "capstone", "title": "Project 4: your capstone", "order": 5, "summary": "CORE. Brief and 4 milestones: build, test, containerise, deploy." }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "slug": "capstone-m3-docker-ci",
+  "order": 4,
+  "title": "Milestone 3: Docker and CI",
+  "estMinutes": 120,
+  "objectives": [
+    "Write a small, safe Dockerfile",
+    "Order layers for caching",
+    "Run tests in CI"
+  ],
+  "examples": [
+    {
+      "title": "Reading a version pin",
+      "language": "javascript",
+      "code": "const base = 'FROM node:24-alpine';\nconsole.log(base.match(/node:(\\d+)/)[1]);   // -> 24",
+      "explanation": "Pinning the major version avoids surprise upgrades."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Add Docker and CI files. The check validates the files only. Building the image and running the pipeline are yours to do.\n\n**capstone/m3.check.mjs** (also in `mern-sprint/content/reference/acceptance/`):\n\n```text\n// Capstone, milestone 3: Docker and CI files.  Run from your project folder: node acceptance/m3.check.mjs\n// This checks the files. It does NOT build the image or run the pipeline: do those yourself.\nimport fs from 'node:fs';\n\nconst problems = [];\nconst read = (p) => (fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : (problems.push(`missing ${p}`), ''));\nconst need = (text, pattern, message) => { if (text && !pattern.test(text)) problems.push(message); };\n\nconst docker = read('Dockerfile');\nneed(docker, /^FROM\\s+node:\\d+/m, 'Dockerfile: pin a Node major version, e.g. FROM node:24-alpine');\nneed(docker, /npm ci/, 'Dockerfile: install with npm ci');\nneed(docker, /^USER\\s+(?!root)\\S+/m, 'Dockerfile: do not run as root (add USER node)');\nneed(docker, /^CMD\\s/m, 'Dockerfile: add a CMD');\nif (docker.indexOf('npm ci') > -1 && docker.search(/^COPY\\s+\\.\\s/m) > -1 && docker.search(/^COPY\\s+\\.\\s/m) < docker.indexOf('npm ci')) {\n  problems.push('Dockerfile: copy package files and run npm ci BEFORE copying the source (layer caching)');\n}\n\nconst ignore = read('.dockerignore');\nneed(ignore, /node_modules/, '.dockerignore: add node_modules');\nneed(ignore, /^\\.env/m, '.dockerignore: add .env');\nneed(read('.gitignore'), /^\\.env/m, '.gitignore: add .env');\n\nconst dir = '.github/workflows';\nconst flows = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /\\.ya?ml$/.test(f)) : [];\nif (!flows.length) problems.push(`missing a workflow in ${dir}`);\nelse {\n  const text = flows.map((f) => read(`${dir}/${f}`)).join('\\n');\n  need(text, /actions\\/checkout@v\\d/, 'CI: check out the code');\n  need(text, /actions\\/setup-node@v\\d/, 'CI: set up Node');\n  need(text, /npm ci/, 'CI: install with npm ci');\n  need(text, /npm (run )?test/, 'CI: run the tests');\n  need(text, /pull_request/, 'CI: run on pull requests');\n}\n\nif (problems.length) {\n  console.error(`NOT YET:\\n - ${problems.join('\\n - ')}`);\n  process.exit(1);\n}\nconsole.log('OK: Docker and CI files look right (now build the image and watch the pipeline)');\n```",
+    "steps": [
+      {
+        "text": "Write Dockerfile, .dockerignore and .github/workflows/test.yml yourself"
+      },
+      {
+        "text": "Save m3.check.mjs into acceptance/ and run it",
+        "command": "node acceptance/m3.check.mjs"
+      },
+      {
+        "text": "Install Docker Desktop, then build the image",
+        "command": "docker build -t capstone ."
+      },
+      {
+        "text": "Run it with your environment file",
+        "command": "docker run --env-file .env -p 4000:4000 capstone"
+      },
+      {
+        "text": "Push and watch the pipeline",
+        "command": "git push"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your files, the check output, the image size and a link or screenshot of a green pipeline. If you could not run Docker, say so.",
+    "rubric": "Files pass the check; honest evidence of what was and was not run.",
+    "hints": [
+      "Is the database reachable from inside the container?",
+      "localhost inside a container is the container itself.",
+      "Does CI need a database service?"
+    ],
+    "solutionMd": "Inside a container `localhost` is the container, so point the app at the host or a database service. In CI, use an in-memory database or declare a MongoDB service container."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "project",
+    "docker",
+    "ci"
+  ],
+  "resources": [
+    {
+      "title": "Node.js Docker image: best practices",
+      "url": "https://github.com/nodejs/docker-node/blob/main/docs/BestPractices.md"
+    },
+    {
+      "title": "Docker: Dockerfile best practices",
+      "url": "https://docs.docker.com/build/building/best-practices/"
+    },
+    {
+      "title": "GitHub Actions: Node.js",
+      "url": "https://docs.github.com/en/actions/use-cases-and-examples/building-and-testing/building-and-testing-nodejs"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "slug": "tasks-m1-skeleton",
+  "order": 2,
+  "title": "Milestone 1: skeleton and database",
+  "estMinutes": 100,
+  "objectives": [
+    "Separate app and server",
+    "Connect to MongoDB",
+    "Centralise errors",
+    "Pass the first acceptance tests"
+  ],
+  "examples": [
+    {
+      "title": "Required configuration",
+      "language": "javascript",
+      "code": "function requireEnv(env, names) {\n  const missing = names.filter((n) => !env[n]);\n  return missing.length ? `missing ${missing.join(', ')}` : 'ok';\n}\nconsole.log(requireEnv({ MONGO_URL: 'x' }, ['MONGO_URL', 'JWT_SECRET']));   // -> missing JWT_SECRET",
+      "explanation": "One function names everything missing at once."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build the skeleton, then run the tests in a second terminal while the server runs. Use a local MongoDB (MERN Sprint's runs on port 27018; use a different database name) or Atlas.\n\n**tasks/m1.test.mjs** (also in `mern-sprint/content/reference/acceptance/`):\n\n```text\n// Project 1, milestone 1: skeleton and database.  Run: node --test acceptance/m1.test.mjs\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { client } from './helpers.mjs';\n\nconst call = client();\n\ntest('health reports the API and database are up', async () => {\n  const res = await call('/api/health');\n  assert.equal(res.status, 200);\n  assert.deepEqual(res.data, { status: 'ok', db: 'up' });\n});\n\ntest('unknown routes give a 404 in the standard error shape', async () => {\n  const res = await call('/api/definitely-not-here');\n  assert.equal(res.status, 404);\n  assert.equal(typeof res.data.error.code, 'string');\n  assert.equal(typeof res.data.error.message, 'string');\n});\n\ntest('invalid JSON is a 400, not a crash', async () => {\n  const res = await call('/api/auth/login', { method: 'POST', raw: '{bad' });\n  assert.equal(res.status, 400);\n  assert.ok(res.data.error);\n  assert.equal((await call('/api/health')).status, 200);\n});\n```",
+    "steps": [
+      {
+        "text": "Write config.js, errors, app.js and index.js yourself"
+      },
+      {
+        "text": "Create .env with PORT=4000 and MONGO_URL=mongodb://127.0.0.1:27018/tasks"
+      },
+      {
+        "text": "Start the server",
+        "command": "node --env-file=.env --watch src/index.js"
+      },
+      {
+        "text": "Save m1.test.mjs into acceptance/ and run it",
+        "command": "node --test acceptance/m1.test.mjs"
+      },
+      {
+        "text": "Stop the database and check that health reports it"
+      },
+      {
+        "text": "Commit when green",
+        "command": "git add -A && git commit -m \"Milestone 1: skeleton\""
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste the passing test output and your error handler. Explain what your server does if MongoDB is down at startup, and why you chose that.",
+    "rubric": "Three passing tests, a four-argument handler, and a justified startup behaviour.",
+    "hints": [
+      "Express recognises an error handler by its four parameters.",
+      "express.json errors have a type property.",
+      "Either exit with a clear message or keep retrying: pick one and say why."
+    ],
+    "solutionMd": "Either is defensible: exit non-zero so the platform restarts the service, or listen immediately, answer 503 and retry the connection (what MERN Sprint does so the UI can explain the problem)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "project",
+    "express"
+  ],
+  "resources": [
+    {
+      "title": "Express: Error handling",
+      "url": "https://expressjs.com/en/guide/error-handling.html"
+    },
+    {
+      "title": "Mongoose: Connections",
+      "url": "https://mongoosejs.com/docs/connections.html"
+    }
+  ]
+}

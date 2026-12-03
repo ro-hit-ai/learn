@@ -1,0 +1,89 @@
+{
+  "slug": "senior-projects-capstone",
+  "title": "Project 4: topic assessment",
+  "scope": "topic",
+  "ref": "senior-projects/capstone",
+  "passMark": 70,
+  "timeLimitMin": 10,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "planning",
+      "prompt": "Best first milestone?",
+      "options": [
+        "All UI screens",
+        "A thin end-to-end slice",
+        "Every model",
+        "The optional feature"
+      ],
+      "answer": 1,
+      "explanation": "It exposes integration early."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "testing",
+      "prompt": "What is logged?",
+      "code": "const expired = (t, now) => now > t;\nconsole.log(expired(10, 10));",
+      "answer": "false",
+      "explanation": "Equal is not after: test boundaries."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "docker",
+      "prompt": "Good Dockerfile practice?",
+      "options": [
+        "Non-root user",
+        "npm ci before copying source",
+        "Baking .env into the image",
+        "A pinned base version"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Never bake secrets."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "ci",
+      "prompt": "Which npm command installs exactly from the lock file in CI?",
+      "answer": [
+        "npm ci"
+      ],
+      "explanation": "Reproducible installs."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "deploy",
+      "prompt": "After deploying you should first...",
+      "options": [
+        "Announce it",
+        "Run a smoke test",
+        "Delete logs",
+        "Add features"
+      ],
+      "answer": 1,
+      "explanation": "Verify the critical paths."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "capstone",
+      "prompt": "In an interview, the most valuable part of your project story is...",
+      "options": [
+        "Line count",
+        "Decisions and trade-offs",
+        "Colour scheme",
+        "Number of packages"
+      ],
+      "answer": 1,
+      "explanation": "Show judgement."
+    }
+  ]
+}

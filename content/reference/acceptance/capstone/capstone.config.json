@@ -1,0 +1,6 @@
+{
+  "resourcePath": "/api/tasks",
+  "responseKey": "task",
+  "createBody": { "title": "first" },
+  "updateBody": { "title": "second" }
+}

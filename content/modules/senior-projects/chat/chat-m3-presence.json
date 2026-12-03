@@ -1,0 +1,73 @@
+{
+  "slug": "chat-m3-presence",
+  "order": 4,
+  "title": "Milestone 3: presence, history and reconnect",
+  "estMinutes": 120,
+  "objectives": [
+    "Track presence",
+    "Page history with cursors",
+    "Deliver missed messages"
+  ],
+  "examples": [
+    {
+      "title": "Unique presence",
+      "language": "javascript",
+      "code": "const sockets = [{ user: 'Ravi' }, { user: 'Asha' }, { user: 'Asha' }];\nconsole.log([...new Set(sockets.map((s) => s.user))].sort().join());   // -> Asha,Ravi",
+      "explanation": "Presence is a set of users derived from sockets."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Add presence, history and catch-up.\n\n**chat/m3.test.mjs** (also in `mern-sprint/content/reference/acceptance/`):\n\n```text\n// Project 3, milestone 3: presence, history and reconnect.  Run: node --test acceptance/m3.test.mjs\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { joined, member, room } from './chat-helpers.mjs';\n\nconst say = async (socket, roomId, text) => { socket.send({ type: 'message', roomId, text }); return (await socket.next('message', (m) => m.message.text === text)).message; };\n\ntest('presence updates when people arrive and leave', async () => {\n  const asha = await member('Asha');\n  const ravi = await member('Ravi');\n  const id = await room(asha, ravi);\n  const a = await joined(asha, id);\n  assert.deepEqual(a.first.online, ['Asha']);\n  const r = await joined(ravi, id);\n  assert.deepEqual(r.first.online, ['Asha', 'Ravi']);\n  assert.deepEqual((await a.next('presence')).online, ['Asha', 'Ravi']);\n  r.close();\n  assert.deepEqual((await a.next('presence', (m) => m.online.length === 1)).online, ['Asha']);\n  a.close();\n});\n\ntest('history is paged, oldest first, and private', async () => {\n  const asha = await member('Asha');\n  const id = await room(asha);\n  const a = await joined(asha, id);\n  for (const t of ['1', '2', '3']) await say(a, id, t);\n  const page = (await asha(`/api/rooms/${id}/messages?limit=2`)).data;\n  assert.deepEqual(page.items.map((m) => m.text), ['2', '3']);\n  const older = (await asha(`/api/rooms/${id}/messages?limit=2&before=${page.nextBefore}`)).data;\n  assert.deepEqual(older.items.map((m) => m.text), ['1']);\n  assert.equal(older.nextBefore, null);\n  assert.equal((await (await member('X'))(`/api/rooms/${id}/messages`)).status, 403);\n  a.close();\n});\n\ntest('after reconnecting you receive what you missed', async () => {\n  const asha = await member('Asha');\n  const ravi = await member('Ravi');\n  const id = await room(asha, ravi);\n  const a = await joined(asha, id);\n  const r = await joined(ravi, id);\n  const seen = await say(a, id, 'before');\n  await r.next('message');\n  r.close();\n  await r.closed;\n  await say(a, id, 'while away 1');\n  await say(a, id, 'while away 2');\n  const back = await joined(ravi, id, { since: seen.id });\n  assert.deepEqual(back.first.missed.map((m) => m.text), ['while away 1', 'while away 2']);\n  a.close(); back.close();\n});\n```",
+    "steps": [
+      {
+        "text": "Broadcast presence on join and close"
+      },
+      {
+        "text": "Implement the history endpoint with a nextBefore cursor"
+      },
+      {
+        "text": "Add since to join"
+      },
+      {
+        "text": "Save m3.test.mjs and run it",
+        "command": "node --test acceptance/m3.test.mjs"
+      },
+      {
+        "text": "Add reconnection with backoff to a small client page"
+      },
+      {
+        "text": "Commit",
+        "command": "git add -A && git commit -m \"Milestone 3: presence and history\""
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your history handler and client reconnect code. What happens if someone was away for 10,000 messages?",
+    "rubric": "Three passing tests; backoff in the client; a bounded catch-up with a fallback.",
+    "hints": [
+      "Should the server send 10,000 messages in one frame?",
+      "What can the client do instead?",
+      "How does it know the list was truncated?"
+    ],
+    "solutionMd": "Cap the missed list, signal that it was truncated (or compare counts), and let the client load the newest page and fetch older ones on demand."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "project",
+    "presence",
+    "pagination"
+  ],
+  "resources": [
+    {
+      "title": "MongoDB: Query optimisation",
+      "url": "https://www.mongodb.com/docs/manual/core/query-optimization/"
+    },
+    {
+      "title": "MDN: Page Visibility",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API"
+    }
+  ]
+}

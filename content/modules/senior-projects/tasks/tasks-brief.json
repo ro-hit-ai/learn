@@ -1,0 +1,84 @@
+{
+  "slug": "tasks-brief",
+  "order": 1,
+  "title": "Brief: auth and task manager",
+  "estMinutes": 90,
+  "objectives": [
+    "Turn requirements into a data model and API",
+    "Plan a folder structure",
+    "Define done for each milestone",
+    "Prepare the project before coding"
+  ],
+  "examples": [
+    {
+      "title": "Pagination arithmetic",
+      "language": "javascript",
+      "code": "const page = (total, limit) => Math.max(1, Math.ceil(total / limit));\nconsole.log(page(0, 10), page(10, 10), page(11, 10));   // -> 1 1 2",
+      "explanation": "Decide edge cases like an empty list while writing the contract."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Prepare the project. Copy `helpers.mjs` (below, also in `mern-sprint/content/reference/acceptance/`) into `server/acceptance/`. Tests default to `http://localhost:4000`; set `BASE_URL` to change it.\n\n**helpers.mjs** (also in `mern-sprint/content/reference/acceptance/`):\n\n```text\n// Shared helpers for the acceptance tests. Copy into your project's acceptance/ folder.\nimport assert from 'node:assert/strict';\n\nexport const BASE = process.env.BASE_URL ?? 'http://localhost:4000';\n\n// A tiny HTTP client that remembers cookies, so each client is \"one browser\".\nexport function client() {\n  let cookie = '';\n  return async function call(path, { method = 'GET', body, raw, headers = {} } = {}) {\n    const hasBody = body !== undefined || raw !== undefined;\n    const res = await fetch(BASE + path, {\n      method,\n      headers: { ...(hasBody ? { 'Content-Type': 'application/json' } : {}), ...(cookie ? { Cookie: cookie } : {}), ...headers },\n      body: raw ?? (body !== undefined ? JSON.stringify(body) : undefined),\n    });\n    const set = res.headers.getSetCookie();\n    if (set.length) cookie = set.map((c) => c.split(';')[0]).join('; ');\n    const text = await res.text();\n    let data = null;\n    try { data = text ? JSON.parse(text) : null; } catch { data = text; }\n    return { status: res.status, data, setCookie: set, headers: res.headers };\n  };\n}\n\nexport const unique = () => `u${Date.now()}${Math.random().toString(36).slice(2, 8)}@test.dev`;\n\nexport async function signUp(call, { name = 'Tester', email = unique(), password = 'password123' } = {}) {\n  const res = await call('/api/auth/register', { method: 'POST', body: { name, email, password } });\n  assert.equal(res.status, 201, `register failed: ${JSON.stringify(res.data)}`);\n  return { email, password, user: res.data.user, res };\n}\n```",
+    "steps": [
+      {
+        "text": "Create the folders",
+        "command": "mkdir -p ~/projects/tasks/server/acceptance ~/projects/tasks/client && cd ~/projects/tasks"
+      },
+      {
+        "text": "Initialise Git and a .gitignore with node_modules and .env",
+        "command": "git init && printf \"node_modules\\n.env\\n\" > .gitignore"
+      },
+      {
+        "text": "Initialise the server as ES modules",
+        "command": "cd server && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Install the server packages",
+        "command": "npm install express mongoose zod bcryptjs jsonwebtoken cookie-parser"
+      },
+      {
+        "text": "Save helpers.mjs into server/acceptance and write .env.example"
+      },
+      {
+        "text": "Write the README with the API contract, then commit",
+        "command": "git add -A && git commit -m \"Project skeleton and contract\""
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your README: requirements, data model, API table and milestone checklist, in your own words. Add two edge cases that are not in the brief and how you will handle them.",
+    "rubric": "Complete contract in the learner's own words, plus two real edge cases with decisions.",
+    "hints": [
+      "What happens if two registrations race with the same email?",
+      "What if a title is only spaces, or very long?",
+      "What should page 999 return?"
+    ],
+    "solutionMd": "Good edge cases: a duplicate registration race (rely on the unique index and map error 11000 to 409), pages beyond the end (return an empty list with correct totals), and a deleted user holding a valid token (return 401)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "project",
+    "planning"
+  ],
+  "resources": [
+    {
+      "title": "Express: Routing",
+      "url": "https://expressjs.com/en/guide/routing.html"
+    },
+    {
+      "title": "Mongoose: Schemas",
+      "url": "https://mongoosejs.com/docs/guide.html"
+    },
+    {
+      "title": "Node.js: Test runner",
+      "url": "https://nodejs.org/en/learn/test-runner/introduction"
+    },
+    {
+      "title": "Full Stack Open: User administration",
+      "url": "https://fullstackopen.com/en/part4"
+    }
+  ]
+}

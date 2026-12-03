@@ -1,0 +1,70 @@
+{
+  "slug": "chat-m2-messaging",
+  "order": 3,
+  "title": "Milestone 2: WebSocket messaging",
+  "estMinutes": 120,
+  "objectives": [
+    "Attach a WebSocket server",
+    "Redeem tickets",
+    "Authorise joins and sends",
+    "Broadcast persisted messages"
+  ],
+  "examples": [
+    {
+      "title": "Rooms to sockets",
+      "language": "javascript",
+      "code": "const rooms = new Map();\nconst join = (room, s) => { if (!rooms.has(room)) rooms.set(room, new Set()); rooms.get(room).add(s); };\njoin('r', 'a'); join('r', 'a'); join('r', 'b');\nconsole.log(rooms.get('r').size);   // -> 2",
+      "explanation": "A set prevents duplicate delivery when someone joins twice."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Add real-time messaging.\n\n**chat/m2.test.mjs** (also in `mern-sprint/content/reference/acceptance/`):\n\n```text\n// Project 3, milestone 2: WebSocket messaging.  Run: node --test acceptance/m2.test.mjs\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { connect, joined, member, open, room, ticketFor } from './chat-helpers.mjs';\n\ntest('a bad ticket is closed, and a ticket works only once', async () => {\n  const bad = open('nonsense');\n  assert.ok(await bad.closed);\n  const call = await member('A');\n  const ticket = await ticketFor(call);\n  const first = open(ticket);\n  await first.ready;\n  const second = open(ticket);\n  assert.ok(await second.closed);\n  first.close();\n});\n\ntest('members receive each other\\'s messages with the server\\'s idea of who sent them', async () => {\n  const asha = await member('Asha');\n  const ravi = await member('Ravi');\n  const id = await room(asha, ravi);\n  const a = await joined(asha, id);\n  const r = await joined(ravi, id);\n  a.send({ type: 'message', roomId: id, text: ' hello ', userName: 'Impostor' });\n  for (const socket of [a, r]) {\n    const { message } = await socket.next('message');\n    assert.equal(message.text, 'hello');\n    assert.equal(message.userName, 'Asha');\n    assert.equal(message.roomId, id);\n  }\n  a.close(); r.close();\n});\n\ntest('outsiders cannot join or send', async () => {\n  const owner = await member('O');\n  const id = await room(owner);\n  const stranger = await connect(await member('S'));\n  stranger.send({ type: 'join', roomId: id });\n  assert.equal((await stranger.next('error')).code, 'forbidden');\n  stranger.send({ type: 'message', roomId: id, text: 'hi' });\n  assert.equal((await stranger.next('error')).code, 'forbidden');\n  stranger.close();\n});\n\ntest('bad messages get an error and the socket survives', async () => {\n  const call = await member('B');\n  const id = await room(call);\n  const s = await joined(call, id);\n  for (const bad of [{ type: 'message', roomId: id, text: '   ' }, { type: 'message', roomId: id, text: 'x'.repeat(501) }, { type: 'dance' }]) {\n    s.send(bad);\n    assert.equal((await s.next('error')).code, 'invalid');\n  }\n  s.raw('not json');\n  assert.equal((await s.next('error')).code, 'invalid');\n  s.send({ type: 'message', roomId: id, text: 'still here' });\n  await s.next('message');\n  s.close();\n});\n```",
+    "steps": [
+      {
+        "text": "Attach ws to your HTTP server with maxPayload 4096"
+      },
+      {
+        "text": "Redeem the ticket, then handle join and message"
+      },
+      {
+        "text": "Save m2.test.mjs and run it",
+        "command": "node --test acceptance/m2.test.mjs"
+      },
+      {
+        "text": "Open two browser tabs and chat from the console"
+      },
+      {
+        "text": "Commit",
+        "command": "git add -A && git commit -m \"Milestone 2: messaging\""
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your connection handler. Explain how you keep one socket's messages in order and avoid losing early ones.",
+    "rubric": "Four passing tests; listeners attached synchronously and per-socket sequencing explained.",
+    "hints": [
+      "What happens between connect and your database lookup?",
+      "Two awaits can finish in either order.",
+      "A promise chain per socket helps."
+    ],
+    "solutionMd": "Register the message listener immediately, and append each message's handling to a per-socket promise chain that starts with loading the user."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "project",
+    "websockets"
+  ],
+  "resources": [
+    {
+      "title": "ws: documentation",
+      "url": "https://github.com/websockets/ws/blob/master/doc/ws.md"
+    },
+    {
+      "title": "MDN: WebSocket",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebSocket"
+    }
+  ]
+}

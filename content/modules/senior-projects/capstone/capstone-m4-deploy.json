@@ -1,0 +1,73 @@
+{
+  "slug": "capstone-m4-deploy",
+  "order": 5,
+  "title": "Milestone 4: deploy and review",
+  "estMinutes": 120,
+  "objectives": [
+    "Deploy with production settings",
+    "Smoke test the live system",
+    "Write an honest review"
+  ],
+  "examples": [
+    {
+      "title": "Readiness gate",
+      "language": "javascript",
+      "code": "const ready = (h) => h.status === 'ok' && h.db === 'up';\nconsole.log(ready({ status: 'ok', db: 'down' }), ready({ status: 'ok', db: 'up' }));   // -> false true",
+      "explanation": "Send traffic only when dependencies are reachable."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Deploy, then run the smoke test against your live URL. It expects the `x-content-type-options: nosniff` header (helmet sets it).\n\n**capstone/m4.smoke.mjs** (also in `mern-sprint/content/reference/acceptance/`):\n\n```text\n// Capstone, milestone 4: smoke test a running deployment.\n//   BASE_URL=https://your-app.example.com node --test acceptance/m4.smoke.mjs\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport fs from 'node:fs';\nimport { BASE, client, signUp } from './helpers.mjs';\n\nconst cfg = JSON.parse(fs.readFileSync(new URL('./capstone.config.json', import.meta.url)));\nconst call = client();\n\ntest('health reports the database is up', async () => {\n  assert.deepEqual((await call('/api/health')).data, { status: 'ok', db: 'up' });\n});\n\ntest('protected data is not public', async () => {\n  assert.equal((await call(cfg.resourcePath)).status, 401);\n});\n\ntest('errors are tidy: no stack traces', async () => {\n  for (const res of [await call('/api/auth/login', { method: 'POST', raw: '{bad' }), await call('/api/nope')]) {\n    assert.ok(res.status === 400 || res.status === 404);\n    assert.ok(!/ at |node_modules|\\.js:\\d+/.test(JSON.stringify(res.data)));\n  }\n});\n\ntest('basic security header and cookie flags', async () => {\n  const { res } = await signUp(client());\n  assert.equal(res.headers.get('x-content-type-options'), 'nosniff');\n  const cookie = res.setCookie.join();\n  assert.match(cookie, /HttpOnly/i);\n  if (BASE.startsWith('https')) assert.match(cookie, /Secure/i);\n});\n```",
+    "steps": [
+      {
+        "text": "Create the database and set environment variables on your host"
+      },
+      {
+        "text": "Deploy the API and client"
+      },
+      {
+        "text": "Save m4.smoke.mjs into acceptance/ and run it",
+        "command": "BASE_URL=https://your-app.example.com node --test acceptance/m4.smoke.mjs"
+      },
+      {
+        "text": "Roll back once on purpose and roll forward again"
+      },
+      {
+        "text": "Write the review in README.md and tag a release",
+        "command": "git tag v1.0.0 && git push --tags"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Give your live URL, the smoke test output and your review.",
+    "rubric": "A reachable deployment, passing smoke test, and an honest review with next steps.",
+    "hints": [
+      "Read the host logs when a check fails.",
+      "Is the cookie marked Secure over HTTPS?",
+      "Does a 404 leak a stack trace?"
+    ],
+    "solutionMd": "Common fixes: set NODE_ENV=production so cookies are Secure, add security headers with helmet, allow the host in database network settings, and make the error handler hide details."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "project",
+    "deploy"
+  ],
+  "resources": [
+    {
+      "title": "Render: Deploy Node",
+      "url": "https://render.com/docs/deploy-node-express-app"
+    },
+    {
+      "title": "MongoDB Atlas: Get started",
+      "url": "https://www.mongodb.com/docs/atlas/getting-started/"
+    },
+    {
+      "title": "OWASP: HTTP headers",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html"
+    }
+  ]
+}

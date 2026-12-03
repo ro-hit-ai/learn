@@ -1,0 +1,89 @@
+{
+  "slug": "senior-projects-ide",
+  "title": "IDE workflow: topic assessment",
+  "scope": "topic",
+  "ref": "senior-projects/ide",
+  "passMark": 70,
+  "timeLimitMin": 10,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "debugging",
+      "prompt": "First step with a reported bug?",
+      "options": [
+        "Rewrite the module",
+        "Reproduce it",
+        "Add more logging everywhere",
+        "Upgrade packages"
+      ],
+      "answer": 1,
+      "explanation": "You need a reliable observation."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "debugging",
+      "prompt": "What is logged?",
+      "code": "const items = [1, 2, 3];\nlet s = 0;\nfor (let i = 1; i < items.length; i++) s += items[i];\nconsole.log(s);",
+      "answer": "5",
+      "explanation": "The loop skips the first element."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "ide",
+      "prompt": "Which help you read an unfamiliar codebase?",
+      "options": [
+        "Running the tests",
+        "Tracing one request",
+        "Reading files alphabetically",
+        "Reading package.json scripts"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Follow behaviour, not file order."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "git",
+      "prompt": "Which git command binary-searches history for the commit that broke something?",
+      "answer": [
+        "bisect"
+      ],
+      "explanation": "git bisect."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "debugging",
+      "prompt": "A conditional breakpoint pauses...",
+      "options": [
+        "Every time",
+        "Only when its expression is true",
+        "Only on errors",
+        "Once per file"
+      ],
+      "answer": 1,
+      "explanation": "Useful inside loops."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "ide",
+      "prompt": "F12 in VS Code usually...",
+      "options": [
+        "Runs tests",
+        "Goes to definition",
+        "Commits",
+        "Opens the terminal"
+      ],
+      "answer": 1,
+      "explanation": "Go to definition."
+    }
+  ]
+}

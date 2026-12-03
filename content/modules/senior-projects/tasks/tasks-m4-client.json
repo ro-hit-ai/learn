@@ -1,0 +1,80 @@
+{
+  "slug": "tasks-m4-client",
+  "order": 5,
+  "title": "Milestone 4: React client",
+  "estMinutes": 120,
+  "objectives": [
+    "Build login and task screens",
+    "Handle loading and errors",
+    "Use accessible names",
+    "Pass the component tests"
+  ],
+  "examples": [
+    {
+      "title": "Status as one value",
+      "language": "javascript",
+      "code": "const view = (status) => ({ loading: 'spinner', guest: 'login', authed: 'tasks' })[status];\nconsole.log(view('loading'), view('guest'));   // -> spinner login",
+      "explanation": "One status value cannot be both loading and guest."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build the client with Vite, proxying `/api` to your server. The test file replaces the network, so the server need not be running for the tests. The acceptance tests were run against a reference client; the `npm create` steps below were not run here.\n\n**tasks/m4.test.jsx** (also in `mern-sprint/content/reference/acceptance/`):\n\n```jsx\n// Project 1, milestone 4: React client.  Put in client/acceptance/ and run:\n//   npx vitest run acceptance --environment jsdom\nimport { afterEach, beforeEach, expect, test } from 'vitest';\nimport { cleanup, render, screen, waitFor } from '@testing-library/react';\nimport userEvent from '@testing-library/user-event';\nimport App from '../src/App.jsx';\n\n// A fake API that follows the same contract as your server.\nlet db;\nconst reply = (status, body) => Promise.resolve({ ok: status < 400, status, json: async () => body });\nconst fakeFetch = (url, options = {}) => {\n  const path = String(url).replace(/^https?:\\/\\/[^/]+/, '').split('?')[0];\n  const method = options.method ?? 'GET';\n  const body = options.body ? JSON.parse(options.body) : undefined;\n  if (path === '/api/auth/me') return db.user ? reply(200, { user: db.user }) : reply(401, { error: { message: 'Please log in' } });\n  if (path === '/api/auth/login') { db.user = { id: '1', name: 'A', email: body.email }; return reply(200, { user: db.user }); }\n  if (path === '/api/tasks' && method === 'GET') return reply(200, { items: db.tasks.map((t) => ({ ...t })), total: db.tasks.length, page: 1, pages: 1 });\n  if (path === '/api/tasks') {\n    if (body.title === 'fail') return reply(500, { error: { message: 'Could not save' } });\n    const task = { id: String(db.tasks.length + 1), title: body.title, status: 'open' };\n    db.tasks.unshift(task);\n    return reply(201, { task: { ...task } });\n  }\n  const found = db.tasks.find((t) => path === `/api/tasks/${t.id}`);\n  if (found && method === 'PATCH') { Object.assign(found, body); db.patches.push(body); return reply(200, { task: { ...found } }); }\n  return reply(404, { error: { message: 'Not found' } });\n};\n\nconst realFetch = globalThis.fetch;\nbeforeEach(() => { db = { user: null, tasks: [{ id: '1', title: 'Buy milk', status: 'open' }], patches: [] }; globalThis.fetch = fakeFetch; });\nafterEach(() => { cleanup(); globalThis.fetch = realFetch; });\n\nasync function logIn(user) {\n  await user.type(await screen.findByLabelText(/email/i), 'a@b.co');\n  await user.type(screen.getByLabelText(/password/i), 'password123');\n  await user.click(screen.getByRole('button', { name: /log in/i }));\n  await screen.findByRole('checkbox', { name: 'Buy milk' });\n}\n\ntest('shows the login form to guests', async () => {\n  render(<App />);\n  expect(await screen.findByRole('button', { name: /log in/i })).toBeTruthy();\n});\n\ntest('logs in and lists tasks', async () => {\n  render(<App />);\n  await logIn(userEvent.setup());\n});\n\ntest('adds a task', async () => {\n  const user = userEvent.setup();\n  render(<App />);\n  await logIn(user);\n  await user.type(screen.getByRole('textbox', { name: /new task/i }), 'Walk dog');\n  await user.click(screen.getByRole('button', { name: /^add$/i }));\n  expect(await screen.findByRole('checkbox', { name: 'Walk dog' })).toBeTruthy();\n});\n\ntest('completes a task', async () => {\n  const user = userEvent.setup();\n  render(<App />);\n  await logIn(user);\n  await user.click(screen.getByRole('checkbox', { name: 'Buy milk' }));\n  await waitFor(() => expect(screen.getByRole('checkbox', { name: 'Buy milk' }).checked).toBe(true));\n  expect(db.patches).toEqual([{ status: 'done' }]);\n});\n\ntest('shows an error the user can read', async () => {\n  const user = userEvent.setup();\n  render(<App />);\n  await logIn(user);\n  await user.type(screen.getByRole('textbox', { name: /new task/i }), 'fail');\n  await user.click(screen.getByRole('button', { name: /^add$/i }));\n  expect((await screen.findByRole('alert')).textContent).toContain('Could not save');\n});\n```",
+    "steps": [
+      {
+        "text": "Create the app",
+        "command": "cd ~/projects/tasks && npm create vite@latest client -- --template react && cd client && npm install"
+      },
+      {
+        "text": "Install the test tools",
+        "command": "npm install -D vitest jsdom @testing-library/react @testing-library/user-event"
+      },
+      {
+        "text": "Add the /api proxy in vite.config.js"
+      },
+      {
+        "text": "Build the login screen and the task list yourself"
+      },
+      {
+        "text": "Save m4.test.jsx into client/acceptance and run it",
+        "command": "npx vitest run acceptance --environment jsdom"
+      },
+      {
+        "text": "Try it against your real server and commit",
+        "command": "git add -A && git commit -m \"Milestone 4: client\""
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste the passing output and your App component. Describe one thing the tests do not cover and write a test for it.",
+    "rubric": "Five passing tests plus one additional meaningful test.",
+    "hints": [
+      "What happens on logout?",
+      "What does a user see with no tasks?",
+      "What if toggling fails on the server?"
+    ],
+    "solutionMd": "Good additions: the empty state message, rollback or an alert when toggling fails, and logout returning to the login form."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "project",
+    "react",
+    "testing"
+  ],
+  "resources": [
+    {
+      "title": "react.dev: Managing state",
+      "url": "https://react.dev/learn/managing-state"
+    },
+    {
+      "title": "Testing Library: Queries",
+      "url": "https://testing-library.com/docs/queries/about/"
+    },
+    {
+      "title": "Vite: Server proxy",
+      "url": "https://vite.dev/config/server-options"
+    }
+  ]
+}

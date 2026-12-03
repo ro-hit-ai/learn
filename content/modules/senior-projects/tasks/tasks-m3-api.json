@@ -1,0 +1,77 @@
+{
+  "slug": "tasks-m3-api",
+  "order": 4,
+  "title": "Milestone 3: tasks API with ownership",
+  "estMinutes": 120,
+  "objectives": [
+    "Build CRUD with validation",
+    "Enforce ownership",
+    "Filter and paginate",
+    "Write your own tests"
+  ],
+  "examples": [
+    {
+      "title": "Clamping",
+      "language": "javascript",
+      "code": "const clamp = (v, lo, hi, fallback) => Math.min(hi, Math.max(lo, Number(v) || fallback));\nconsole.log(clamp('100000', 1, 50, 10), clamp(undefined, 1, 50, 10), clamp('-3', 1, 50, 10));\n// -> 50 10 1",
+      "explanation": "One helper handles missing, huge and negative input."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build the tasks API.\n\n**tasks/m3.test.mjs** (also in `mern-sprint/content/reference/acceptance/`):\n\n```text\n// Project 1, milestone 3: tasks API.  Run: node --test acceptance/m3.test.mjs\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { client, signUp } from './helpers.mjs';\n\nasync function user() { const call = client(); await signUp(call); return call; }\nconst add = (call, title, extra = {}) => call('/api/tasks', { method: 'POST', body: { title, ...extra } });\n\ntest('tasks need a login', async () => {\n  assert.equal((await client()('/api/tasks')).status, 401);\n});\n\ntest('create, update and delete', async () => {\n  const call = await user();\n  const made = await add(call, 'Write tests');\n  assert.equal(made.status, 201);\n  assert.equal(made.data.task.status, 'open');\n  const id = made.data.task.id;\n  const done = await call(`/api/tasks/${id}`, { method: 'PATCH', body: { status: 'done' } });\n  assert.equal(done.data.task.status, 'done');\n  assert.equal((await call(`/api/tasks/${id}`, { method: 'DELETE' })).status, 204);\n  assert.equal((await call(`/api/tasks/${id}`, { method: 'DELETE' })).status, 404);\n});\n\ntest('input is validated', async () => {\n  const call = await user();\n  assert.equal((await add(call, '   ')).status, 400);\n  assert.equal((await add(call, 'x', { status: 'maybe' })).status, 400);\n  assert.ok([400, 404].includes((await call('/api/tasks/not-an-id', { method: 'DELETE' })).status));\n});\n\ntest('you can only see and touch your own tasks', async () => {\n  const asha = await user();\n  const ravi = await user();\n  const { data } = await add(asha, 'secret');\n  assert.equal((await ravi('/api/tasks')).data.items.length, 0);\n  assert.equal((await ravi(`/api/tasks/${data.task.id}`, { method: 'PATCH', body: { title: 'mine' } })).status, 404);\n  assert.equal((await ravi(`/api/tasks/${data.task.id}`, { method: 'DELETE' })).status, 404);\n  assert.equal((await asha('/api/tasks')).data.items[0].title, 'secret');\n});\n\ntest('filtering and pagination', async () => {\n  const call = await user();\n  for (const t of ['a', 'b', 'c']) await add(call, t);\n  await add(call, 'd', { status: 'done' });\n  assert.equal((await call('/api/tasks?status=done')).data.total, 1);\n  const page = (await call('/api/tasks?limit=3&page=2')).data;\n  assert.equal(page.items.length, 1);\n  assert.equal(page.pages, 2);\n  assert.ok((await call('/api/tasks?limit=100000')).data.items.length <= 50);\n});\n```",
+    "steps": [
+      {
+        "text": "Write the Task model and schemas"
+      },
+      {
+        "text": "Implement the four routes behind requireAuth"
+      },
+      {
+        "text": "Add status filter and pagination"
+      },
+      {
+        "text": "Save m3.test.mjs and run it",
+        "command": "node --test acceptance/m3.test.mjs"
+      },
+      {
+        "text": "Write three tests of your own for cases the file misses"
+      },
+      {
+        "text": "Run all milestones and commit",
+        "command": "node --test --test-concurrency=1 \"acceptance/*.test.mjs\" && git add -A && git commit -m \"Milestone 3: tasks API\""
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your list and update handlers and your three extra tests. Explain how your index supports the list query.",
+    "rubric": "All five tests pass; handlers filter by owner; extra tests are meaningful; index explanation mentions the filter and sort.",
+    "hints": [
+      "Test what happens with an unknown status filter.",
+      "Test an empty PATCH body.",
+      "explain() shows whether your index is used."
+    ],
+    "solutionMd": "A compound index `{ userId: 1, _id: -1 }` lets MongoDB jump to one user's tasks and read them already sorted, avoiding a collection scan and an in-memory sort."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "project",
+    "rest"
+  ],
+  "resources": [
+    {
+      "title": "MDN: HTTP status codes",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+    },
+    {
+      "title": "Mongoose: Queries",
+      "url": "https://mongoosejs.com/docs/queries.html"
+    },
+    {
+      "title": "Zod",
+      "url": "https://zod.dev/"
+    }
+  ]
+}

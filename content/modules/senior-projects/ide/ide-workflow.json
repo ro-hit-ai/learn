@@ -1,0 +1,86 @@
+{
+  "slug": "ide-workflow",
+  "order": 1,
+  "title": "IDE workflow: debug, navigate and read unfamiliar code",
+  "estMinutes": 110,
+  "objectives": [
+    "Set up VS Code for MERN work",
+    "Debug with breakpoints instead of guessing",
+    "Use the integrated terminal and Git views",
+    "Map an unfamiliar codebase quickly"
+  ],
+  "examples": [
+    {
+      "title": "Narrowing with an assertion",
+      "language": "javascript",
+      "code": "function average(xs) {\n  console.assert(xs.length > 0, 'empty input');\n  return xs.reduce((a, b) => a + b, 0) / xs.length;\n}\nconsole.log(average([2, 4]));   // -> 3\nconsole.log(average([]));       // -> NaN",
+      "explanation": "An assertion names the broken assumption at the moment it happens."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Fix a program with three bugs **using the debugger**. Save the two files below in a new folder. For each bug, set a breakpoint, note the variable that proved it, then fix it.\n\n**ide/buggy.mjs** (also in `mern-sprint/content/reference/acceptance/`):\n\n```text\n// IDE lab: this file has three bugs. Find them with breakpoints, not by guessing.\n\nexport function total(items) {\n  let sum = 0;\n  for (let i = 1; i < items.length; i++) {\n    sum += items[i].price * items[i].qty;\n  }\n  return sum;\n}\n\nconst prices = { chai: 40, samosa: 20 };\n\nexport async function lookupPrice(name) {\n  return new Promise((resolve) => setTimeout(() => resolve(prices[name]), 5));\n}\n\nexport async function orderTotal(order) {\n  const items = order.map((line) => ({ price: lookupPrice(line.name), qty: line.qty }));\n  return total(items);\n}\n\nexport function cheapest(items) {\n  return items.sort((a, b) => a.price - b.price)[0];\n}\n```\n\n**ide/ide.test.mjs** (also in `mern-sprint/content/reference/acceptance/`):\n\n```text\n// IDE lab tests.  Run: node --test ide.test.mjs\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { total, orderTotal, cheapest } from './buggy.mjs';\n\ntest('total includes every line', () => {\n  assert.equal(total([{ price: 40, qty: 2 }, { price: 20, qty: 1 }]), 100);\n});\n\ntest('orderTotal waits for the prices', async () => {\n  assert.equal(await orderTotal([{ name: 'chai', qty: 1 }, { name: 'samosa', qty: 2 }]), 80);\n});\n\ntest('cheapest does not reorder the caller\\'s list', () => {\n  const items = [{ price: 3 }, { price: 1 }];\n  assert.equal(cheapest(items).price, 1);\n  assert.equal(items[0].price, 3);\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder and save buggy.mjs and ide.test.mjs",
+        "command": "mkdir -p ~/senior-labs/ide && cd ~/senior-labs/ide && code ."
+      },
+      {
+        "text": "Run the tests and read each failure",
+        "command": "node --test ide.test.mjs"
+      },
+      {
+        "text": "Open a JavaScript Debug Terminal, set a breakpoint in total and step through the loop"
+      },
+      {
+        "text": "Find the second bug by inspecting items just before total is called"
+      },
+      {
+        "text": "Find the third bug by watching the original array"
+      },
+      {
+        "text": "Fix all three and run the tests until they pass",
+        "command": "node --test ide.test.mjs"
+      },
+      {
+        "text": "Commit each fix separately",
+        "command": "git init && git add . && git commit -m \"Fix three bugs\""
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "For each of the three bugs, write: the symptom, the breakpoint you used, the value that proved the cause, and the fix. Then map the MERN Sprint repository in 10 lines by tracing \"submit an assignment\" from button to database.",
+    "rubric": "Each bug names real evidence from the debugger. The map names a client component, the API client, a route, a controller and a model.",
+    "hints": [
+      "Watch i on the first pass of the loop.",
+      "Hover over price inside total: what type is it?",
+      "Which array methods change the array they are called on?"
+    ],
+    "solutionMd": "1. The loop starts at 1, skipping the first line. 2. `lookupPrice` is not awaited, so each `price` is a promise and the sum is `NaN`; map to promises and `await Promise.all`. 3. `sort` mutates the caller's array; sort a copy.\n\nFor the repository map, follow `AssignmentPanel` to `endpoints.submitAssignment`, `routes/lessons.js`, `submitAssignment` in the lesson controller, then the `Submission` and `Progress` models."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "ide",
+    "debugging"
+  ],
+  "resources": [
+    {
+      "title": "VS Code: Debugging",
+      "url": "https://code.visualstudio.com/docs/debugtest/debugging"
+    },
+    {
+      "title": "VS Code: Node.js debugging",
+      "url": "https://code.visualstudio.com/docs/nodejs/nodejs-debugging"
+    },
+    {
+      "title": "Chrome DevTools: Debug JavaScript",
+      "url": "https://developer.chrome.com/docs/devtools/javascript"
+    },
+    {
+      "title": "Node.js: Debugging",
+      "url": "https://nodejs.org/en/learn/getting-started/debugging"
+    }
+  ]
+}

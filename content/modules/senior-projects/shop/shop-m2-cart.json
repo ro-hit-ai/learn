@@ -1,0 +1,69 @@
+{
+  "slug": "shop-m2-cart",
+  "order": 3,
+  "title": "Milestone 2: cart",
+  "estMinutes": 100,
+  "objectives": [
+    "Model a per-user cart",
+    "Compute totals on the server",
+    "Handle quantity edge cases"
+  ],
+  "examples": [
+    {
+      "title": "Set semantics",
+      "language": "javascript",
+      "code": "const setQty = (items, id, q) => [...items.filter((i) => i.id !== id), ...(q > 0 ? [{ id, q }] : [])];\nlet cart = setQty([], 'a', 2);\ncart = setQty(cart, 'a', 2);\nconsole.log(cart.length, cart[0].q);   // -> 1 2\nconsole.log(setQty(cart, 'a', 0).length);   // -> 0",
+      "explanation": "Repeating the same request changes nothing: that is idempotency."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build the cart.\n\n**shop/m2.test.mjs** (also in `mern-sprint/content/reference/acceptance/`):\n\n```text\n// Project 2, milestone 2: cart.  Run: node --test acceptance/m2.test.mjs\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { client } from './helpers.mjs';\nimport { product, setItem, shopper } from './shop-helpers.mjs';\n\ntest('the cart needs a login', async () => {\n  assert.equal((await client()('/api/cart')).status, 401);\n});\n\ntest('totals come from the server, never from the browser', async () => {\n  const call = await shopper();\n  const p = await product({ priceCents: 250 });\n  const res = await setItem(call, p.id, 3, { priceCents: 1 });\n  assert.equal(res.data.totalCents, 750);\n  assert.equal(res.data.items[0].lineCents, 750);\n});\n\ntest('setting a quantity replaces it, and zero removes it', async () => {\n  const call = await shopper();\n  const p = await product({ priceCents: 100 });\n  await setItem(call, p.id, 2);\n  assert.equal((await setItem(call, p.id, 5)).data.totalCents, 500);\n  assert.deepEqual((await setItem(call, p.id, 0)).data, { items: [], totalCents: 0 });\n});\n\ntest('bad quantities and unknown products are refused', async () => {\n  const call = await shopper();\n  const p = await product({ stock: 2 });\n  assert.equal((await setItem(call, p.id, 3)).status, 409);\n  assert.equal((await setItem(call, p.id, -1)).status, 400);\n  assert.equal((await setItem(call, p.id, 1.5)).status, 400);\n  assert.equal((await setItem(call, '000000000000000000000000', 1)).status, 404);\n});\n\ntest('carts are private', async () => {\n  const a = await shopper();\n  const p = await product();\n  await setItem(a, p.id, 1);\n  assert.equal((await (await shopper())('/api/cart')).data.items.length, 0);\n});\n```",
+    "steps": [
+      {
+        "text": "Write the cart model and a service that builds the cart view"
+      },
+      {
+        "text": "Implement GET and PUT"
+      },
+      {
+        "text": "Save m2.test.mjs and run it",
+        "command": "node --test acceptance/m2.test.mjs"
+      },
+      {
+        "text": "Delete a product that is in a cart and decide what the user sees"
+      },
+      {
+        "text": "Commit",
+        "command": "git add -A && git commit -m \"Milestone 2: cart\""
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your cart service. Describe your behaviour when a product in a cart is deleted or sold out.",
+    "rubric": "Five passing tests and a clear, user-friendly decision.",
+    "hints": [
+      "Should the line vanish silently?",
+      "What does the user need to know?",
+      "Where is the final check?"
+    ],
+    "solutionMd": "Keep or flag the line with an explanation rather than silently dropping it, exclude it from the total, and refuse checkout until resolved."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "project",
+    "cart"
+  ],
+  "resources": [
+    {
+      "title": "Mongoose: Subdocuments",
+      "url": "https://mongoosejs.com/docs/subdocs.html"
+    },
+    {
+      "title": "MDN: PUT",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/PUT"
+    }
+  ]
+}
