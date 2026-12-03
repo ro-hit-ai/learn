@@ -209,7 +209,6 @@ Only CORE gaps changed the plan. It is still 30 days.
 
 ## Platform limits found while writing
 
-- The browser JS runner (`js-worker`) reports results as soon as the synchronous code ends, so output from
-  `setTimeout`, promises and `await` never appears, and it can't run `import`/`export`. Async and ES-modules
-  lessons therefore use **Local Labs** with `node`. Fixing this needs an app change (not done; ask first).
+- The browser JS runner (`js-worker`) supports timers, promises and `await` (since the Utilities batch), but it
+  can't run `import`/`export`. The Week 1 async and ES-modules lessons remain **Local Labs** with `node`.
 - Sandpack lessons always use the React template, so plain HTML/CSS lessons use Local Labs.

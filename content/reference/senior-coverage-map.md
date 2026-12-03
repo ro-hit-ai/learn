@@ -410,7 +410,7 @@ Module slug `senior-frontend-design`. Topic map from: GreatFrontEnd public playb
 
 ## Platform limits that affect this track
 
-1. The in-browser JavaScript runner finishes as soon as synchronous code ends, so it cannot auto-test timers or promises.
+1. The in-browser JavaScript runner auto-tests timers and promises (added with the Utilities batch); it has no DOM and cannot import modules.
 2. The React live preview cannot run tests or load extra packages.
 3. Markdown does not render Mermaid, so diagrams will be ASCII.
 4. There is no separate "track" setting: Senior modules appear in the sidebar and dashboard next to the 30-day modules.

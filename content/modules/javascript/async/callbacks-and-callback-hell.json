@@ -19,7 +19,7 @@
   ],
   "practice": {
     "mode": "local-lab",
-    "prompt": "> The in-browser runner only shows synchronous output, so async code runs in **Node** on your machine. Node 18+ is required (you have it: this app needs Node 20+).\n\n```js\n// read.js\nimport fs from 'node:fs';\nfs.readFile(process.argv[2], 'utf8', (err, data) => {\n  if (err) {\n    console.error('Could not read:', err.code);\n    return;\n  }\n  console.log(`Read ${data.length} characters`);\n});\nconsole.log('readFile called, waiting...');\n```\n\n```js\n// hell.js: fake async steps with setTimeout\nconst step = (name, cb) => setTimeout(() => { console.log(name); cb(null, name); }, 300);\nstep('get user', (err) => {\n  step('get orders', (err) => {\n    step('get payment', (err) => {\n      step('send receipt', () => console.log('done'));\n    });\n  });\n});\n```",
+    "prompt": "> This lab runs in **Node** on your machine, which is where you will meet async code on the server. Node 18+ is required (you have it: this app needs Node 20+).\n\n```js\n// read.js\nimport fs from 'node:fs';\nfs.readFile(process.argv[2], 'utf8', (err, data) => {\n  if (err) {\n    console.error('Could not read:', err.code);\n    return;\n  }\n  console.log(`Read ${data.length} characters`);\n});\nconsole.log('readFile called, waiting...');\n```\n\n```js\n// hell.js: fake async steps with setTimeout\nconst step = (name, cb) => setTimeout(() => { console.log(name); cb(null, name); }, 300);\nstep('get user', (err) => {\n  step('get orders', (err) => {\n    step('get payment', (err) => {\n      step('send receipt', () => console.log('done'));\n    });\n  });\n});\n```",
     "steps": [
       {
         "text": "Go to your async lab and add package.json with ES modules on",

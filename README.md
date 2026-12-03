@@ -14,7 +14,8 @@ Built from [`SPEC.md`](SPEC.md).
 | Tests | Jest + supertest (server), Vitest + React Testing Library (client) |
 
 Practice modes:
-- **js-worker**: plain JS exercises run in a Web Worker with a tiny `expect()` test harness (3s timeout for infinite loops).
+- **js-worker**: JS exercises run in a Web Worker with a tiny `expect()` test harness. Tests may be async (`await`, `sleep(ms)`,
+  `toReject`). Each test has 1.5s, so a promise that never settles fails; a worker silent for 3s (infinite loop) is killed.
 - **sandpack**: React lessons with a live preview, running fully in the browser.
 - **local-lab**: Node/Express/Mongo lessons. You do them in VS Code; the app gives you a step checklist and commands.
 

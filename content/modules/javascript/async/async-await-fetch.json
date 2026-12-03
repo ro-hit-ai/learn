@@ -19,7 +19,7 @@
   ],
   "practice": {
     "mode": "local-lab",
-    "prompt": "> The in-browser runner only shows synchronous output, so async code runs in **Node** on your machine. Node 18+ is required (you have it: this app needs Node 20+).\n\nNode 18+ has `fetch` built in. The GitHub API allows about 60 requests an hour without a login, which is plenty.\n\n```js\n// github.js\nasync function getUser(name) {\n  const res = await fetch(`https://api.github.com/users/${name}`);\n  if (!res.ok) throw new Error(`GitHub said ${res.status} for ${name}`);\n  return res.json();\n}\n\nconst name = process.argv[2] ?? 'octocat';\ntry {\n  const user = await getUser(name);\n  console.log(`${user.login}: ${user.public_repos} public repos`);\n} catch (err) {\n  console.error(err.message);\n}\n```",
+    "prompt": "> This lab runs in **Node** on your machine, which is where you will meet async code on the server. Node 18+ is required (you have it: this app needs Node 20+).\n\nNode 18+ has `fetch` built in. The GitHub API allows about 60 requests an hour without a login, which is plenty.\n\n```js\n// github.js\nasync function getUser(name) {\n  const res = await fetch(`https://api.github.com/users/${name}`);\n  if (!res.ok) throw new Error(`GitHub said ${res.status} for ${name}`);\n  return res.json();\n}\n\nconst name = process.argv[2] ?? 'octocat';\ntry {\n  const user = await getUser(name);\n  console.log(`${user.login}: ${user.public_repos} public repos`);\n} catch (err) {\n  console.error(err.message);\n}\n```",
     "steps": [
       {
         "text": "Create github.js from the prompt in your async lab",

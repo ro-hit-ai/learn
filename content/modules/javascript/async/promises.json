@@ -19,7 +19,7 @@
   ],
   "practice": {
     "mode": "local-lab",
-    "prompt": "> The in-browser runner only shows synchronous output, so async code runs in **Node** on your machine. Node 18+ is required (you have it: this app needs Node 20+).\n\n```js\n// wait.js\nexport const wait = (ms, value) =>\n  new Promise((resolve) => setTimeout(() => resolve(value), ms));\n\nexport const failAfter = (ms, message) =>\n  new Promise((_, reject) => setTimeout(() => reject(new Error(message)), ms));\n```\n\n```js\n// chain.js\nimport { wait, failAfter } from './wait.js';\n\nwait(300, 2)\n  .then((n) => n * 10)\n  .then((n) => wait(300, n + 1))\n  .then((n) => console.log('result', n))\n  .catch((e) => console.error('caught', e.message))\n  .finally(() => console.log('done'));\n```",
+    "prompt": "> This lab runs in **Node** on your machine, which is where you will meet async code on the server. Node 18+ is required (you have it: this app needs Node 20+).\n\n```js\n// wait.js\nexport const wait = (ms, value) =>\n  new Promise((resolve) => setTimeout(() => resolve(value), ms));\n\nexport const failAfter = (ms, message) =>\n  new Promise((_, reject) => setTimeout(() => reject(new Error(message)), ms));\n```\n\n```js\n// chain.js\nimport { wait, failAfter } from './wait.js';\n\nwait(300, 2)\n  .then((n) => n * 10)\n  .then((n) => wait(300, n + 1))\n  .then((n) => console.log('result', n))\n  .catch((e) => console.error('caught', e.message))\n  .finally(() => console.log('done'));\n```",
     "steps": [
       {
         "text": "Create wait.js and chain.js from the prompt in your async lab",
