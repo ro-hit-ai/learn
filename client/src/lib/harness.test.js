@@ -84,7 +84,9 @@ function promiseAll(items) {
   const allTests = [
     { name: 'keeps input order', code: 'const slow = new Promise((r) => setTimeout(r, 30, "slow")); expect(await promiseAll([slow, "fast"])).toEqual(["slow", "fast"]);' },
     { name: 'resolves for an empty list', code: 'expect(await promiseAll([])).toEqual([]);' },
-    { name: 'rejects on the first failure', code: 'await expect(promiseAll([new Promise(() => {}), Promise.reject(new Error("boom"))])).toReject("boom");' },
+    // The no-op catch matters: the broken version below never looks at this promise, and
+    // Vitest fails the whole run if a rejection is left unhandled.
+    { name: 'rejects on the first failure', code: 'const failing = Promise.reject(new Error("boom")); failing.catch(() => {}); await expect(promiseAll([new Promise(() => {}), failing])).toReject("boom");' },
   ];
 
   it('tests Promise.all', async () => {
