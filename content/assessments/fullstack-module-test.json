@@ -1,0 +1,135 @@
+{
+  "slug": "fullstack-module-test",
+  "title": "Full Stack, Quality and Deploy: module test",
+  "scope": "module",
+  "ref": "fullstack",
+  "passMark": 75,
+  "timeLimitMin": 25,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "fetch",
+      "prompt": "The API returns 500. What does fetch do?",
+      "options": [
+        "Rejects",
+        "Resolves with res.ok false",
+        "Retries",
+        "Throws synchronously"
+      ],
+      "answer": 1,
+      "explanation": "fetch rejects only on network failure."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "pagination",
+      "prompt": "What is logged?",
+      "code": "const total = 41, limit = 10, page = 5;\nconsole.log(Math.ceil(total / limit));\nconsole.log((page - 1) * limit);",
+      "answer": "5\n40",
+      "explanation": "41 items need 5 pages; page 5 skips 40."
+    },
+    {
+      "id": "q3",
+      "type": "predict-output",
+      "tag": "search",
+      "prompt": "What is logged?",
+      "code": "const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\nconsole.log(new RegExp(escapeRegex('a.b')).test('axb'));\nconsole.log(new RegExp(escapeRegex('a.b')).test('a.b'));",
+      "answer": "false\ntrue",
+      "explanation": "Escaping makes the dot literal."
+    },
+    {
+      "id": "q4",
+      "type": "multi",
+      "tag": "security",
+      "prompt": "Which reduce risk on a login endpoint?",
+      "options": [
+        "Rate limiting",
+        "A generic error message",
+        "Logging the submitted password",
+        "Comparing a bcrypt hash"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Never log passwords."
+    },
+    {
+      "id": "q5",
+      "type": "short",
+      "tag": "owasp",
+      "prompt": "Abbreviation for an attack that injects script into pages other users view?",
+      "answer": [
+        "XSS"
+      ],
+      "explanation": "Cross-site scripting."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "auth",
+      "prompt": "On page load, how should a React app learn whether an httpOnly cookie session exists?",
+      "options": [
+        "Read document.cookie",
+        "Call a /me endpoint",
+        "Check localStorage",
+        "Assume logged out forever"
+      ],
+      "answer": 1,
+      "explanation": "Scripts cannot read httpOnly cookies."
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "tag": "deploy",
+      "prompt": "Refreshing a deep link on the deployed single-page app gives 404. Fix?",
+      "options": [
+        "Rewrite unknown paths to index.html",
+        "Add a database index",
+        "Disable HTTPS",
+        "Change the JWT secret"
+      ],
+      "answer": 0,
+      "explanation": "The client router needs index.html for every route."
+    },
+    {
+      "id": "q8",
+      "type": "multi",
+      "tag": "env-variables",
+      "prompt": "Which belong in the host's environment settings rather than in Git?",
+      "options": [
+        "Database connection string",
+        "JWT secret",
+        "React component code",
+        "Allowed client origin"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Configuration and secrets differ per environment."
+    },
+    {
+      "id": "q9",
+      "type": "predict-output",
+      "tag": "testing",
+      "prompt": "What is logged?",
+      "code": "const total = (items) => items.reduce((s, i) => s + i.price, 0);\nconsole.log(total([{ price: 10, qty: 3 }]) === 30);",
+      "answer": "false",
+      "explanation": "The function ignores quantity: a test like this catches it."
+    },
+    {
+      "id": "q10",
+      "type": "short",
+      "tag": "file-upload",
+      "prompt": "Which browser object do you use to send a file with fetch?",
+      "answer": [
+        "FormData"
+      ],
+      "explanation": "FormData produces multipart/form-data."
+    }
+  ]
+}

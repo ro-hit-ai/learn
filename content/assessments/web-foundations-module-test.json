@@ -1,0 +1,140 @@
+{
+  "slug": "web-foundations-module-test",
+  "title": "Web Foundations: module test",
+  "scope": "module",
+  "ref": "web-foundations",
+  "passMark": 75,
+  "timeLimitMin": 20,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "file-system",
+      "prompt": "You are in `~/projects/site`. Which command takes you to `~/projects`?",
+      "options": [
+        "cd /",
+        "cd ..",
+        "cd ./site",
+        "cd -p"
+      ],
+      "answer": 1,
+      "explanation": "`..` is the parent directory."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "terminal",
+      "prompt": "What does the last command print?",
+      "code": "echo one > notes.txt\necho two >> notes.txt\necho three > notes.txt\necho four >> notes.txt\ncat notes.txt",
+      "answer": "three\nfour",
+      "explanation": "`>` replaces the file; `>>` appends."
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "tag": "git",
+      "prompt": "You edited two files but want only one in the next commit. What do you do?",
+      "options": [
+        "git commit -a",
+        "git add the one file, then git commit",
+        "git add . then git commit",
+        "git push one file"
+      ],
+      "answer": 1,
+      "explanation": "The staging area decides what is committed."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "remotes",
+      "prompt": "Which Git command downloads new commits from the remote AND merges them into your branch?",
+      "answer": [
+        "pull"
+      ],
+      "explanation": "`git pull` is fetch plus merge (or rebase)."
+    },
+    {
+      "id": "q5",
+      "type": "multi",
+      "tag": "http",
+      "prompt": "Which are true about HTTP?",
+      "options": [
+        "404 means the resource was not found",
+        "5xx means the client sent a bad request",
+        "GET should not change data",
+        "A response has a status code and headers"
+      ],
+      "answer": [
+        0,
+        2,
+        3
+      ],
+      "explanation": "5xx is a server error; 4xx is the client's."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "semantics",
+      "prompt": "Which gives an input an accessible name?",
+      "options": [
+        "A placeholder only",
+        "A label whose for matches the input id",
+        "A title on the form",
+        "A nearby paragraph"
+      ],
+      "answer": 1,
+      "explanation": "A connected label is announced by screen readers and focuses the field."
+    },
+    {
+      "id": "q7",
+      "type": "predict-output",
+      "tag": "box-model",
+      "prompt": "A box has `width: 200px`, `padding: 10px`, `border: 5px solid` and the default box-sizing. This code computes its visible width. What is logged?",
+      "code": "const width = 200, padding = 10, border = 5;\nconsole.log(width + 2 * padding + 2 * border);",
+      "answer": "230",
+      "explanation": "content-box adds padding and border on both sides."
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "tag": "css-cascade",
+      "prompt": "Which selector has the highest specificity?",
+      "options": [
+        "nav ul li a",
+        ".menu .link",
+        "#top a",
+        "a:hover"
+      ],
+      "answer": 2,
+      "explanation": "One ID beats any number of classes or elements."
+    },
+    {
+      "id": "q9",
+      "type": "multi",
+      "tag": "responsive",
+      "prompt": "Which help a layout adapt to small screens?",
+      "options": [
+        "max-width: 100% on images",
+        "A fixed width of 1100px",
+        "The viewport meta tag",
+        "repeat(auto-fit, minmax(220px, 1fr))"
+      ],
+      "answer": [
+        0,
+        2,
+        3
+      ],
+      "explanation": "Fixed wide widths cause sideways scrolling."
+    },
+    {
+      "id": "q10",
+      "type": "short",
+      "tag": "flexbox",
+      "prompt": "In a flex row, which property aligns items on the cross (vertical) axis?",
+      "answer": [
+        "align-items"
+      ],
+      "explanation": "justify-content works on the main axis."
+    }
+  ]
+}

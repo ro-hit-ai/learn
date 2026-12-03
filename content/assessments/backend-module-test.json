@@ -1,0 +1,138 @@
+{
+  "slug": "backend-module-test",
+  "title": "Node, Express and MongoDB: module test",
+  "scope": "module",
+  "ref": "backend",
+  "passMark": 75,
+  "timeLimitMin": 25,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "predict-output",
+      "tag": "env-variables",
+      "prompt": "What is logged?",
+      "code": "const env = { PORT: '0' };\nconsole.log(env.PORT ? 'set' : 'missing');\nconsole.log(typeof env.PORT);",
+      "answer": "set\nstring",
+      "explanation": "Environment values are strings, and '0' is truthy."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "event-loop",
+      "prompt": "What is logged? (one value per line)",
+      "code": "console.log('a');\nprocess.nextTick(() => console.log('b'));\nPromise.resolve().then(() => console.log('c'));\nconsole.log('d');",
+      "answer": "a\nd\nb\nc",
+      "explanation": "In a CommonJS script, nextTick callbacks run before promise microtasks."
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "tag": "middleware",
+      "prompt": "A middleware neither calls next() nor sends a response. What happens?",
+      "options": [
+        "Express sends 404",
+        "The request hangs",
+        "The next route runs",
+        "The server restarts"
+      ],
+      "answer": 1,
+      "explanation": "Nothing ever ends the response."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "status-codes",
+      "prompt": "Which status code means the user is not authenticated? (number)",
+      "answer": [
+        "401"
+      ],
+      "explanation": "403 means authenticated but not allowed."
+    },
+    {
+      "id": "q5",
+      "type": "multi",
+      "tag": "rest",
+      "prompt": "Which are good REST design choices?",
+      "options": [
+        "POST /notes to create",
+        "GET /deleteNote?id=1",
+        "DELETE /notes/1",
+        "Returning 201 after creating"
+      ],
+      "answer": [
+        0,
+        2,
+        3
+      ],
+      "explanation": "GET must not change data and URLs should name resources."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "indexes",
+      "prompt": "explain() shows COLLSCAN on a frequent query. What is the likely fix?",
+      "options": [
+        "Add an index on the filtered fields",
+        "Add more documents",
+        "Use populate",
+        "Remove _id"
+      ],
+      "answer": 0,
+      "explanation": "A collection scan reads every document."
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "tag": "data-modeling",
+      "prompt": "An order's line items are always read with the order and are few. Best model?",
+      "options": [
+        "Embed them",
+        "A separate database",
+        "One collection per item",
+        "Store them in the user"
+      ],
+      "answer": 0,
+      "explanation": "Small, bounded data read together suits embedding."
+    },
+    {
+      "id": "q8",
+      "type": "predict-output",
+      "tag": "bcrypt",
+      "prompt": "`verify` is async and resolves to false. What is logged?",
+      "code": "const verify = async () => false;\nif (verify()) console.log('logged in');\nelse console.log('rejected');",
+      "answer": "logged in",
+      "explanation": "Without await the condition tests a promise, which is truthy."
+    },
+    {
+      "id": "q9",
+      "type": "multi",
+      "tag": "cookies",
+      "prompt": "Which protect an authentication cookie?",
+      "options": [
+        "httpOnly",
+        "secure",
+        "sameSite",
+        "A long plain-text password inside it"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Never put secrets in a cookie value."
+    },
+    {
+      "id": "q10",
+      "type": "short",
+      "tag": "authorization",
+      "prompt": "Besides the document id, what should a query include so users can only reach their own documents? (the field that identifies whom it belongs to, e.g. userId or ...)",
+      "answer": [
+        "owner",
+        "userId",
+        "user id",
+        "user"
+      ],
+      "explanation": "Scope every query by the logged-in user."
+    }
+  ]
+}

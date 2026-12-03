@@ -1,0 +1,126 @@
+{
+  "slug": "javascript-module-test",
+  "title": "JavaScript: module test",
+  "scope": "module",
+  "ref": "javascript",
+  "passMark": 75,
+  "timeLimitMin": 20,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "predict-output",
+      "tag": "hoisting",
+      "prompt": "What is logged? (one value per line)",
+      "code": "console.log(typeof a);\nconsole.log(typeof b);\nvar a = 1;\nfunction b() {}",
+      "answer": "undefined\nfunction",
+      "explanation": "var is hoisted as undefined; function declarations are hoisted whole."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "closures",
+      "prompt": "What is logged? (one value per line)",
+      "code": "function counter() {\n  let n = 0;\n  return () => ++n;\n}\nconst a = counter();\nconst b = counter();\nconsole.log(a());\nconsole.log(a());\nconsole.log(b());",
+      "answer": "1\n2\n1",
+      "explanation": "Each call to counter creates its own n."
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "tag": "this",
+      "prompt": "`const greet = user.greet; greet();` In strict mode, what is `this` inside greet?",
+      "options": [
+        "user",
+        "undefined",
+        "the function itself",
+        "window"
+      ],
+      "answer": 1,
+      "explanation": "A plain call has no object before the dot."
+    },
+    {
+      "id": "q4",
+      "type": "multi",
+      "tag": "types",
+      "prompt": "Which values are truthy?",
+      "options": [
+        "'false'",
+        "0",
+        "[]",
+        "null",
+        "{}"
+      ],
+      "answer": [
+        0,
+        2,
+        4
+      ],
+      "explanation": "Non-empty strings, arrays and objects are truthy."
+    },
+    {
+      "id": "q5",
+      "type": "predict-output",
+      "tag": "map-filter-reduce",
+      "prompt": "What is logged?",
+      "code": "const total = [5, 12, 8]\n  .filter((n) => n > 6)\n  .reduce((sum, n) => sum + n, 0);\nconsole.log(total);",
+      "answer": "20",
+      "explanation": "12 and 8 pass the filter."
+    },
+    {
+      "id": "q6",
+      "type": "predict-output",
+      "tag": "references",
+      "prompt": "What is logged?",
+      "code": "const a = { tags: ['x'] };\nconst b = { ...a };\nb.tags.push('y');\nconsole.log(a.tags.length);",
+      "answer": "2",
+      "explanation": "Spread is shallow: both share the tags array."
+    },
+    {
+      "id": "q7",
+      "type": "predict-output",
+      "tag": "event-loop",
+      "prompt": "What is logged? (one value per line)",
+      "code": "setTimeout(() => console.log('T'), 0);\nPromise.resolve().then(() => console.log('P'));\nconsole.log('S');",
+      "answer": "S\nP\nT",
+      "explanation": "Synchronous code, then microtasks, then timers."
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "tag": "promise-apis",
+      "prompt": "You want results from three requests even if one fails. Which fits?",
+      "options": [
+        "Promise.all",
+        "Promise.allSettled",
+        "Promise.race",
+        "Promise.any"
+      ],
+      "answer": 1,
+      "explanation": "allSettled reports every outcome and never rejects."
+    },
+    {
+      "id": "q9",
+      "type": "short",
+      "tag": "async-await",
+      "prompt": "Which property of a fetch Response tells you the status was 200-299?",
+      "answer": [
+        "ok"
+      ],
+      "explanation": "fetch does not reject on HTTP errors; check res.ok."
+    },
+    {
+      "id": "q10",
+      "type": "mcq",
+      "tag": "events",
+      "prompt": "One click listener on a list handles clicks on items added later. What makes this work?",
+      "options": [
+        "Hoisting",
+        "Event bubbling",
+        "Closures",
+        "The microtask queue"
+      ],
+      "answer": 1,
+      "explanation": "Events bubble from the item to the list."
+    }
+  ]
+}
