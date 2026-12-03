@@ -1,0 +1,98 @@
+{
+  "slug": "throttle",
+  "order": 2,
+  "title": "Throttle",
+  "estMinutes": 90,
+  "objectives": [
+    "Implement a leading and trailing throttle",
+    "Choose between throttle and debounce",
+    "Align work with animation frames"
+  ],
+  "examples": [
+    {
+      "title": "Counting scroll handlers",
+      "language": "javascript",
+      "code": "function throttle(fn, wait) {\n  let open = true;\n  return (x) => { if (open) { open = false; fn(x); setTimeout(() => (open = true), wait); } };\n}\nlet handled = 0;\nconst onScroll = throttle(() => handled++, 20);\nfor (let i = 0; i < 100; i++) onScroll(i);\nsetTimeout(() => console.log(handled), 40);\n// output:\n//   1",
+      "explanation": "A hundred events in one window cause one run."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `throttle(fn, wait)` with a leading call and a trailing call carrying the latest arguments.",
+    "starterFiles": {
+      "index.js": "function throttle(fn, wait) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "leading call is immediate",
+        "code": "const c = []; const t = throttle((x) => c.push(x), 30); t(1); expect(c).toEqual([1]);"
+      },
+      {
+        "name": "extra calls wait",
+        "code": "const c = []; const t = throttle((x) => c.push(x), 30); t(1); t(2); t(3); expect(c).toEqual([1]);"
+      },
+      {
+        "name": "trailing carries the latest",
+        "code": "const c = []; const t = throttle((x) => c.push(x), 30); t(1); t(2); t(3); await sleep(100); expect(c).toEqual([1, 3]);"
+      },
+      {
+        "name": "single call fires once",
+        "code": "const c = []; const t = throttle((x) => c.push(x), 30); t(1); await sleep(100); expect(c).toEqual([1]);"
+      },
+      {
+        "name": "a new burst fires immediately again",
+        "code": "const c = []; const t = throttle((x) => c.push(x), 30); t(1); await sleep(100); t(2); expect(c).toEqual([1, 2]);"
+      },
+      {
+        "name": "the trailing run opens a window",
+        "code": "const c = []; const t = throttle((x) => c.push(x), 50); t(1); t(2); await sleep(65); t(3); expect(c).toEqual([1, 2]); await sleep(120); expect(c).toEqual([1, 2, 3]);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "",
+    "starterCode": "function throttleByFrame(fn, schedule) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "schedules once per frame",
+        "code": "const q = []; const t = throttleByFrame(() => {}, (cb) => q.push(cb)); t(1); t(2); expect(q.length).toBe(1);"
+      },
+      {
+        "name": "delivers the latest",
+        "code": "const q = []; const c = []; const t = throttleByFrame((x) => c.push(x), (cb) => q.push(cb)); t(1); t(2); q.shift()(); expect(c).toEqual([2]);"
+      },
+      {
+        "name": "schedules again after the frame",
+        "code": "const q = []; const t = throttleByFrame(() => {}, (cb) => q.push(cb)); t(1); q.shift()(); t(2); expect(q.length).toBe(1);"
+      },
+      {
+        "name": "does nothing before the frame",
+        "code": "let n = 0; const t = throttleByFrame(() => n++, () => {}); t(); expect(n).toBe(0);"
+      }
+    ],
+    "rubric": "All tests pass. Injecting the scheduler is what makes this testable.",
+    "hints": [
+      "A non-null \"latest\" means a frame is already scheduled.",
+      "Clear it inside the frame callback before calling fn.",
+      "Always overwrite it with the newest arguments."
+    ],
+    "solutionMd": "```js\nfunction throttleByFrame(fn, schedule) {\n  let latest = null;\n  return (...args) => {\n    const needsFrame = latest === null;\n    latest = args;\n    if (!needsFrame) return;\n    schedule(() => {\n      const current = latest;\n      latest = null;\n      fn(...current);\n    });\n  };\n}\n```"
+  },
+  "tags": [
+    "senior",
+    "core",
+    "throttle",
+    "utilities"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Throttle",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/Throttle"
+    },
+    {
+      "title": "MDN: requestAnimationFrame",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame"
+    }
+  ]
+}

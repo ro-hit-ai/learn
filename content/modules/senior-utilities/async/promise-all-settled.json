@@ -1,0 +1,98 @@
+{
+  "slug": "promise-all-settled",
+  "order": 3,
+  "title": "Promise.allSettled",
+  "estMinutes": 90,
+  "objectives": [
+    "Implement allSettled",
+    "Report status objects",
+    "Process partial failure"
+  ],
+  "examples": [
+    {
+      "title": "Splitting outcomes",
+      "language": "javascript",
+      "code": "Promise.allSettled([1, Promise.reject(new Error('a')), 3]).then((rs) => {\n  console.log(rs.filter((r) => r.status === 'fulfilled').map((r) => r.value).join());\n});\n// output:\n//   1,3",
+      "explanation": "Filtering by status is the usual next step."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `allSettled(iterable)` without using `Promise.allSettled`.",
+    "starterFiles": {
+      "index.js": "function allSettled(iterable) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "mixed",
+        "code": "expect(await allSettled([1, Promise.reject('no')])).toEqual([{ status: 'fulfilled', value: 1 }, { status: 'rejected', reason: 'no' }]);"
+      },
+      {
+        "name": "order with delays",
+        "code": "const slow = new Promise((r) => setTimeout(r, 20, 'a')); expect((await allSettled([slow, 'b'])).map((x) => x.value)).toEqual(['a', 'b']);"
+      },
+      {
+        "name": "waits for everything",
+        "code": "let done = false; const slow = new Promise((r) => setTimeout(() => { done = true; r(); }, 25)); await allSettled([Promise.reject(1), slow]); expect(done).toBe(true);"
+      },
+      {
+        "name": "empty",
+        "code": "expect(await allSettled([])).toEqual([]);"
+      },
+      {
+        "name": "iterable",
+        "code": "expect((await allSettled(new Set([5])))[0].value).toBe(5);"
+      },
+      {
+        "name": "no built-in",
+        "code": "expect(/Promise\\.allSettled/.test(String(allSettled))).toBe(false);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "",
+    "starterCode": "async function partition(promises) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "splits",
+        "code": "expect(await partition([1, Promise.reject(new Error('a')), 2])).toEqual({ values: [1, 2], errors: ['a'] });"
+      },
+      {
+        "name": "all ok",
+        "code": "expect(await partition([1])).toEqual({ values: [1], errors: [] });"
+      },
+      {
+        "name": "empty",
+        "code": "expect(await partition([])).toEqual({ values: [], errors: [] });"
+      },
+      {
+        "name": "keeps order",
+        "code": "const slow = new Promise((r) => setTimeout(r, 20, 'x')); expect((await partition([slow, 'y'])).values).toEqual(['x', 'y']);"
+      }
+    ],
+    "rubric": "All tests pass.",
+    "hints": [
+      "Use allSettled first.",
+      "Filter by status twice.",
+      "reason.message gives the text."
+    ],
+    "solutionMd": "```js\nasync function partition(promises) {\n  const results = await Promise.allSettled(promises);\n  return {\n    values: results.filter((r) => r.status === 'fulfilled').map((r) => r.value),\n    errors: results.filter((r) => r.status === 'rejected').map((r) => r.reason.message),\n  };\n}\n```"
+  },
+  "tags": [
+    "senior",
+    "core",
+    "promise-allsettled",
+    "polyfill"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Promise.allSettled",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/allSettled"
+    },
+    {
+      "title": "MDN: Using promises",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises"
+    }
+  ]
+}

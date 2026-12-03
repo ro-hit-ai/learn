@@ -1,0 +1,84 @@
+{
+  "slug": "senior-utilities-data",
+  "title": "Data utilities: topic assessment",
+  "scope": "topic",
+  "ref": "senior-utilities/data",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "predict-output",
+      "tag": "flatten",
+      "prompt": "What is logged?",
+      "code": "console.log([1, [2, [3]]].flat().length);",
+      "answer": "3",
+      "explanation": "Default depth is 1."
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "tag": "deep-clone",
+      "prompt": "Which cannot be copied by structuredClone?",
+      "options": [
+        "Date",
+        "Map",
+        "A function",
+        "A cycle"
+      ],
+      "answer": 2,
+      "explanation": "Functions throw DataCloneError."
+    },
+    {
+      "id": "q3",
+      "type": "predict-output",
+      "tag": "deep-equal",
+      "prompt": "What is logged?",
+      "code": "console.log(Object.is(NaN, NaN), NaN === NaN);",
+      "answer": "true false",
+      "explanation": "Object.is treats NaN as itself."
+    },
+    {
+      "id": "q4",
+      "type": "multi",
+      "tag": "lru",
+      "prompt": "In an LRU cache, which refresh recency?",
+      "options": [
+        "get",
+        "put of an existing key",
+        "size",
+        "put of a new key"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Any use counts."
+    },
+    {
+      "id": "q5",
+      "type": "short",
+      "tag": "event-emitter",
+      "prompt": "Which method subscribes a listener for a single event only?",
+      "answer": [
+        "once"
+      ],
+      "explanation": "once removes itself."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "tree-traversal",
+      "prompt": "Document order corresponds to...",
+      "options": [
+        "Breadth first",
+        "Pre-order depth first",
+        "Post-order",
+        "Reverse order"
+      ],
+      "answer": 1,
+      "explanation": "Node before its children."
+    }
+  ]
+}

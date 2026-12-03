@@ -1,0 +1,103 @@
+{
+  "slug": "memoize",
+  "order": 5,
+  "title": "Memoize",
+  "estMinutes": 100,
+  "objectives": [
+    "Cache results by a key",
+    "Design key functions",
+    "Memoize async work safely",
+    "Bound the cache"
+  ],
+  "examples": [
+    {
+      "title": "Fast Fibonacci",
+      "language": "javascript",
+      "code": "const memo = (fn) => { const c = new Map(); return function m(n) { if (!c.has(n)) c.set(n, fn(n, m)); return c.get(n); }; };\nconst fib = memo((n, self) => (n < 2 ? n : self(n - 1) + self(n - 2)));\nconsole.log(fib(60));   // -> 1548008755920",
+      "explanation": "Passing the memoized function to itself makes the recursion hit the cache."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `memoize(fn, resolver)`: default key is the first argument; keep `this`; expose `.cache` (a Map).",
+    "starterFiles": {
+      "index.js": "function memoize(fn, resolver) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "caches by first argument",
+        "code": "let n = 0; const f = memoize((x) => { n++; return x; }); f(1); f(1); expect(n).toBe(1);"
+      },
+      {
+        "name": "caches falsy results",
+        "code": "let n = 0; const f = memoize(() => { n++; return 0; }); f('a'); f('a'); expect(n).toBe(1);"
+      },
+      {
+        "name": "distinguishes number and string",
+        "code": "const f = memoize((x) => typeof x); f(1); expect(f('1')).toBe('string');"
+      },
+      {
+        "name": "uses the resolver",
+        "code": "let n = 0; const f = memoize((a, b) => { n++; return a + b; }, (a, b) => a + ':' + b); expect(f(1, 2)).toBe(3); expect(f(1, 3)).toBe(4); f(1, 2); expect(n).toBe(2);"
+      },
+      {
+        "name": "keeps this",
+        "code": "const o = { k: 5, m: memoize(function (x) { return this.k + x; }) }; expect(o.m(1)).toBe(6);"
+      },
+      {
+        "name": "exposes the cache",
+        "code": "const f = memoize((x) => x); f(9); expect(f.cache.has(9)).toBe(true);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "",
+    "starterCode": "function memoizeAsync(fn) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "shares in-flight work",
+        "code": "let n = 0; const f = memoizeAsync(async (x) => { n++; await sleep(15); return x; }); const [a, b] = await Promise.all([f(1), f(1)]); expect(a + b).toBe(2); expect(n).toBe(1);"
+      },
+      {
+        "name": "keeps successes",
+        "code": "let n = 0; const f = memoizeAsync(async () => ++n); await f('k'); expect(await f('k')).toBe(1);"
+      },
+      {
+        "name": "retries after failure",
+        "code": "let n = 0; const f = memoizeAsync(async () => { if (++n === 1) throw new Error('first'); return 'ok'; }); await expect(f(1)).toReject('first'); expect(await f(1)).toBe('ok');"
+      },
+      {
+        "name": "different keys differ",
+        "code": "const f = memoizeAsync(async (x) => x * 2); expect(await f(2)).toBe(4); expect(await f(3)).toBe(6);"
+      },
+      {
+        "name": "sync throws become rejections",
+        "code": "const f = memoizeAsync(() => { throw new Error('sync'); }); await expect(f(1)).toReject('sync');"
+      }
+    ],
+    "rubric": "All tests pass; the promise is stored before it settles.",
+    "hints": [
+      "Store the promise, not the value.",
+      "Attach a catch that deletes the entry.",
+      "Promise.resolve().then(...) turns synchronous throws into rejections."
+    ],
+    "solutionMd": "```js\nfunction memoizeAsync(fn) {\n  const cache = new Map();\n  return (key, ...rest) => {\n    if (!cache.has(key)) {\n      const promise = Promise.resolve().then(() => fn(key, ...rest));\n      cache.set(key, promise);\n      promise.catch(() => cache.delete(key));\n    }\n    return cache.get(key);\n  };\n}\n```"
+  },
+  "tags": [
+    "senior",
+    "core",
+    "memoize",
+    "utilities"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Map",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+    },
+    {
+      "title": "MDN: Memoization",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/Memoization"
+    }
+  ]
+}

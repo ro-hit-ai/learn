@@ -1,0 +1,115 @@
+{
+  "slug": "promise-race-any",
+  "order": 4,
+  "title": "Promise.race and Promise.any",
+  "estMinutes": 90,
+  "objectives": [
+    "Implement race and any",
+    "Use AggregateError",
+    "Handle empty input correctly"
+  ],
+  "examples": [
+    {
+      "title": "Hedged request",
+      "language": "javascript",
+      "code": "const wait = (ms, v) => new Promise((r) => setTimeout(() => r(v), ms));\nPromise.any([wait(30, 'primary'), wait(5, 'replica')]).then((v) => console.log('served by', v));\n// output:\n//   served by replica",
+      "explanation": "Asking two sources and taking the first success cuts tail latency, at the cost of extra load."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `race(iterable)` and `any(iterable)` without the built-ins.",
+    "starterFiles": {
+      "index.js": "function race(iterable) {\n  // your code\n}\n\nfunction any(iterable) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "race first value",
+        "code": "const slow = new Promise((r) => setTimeout(r, 25, 's')); expect(await race([slow, 'now'])).toBe('now');"
+      },
+      {
+        "name": "race first failure",
+        "code": "const slow = new Promise((r) => setTimeout(r, 25)); await expect(race([slow, Promise.reject(new Error('quick'))])).toReject('quick');"
+      },
+      {
+        "name": "empty race stays pending",
+        "code": "let settled = false; race([]).then(() => (settled = true), () => (settled = true)); await sleep(20); expect(settled).toBe(false);"
+      },
+      {
+        "name": "any skips failures",
+        "code": "const slow = new Promise((r) => setTimeout(r, 20, 'ok')); expect(await any([Promise.reject(new Error('x')), slow])).toBe('ok');"
+      },
+      {
+        "name": "any all fail",
+        "code": "let err; await any([Promise.reject('a'), Promise.reject('b')]).catch((e) => (err = e)); expect(err.name).toBe('AggregateError'); expect(err.errors).toEqual(['a', 'b']);"
+      },
+      {
+        "name": "any errors keep input order",
+        "code": "const late = new Promise((_, j) => setTimeout(j, 20, 'first')); let err; await any([late, Promise.reject('second')]).catch((e) => (err = e)); expect(err.errors).toEqual(['first', 'second']);"
+      },
+      {
+        "name": "empty any rejects",
+        "code": "await expect(any([])).toReject();"
+      },
+      {
+        "name": "no built-ins",
+        "code": "expect(/Promise\\.(race|any)\\b/.test(String(race) + String(any))).toBe(false);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "",
+    "starterCode": "function some(promises, n) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "arrival order",
+        "code": "const slow = new Promise((r) => setTimeout(r, 20, 'slow')); expect(await some([slow, 'fast'], 2)).toEqual(['fast', 'slow']);"
+      },
+      {
+        "name": "first n",
+        "code": "const never = new Promise(() => {}); expect(await some([1, never, 2], 2)).toEqual([1, 2]);"
+      },
+      {
+        "name": "impossible",
+        "code": "await expect(some([Promise.reject(1), Promise.reject(2), new Promise(() => {})], 2)).toReject('not enough');"
+      },
+      {
+        "name": "zero",
+        "code": "expect(await some([], 0)).toEqual([]);"
+      },
+      {
+        "name": "more than available",
+        "code": "await expect(some([1], 2)).toReject('not enough');"
+      }
+    ],
+    "rubric": "All tests pass.",
+    "hints": [
+      "Count successes and failures separately.",
+      "It is impossible once failures exceed length minus n.",
+      "Handle n of zero and n larger than the list first."
+    ],
+    "solutionMd": "```js\nfunction some(promises, n) {\n  return new Promise((resolve, reject) => {\n    const items = [...promises];\n    const values = [];\n    let failures = 0;\n    const impossible = () => reject(new Error('not enough successes'));\n    if (n === 0) return resolve(values);\n    if (n > items.length) return impossible();\n    for (const item of items) {\n      Promise.resolve(item).then(\n        (value) => {\n          if (values.length < n) {\n            values.push(value);\n            if (values.length === n) resolve([...values]);\n          }\n        },\n        () => {\n          if (++failures > items.length - n) impossible();\n        },\n      );\n    }\n  });\n}\n```"
+  },
+  "tags": [
+    "senior",
+    "core",
+    "promise-race",
+    "promise-any",
+    "polyfill"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Promise.race",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/race"
+    },
+    {
+      "title": "MDN: Promise.any",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/any"
+    },
+    {
+      "title": "MDN: AggregateError",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AggregateError"
+    }
+  ]
+}

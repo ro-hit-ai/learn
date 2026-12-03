@@ -1,0 +1,111 @@
+{
+  "slug": "debounce",
+  "order": 1,
+  "title": "Debounce (leading and trailing)",
+  "estMinutes": 100,
+  "objectives": [
+    "Explain debounce and when to use it",
+    "Implement leading and trailing edges",
+    "Preserve this and the latest arguments",
+    "Add cancel and flush"
+  ],
+  "examples": [
+    {
+      "title": "Search as you type",
+      "language": "javascript",
+      "code": "function debounce(fn, wait) {\n  let t;\n  return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), wait); };\n}\nlet requests = 0;\nconst search = debounce((q) => { requests++; console.log('search', q); }, 10);\nfor (const q of ['r', 're', 'rea', 'react']) search(q);\nsetTimeout(() => console.log('requests', requests), 30);\n// output:\n//   search react\n//   requests 1",
+      "explanation": "Four keystrokes, one request."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `debounce(fn, wait, { leading = false, trailing = true } = {})`. Preserve `this` and arguments.",
+    "starterFiles": {
+      "index.js": "function debounce(fn, wait, { leading = false, trailing = true } = {}) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "trailing: nothing at first",
+        "code": "const c = []; const d = debounce((x) => c.push(x), 30); d(1); expect(c).toEqual([]);"
+      },
+      {
+        "name": "trailing: one call with the latest value",
+        "code": "const c = []; const d = debounce((x) => c.push(x), 30); d(1); d(2); d(3); await sleep(80); expect(c).toEqual([3]);"
+      },
+      {
+        "name": "the timer restarts",
+        "code": "const c = []; const d = debounce((x) => c.push(x), 50); d(1); await sleep(30); d(2); await sleep(30); expect(c).toEqual([]); await sleep(50); expect(c).toEqual([2]);"
+      },
+      {
+        "name": "leading only",
+        "code": "const c = []; const d = debounce((x) => c.push(x), 30, { leading: true, trailing: false }); d(1); d(2); expect(c).toEqual([1]); await sleep(80); d(3); expect(c).toEqual([1, 3]);"
+      },
+      {
+        "name": "leading and trailing",
+        "code": "const c = []; const d = debounce((x) => c.push(x), 30, { leading: true }); d(1); d(2); d(3); await sleep(80); expect(c).toEqual([1, 3]);"
+      },
+      {
+        "name": "single call with both edges fires once",
+        "code": "const c = []; const d = debounce((x) => c.push(x), 30, { leading: true }); d(1); await sleep(80); expect(c).toEqual([1]);"
+      },
+      {
+        "name": "preserves this",
+        "code": "const o = { n: 7, seen: 0 }; o.f = debounce(function () { this.seen = this.n; }, 10); o.f(); await sleep(50); expect(o.seen).toBe(7);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "",
+    "starterCode": "function debounceWithControls(fn, wait) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "runs after the wait",
+        "code": "const c = []; const d = debounceWithControls((x) => c.push(x), 20); d(1); await sleep(60); expect(c).toEqual([1]);"
+      },
+      {
+        "name": "cancel drops the call",
+        "code": "const c = []; const d = debounceWithControls((x) => c.push(x), 20); d(1); d.cancel(); await sleep(60); expect(c).toEqual([]);"
+      },
+      {
+        "name": "flush runs now, only once",
+        "code": "const c = []; const d = debounceWithControls((x) => c.push(x), 20); d(1); d(2); d.flush(); expect(c).toEqual([2]); await sleep(60); expect(c).toEqual([2]);"
+      },
+      {
+        "name": "flush with nothing pending",
+        "code": "let n = 0; const d = debounceWithControls(() => n++, 20); d.flush(); expect(n).toBe(0);"
+      },
+      {
+        "name": "works again after cancel",
+        "code": "const c = []; const d = debounceWithControls((x) => c.push(x), 20); d(1); d.cancel(); d(2); await sleep(60); expect(c).toEqual([2]);"
+      }
+    ],
+    "rubric": "All tests pass; explain where you would call cancel and flush in a React component.",
+    "hints": [
+      "Store the pending this and arguments separately from the timer.",
+      "flush is what the timer itself should call.",
+      "cancel clears both the timer and the pending call."
+    ],
+    "solutionMd": "```js\nfunction debounceWithControls(fn, wait) {\n  let timer = null;\n  let pending = null;\n  const flush = () => {\n    clearTimeout(timer);\n    timer = null;\n    const call = pending;\n    pending = null;\n    if (call) fn.apply(call.self, call.args);\n  };\n  function debounced(...args) {\n    pending = { self: this, args };\n    clearTimeout(timer);\n    timer = setTimeout(flush, wait);\n  }\n  debounced.cancel = () => {\n    clearTimeout(timer);\n    timer = null;\n    pending = null;\n  };\n  debounced.flush = flush;\n  return debounced;\n}\n```"
+  },
+  "tags": [
+    "senior",
+    "core",
+    "debounce",
+    "utilities"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Debounce",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/Debounce"
+    },
+    {
+      "title": "MDN: setTimeout",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/setTimeout"
+    },
+    {
+      "title": "javascript.info: Decorators and forwarding",
+      "url": "https://javascript.info/call-apply-decorators"
+    }
+  ]
+}

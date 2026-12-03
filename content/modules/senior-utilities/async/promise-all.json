@@ -1,0 +1,106 @@
+{
+  "slug": "promise-all",
+  "order": 2,
+  "title": "Promise.all",
+  "estMinutes": 90,
+  "objectives": [
+    "Implement Promise.all faithfully",
+    "Preserve order",
+    "Handle non-promises and empty input"
+  ],
+  "examples": [
+    {
+      "title": "Naming results",
+      "language": "javascript",
+      "code": "async function load() {\n  const [user, posts] = await Promise.all([Promise.resolve('Asha'), Promise.resolve([1, 2])]);\n  console.log(user, posts.length);\n}\nload();\n// output:\n//   Asha 2",
+      "explanation": "Destructuring by position works because order is guaranteed."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `promiseAll(iterable)` without `Promise.all`, `allSettled`, `race` or `any`.",
+    "starterFiles": {
+      "index.js": "function promiseAll(iterable) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "keeps order",
+        "code": "const slow = new Promise((r) => setTimeout(r, 25, 's')); expect(await promiseAll([slow, 'f'])).toEqual(['s', 'f']);"
+      },
+      {
+        "name": "empty",
+        "code": "expect(await promiseAll([])).toEqual([]);"
+      },
+      {
+        "name": "iterables",
+        "code": "expect(await promiseAll(new Set([1, 2]))).toEqual([1, 2]);"
+      },
+      {
+        "name": "thenables",
+        "code": "expect(await promiseAll([{ then: (r) => r('t') }])).toEqual(['t']);"
+      },
+      {
+        "name": "rejects fast",
+        "code": "await expect(promiseAll([new Promise(() => {}), Promise.reject(new Error('boom'))])).toReject('boom');"
+      },
+      {
+        "name": "first rejection wins",
+        "code": "const late = new Promise((_, j) => setTimeout(() => j(new Error('late')), 25)); await expect(promiseAll([late, Promise.reject(new Error('early'))])).toReject('early');"
+      },
+      {
+        "name": "returns a promise",
+        "code": "expect(typeof promiseAll([]).then).toBe('function');"
+      },
+      {
+        "name": "no built-in combinators",
+        "code": "expect(/Promise\\.(all|allSettled|race|any)\\b/.test(String(promiseAll))).toBe(false);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "",
+    "starterCode": "function promiseProps(object) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "keys preserved",
+        "code": "expect(await promiseProps({ a: Promise.resolve(1), b: 2 })).toEqual({ a: 1, b: 2 });"
+      },
+      {
+        "name": "runs together",
+        "code": "const t = Date.now(); const w = () => new Promise((r) => setTimeout(r, 60)); await promiseProps({ a: w(), b: w() }); expect(Date.now() - t < 110).toBe(true);"
+      },
+      {
+        "name": "rejects",
+        "code": "await expect(promiseProps({ a: Promise.reject(new Error('x')) })).toReject('x');"
+      },
+      {
+        "name": "empty",
+        "code": "expect(await promiseProps({})).toEqual({});"
+      }
+    ],
+    "rubric": "All tests pass; here the built-in may be used.",
+    "hints": [
+      "Take the keys first.",
+      "Await all the values together.",
+      "Object.fromEntries rebuilds the object."
+    ],
+    "solutionMd": "```js\nasync function promiseProps(object) {\n  const keys = Object.keys(object);\n  const values = await Promise.all(keys.map((key) => object[key]));\n  return Object.fromEntries(keys.map((key, i) => [key, values[i]]));\n}\n```"
+  },
+  "tags": [
+    "senior",
+    "core",
+    "promise-all",
+    "polyfill"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Promise.all",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all"
+    },
+    {
+      "title": "MDN: Promise.resolve",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/resolve"
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "slug": "concurrency-limiter",
+  "order": 6,
+  "title": "Concurrency limiter",
+  "estMinutes": 100,
+  "objectives": [
+    "Limit running tasks",
+    "Queue and release fairly",
+    "Survive failures",
+    "Relate to pools and queues"
+  ],
+  "examples": [
+    {
+      "title": "Pool of workers",
+      "language": "javascript",
+      "code": "async function mapLimit(items, n, fn) {\n  const out = [];\n  let i = 0;\n  await Promise.all(Array.from({ length: n }, async () => {\n    while (i < items.length) { const k = i++; out[k] = await fn(items[k]); }\n  }));\n  return out;\n}\nmapLimit([1, 2, 3], 2, async (x) => x * 2).then((r) => console.log(r.join()));\n// output:\n//   2,4,6",
+      "explanation": "The worker-pool style suits a known list; a limiter suits tasks arriving over time."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `createLimiter(limit)` returning `run(task)`, which resolves or rejects with the task's outcome.",
+    "starterFiles": {
+      "index.js": "function createLimiter(limit) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "returns results",
+        "code": "const run = createLimiter(1); expect(await run(async () => 5)).toBe(5);"
+      },
+      {
+        "name": "never exceeds the limit",
+        "code": "const run = createLimiter(2); let a = 0, peak = 0; const job = () => run(async () => { peak = Math.max(peak, ++a); await sleep(15); a--; }); await Promise.all([job(), job(), job(), job(), job()]); expect(peak).toBe(2);"
+      },
+      {
+        "name": "starts in order",
+        "code": "const run = createLimiter(1); const log = []; await Promise.all([1, 2, 3].map((n) => run(async () => { log.push(n); await sleep(5); }))); expect(log).toEqual([1, 2, 3]);"
+      },
+      {
+        "name": "failures release the slot",
+        "code": "const run = createLimiter(1); const bad = run(async () => { throw new Error('x'); }); const good = run(async () => 'ok'); await expect(bad).toReject('x'); expect(await good).toBe('ok');"
+      },
+      {
+        "name": "sync throws release too",
+        "code": "const run = createLimiter(1); await expect(run(() => { throw new Error('sync'); })).toReject('sync'); expect(await run(() => 1)).toBe(1);"
+      },
+      {
+        "name": "runs in parallel up to the limit",
+        "code": "const run = createLimiter(3); const t = Date.now(); await Promise.all([1, 2, 3].map(() => run(() => sleep(50)))); expect(Date.now() - t < 120).toBe(true);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "",
+    "starterCode": "function mapWithLimit(items, limit, fn) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "ordered",
+        "code": "expect(await mapWithLimit([30, 5, 10], 2, async (ms) => { await sleep(ms); return ms; })).toEqual([30, 5, 10]);"
+      },
+      {
+        "name": "limit",
+        "code": "let a = 0, p = 0; await mapWithLimit([1, 2, 3, 4], 2, async () => { p = Math.max(p, ++a); await sleep(10); a--; }); expect(p).toBe(2);"
+      },
+      {
+        "name": "empty",
+        "code": "expect(await mapWithLimit([], 3, async (x) => x)).toEqual([]);"
+      },
+      {
+        "name": "stops after failure",
+        "code": "const seen = []; await expect(mapWithLimit([1, 2, 3, 4, 5], 1, async (x) => { seen.push(x); if (x === 2) throw new Error('two'); })).toReject('two'); await sleep(20); expect(seen).toEqual([1, 2]);"
+      }
+    ],
+    "rubric": "All tests pass.",
+    "hints": [
+      "Use a shared next index.",
+      "A shared failed flag stops other workers from taking new items.",
+      "Rethrow so Promise.all rejects."
+    ],
+    "solutionMd": "```js\nasync function mapWithLimit(items, limit, fn) {\n  const results = new Array(items.length);\n  let next = 0;\n  let failed = false;\n  const worker = async () => {\n    while (!failed && next < items.length) {\n      const i = next++;\n      try {\n        results[i] = await fn(items[i]);\n      } catch (error) {\n        failed = true;\n        throw error;\n      }\n    }\n  };\n  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));\n  return results;\n}\n```"
+  },
+  "tags": [
+    "senior",
+    "core",
+    "concurrency",
+    "utilities"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Using promises",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises"
+    },
+    {
+      "title": "Node.js: Asynchronous flow control",
+      "url": "https://nodejs.org/en/learn/asynchronous-work/asynchronous-flow-control"
+    }
+  ]
+}

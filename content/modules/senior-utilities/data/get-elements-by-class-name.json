@@ -1,0 +1,106 @@
+{
+  "slug": "get-elements-by-class-name",
+  "order": 6,
+  "title": "getElementsByClassName",
+  "estMinutes": 90,
+  "objectives": [
+    "Traverse a tree depth-first",
+    "Match class lists correctly",
+    "Compare live and static collections"
+  ],
+  "examples": [
+    {
+      "title": "Collecting tags in order",
+      "language": "javascript",
+      "code": "function tags(node) {\n  return (node.children ?? []).flatMap((c) => [c.tag, ...tags(c)]);\n}\nconsole.log(tags({ tag: 'a', children: [{ tag: 'b', children: [{ tag: 'c' }] }, { tag: 'e' }] }).join(' '));\n// -> b c e",
+      "explanation": "The recursion visits a child fully before its next sibling."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `getElementsByClassName(root, names)`: `names` may list several classes. Return matching **descendants** in document order.",
+    "starterFiles": {
+      "index.js": "function getElementsByClassName(root, names) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "finds nested matches in order",
+        "code": "const t = { children: [{ id: 1, className: 'a', children: [{ id: 2, className: 'a' }] }, { id: 3, className: 'a' }] }; expect(getElementsByClassName(t, 'a').map((n) => n.id)).toEqual([1, 2, 3]);"
+      },
+      {
+        "name": "requires all classes",
+        "code": "const t = { children: [{ id: 1, className: 'a b' }, { id: 2, className: 'a' }] }; expect(getElementsByClassName(t, 'b a').map((n) => n.id)).toEqual([1]);"
+      },
+      {
+        "name": "no substring matches",
+        "code": "expect(getElementsByClassName({ children: [{ className: 'btn-primary' }] }, 'btn')).toEqual([]);"
+      },
+      {
+        "name": "extra spaces",
+        "code": "expect(getElementsByClassName({ children: [{ className: '  a   b ' }] }, ' a  b ').length).toBe(1);"
+      },
+      {
+        "name": "root excluded",
+        "code": "expect(getElementsByClassName({ className: 'a', children: [] }, 'a')).toEqual([]);"
+      },
+      {
+        "name": "empty query",
+        "code": "expect(getElementsByClassName({ children: [{ className: 'a' }] }, '   ')).toEqual([]);"
+      },
+      {
+        "name": "missing fields",
+        "code": "expect(getElementsByClassName({ children: [{}, { children: [{ className: 'z' }] }] }, 'z').length).toBe(1);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "",
+    "starterCode": "function findAll(root, selector) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "by tag",
+        "code": "const t = { children: [{ tag: 'li', id: 1 }, { tag: 'div', id: 2 }] }; expect(findAll(t, 'li').map((n) => n.id)).toEqual([1]);"
+      },
+      {
+        "name": "by class",
+        "code": "expect(findAll({ children: [{ tag: 'p', className: 'x' }] }, '.x').length).toBe(1);"
+      },
+      {
+        "name": "tag and class",
+        "code": "const t = { children: [{ tag: 'p', className: 'x', id: 1 }, { tag: 'a', className: 'x', id: 2 }] }; expect(findAll(t, 'a.x').map((n) => n.id)).toEqual([2]);"
+      },
+      {
+        "name": "nested",
+        "code": "expect(findAll({ children: [{ tag: 'ul', children: [{ tag: 'li' }, { tag: 'li' }] }] }, 'li').length).toBe(2);"
+      },
+      {
+        "name": "no match",
+        "code": "expect(findAll({ children: [] }, 'span')).toEqual([]);"
+      }
+    ],
+    "rubric": "All tests pass.",
+    "hints": [
+      "Split the selector on the dot.",
+      "An empty first part means any tag.",
+      "Check class membership against the split list."
+    ],
+    "solutionMd": "```js\nfunction findAll(root, selector) {\n  const [tag, className] = selector.split('.');\n  const matches = [];\n  const walk = (node) => {\n    for (const child of node.children ?? []) {\n      const tagOk = !tag || child.tag === tag;\n      const classOk = !className || (child.className ?? '').split(/\\s+/).includes(className);\n      if (tagOk && classOk) matches.push(child);\n      walk(child);\n    }\n  };\n  walk(root);\n  return matches;\n}\n```"
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dom",
+    "tree-traversal"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Document.getElementsByClassName",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementsByClassName"
+    },
+    {
+      "title": "MDN: Element.classList",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Element/classList"
+    }
+  ]
+}

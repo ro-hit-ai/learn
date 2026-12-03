@@ -1,0 +1,102 @@
+{
+  "slug": "compose-pipe",
+  "order": 4,
+  "title": "Compose and pipe",
+  "estMinutes": 90,
+  "objectives": [
+    "Implement compose and pipe",
+    "Handle async steps",
+    "Build middleware composition"
+  ],
+  "examples": [
+    {
+      "title": "A validation pipeline",
+      "language": "javascript",
+      "code": "const pipe = (...fns) => (x) => fns.reduce((v, f) => f(v), x);\nconst clean = pipe(\n  (s) => s.trim(),\n  (s) => s.toLowerCase(),\n  (s) => s.replace(/[^a-z0-9]+/g, '-'),\n);\nconsole.log(clean('  Hello, World  '));   // -> hello-world",
+      "explanation": "Each step is small and testable."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `pipe(...fns)` (the first function receives all arguments), `compose(...fns)` and `pipeAsync(...fns)`.",
+    "starterFiles": {
+      "index.js": "function pipe(...fns) {}\nfunction compose(...fns) {}\nfunction pipeAsync(...fns) {}\n"
+    },
+    "tests": [
+      {
+        "name": "pipe order",
+        "code": "expect(pipe((x) => x + 'a', (x) => x + 'b')('-')).toBe('-ab');"
+      },
+      {
+        "name": "first step gets all arguments",
+        "code": "expect(pipe((a, b) => a + b, (n) => n * 2)(1, 2)).toBe(6);"
+      },
+      {
+        "name": "compose order",
+        "code": "expect(compose((x) => x + 'a', (x) => x + 'b')('-')).toBe('-ba');"
+      },
+      {
+        "name": "empty is identity",
+        "code": "expect(pipe()(4)).toBe(4); expect(compose()(4)).toBe(4);"
+      },
+      {
+        "name": "pipeAsync awaits steps",
+        "code": "const f = pipeAsync(async (x) => { await sleep(10); return x + 1; }, (x) => x * 10); expect(await f(1)).toBe(20);"
+      },
+      {
+        "name": "pipeAsync rejects and stops",
+        "code": "let ran = false; const f = pipeAsync(() => { throw new Error('stop'); }, () => { ran = true; }); await expect(f(1)).toReject('stop'); expect(ran).toBe(false);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "",
+    "starterCode": "function composeMiddleware(middlewares) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "onion order",
+        "code": "const log = []; const f = composeMiddleware([async (c, n) => { log.push(1); await n(); log.push(4); }, async (c, n) => { log.push(2); await n(); log.push(3); }]); await f({}); expect(log).toEqual([1, 2, 3, 4]);"
+      },
+      {
+        "name": "shares the context",
+        "code": "const c = {}; await composeMiddleware([async (x, n) => { x.a = 1; await n(); }, async (x) => { x.b = x.a + 1; }])(c); expect(c.b).toBe(2);"
+      },
+      {
+        "name": "can stop the chain",
+        "code": "let hit = false; await composeMiddleware([async () => {}, async () => { hit = true; }])({}); expect(hit).toBe(false);"
+      },
+      {
+        "name": "rejects double next",
+        "code": "await expect(composeMiddleware([async (c, n) => { await n(); await n(); }])({})).toReject('twice');"
+      },
+      {
+        "name": "propagates errors",
+        "code": "await expect(composeMiddleware([async () => { throw new Error('bad'); }])({})).toReject('bad');"
+      }
+    ],
+    "rubric": "All tests pass; explain how the index detects the double call.",
+    "hints": [
+      "Write a recursive dispatch(index).",
+      "Remember the highest index dispatched so far.",
+      "next is () => dispatch(index + 1)."
+    ],
+    "solutionMd": "```js\nfunction composeMiddleware(middlewares) {\n  return (context) => {\n    let highest = -1;\n    const dispatch = async (i) => {\n      if (i <= highest) throw new Error('next() called twice');\n      highest = i;\n      const middleware = middlewares[i];\n      if (middleware) await middleware(context, () => dispatch(i + 1));\n    };\n    return dispatch(0);\n  };\n}\n```"
+  },
+  "tags": [
+    "senior",
+    "core",
+    "compose",
+    "utilities"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Array.prototype.reduce",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce"
+    },
+    {
+      "title": "Redux: compose",
+      "url": "https://redux.js.org/api/compose"
+    }
+  ]
+}

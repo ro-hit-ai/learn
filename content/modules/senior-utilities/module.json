@@ -1,0 +1,13 @@
+{
+  "slug": "senior-utilities",
+  "title": "Senior · Polyfills and Utilities",
+  "order": 7,
+  "track": "senior",
+  "summary": "Senior Track. The utility and polyfill problems asked in coding interviews, with auto-tests.",
+  "estimatedHours": 32,
+  "topics": [
+    { "slug": "functions", "title": "Function utilities", "order": 1, "summary": "CORE. Debounce, throttle, curry, composition, memoize, array polyfills." },
+    { "slug": "data", "title": "Data utilities", "order": 2, "summary": "CORE. Flatten, clone, equality, LRU, emitter, DOM-style search." },
+    { "slug": "async", "title": "Async utilities", "order": 3, "summary": "CORE, with one STRETCH lesson. Promises from scratch to concurrency." }
+  ]
+}

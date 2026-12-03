@@ -1,0 +1,131 @@
+{
+  "slug": "promise-from-scratch",
+  "order": 1,
+  "title": "A Promise from scratch",
+  "estMinutes": 120,
+  "objectives": [
+    "Implement states and one-time settlement",
+    "Schedule callbacks as microtasks",
+    "Chain with then",
+    "Adopt thenables"
+  ],
+  "examples": [
+    {
+      "title": "The queue idea",
+      "language": "javascript",
+      "code": "function deferred() {\n  let state = 'pending', value;\n  const queue = [];\n  return {\n    resolve(v) { if (state !== 'pending') return; state = 'done'; value = v; queue.forEach((cb) => queueMicrotask(() => cb(value))); },\n    then(cb) { if (state === 'pending') queue.push(cb); else queueMicrotask(() => cb(value)); },\n  };\n}\nconst d = deferred();\nd.then((v) => console.log('early', v));\nd.resolve(7);\nd.then((v) => console.log('late', v));\nconsole.log('sync');\n// output:\n//   sync\n//   early 7\n//   late 7",
+      "explanation": "Subscribers before and after settlement are treated the same way."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `class MyPromise` with `constructor(executor)`, `then`, and `catch`. Do **not** use `Promise` inside it; use `queueMicrotask`.",
+    "starterFiles": {
+      "index.js": "class MyPromise {\n  constructor(executor) {\n    // your code\n  }\n  then(onFulfilled, onRejected) {\n    // your code\n  }\n  catch(onRejected) {\n    // your code\n  }\n}\n"
+    },
+    "tests": [
+      {
+        "name": "fulfils",
+        "code": "expect(await new MyPromise((r) => r(1))).toBe(1);"
+      },
+      {
+        "name": "resolves later",
+        "code": "expect(await new MyPromise((r) => setTimeout(() => r('later'), 10))).toBe('later');"
+      },
+      {
+        "name": "rejects",
+        "code": "await expect(new MyPromise((_, j) => j(new Error('no')))).toReject('no');"
+      },
+      {
+        "name": "executor throw rejects",
+        "code": "await expect(new MyPromise(() => { throw new Error('thrown'); })).toReject('thrown');"
+      },
+      {
+        "name": "callbacks are asynchronous",
+        "code": "const log = []; new MyPromise((r) => r()).then(() => log.push('cb')); log.push('sync'); await sleep(10); expect(log).toEqual(['sync', 'cb']);"
+      },
+      {
+        "name": "chains values",
+        "code": "expect(await new MyPromise((r) => r(2)).then((x) => x * 3).then((x) => x + 1)).toBe(7);"
+      },
+      {
+        "name": "catch recovers",
+        "code": "expect(await new MyPromise((_, j) => j(new Error('e'))).catch(() => 'ok')).toBe('ok');"
+      },
+      {
+        "name": "missing handlers pass through",
+        "code": "expect(await new MyPromise((r) => r(5)).catch(() => 0).then()).toBe(5);"
+      },
+      {
+        "name": "adopts thenables",
+        "code": "expect(await new MyPromise((r) => r({ then: (res) => res('adopted') }))).toBe('adopted');"
+      },
+      {
+        "name": "settles once",
+        "code": "expect(await new MyPromise((r, j) => { r('first'); j(new Error('second')); r('third'); })).toBe('first');"
+      },
+      {
+        "name": "many subscribers",
+        "code": "const p = new MyPromise((r) => setTimeout(() => r(1), 5)); let n = 0; p.then(() => n++); p.then(() => n++); await sleep(30); expect(n).toBe(2);"
+      },
+      {
+        "name": "no built-in Promise",
+        "code": "expect(/\\bPromise\\b/.test(String(MyPromise).replace(/MyPromise/g, ''))).toBe(false);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "",
+    "starterCode": "function promisify(fn) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "resolves",
+        "code": "const f = promisify((a, cb) => cb(null, a * 2)); expect(await f(4)).toBe(8);"
+      },
+      {
+        "name": "rejects",
+        "code": "await expect(promisify((cb) => cb(new Error('bad')))()).toReject('bad');"
+      },
+      {
+        "name": "async callbacks",
+        "code": "expect(await promisify((cb) => setTimeout(() => cb(null, 'x'), 10))()).toBe('x');"
+      },
+      {
+        "name": "keeps this",
+        "code": "const o = { v: 3, get: promisify(function (cb) { cb(null, this.v); }) }; expect(await o.get()).toBe(3);"
+      },
+      {
+        "name": "sync throws reject",
+        "code": "await expect(promisify(() => { throw new Error('boom'); })()).toReject('boom');"
+      }
+    ],
+    "rubric": "All tests pass.",
+    "hints": [
+      "Return a normal function so this is available.",
+      "Append your callback after the given arguments.",
+      "The Promise executor already converts synchronous throws into rejections."
+    ],
+    "solutionMd": "```js\nfunction promisify(fn) {\n  return function (...args) {\n    return new Promise((resolve, reject) => {\n      fn.call(this, ...args, (error, value) => (error ? reject(error) : resolve(value)));\n    });\n  };\n}\n```"
+  },
+  "tags": [
+    "senior",
+    "core",
+    "promises",
+    "polyfill"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Promise",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise"
+    },
+    {
+      "title": "Promises/A+ specification",
+      "url": "https://promisesaplus.com/"
+    },
+    {
+      "title": "MDN: queueMicrotask",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/queueMicrotask"
+    }
+  ]
+}

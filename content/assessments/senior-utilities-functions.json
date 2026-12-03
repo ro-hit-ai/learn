@@ -1,0 +1,83 @@
+{
+  "slug": "senior-utilities-functions",
+  "title": "Function utilities: topic assessment",
+  "scope": "topic",
+  "ref": "senior-utilities/functions",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "debounce",
+      "prompt": "A search box should send one request after the user stops typing. Use...",
+      "options": [
+        "Throttle",
+        "Debounce",
+        "Curry",
+        "Memoize"
+      ],
+      "answer": 1,
+      "explanation": "Debounce waits for silence."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "curry",
+      "prompt": "What is logged?",
+      "code": "console.log(((a, b = 1, c) => 0).length);",
+      "answer": "1",
+      "explanation": "length stops at the first default."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "memoize",
+      "prompt": "Safe candidates for memoization?",
+      "options": [
+        "A pure calculation",
+        "Date.now()",
+        "A function of its arguments only",
+        "Sending an email"
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explanation": "Impure functions must not be cached."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "compose",
+      "prompt": "Which applies functions left to right: pipe or compose?",
+      "answer": [
+        "pipe"
+      ],
+      "explanation": "compose goes right to left."
+    },
+    {
+      "id": "q5",
+      "type": "predict-output",
+      "tag": "polyfill",
+      "prompt": "What is logged?",
+      "code": "let n = 0;\n[1, , 3].forEach(() => n++);\nconsole.log(n);",
+      "answer": "2",
+      "explanation": "Holes are skipped."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "throttle",
+      "prompt": "Why keep a trailing call in a throttle?",
+      "options": [
+        "To run faster",
+        "So the final value is not lost",
+        "To avoid timers",
+        "To cancel"
+      ],
+      "answer": 1,
+      "explanation": "The last state matters."
+    }
+  ]
+}

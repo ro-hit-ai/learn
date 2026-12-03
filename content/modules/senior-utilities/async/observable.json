@@ -1,0 +1,106 @@
+{
+  "slug": "observable",
+  "order": 7,
+  "title": "Observable",
+  "estMinutes": 100,
+  "objectives": [
+    "Implement subscribe and teardown",
+    "Build operators",
+    "Compare with promises"
+  ],
+  "examples": [
+    {
+      "title": "An interval source",
+      "language": "javascript",
+      "code": "const interval = (ms) => ({\n  subscribe(next) {\n    let i = 0;\n    const id = setInterval(() => next(i++), ms);\n    return () => clearInterval(id);\n  },\n});\nconst stop = interval(5).subscribe((n) => { console.log(n); if (n === 2) stop(); });\n// output:\n//   0\n//   1\n//   2",
+      "explanation": "The teardown clears the interval, so the process can finish."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `class Observable`: `constructor(producer)`, `subscribe(observer)` where observer has optional `next`, `error`, `complete` (or is a function used as next); returns `{ unsubscribe() }`. `producer(subscriber)` may return a teardown function. Add `map(fn)`.",
+    "starterFiles": {
+      "index.js": "class Observable {\n  constructor(producer) {\n    // your code\n  }\n}\n"
+    },
+    "tests": [
+      {
+        "name": "lazy",
+        "code": "let ran = false; new Observable(() => { ran = true; }); expect(ran).toBe(false);"
+      },
+      {
+        "name": "delivers values and completion",
+        "code": "const log = []; new Observable((s) => { s.next(1); s.next(2); s.complete(); }).subscribe({ next: (v) => log.push(v), complete: () => log.push('done') }); expect(log).toEqual([1, 2, 'done']);"
+      },
+      {
+        "name": "accepts a function",
+        "code": "const log = []; new Observable((s) => s.next('x')).subscribe((v) => log.push(v)); expect(log).toEqual(['x']);"
+      },
+      {
+        "name": "nothing after complete",
+        "code": "const log = []; new Observable((s) => { s.complete(); s.next(1); }).subscribe((v) => log.push(v)); expect(log).toEqual([]);"
+      },
+      {
+        "name": "errors",
+        "code": "let got; new Observable(() => { throw new Error('bad'); }).subscribe({ error: (e) => (got = e.message) }); expect(got).toBe('bad');"
+      },
+      {
+        "name": "unsubscribe stops and tears down once",
+        "code": "let torn = 0; const log = []; const sub = new Observable((s) => { const id = setInterval(() => s.next(1), 5); return () => { torn++; clearInterval(id); }; }).subscribe((v) => log.push(v)); await sleep(18); sub.unsubscribe(); sub.unsubscribe(); const n = log.length; await sleep(20); expect(log.length).toBe(n); expect(torn).toBe(1);"
+      },
+      {
+        "name": "synchronous completion tears down",
+        "code": "let torn = 0; new Observable((s) => { s.complete(); return () => torn++; }).subscribe({}); expect(torn).toBe(1);"
+      },
+      {
+        "name": "map",
+        "code": "const log = []; new Observable((s) => s.next(2)).map((x) => x * 10).subscribe((v) => log.push(v)); expect(log).toEqual([20]);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "",
+    "starterCode": "function filter(source, test) {\n  // your code\n}\n\nfunction take(source, n) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "filter",
+        "code": "const src = { subscribe(next) { [1, 2, 3, 4].forEach(next); return () => {}; } }; const out = []; filter(src, (x) => x % 2 === 0).subscribe((v) => out.push(v)); expect(out).toEqual([2, 4]);"
+      },
+      {
+        "name": "take limits",
+        "code": "const src = { subscribe(next) { [1, 2, 3].forEach(next); return () => {}; } }; const out = []; take(src, 2).subscribe((v) => out.push(v)); expect(out).toEqual([1, 2]);"
+      },
+      {
+        "name": "take tears down once for sync sources",
+        "code": "let torn = 0; const src = { subscribe(next) { next(1); next(2); return () => torn++; } }; take(src, 1).subscribe(() => {}); expect(torn).toBe(1);"
+      },
+      {
+        "name": "take tears down async sources",
+        "code": "let torn = 0; const src = { subscribe(next) { const id = setInterval(() => next(1), 5); return () => { torn++; clearInterval(id); }; } }; const out = []; take(src, 2).subscribe((v) => out.push(v)); await sleep(40); expect(out).toEqual([1, 1]); expect(torn).toBe(1);"
+      }
+    ],
+    "rubric": "All tests pass.",
+    "hints": [
+      "filter only forwards values that pass.",
+      "take must remember whether the teardown is available yet.",
+      "After subscribing, check again whether the limit was already reached."
+    ],
+    "solutionMd": "```js\nfunction filter(source, test) {\n  return { subscribe: (next) => source.subscribe((v) => { if (test(v)) next(v); }) };\n}\n\nfunction take(source, n) {\n  return {\n    subscribe(next) {\n      let count = 0;\n      let stop = null;\n      let stopped = false;\n      const finish = () => {\n        if (!stopped && stop) {\n          stopped = true;\n          stop();\n        }\n      };\n      stop = source.subscribe((value) => {\n        if (count >= n) return;\n        count += 1;\n        next(value);\n        if (count >= n) finish();\n      });\n      if (count >= n) finish();\n      return finish;\n    },\n  };\n}\n```"
+  },
+  "tags": [
+    "senior",
+    "stretch",
+    "observable",
+    "utilities"
+  ],
+  "resources": [
+    {
+      "title": "RxJS: Observable",
+      "url": "https://rxjs.dev/guide/observable"
+    },
+    {
+      "title": "TC39: Observable proposal",
+      "url": "https://github.com/tc39/proposal-observable"
+    }
+  ]
+}

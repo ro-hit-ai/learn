@@ -1,0 +1,110 @@
+{
+  "slug": "deep-clone",
+  "order": 2,
+  "title": "Deep clone",
+  "estMinutes": 110,
+  "objectives": [
+    "Clone nested data including cycles",
+    "Handle Date, Map and Set",
+    "Know what structuredClone does and does not do"
+  ],
+  "examples": [
+    {
+      "title": "Cycle-safe core",
+      "language": "javascript",
+      "code": "function clone(v, seen = new Map()) {\n  if (v === null || typeof v !== 'object') return v;\n  if (seen.has(v)) return seen.get(v);\n  const out = Array.isArray(v) ? [] : {};\n  seen.set(v, out);\n  for (const k of Object.keys(v)) out[k] = clone(v[k], seen);\n  return out;\n}\nconst a = { n: 1 };\na.me = a;\nconst b = clone(a);\nconsole.log(b !== a, b.me === b);   // -> true true",
+      "explanation": "The clone is registered before its properties are filled."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `deepClone(value)` for primitives, arrays, plain objects, Date, Map, Set and cycles, **without** `structuredClone` or JSON.",
+    "starterFiles": {
+      "index.js": "function deepClone(value) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "nested copy",
+        "code": "const a = { b: { c: [1] } }; const r = deepClone(a); expect(r).toEqual(a); r.b.c.push(2); expect(a.b.c).toEqual([1]);"
+      },
+      {
+        "name": "arrays stay arrays",
+        "code": "expect(Array.isArray(deepClone([[1]])[0])).toBe(true);"
+      },
+      {
+        "name": "dates",
+        "code": "const d = new Date(5); const r = deepClone(d); expect(r instanceof Date).toBe(true); expect(r === d).toBe(false); expect(r.getTime()).toBe(5);"
+      },
+      {
+        "name": "maps are deep",
+        "code": "const m = new Map([['k', { v: 1 }]]); const r = deepClone(m); r.get('k').v = 2; expect(m.get('k').v).toBe(1);"
+      },
+      {
+        "name": "sets",
+        "code": "const r = deepClone(new Set([1, 2])); expect(r instanceof Set).toBe(true); expect(r.size).toBe(2);"
+      },
+      {
+        "name": "cycles",
+        "code": "const a = {}; a.self = a; const r = deepClone(a); expect(r.self === r).toBe(true); expect(r === a).toBe(false);"
+      },
+      {
+        "name": "shared references stay shared",
+        "code": "const s = {}; const r = deepClone([s, s]); expect(r[0] === r[1]).toBe(true);"
+      },
+      {
+        "name": "no shortcuts",
+        "code": "expect(/structuredClone|JSON/.test(String(deepClone))).toBe(false);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "",
+    "starterCode": "function cloneWithPrototype(obj) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "keeps methods",
+        "code": "class A { hi() { return 'hi'; } } expect(cloneWithPrototype(new A()).hi()).toBe('hi');"
+      },
+      {
+        "name": "keeps symbol keys",
+        "code": "const s = Symbol('s'); expect(cloneWithPrototype({ [s]: 1 })[s]).toBe(1);"
+      },
+      {
+        "name": "keeps getters live",
+        "code": "const o = { n: 1, get d() { return this.n * 2; } }; const c = cloneWithPrototype(o); c.n = 5; expect(c.d).toBe(10);"
+      },
+      {
+        "name": "keeps non enumerables",
+        "code": "const o = {}; Object.defineProperty(o, 'h', { value: 3 }); const c = cloneWithPrototype(o); expect(c.h).toBe(3); expect(Object.keys(c)).toEqual([]);"
+      },
+      {
+        "name": "is a new object",
+        "code": "const o = { a: 1 }; const c = cloneWithPrototype(o); c.a = 2; expect(o.a).toBe(1);"
+      }
+    ],
+    "rubric": "All tests pass; say what is still not copied (private fields).",
+    "hints": [
+      "Two built-ins do almost all the work.",
+      "Object.getOwnPropertyDescriptors includes symbols and non-enumerables.",
+      "Object.create accepts a prototype and descriptors."
+    ],
+    "solutionMd": "```js\nfunction cloneWithPrototype(obj) {\n  return Object.create(Object.getPrototypeOf(obj), Object.getOwnPropertyDescriptors(obj));\n}\n```\nPrivate fields are not properties, so they are not copied."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "deep-clone",
+    "utilities"
+  ],
+  "resources": [
+    {
+      "title": "MDN: structuredClone",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone"
+    },
+    {
+      "title": "MDN: Structured clone algorithm",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Structured_clone_algorithm"
+    }
+  ]
+}

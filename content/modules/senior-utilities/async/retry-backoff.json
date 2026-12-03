@@ -1,0 +1,107 @@
+{
+  "slug": "retry-backoff",
+  "order": 5,
+  "title": "Retry with backoff",
+  "estMinutes": 100,
+  "objectives": [
+    "Retry with exponential backoff",
+    "Add jitter and caps",
+    "Decide what is retryable",
+    "Support aborting"
+  ],
+  "examples": [
+    {
+      "title": "Deciding what to retry",
+      "language": "javascript",
+      "code": "const retryable = (status) => [408, 429, 502, 503, 504].includes(status);\nconsole.log([200, 400, 429, 503].filter(retryable).join());  // -> 429,503",
+      "explanation": "Keep this decision in one function so it can be tested and changed."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `retry(fn, { retries = 3, delay = 10, factor = 2, shouldRetry = () => true } = {})`. `fn` receives the attempt number from 0.",
+    "starterFiles": {
+      "index.js": "async function retry(fn, { retries = 3, delay = 10, factor = 2, shouldRetry = () => true } = {}) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "first success",
+        "code": "expect(await retry(async () => 'ok')).toBe('ok');"
+      },
+      {
+        "name": "succeeds after failures",
+        "code": "let n = 0; expect(await retry(async () => { if (++n < 3) throw new Error('no'); return n; })).toBe(3);"
+      },
+      {
+        "name": "attempt numbers",
+        "code": "const seen = []; await expect(retry(async (i) => { seen.push(i); throw new Error('x'); }, { retries: 2, delay: 1 })).toReject('x'); expect(seen).toEqual([0, 1, 2]);"
+      },
+      {
+        "name": "backs off exponentially",
+        "code": "const at = []; await expect(retry(async () => { at.push(Date.now()); throw new Error('x'); }, { retries: 2, delay: 30 })).toReject(); expect(at[1] - at[0] >= 28).toBe(true); expect(at[2] - at[1] >= 58).toBe(true);"
+      },
+      {
+        "name": "respects shouldRetry",
+        "code": "let n = 0; await expect(retry(async () => { n++; throw new Error('fatal'); }, { shouldRetry: (e) => e.message !== 'fatal' })).toReject('fatal'); expect(n).toBe(1);"
+      },
+      {
+        "name": "no sleep after the last attempt",
+        "code": "const t = Date.now(); await expect(retry(async () => { throw new Error('x'); }, { retries: 0, delay: 500 })).toReject(); expect(Date.now() - t < 200).toBe(true);"
+      },
+      {
+        "name": "sync throws are retried",
+        "code": "let n = 0; expect(await retry(() => { if (++n < 2) throw new Error('sync'); return 'done'; }, { delay: 1 })).toBe('done');"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "",
+    "starterCode": "function backoffDelay(attempt, { base = 100, max = 10000, jitter = false, random = Math.random } = {}) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "doubles",
+        "code": "expect([0, 1, 2].map((a) => backoffDelay(a))).toEqual([100, 200, 400]);"
+      },
+      {
+        "name": "caps",
+        "code": "expect(backoffDelay(20)).toBe(10000);"
+      },
+      {
+        "name": "jitter low",
+        "code": "expect(backoffDelay(3, { jitter: true, random: () => 0 })).toBe(0);"
+      },
+      {
+        "name": "jitter high",
+        "code": "expect(backoffDelay(3, { jitter: true, random: () => 0.999999 })).toBe(800);"
+      },
+      {
+        "name": "custom base",
+        "code": "expect(backoffDelay(2, { base: 5 })).toBe(20);"
+      }
+    ],
+    "rubric": "All tests pass; injecting random makes jitter testable.",
+    "hints": [
+      "Compute the capped value first.",
+      "Only then apply jitter.",
+      "Use the injected random."
+    ],
+    "solutionMd": "```js\nfunction backoffDelay(attempt, { base = 100, max = 10000, jitter = false, random = Math.random } = {}) {\n  const capped = Math.min(max, base * 2 ** attempt);\n  return jitter ? Math.floor(random() * (capped + 1)) : capped;\n}\n```"
+  },
+  "tags": [
+    "senior",
+    "core",
+    "retry",
+    "utilities"
+  ],
+  "resources": [
+    {
+      "title": "AWS Builders' Library: Timeouts, retries and backoff with jitter",
+      "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+    },
+    {
+      "title": "MDN: Retry-After",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Retry-After"
+    }
+  ]
+}

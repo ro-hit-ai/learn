@@ -1,0 +1,103 @@
+{
+  "slug": "lru-cache",
+  "order": 4,
+  "title": "LRU cache",
+  "estMinutes": 100,
+  "objectives": [
+    "Design O(1) get and put",
+    "Use Map ordering",
+    "Explain the linked-list version",
+    "Add time to live"
+  ],
+  "examples": [
+    {
+      "title": "Order after use",
+      "language": "javascript",
+      "code": "const cache = new Map([['x', 1], ['y', 2], ['z', 3]]);\nfunction touch(k) { const v = cache.get(k); cache.delete(k); cache.set(k, v); }\ntouch('x');\nconsole.log([...cache.keys()].join(' '));   // -> y z x",
+      "explanation": "`y` is now the next to be evicted."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `class LRUCache` with `constructor(capacity)`, `get(key)` (undefined if missing), `put(key, value)` and a `size` getter.",
+    "starterFiles": {
+      "index.js": "class LRUCache {\n  constructor(capacity) {\n    // your code\n  }\n}\n"
+    },
+    "tests": [
+      {
+        "name": "stores and reads",
+        "code": "const c = new LRUCache(2); c.put('a', 1); expect(c.get('a')).toBe(1);"
+      },
+      {
+        "name": "missing is undefined",
+        "code": "expect(new LRUCache(1).get('x')).toBe(undefined);"
+      },
+      {
+        "name": "evicts the oldest",
+        "code": "const c = new LRUCache(2); c.put(1, 1); c.put(2, 2); c.put(3, 3); expect(c.get(1)).toBe(undefined); expect(c.size).toBe(2);"
+      },
+      {
+        "name": "a read refreshes",
+        "code": "const c = new LRUCache(2); c.put(1, 1); c.put(2, 2); c.get(1); c.put(3, 3); expect(c.get(1)).toBe(1); expect(c.get(2)).toBe(undefined);"
+      },
+      {
+        "name": "an update refreshes without evicting",
+        "code": "const c = new LRUCache(2); c.put(1, 1); c.put(2, 2); c.put(1, 9); c.put(3, 3); expect(c.get(1)).toBe(9); expect(c.get(2)).toBe(undefined);"
+      },
+      {
+        "name": "stored undefined stays recent",
+        "code": "const c = new LRUCache(2); c.put('u', undefined); c.put('b', 1); c.get('u'); c.put('c', 1); expect(c.get('b')).toBe(undefined);"
+      },
+      {
+        "name": "capacity zero",
+        "code": "const c = new LRUCache(0); c.put(1, 1); expect(c.size).toBe(0);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "",
+    "starterCode": "function createTtlCache(ttl, now) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "live value",
+        "code": "let t = 0; const c = createTtlCache(10, () => t); c.set('a', 1); t = 9; expect(c.get('a')).toBe(1);"
+      },
+      {
+        "name": "expires",
+        "code": "let t = 0; const c = createTtlCache(10, () => t); c.set('a', 1); t = 10; expect(c.get('a')).toBe(undefined);"
+      },
+      {
+        "name": "set renews",
+        "code": "let t = 0; const c = createTtlCache(10, () => t); c.set('a', 1); t = 8; c.set('a', 2); t = 15; expect(c.get('a')).toBe(2);"
+      },
+      {
+        "name": "size counts live",
+        "code": "let t = 0; const c = createTtlCache(10, () => t); c.set('a', 1); t = 5; c.set('b', 1); t = 12; expect(c.size()).toBe(1);"
+      }
+    ],
+    "rubric": "All tests pass with an injected clock.",
+    "hints": [
+      "Store the expiry time with each value.",
+      "Delete expired entries when you notice them.",
+      "size should check each key."
+    ],
+    "solutionMd": "```js\nfunction createTtlCache(ttl, now) {\n  const entries = new Map();\n  const isLive = (key) => {\n    const entry = entries.get(key);\n    if (!entry) return false;\n    if (now() >= entry.until) {\n      entries.delete(key);\n      return false;\n    }\n    return true;\n  };\n  return {\n    set: (key, value) => { entries.set(key, { value, until: now() + ttl }); },\n    get: (key) => (isLive(key) ? entries.get(key).value : undefined),\n    size: () => [...entries.keys()].filter(isLive).length,\n  };\n}\n```"
+  },
+  "tags": [
+    "senior",
+    "core",
+    "lru",
+    "utilities"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Map",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+    },
+    {
+      "title": "Redis: Key eviction",
+      "url": "https://redis.io/docs/latest/develop/reference/eviction/"
+    }
+  ]
+}

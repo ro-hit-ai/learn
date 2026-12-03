@@ -1,0 +1,107 @@
+{
+  "slug": "event-emitter",
+  "order": 5,
+  "title": "Event emitter",
+  "estMinutes": 100,
+  "objectives": [
+    "Implement on, off, once and emit",
+    "Handle changes during emission",
+    "Decide error behaviour",
+    "Emit to async listeners"
+  ],
+  "examples": [
+    {
+      "title": "Unsubscribe by return value",
+      "language": "javascript",
+      "code": "const listeners = new Set();\nconst subscribe = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };\nconst off = subscribe(() => console.log('hit'));\nlisteners.forEach((f) => f());\noff();\nconsole.log(listeners.size);\n// output:\n//   hit\n//   0",
+      "explanation": "Returning the remover makes cleanup hard to forget."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `class Emitter`: `on(name, fn)` returns an unsubscriber, `off(name, fn)`, `once(name, fn)`, `emit(name, ...args)` returns true if there were listeners.",
+    "starterFiles": {
+      "index.js": "class Emitter {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "on and emit with arguments",
+        "code": "const e = new Emitter(); let got; e.on('x', (a, b) => (got = a + b)); expect(e.emit('x', 1, 2)).toBe(true); expect(got).toBe(3);"
+      },
+      {
+        "name": "no listeners",
+        "code": "expect(new Emitter().emit('none')).toBe(false);"
+      },
+      {
+        "name": "order",
+        "code": "const e = new Emitter(); const log = []; e.on('x', () => log.push(1)); e.on('x', () => log.push(2)); e.emit('x'); expect(log).toEqual([1, 2]);"
+      },
+      {
+        "name": "off and unsubscribe",
+        "code": "const e = new Emitter(); let n = 0; const f = () => n++; const stop = e.on('x', f); stop(); e.on('x', f); e.off('x', f); e.emit('x'); expect(n).toBe(0);"
+      },
+      {
+        "name": "once",
+        "code": "const e = new Emitter(); let n = 0; e.once('x', () => n++); e.emit('x'); e.emit('x'); expect(n).toBe(1);"
+      },
+      {
+        "name": "once removable by original",
+        "code": "const e = new Emitter(); let n = 0; const f = () => n++; e.once('x', f); e.off('x', f); e.emit('x'); expect(n).toBe(0);"
+      },
+      {
+        "name": "removal during emit does not skip",
+        "code": "const e = new Emitter(); const log = []; const a = () => { log.push('a'); e.off('x', a); }; e.on('x', a); e.on('x', () => log.push('b')); e.emit('x'); expect(log).toEqual(['a', 'b']);"
+      },
+      {
+        "name": "inherited names are safe",
+        "code": "const e = new Emitter(); expect(e.emit('toString')).toBe(false);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "",
+    "starterCode": "async function emitSerial(listeners, payload) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "runs in order",
+        "code": "const log = []; await emitSerial([async () => { await sleep(15); log.push(1); }, () => log.push(2)]); expect(log).toEqual([1, 2]);"
+      },
+      {
+        "name": "collects values",
+        "code": "expect(await emitSerial([(x) => x * 2, async (x) => x + 1], 5)).toEqual([{ ok: true, value: 10 }, { ok: true, value: 6 }]);"
+      },
+      {
+        "name": "continues after errors",
+        "code": "expect(await emitSerial([() => { throw new Error('no'); }, () => 1])).toEqual([{ ok: false, error: 'no' }, { ok: true, value: 1 }]);"
+      },
+      {
+        "name": "empty",
+        "code": "expect(await emitSerial([])).toEqual([]);"
+      }
+    ],
+    "rubric": "All tests pass.",
+    "hints": [
+      "Use for...of with await.",
+      "Put try/catch inside the loop.",
+      "Await the listener's return value."
+    ],
+    "solutionMd": "```js\nasync function emitSerial(listeners, payload) {\n  const outcomes = [];\n  for (const listener of listeners) {\n    try {\n      outcomes.push({ ok: true, value: await listener(payload) });\n    } catch (error) {\n      outcomes.push({ ok: false, error: error.message });\n    }\n  }\n  return outcomes;\n}\n```"
+  },
+  "tags": [
+    "senior",
+    "core",
+    "event-emitter",
+    "utilities"
+  ],
+  "resources": [
+    {
+      "title": "Node.js: Events",
+      "url": "https://nodejs.org/api/events.html"
+    },
+    {
+      "title": "MDN: EventTarget",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/EventTarget"
+    }
+  ]
+}

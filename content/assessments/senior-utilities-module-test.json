@@ -1,0 +1,131 @@
+{
+  "slug": "senior-utilities-module-test",
+  "title": "Senior Polyfills and Utilities: module test",
+  "scope": "module",
+  "ref": "senior-utilities",
+  "passMark": 75,
+  "timeLimitMin": 25,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "debounce",
+      "prompt": "With leading and trailing both on, one single call fires...",
+      "options": [
+        "Zero times",
+        "Once",
+        "Twice",
+        "Depends on wait"
+      ],
+      "answer": 1,
+      "explanation": "The leading edge already handled it."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "throttle",
+      "prompt": "What is logged? (one per line)",
+      "code": "let open = true;\nconst t = (x) => { if (open) { open = false; console.log(x); setTimeout(() => (open = true), 10); } };\nt(1); t(2);\nsetTimeout(() => t(3), 30);",
+      "answer": "1\n3",
+      "explanation": "2 is dropped inside the window."
+    },
+    {
+      "id": "q3",
+      "type": "predict-output",
+      "tag": "memoize",
+      "prompt": "What is logged?",
+      "code": "const m = new Map();\nm.set(1, 'n');\nconsole.log(m.has('1'), m.has(1));",
+      "answer": "false true",
+      "explanation": "Map keys keep their types."
+    },
+    {
+      "id": "q4",
+      "type": "multi",
+      "tag": "deep-equal",
+      "prompt": "Which pairs should deep equality treat as different?",
+      "options": [
+        "{a: undefined} and {}",
+        "[1] and {0: 1}",
+        "NaN and NaN",
+        "two dates with different times"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "NaN equals itself under Object.is."
+    },
+    {
+      "id": "q5",
+      "type": "short",
+      "tag": "lru",
+      "prompt": "Which built-in collection keeps insertion order and gives an LRU cache with little code?",
+      "answer": [
+        "Map"
+      ],
+      "explanation": "Delete and set to refresh."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "event-emitter",
+      "prompt": "Why emit over a copy of the listener list?",
+      "options": [
+        "Speed",
+        "So removals during emit do not skip listeners",
+        "To sort them",
+        "To make it async"
+      ],
+      "answer": 1,
+      "explanation": "Mutation during iteration skips items."
+    },
+    {
+      "id": "q7",
+      "type": "predict-output",
+      "tag": "promises",
+      "prompt": "What is logged? (one per line)",
+      "code": "new Promise((res) => { console.log('x'); res(); }).then(() => console.log('z'));\nconsole.log('y');",
+      "answer": "x\ny\nz",
+      "explanation": "The executor is synchronous."
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "tag": "promise-all",
+      "prompt": "One input to Promise.all rejects. The other operations...",
+      "options": [
+        "Are cancelled",
+        "Keep running",
+        "Restart",
+        "Throw"
+      ],
+      "answer": 1,
+      "explanation": "Promises do not cancel work."
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "tag": "retry",
+      "prompt": "Before retrying a payment you need...",
+      "options": [
+        "A longer delay only",
+        "Idempotency",
+        "More threads",
+        "A bigger payload"
+      ],
+      "answer": 1,
+      "explanation": "Otherwise it may charge twice."
+    },
+    {
+      "id": "q10",
+      "type": "short",
+      "tag": "curry",
+      "prompt": "Which function property tells how many parameters come before the first default?",
+      "answer": [
+        "length"
+      ],
+      "explanation": "Function.length."
+    }
+  ]
+}

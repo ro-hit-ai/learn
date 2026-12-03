@@ -1,0 +1,111 @@
+{
+  "slug": "deep-equal",
+  "order": 3,
+  "title": "Deep equal",
+  "estMinutes": 100,
+  "objectives": [
+    "Compare structures correctly",
+    "Handle NaN, dates, maps and sets",
+    "Handle cycles",
+    "State your equality semantics"
+  ],
+  "examples": [
+    {
+      "title": "Shallow equality",
+      "language": "javascript",
+      "code": "function shallowEqual(a, b) {\n  if (Object.is(a, b)) return true;\n  const ka = Object.keys(a);\n  return ka.length === Object.keys(b).length && ka.every((k) => Object.hasOwn(b, k) && Object.is(a[k], b[k]));\n}\nconst item = {};\nconsole.log(shallowEqual({ item }, { item }));        // -> true\nconsole.log(shallowEqual({ item: {} }, { item: {} })); // -> false",
+      "explanation": "This is the comparison `React.memo` performs on props."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `deepEqual(a, b)`: Object.is semantics, arrays, plain objects, Date, Map (keys by identity), Set of primitives, and cycles.",
+    "starterFiles": {
+      "index.js": "function deepEqual(a, b) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "primitives",
+        "code": "expect(deepEqual(1, 1)).toBe(true); expect(deepEqual(1, '1')).toBe(false); expect(deepEqual(NaN, NaN)).toBe(true);"
+      },
+      {
+        "name": "nested",
+        "code": "expect(deepEqual({ a: [1, { b: 2 }] }, { a: [1, { b: 2 }] })).toBe(true); expect(deepEqual({ a: [1] }, { a: [2] })).toBe(false);"
+      },
+      {
+        "name": "undefined key matters",
+        "code": "expect(deepEqual({ a: undefined }, {})).toBe(false); expect(deepEqual({ a: undefined }, { b: undefined })).toBe(false);"
+      },
+      {
+        "name": "array is not object",
+        "code": "expect(deepEqual([1], { 0: 1 })).toBe(false);"
+      },
+      {
+        "name": "null",
+        "code": "expect(deepEqual(null, {})).toBe(false); expect(deepEqual(null, null)).toBe(true);"
+      },
+      {
+        "name": "dates",
+        "code": "expect(deepEqual(new Date(1), new Date(1))).toBe(true); expect(deepEqual(new Date(1), new Date(2))).toBe(false);"
+      },
+      {
+        "name": "maps and sets",
+        "code": "expect(deepEqual(new Map([['a', [1]]]), new Map([['a', [1]]]))).toBe(true); expect(deepEqual(new Set([1, 2]), new Set([2, 1]))).toBe(true); expect(deepEqual(new Set([1]), new Set([2]))).toBe(false);"
+      },
+      {
+        "name": "cycles",
+        "code": "const a = { n: 1 }; a.me = a; const b = { n: 1 }; b.me = b; expect(deepEqual(a, b)).toBe(true);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "",
+    "starterCode": "function changedKeys(prev, next) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "changed",
+        "code": "expect(changedKeys({ a: 1, b: 2 }, { a: 1, b: 3 })).toEqual(['b']);"
+      },
+      {
+        "name": "added and removed",
+        "code": "expect(changedKeys({ old: 1 }, { fresh: 1 })).toEqual(['fresh', 'old']);"
+      },
+      {
+        "name": "undefined versus missing",
+        "code": "expect(changedKeys({}, { a: undefined })).toEqual(['a']);"
+      },
+      {
+        "name": "NaN unchanged",
+        "code": "expect(changedKeys({ n: NaN }, { n: NaN })).toEqual([]);"
+      },
+      {
+        "name": "new object identity",
+        "code": "expect(changedKeys({ o: {} }, { o: {} })).toEqual(['o']);"
+      }
+    ],
+    "rubric": "All tests pass.",
+    "hints": [
+      "Take the union of both key lists.",
+      "A key missing on either side counts as changed.",
+      "Compare with Object.is."
+    ],
+    "solutionMd": "```js\nfunction changedKeys(prev, next) {\n  const keys = new Set([...Object.keys(prev), ...Object.keys(next)]);\n  return [...keys]\n    .filter((k) => !Object.hasOwn(prev, k) || !Object.hasOwn(next, k) || !Object.is(prev[k], next[k]))\n    .sort();\n}\n```"
+  },
+  "tags": [
+    "senior",
+    "core",
+    "deep-equal",
+    "utilities"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Equality comparisons and sameness",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Equality_comparisons_and_sameness"
+    },
+    {
+      "title": "MDN: Object.is",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/is"
+    }
+  ]
+}

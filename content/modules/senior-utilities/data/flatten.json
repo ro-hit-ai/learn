@@ -1,0 +1,106 @@
+{
+  "slug": "flatten",
+  "order": 1,
+  "title": "Flatten",
+  "estMinutes": 90,
+  "objectives": [
+    "Flatten to a depth recursively and iteratively",
+    "Flatten objects into dot paths",
+    "Discuss stack safety and cycles"
+  ],
+  "examples": [
+    {
+      "title": "A lazy flatten",
+      "language": "javascript",
+      "code": "function* walk(a) { for (const x of a) if (Array.isArray(x)) yield* walk(x); else yield x; }\nfor (const v of walk([1, [2, [3, 4]]])) { if (v === 3) { console.log('found 3'); break; } }\n// -> found 3",
+      "explanation": "The generator stops as soon as the consumer does."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `flatten(array, depth = 1)` **without** `.flat`, safe for 100000 levels of nesting.",
+    "starterFiles": {
+      "index.js": "function flatten(array, depth = 1) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "default depth is one",
+        "code": "expect(flatten([1, [2, [3]]])).toEqual([1, 2, [3]]);"
+      },
+      {
+        "name": "custom depth",
+        "code": "expect(flatten([1, [2, [3, [4]]]], 2)).toEqual([1, 2, 3, [4]]);"
+      },
+      {
+        "name": "infinite depth keeps order",
+        "code": "expect(flatten([[1, [2]], [3, [4, [5]]]], Infinity)).toEqual([1, 2, 3, 4, 5]);"
+      },
+      {
+        "name": "depth zero copies",
+        "code": "const a = [[1]]; const r = flatten(a, 0); expect(r).toEqual([[1]]); expect(r === a).toBe(false);"
+      },
+      {
+        "name": "strings stay whole",
+        "code": "expect(flatten(['ab', ['c']])).toEqual(['ab', 'c']);"
+      },
+      {
+        "name": "very deep input",
+        "code": "let d = [7]; for (let i = 0; i < 100000; i++) d = [d]; expect(flatten(d, Infinity)).toEqual([7]);"
+      },
+      {
+        "name": "does not use flat",
+        "code": "expect(/\\.flat(Map)?\\(/.test(String(flatten))).toBe(false);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "",
+    "starterCode": "function flattenObject(obj) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "nested",
+        "code": "expect(flattenObject({ a: { b: { c: 1 } }, d: 2 })).toEqual({ 'a.b.c': 1, d: 2 });"
+      },
+      {
+        "name": "arrays stay",
+        "code": "expect(flattenObject({ a: [1, { b: 2 }] })).toEqual({ a: [1, { b: 2 }] });"
+      },
+      {
+        "name": "null stays",
+        "code": "expect(flattenObject({ a: { b: null } })).toEqual({ 'a.b': null });"
+      },
+      {
+        "name": "empty object kept",
+        "code": "expect(flattenObject({ a: {} })).toEqual({ a: {} });"
+      },
+      {
+        "name": "empty input",
+        "code": "expect(flattenObject({})).toEqual({});"
+      }
+    ],
+    "rubric": "All tests pass; mention what happens with keys that already contain a dot.",
+    "hints": [
+      "Pass the path prefix down.",
+      "Recurse only into non-empty plain objects.",
+      "Object.entries gives key and value."
+    ],
+    "solutionMd": "```js\nfunction flattenObject(obj, prefix = '', out = {}) {\n  for (const [key, value] of Object.entries(obj)) {\n    const path = prefix ? `${prefix}.${key}` : key;\n    const nest = value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length;\n    if (nest) flattenObject(value, path, out);\n    else out[path] = value;\n  }\n  return out;\n}\n```\nKeys that contain dots would collide; escape them or use arrays of path segments."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "flatten",
+    "utilities"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Array.prototype.flat",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/flat"
+    },
+    {
+      "title": "MDN: Array.isArray",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/isArray"
+    }
+  ]
+}

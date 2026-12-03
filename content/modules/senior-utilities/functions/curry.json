@@ -1,0 +1,98 @@
+{
+  "slug": "curry",
+  "order": 3,
+  "title": "Curry and partial application",
+  "estMinutes": 90,
+  "objectives": [
+    "Curry functions of a given arity",
+    "Support placeholders",
+    "Know the limits of Function.length"
+  ],
+  "examples": [
+    {
+      "title": "Configure then use",
+      "language": "javascript",
+      "code": "const curry = (fn) => function next(...a) {\n  return a.length >= fn.length ? fn(...a) : (...b) => next(...a, ...b);\n};\nconst log = curry((level, area, msg) => `${level} ${area}: ${msg}`);\nconst dbError = log('ERROR')('db');\nconsole.log(dbError('down'));   // -> ERROR db: down",
+      "explanation": "The configured function can be passed anywhere a one-argument function is needed."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `curry(fn, arity = fn.length)`.",
+    "starterFiles": {
+      "index.js": "function curry(fn, arity = fn.length) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "one at a time",
+        "code": "const f = curry((a, b, c) => [a, b, c].join('')); expect(f('a')('b')('c')).toBe('abc');"
+      },
+      {
+        "name": "in groups",
+        "code": "const f = curry((a, b, c) => a + b + c); expect(f(1, 2)(3)).toBe(6); expect(f(1)(2, 3)).toBe(6);"
+      },
+      {
+        "name": "partials are independent",
+        "code": "const f = curry((a, b) => a + b); const x = f(1); expect(x(1)).toBe(2); expect(x(5)).toBe(6);"
+      },
+      {
+        "name": "explicit arity for variadic",
+        "code": "const f = curry((...n) => n.length, 3); expect(f(1)(2)(3)).toBe(3);"
+      },
+      {
+        "name": "keeps this",
+        "code": "const o = { k: 2, m: curry(function (a, b) { return this.k + a + b; }) }; expect(o.m(1, 1)).toBe(4);"
+      },
+      {
+        "name": "zero arity runs immediately",
+        "code": "expect(curry(() => 5)()).toBe(5);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "",
+    "starterCode": "function curryWithPlaceholder(fn, _) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "no placeholders",
+        "code": "const _ = Symbol(); const f = curryWithPlaceholder((a, b) => a + b, _); expect(f('a')('b')).toBe('ab');"
+      },
+      {
+        "name": "fills a gap",
+        "code": "const _ = Symbol(); const f = curryWithPlaceholder((a, b) => a + b, _); expect(f(_, 'b')('a')).toBe('ab');"
+      },
+      {
+        "name": "several gaps",
+        "code": "const _ = Symbol(); const f = curryWithPlaceholder((a, b, c) => a + b + c, _); expect(f(_, _, 'c')(_, 'b')('a')).toBe('abc');"
+      },
+      {
+        "name": "partials stay independent",
+        "code": "const _ = Symbol(); const f = curryWithPlaceholder((a, b) => a + b, _); const g = f(_, '!'); expect(g('x')).toBe('x!'); expect(g('y')).toBe('y!');"
+      }
+    ],
+    "rubric": "All tests pass without mutating shared arrays.",
+    "hints": [
+      "Keep the collected list immutable.",
+      "New arguments fill placeholders first, left to right.",
+      "Ready means enough slots and no placeholder among the first fn.length."
+    ],
+    "solutionMd": "```js\nfunction curryWithPlaceholder(fn, _) {\n  const build = (collected) => (...incoming) => {\n    const queue = [...incoming];\n    const merged = collected\n      .map((v) => (v === _ && queue.length ? queue.shift() : v))\n      .concat(queue);\n    const ready = merged.length >= fn.length && merged.slice(0, fn.length).every((v) => v !== _);\n    return ready ? fn(...merged) : build(merged);\n  };\n  return build([]);\n}\n```"
+  },
+  "tags": [
+    "senior",
+    "core",
+    "curry",
+    "utilities"
+  ],
+  "resources": [
+    {
+      "title": "javascript.info: Currying",
+      "url": "https://javascript.info/currying-partials"
+    },
+    {
+      "title": "MDN: Function.length",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/length"
+    }
+  ]
+}
