@@ -1,0 +1,23 @@
+{
+  "slug": "javascript",
+  "title": "JavaScript",
+  "order": 2,
+  "summary": "Core language, arrays and objects, and asynchronous JavaScript.",
+  "estimatedHours": 20,
+  "projectBrief": {
+    "title": "Vanilla JS todo with a public API",
+    "description": "A todo app in plain JavaScript (no frameworks) that loads starter todos from a public API, lets you add, complete and delete todos, and saves them in localStorage.",
+    "milestones": [
+      "Render a list of todos from an array",
+      "Add, toggle and delete todos with event listeners",
+      "Load starter todos with fetch and async/await, with loading and error states",
+      "Persist todos to localStorage",
+      "Explain the event loop in your README"
+    ]
+  },
+  "topics": [
+    { "slug": "functions", "title": "Functions, scope and closures", "order": 1, "summary": "Variables, types, functions, scope, closures and this." },
+    { "slug": "arrays-objects", "title": "Arrays and objects", "order": 2, "summary": "map, filter, reduce, destructuring, spread and modules." },
+    { "slug": "async", "title": "Asynchronous JavaScript", "order": 3, "summary": "Callbacks, promises, async/await, the event loop and fetch." }
+  ]
+}

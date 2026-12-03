@@ -1,0 +1,553 @@
+[
+  {
+    "day": 1,
+    "title": "Setup and MVP",
+    "goals": [
+      "Terminal, Git, GitHub, VS Code, Node",
+      "Build this app's MVP with Claude Code"
+    ],
+    "lessonSlugs": [],
+    "practiceTasks": [
+      "Push the project to GitHub"
+    ],
+    "checklist": [
+      "Installed Node, Git and VS Code",
+      "Ran the app locally",
+      "Pushed the project to GitHub",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 2,
+    "title": "HTML and CSS basics",
+    "goals": [
+      "HTML semantics and forms",
+      "CSS box model and flexbox"
+    ],
+    "lessonSlugs": [],
+    "practiceTasks": [
+      "Clone a simple landing page"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 3,
+    "title": "Layout and Tailwind",
+    "goals": [
+      "CSS grid",
+      "Responsive design",
+      "Tailwind basics"
+    ],
+    "lessonSlugs": [],
+    "practiceTasks": [
+      "Make the landing page responsive"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 4,
+    "title": "JavaScript core",
+    "goals": [
+      "Variables, types, functions",
+      "Scope, closures and this"
+    ],
+    "lessonSlugs": [
+      "closures"
+    ],
+    "practiceTasks": [
+      "15 function exercises"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 5,
+    "title": "Arrays and objects",
+    "goals": [
+      "map, filter, reduce",
+      "Destructuring, spread, modules"
+    ],
+    "lessonSlugs": [],
+    "practiceTasks": [
+      "Data-transformation exercises"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 6,
+    "title": "Async JavaScript",
+    "goals": [
+      "Callbacks, promises, async/await",
+      "Event loop, fetch, error handling"
+    ],
+    "lessonSlugs": [],
+    "practiceTasks": [
+      "Fetch and render API data"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 7,
+    "title": "Week 1 review",
+    "goals": [
+      "Review the week",
+      "JavaScript assessment",
+      "Mini project: vanilla JS todo with a public API"
+    ],
+    "lessonSlugs": [],
+    "practiceTasks": [
+      "Explain the event loop out loud"
+    ],
+    "checklist": [
+      "Reviewed my error log",
+      "Took the assessment",
+      "Finished the mini project",
+      "Explained the event loop out loud"
+    ]
+  },
+  {
+    "day": 8,
+    "title": "JSX and components",
+    "goals": [
+      "JSX, components, props, composition"
+    ],
+    "lessonSlugs": [],
+    "practiceTasks": [
+      "Build a card list"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 9,
+    "title": "State and events",
+    "goals": [
+      "State, events, controlled forms",
+      "Lists and keys"
+    ],
+    "lessonSlugs": [
+      "use-state"
+    ],
+    "practiceTasks": [
+      "Todo app in React"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 10,
+    "title": "Effects and data fetching",
+    "goals": [
+      "useEffect",
+      "Loading and error states"
+    ],
+    "lessonSlugs": [],
+    "practiceTasks": [
+      "Movie search app"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 11,
+    "title": "More hooks",
+    "goals": [
+      "useRef, useMemo, useCallback",
+      "Custom hooks"
+    ],
+    "lessonSlugs": [],
+    "practiceTasks": [
+      "Extract 2 custom hooks"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 12,
+    "title": "Context and reducers",
+    "goals": [
+      "Context, useReducer, state design"
+    ],
+    "lessonSlugs": [],
+    "practiceTasks": [
+      "Shopping cart with context"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 13,
+    "title": "Routing and forms",
+    "goals": [
+      "React Router",
+      "Forms and validation"
+    ],
+    "lessonSlugs": [],
+    "practiceTasks": [
+      "Multi-page app with routing"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 14,
+    "title": "Week 2 review",
+    "goals": [
+      "Review the week",
+      "React assessment",
+      "Project: React app consuming a public API"
+    ],
+    "lessonSlugs": [],
+    "practiceTasks": [
+      "Add a Vitest/RTL test"
+    ],
+    "checklist": [
+      "Took the React assessments",
+      "Finished the React project",
+      "Added a Vitest/RTL test",
+      "Built the \"bookmark lesson\" feature by hand"
+    ]
+  },
+  {
+    "day": 15,
+    "title": "Node basics",
+    "goals": [
+      "Modules, fs, npm",
+      "Event loop and http"
+    ],
+    "lessonSlugs": [],
+    "practiceTasks": [
+      "Small CLI tool"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 16,
+    "title": "Express",
+    "goals": [
+      "Routing, middleware, error handling"
+    ],
+    "lessonSlugs": [
+      "express-routing"
+    ],
+    "practiceTasks": [
+      "Notes API in memory"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 17,
+    "title": "REST design",
+    "goals": [
+      "REST design, status codes",
+      "Validation",
+      "Postman or Thunder Client"
+    ],
+    "lessonSlugs": [],
+    "practiceTasks": [
+      "Document your API"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 18,
+    "title": "MongoDB",
+    "goals": [
+      "Documents, CRUD, queries, indexes",
+      "Aggregation basics",
+      "SQL vs NoSQL"
+    ],
+    "lessonSlugs": [],
+    "practiceTasks": [
+      "Practice in Atlas"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 19,
+    "title": "Mongoose",
+    "goals": [
+      "Schemas and validation",
+      "Relations and populate"
+    ],
+    "lessonSlugs": [],
+    "practiceTasks": [
+      "Persist the notes API"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 20,
+    "title": "Authentication",
+    "goals": [
+      "bcrypt, JWT, cookies",
+      "CORS and protected routes"
+    ],
+    "lessonSlugs": [],
+    "practiceTasks": [
+      "Register/login API"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 21,
+    "title": "Week 3 review",
+    "goals": [
+      "Review the week",
+      "Backend assessment",
+      "Project: REST API with auth and tests"
+    ],
+    "lessonSlugs": [],
+    "practiceTasks": [
+      "Write 10 API tests"
+    ],
+    "checklist": [
+      "Took the backend assessments",
+      "Finished the REST API project",
+      "Wrote 10 API tests",
+      "Built the notes search feature by hand"
+    ]
+  },
+  {
+    "day": 22,
+    "title": "Connect React to your API",
+    "goals": [
+      "API client",
+      "Auth flow and protected routes"
+    ],
+    "lessonSlugs": [],
+    "practiceTasks": [
+      "Login-enabled front end"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 23,
+    "title": "Real-app features",
+    "goals": [
+      "Pagination",
+      "Search",
+      "File upload"
+    ],
+    "lessonSlugs": [],
+    "practiceTasks": [
+      "Add them to the capstone"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 24,
+    "title": "Security basics",
+    "goals": [
+      "Env vars, helmet, rate limiting",
+      "Input validation, OWASP top issues"
+    ],
+    "lessonSlugs": [],
+    "practiceTasks": [
+      "Security checklist for your API"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 25,
+    "title": "Testing across the stack",
+    "goals": [
+      "Unit, integration and component tests"
+    ],
+    "lessonSlugs": [],
+    "practiceTasks": [
+      "Raise test coverage"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 26,
+    "title": "Deploy",
+    "goals": [
+      "Atlas, Render, Vercel",
+      "Environment config"
+    ],
+    "lessonSlugs": [],
+    "practiceTasks": [
+      "Get a live URL"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 27,
+    "title": "Capstone day 1",
+    "goals": [
+      "Scope, data model, API design",
+      "Backend auth and CRUD"
+    ],
+    "lessonSlugs": [],
+    "practiceTasks": [
+      "Capstone backend"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 28,
+    "title": "Capstone day 2",
+    "goals": [
+      "Frontend screens",
+      "Search and pagination"
+    ],
+    "lessonSlugs": [],
+    "practiceTasks": [
+      "Capstone frontend"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 29,
+    "title": "Capstone day 3",
+    "goals": [
+      "Tests, security checklist",
+      "Deploy"
+    ],
+    "lessonSlugs": [],
+    "practiceTasks": [
+      "Capstone deployed"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 30,
+    "title": "Polish and final test",
+    "goals": [
+      "Polish and README",
+      "Mock interview",
+      "Final module test"
+    ],
+    "lessonSlugs": [],
+    "practiceTasks": [
+      "Record a 5-minute walkthrough"
+    ],
+    "checklist": [
+      "README finished",
+      "Did a mock interview",
+      "Took the final module test",
+      "Recorded a 5-minute walkthrough",
+      "Built the \"weak topics\" chart by hand"
+    ]
+  }
+]

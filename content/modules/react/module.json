@@ -1,0 +1,26 @@
+{
+  "slug": "react",
+  "title": "React",
+  "order": 3,
+  "summary": "Components, state, hooks, context, routing and testing.",
+  "estimatedHours": 24,
+  "projectBrief": {
+    "title": "React app consuming a public API",
+    "description": "A multi-page React app (for example a movie or book finder) that searches a public API, shows details pages with React Router, and keeps favourites in context.",
+    "milestones": [
+      "Vite + React project with a component tree sketched on paper first",
+      "Search page with controlled input, loading and error states",
+      "Details page with React Router params",
+      "Favourites stored with Context + useReducer",
+      "At least one custom hook",
+      "At least one Vitest + React Testing Library test",
+      "Deployed and linked in the README"
+    ]
+  },
+  "topics": [
+    { "slug": "components", "title": "JSX, components and props", "order": 1, "summary": "Building UIs from small pieces." },
+    { "slug": "hooks", "title": "Hooks", "order": 2, "summary": "useState, useEffect, useRef, useMemo, useCallback and custom hooks." },
+    { "slug": "state-design", "title": "Context and useReducer", "order": 3, "summary": "Sharing state and designing it well." },
+    { "slug": "routing-forms", "title": "Routing and forms", "order": 4, "summary": "React Router, forms and validation." }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "slug": "fullstack",
+  "title": "Full Stack, Quality and Deploy",
+  "order": 5,
+  "summary": "Connect React to your API, security, testing, deployment and the capstone.",
+  "estimatedHours": 30,
+  "projectBrief": {
+    "title": "Capstone: full-stack app of your choice",
+    "description": "For example an expense tracker or a job tracker. It must have auth, CRUD, search, and be deployed with a README and a 5-minute walkthrough video.",
+    "milestones": [
+      "Written scope: users, features, data model, API list",
+      "Backend: auth + CRUD + search with tests",
+      "Frontend: login flow, protected routes, CRUD screens",
+      "Pagination and search",
+      "Security checklist done (helmet, rate limiting, validation, env vars)",
+      "Deployed: Atlas + Render + Vercel",
+      "README with setup steps and screenshots",
+      "Recorded a 5-minute walkthrough"
+    ]
+  },
+  "topics": [
+    { "slug": "connect", "title": "Connecting React to your API", "order": 1, "summary": "API client, auth flow, protected routes." },
+    { "slug": "features", "title": "Pagination, search and uploads", "order": 2, "summary": "Features every real app needs." },
+    { "slug": "quality", "title": "Security and testing", "order": 3, "summary": "OWASP basics and testing across the stack." },
+    { "slug": "deploy", "title": "Deploy", "order": 4, "summary": "Atlas, Render, Vercel and environment config." }
+  ]
+}

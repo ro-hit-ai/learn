@@ -1,0 +1,50 @@
+import { useToast } from '../context/ToastContext.jsx';
+import MarkdownView from './MarkdownView.jsx';
+import Icon from './Icon.jsx';
+
+// Node/Express/Mongo lessons run on your own machine. Tick each step when it works.
+export default function LocalLab({ practice, stepsDone, onToggle }) {
+  const toast = useToast();
+  const copy = async (text) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast('Copied to clipboard', 'success');
+    } catch {
+      toast('Could not copy. Select the text and copy it by hand.', 'error');
+    }
+  };
+  const doneCount = stepsDone.length;
+  const total = practice.steps.length;
+
+  return (
+    <div className="flex h-full min-h-0 flex-col gap-3 overflow-auto">
+      <div className="rounded-lg bg-sky-50 p-3 text-sm text-sky-900 dark:bg-sky-950/40 dark:text-sky-100">
+        <strong>Local Lab.</strong> Do this in VS Code and your terminal, not in the browser.
+        When you're done, paste your output in the <em>Assignment</em> tab.
+      </div>
+      <MarkdownView>{practice.prompt}</MarkdownView>
+      <p className="text-sm font-medium">{doneCount}/{total} steps done</p>
+      <ol className="space-y-2">
+        {practice.steps.map((step, i) => {
+          const done = stepsDone.includes(i);
+          return (
+            <li key={i} className={`rounded-lg border p-3 ${done ? 'border-emerald-300 bg-emerald-50 dark:border-emerald-900 dark:bg-emerald-950/30' : 'border-slate-200 dark:border-slate-800'}`}>
+              <label className="flex cursor-pointer items-start gap-3 text-sm">
+                <input type="checkbox" className="mt-1" checked={done} onChange={() => onToggle(i)} />
+                <span className="flex-1"><span className="muted mr-1">{i + 1}.</span>{step.text}</span>
+              </label>
+              {step.command && (
+                <div className="mt-2 flex items-center gap-2 rounded-md bg-slate-900 px-3 py-2 font-mono text-xs text-slate-100">
+                  <code className="flex-1 overflow-x-auto whitespace-pre">{step.command}</code>
+                  <button className="opacity-70 hover:opacity-100" onClick={() => copy(step.command)} aria-label="Copy command">
+                    <Icon name="copy" />
+                  </button>
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}

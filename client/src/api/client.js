@@ -1,0 +1,71 @@
+const BASE = import.meta.env.VITE_API_URL || '';
+
+export class ApiError extends Error {
+  constructor(status, code, message, details) {
+    super(message);
+    this.status = status;
+    this.code = code;
+    this.details = details;
+  }
+}
+
+let onUnauthorized = () => {};
+export function setUnauthorizedHandler(fn) {
+  onUnauthorized = fn;
+}
+
+// Every request goes through here: JSON in, JSON out, cookies included,
+// and errors turned into ApiError using the server's { error: { code, message } } shape.
+export async function api(path, { method = 'GET', body } = {}) {
+  let res;
+  try {
+    res = await fetch(BASE + path, {
+      method,
+      credentials: 'include',
+      headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    throw new ApiError(0, 'NETWORK', 'Cannot reach the server. Is it running?');
+  }
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    const e = data?.error;
+    const err = new ApiError(res.status, e?.code ?? `HTTP_${res.status}`, e?.message ?? res.statusText, e?.details);
+    if (res.status === 401 && !path.startsWith('/api/auth/')) onUnauthorized();
+    throw err;
+  }
+  return data;
+}
+
+const tz = () => new Date().getTimezoneOffset();
+const enc = encodeURIComponent;
+
+export const endpoints = {
+  me: () => api('/api/auth/me'),
+  login: (body) => api('/api/auth/login', { method: 'POST', body }),
+  register: (body) => api('/api/auth/register', { method: 'POST', body }),
+  logout: () => api('/api/auth/logout', { method: 'POST' }),
+
+  modules: () => api('/api/modules'),
+  module: (slug) => api(`/api/modules/${enc(slug)}`),
+
+  lesson: (slug) => api(`/api/lessons/${enc(slug)}`),
+  saveProgress: (slug, body) => api(`/api/lessons/${enc(slug)}/progress`, { method: 'PATCH', body }),
+  submitAssignment: (slug, body) => api(`/api/lessons/${enc(slug)}/submit`, { method: 'POST', body }),
+
+  assessment: (id) => api(`/api/assessments/${enc(id)}`),
+  submitAttempt: (id, answers) => api(`/api/assessments/${enc(id)}/attempt`, { method: 'POST', body: { answers } }),
+  attempts: (id) => api(`/api/assessments/${enc(id)}/attempts`),
+  attempt: (id, attemptId) => api(`/api/assessments/${enc(id)}/attempts/${enc(attemptId)}`),
+
+  plan: () => api(`/api/plan?tz=${tz()}`),
+  checkDay: (day, checked) => api(`/api/plan/${day}`, { method: 'PATCH', body: { checked } }),
+  review: () => api('/api/review'),
+  answerReview: (id, answers) => api(`/api/review/${enc(id)}/answer`, { method: 'POST', body: { answers } }),
+  stats: () => api(`/api/stats?tz=${tz()}`),
+
+  project: (slug) => api(`/api/projects/${enc(slug)}`),
+  saveProject: (slug, body) => api(`/api/projects/${enc(slug)}`, { method: 'PUT', body }),
+  notes: () => api('/api/notes'),
+};

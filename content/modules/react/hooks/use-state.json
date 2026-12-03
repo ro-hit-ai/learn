@@ -1,0 +1,66 @@
+{
+  "slug": "use-state",
+  "order": 1,
+  "title": "useState",
+  "estMinutes": 150,
+  "objectives": [
+    "Add state to a component with useState",
+    "Explain why state is a snapshot",
+    "Use updater functions",
+    "Update objects and arrays without mutating them"
+  ],
+  "examples": [
+    {
+      "title": "Controlled input",
+      "language": "jsx",
+      "code": "function NameForm() {\n  const [name, setName] = useState('');\n  return (\n    <>\n      <input value={name} onChange={(e) => setName(e.target.value)} />\n      <p>Hello, {name || 'stranger'}!</p>\n    </>\n  );\n}",
+      "explanation": "The input shows the state, and every keystroke updates the state. React is the single source of truth."
+    },
+    {
+      "title": "Adding to a list",
+      "language": "jsx",
+      "code": "function Todos() {\n  const [todos, setTodos] = useState([]);\n  const [text, setText] = useState('');\n\n  function add() {\n    setTodos([...todos, { id: Date.now(), text }]);\n    setText('');\n  }\n\n  return (\n    <>\n      <input value={text} onChange={(e) => setText(e.target.value)} />\n      <button onClick={add}>Add</button>\n      <ul>{todos.map((t) => <li key={t.id}>{t.text}</li>)}</ul>\n    </>\n  );\n}",
+      "explanation": "`[...todos, newTodo]` creates a new array, so React sees a change and re-renders."
+    }
+  ],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "Build a counter with **+**, **-** and **Reset** buttons, plus a number input for the step size (so + adds the step). Use updater functions (`setCount(c => c + step)`). The preview updates as you type.",
+    "starterFiles": {
+      "/App.js": "import { useState } from 'react';\n\nexport default function App() {\n  const [count, setCount] = useState(0);\n  // TODO: add a `step` state and an <input type=\"number\"> to change it\n\n  return (\n    <div style={{ fontFamily: 'sans-serif', padding: 24 }}>\n      <h1>{count}</h1>\n      <button onClick={() => setCount(count + 1)}>+</button>\n      {/* TODO: - and Reset buttons */}\n    </div>\n  );\n}\n"
+    }
+  },
+  "assignment": {
+    "type": "mcq",
+    "question": "`count` is `0`. A click handler runs:\n\n```jsx\nsetCount(count + 1);\nconsole.log(count);\n```\n\nWhat does the console print?",
+    "options": [
+      "1",
+      "0",
+      "undefined",
+      "It throws an error"
+    ],
+    "answer": 1,
+    "rubric": "Explain your choice in one sentence in your notes.",
+    "hints": [
+      "Does calling the setter change the `count` variable in the current render?",
+      "Think of state as a snapshot taken when this render started."
+    ],
+    "solutionMd": "**`0`**. The setter does not change `count` in the current render. It asks React to render the component again, and only in that *next* render will `count` be `1`. This is what \"state is a snapshot\" means."
+  },
+  "tags": [
+    "useState",
+    "state-updates",
+    "immutability",
+    "rules-of-hooks"
+  ],
+  "resources": [
+    {
+      "title": "react.dev: useState",
+      "url": "https://react.dev/reference/react/useState"
+    },
+    {
+      "title": "react.dev: State as a snapshot",
+      "url": "https://react.dev/learn/state-as-a-snapshot"
+    }
+  ]
+}

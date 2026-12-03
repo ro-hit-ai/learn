@@ -1,0 +1,26 @@
+{
+  "slug": "backend",
+  "title": "Node, Express and MongoDB",
+  "order": 4,
+  "summary": "Node basics, Express APIs, MongoDB with Mongoose, and authentication.",
+  "estimatedHours": 26,
+  "projectBrief": {
+    "title": "REST API with auth and tests",
+    "description": "A notes REST API with Express and Mongoose: register/login with bcrypt and JWT cookies, CRUD on notes that belong to the logged-in user, validation, and Jest + supertest tests.",
+    "milestones": [
+      "Express app with routing, middleware and a central error handler",
+      "Mongoose models with validation",
+      "CRUD routes for notes with correct status codes",
+      "Register, login and logout with JWT in an httpOnly cookie",
+      "Protected routes: users only see their own notes",
+      "10 passing API tests with Jest and supertest",
+      "README documenting every endpoint"
+    ]
+  },
+  "topics": [
+    { "slug": "node", "title": "Node basics", "order": 1, "summary": "Modules, fs, npm, the event loop and http." },
+    { "slug": "express", "title": "Express", "order": 2, "summary": "Routing, middleware, error handling and REST design." },
+    { "slug": "mongodb", "title": "MongoDB and Mongoose", "order": 3, "summary": "Documents, CRUD, queries, indexes, schemas and populate." },
+    { "slug": "auth", "title": "Authentication", "order": 4, "summary": "bcrypt, JWT, cookies, CORS and protected routes." }
+  ]
+}

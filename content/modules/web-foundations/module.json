@@ -1,0 +1,23 @@
+{
+  "slug": "web-foundations",
+  "title": "Web Foundations",
+  "order": 1,
+  "summary": "Terminal, Git, HTML semantics, CSS layout and responsive design with Tailwind.",
+  "estimatedHours": 14,
+  "projectBrief": {
+    "title": "Responsive landing page",
+    "description": "Rebuild a simple product landing page with semantic HTML, then make it fully responsive using flexbox, grid and Tailwind.",
+    "milestones": [
+      "Semantic HTML skeleton (header, nav, main, sections, footer)",
+      "Contact form with labels and basic validation attributes",
+      "Layout with flexbox and grid",
+      "Responsive at 375px, 768px and 1280px",
+      "Pushed to GitHub with a README and screenshot"
+    ]
+  },
+  "topics": [
+    { "slug": "tooling", "title": "Terminal, Git and GitHub", "order": 1, "summary": "The tools you will use every day." },
+    { "slug": "html-css", "title": "HTML and CSS", "order": 2, "summary": "Semantics, forms, the box model and flexbox." },
+    { "slug": "layout", "title": "Grid, responsive design and Tailwind", "order": 3, "summary": "Layouts that work on every screen." }
+  ]
+}

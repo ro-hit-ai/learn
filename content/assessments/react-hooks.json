@@ -1,0 +1,83 @@
+{
+  "slug": "react-hooks",
+  "title": "React Hooks: topic assessment",
+  "scope": "topic",
+  "ref": "react/hooks",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "useState",
+      "prompt": "What does `useState(0)` return?",
+      "options": [
+        "The state value only",
+        "An array: [value, setter]",
+        "A setter function only",
+        "An object with get() and set()"
+      ],
+      "answer": 1,
+      "explanation": "useState returns a pair, which we destructure: `const [count, setCount] = useState(0)`."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "state-updates",
+      "prompt": "The button shows `0`. You click it once. What does it show now?",
+      "code": "function App() {\n  const [n, setN] = useState(0);\n  function handleClick() {\n    setN(n + 1);\n    setN(n + 1);\n    setN(n + 1);\n  }\n  return <button onClick={handleClick}>{n}</button>;\n}",
+      "answer": "1",
+      "explanation": "All three calls read the same snapshot `n = 0`, so each one sets 1. Use `setN(n => n + 1)` to add 3."
+    },
+    {
+      "id": "q3",
+      "type": "short",
+      "tag": "state-updates",
+      "prompt": "Complete the call so that three calls in a row add 3 to `count`: `setCount( ____ )`",
+      "answer": [
+        "=>"
+      ],
+      "explanation": "Pass an updater function: `setCount(c => c + 1)`. React runs queued updaters in order, each with the latest value."
+    },
+    {
+      "id": "q4",
+      "type": "multi",
+      "tag": "immutability",
+      "prompt": "Which of these make React re-render? (pick all that apply)",
+      "options": [
+        "setItems([...items, x])",
+        "items.push(x); setItems(items)",
+        "setUser({ ...user, age: 21 })",
+        "Changing a normal `let` variable in the component"
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explanation": "React compares with Object.is. Mutating and passing the same array means \"no change\". Normal variables are not tracked at all."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "rules-of-hooks",
+      "prompt": "Where are you allowed to call `useState`?",
+      "options": [
+        "Inside a loop",
+        "Inside an if statement",
+        "At the top level of a component or custom hook",
+        "In any helper function"
+      ],
+      "answer": 2,
+      "explanation": "React identifies hooks by call order, so they must run in the same order every render: top level only."
+    },
+    {
+      "id": "q6",
+      "type": "predict-output",
+      "tag": "immutability",
+      "prompt": "What is logged on the next render?",
+      "code": "const [user, setUser] = useState({ name: 'Asha', age: 20 });\n\n// in a click handler:\nsetUser({ age: 21 });\n\n// next render:\nconsole.log(user.name);",
+      "answer": "undefined",
+      "explanation": "The setter replaces the whole value; it does not merge. Use `setUser({ ...user, age: 21 })`."
+    }
+  ]
+}

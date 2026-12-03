@@ -1,0 +1,83 @@
+{
+  "slug": "express-routing",
+  "order": 1,
+  "title": "Express routing",
+  "estMinutes": 180,
+  "objectives": [
+    "Create an Express server",
+    "Write GET, POST and DELETE routes",
+    "Read params, query and body",
+    "Return the right status codes"
+  ],
+  "examples": [
+    {
+      "title": "Route params and query",
+      "language": "javascript",
+      "code": "// GET /notes/2\napp.get('/notes/:id', (req, res) => {\n  res.json({ id: req.params.id }); // { id: \"2\" }  <- a string!\n});\n\n// GET /search?q=react\napp.get('/search', (req, res) => {\n  res.json({ q: req.query.q }); // { q: \"react\" }\n});",
+      "explanation": "Everything from the URL arrives as a string. Convert with Number() when you need a number."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build an in-memory **notes API** on your own machine in VS Code. Tick each step when it works. Ticking all steps counts as running the practice.",
+    "steps": [
+      {
+        "text": "Create a project folder and initialise npm",
+        "command": "mkdir notes-api && cd notes-api && npm init -y"
+      },
+      {
+        "text": "Install Express",
+        "command": "npm install express"
+      },
+      {
+        "text": "Add \"type\": \"module\" to package.json so you can use import"
+      },
+      {
+        "text": "Create index.js with express.json() and a GET /health route, then start it",
+        "command": "node --watch index.js"
+      },
+      {
+        "text": "Check the health route",
+        "command": "curl http://localhost:3000/health"
+      },
+      {
+        "text": "Add GET /notes and GET /notes/:id (404 if missing)",
+        "command": "curl -i http://localhost:3000/notes/99"
+      },
+      {
+        "text": "Add POST /notes (400 if text is missing, 201 when created)",
+        "command": "curl -i -X POST http://localhost:3000/notes -H \"Content-Type: application/json\" -d \"{\\\"text\\\":\\\"hello\\\"}\""
+      },
+      {
+        "text": "Add DELETE /notes/:id that returns 204",
+        "command": "curl -i -X DELETE http://localhost:3000/notes/1"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste the terminal output of your POST request (with `-i`, so the status line shows) and of a GET /notes afterwards. Then explain in 2-3 sentences what `express.json()` does and what happens to `req.body` if you forget it.",
+    "rubric": "Output shows HTTP 201 for the POST and the new note in the GET list. Explanation mentions that express.json() parses JSON bodies into req.body, and that without it req.body is undefined.",
+    "hints": [
+      "Use `curl -i` to see the status line and headers.",
+      "Try removing app.use(express.json()) and POST again. What does req.body log?"
+    ],
+    "solutionMd": "`express.json()` is middleware that reads the request body, and if the `Content-Type` is `application/json` it parses it and puts the result on `req.body`. Without it, `req.body` is `undefined`, so `req.body.text` throws a TypeError (500) and your 400 validation never runs correctly."
+  },
+  "tags": [
+    "express",
+    "routing",
+    "status-codes",
+    "middleware"
+  ],
+  "resources": [
+    {
+      "title": "Express: Routing guide",
+      "url": "https://expressjs.com/en/guide/routing.html"
+    },
+    {
+      "title": "MDN: HTTP response status codes",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status"
+    }
+  ]
+}

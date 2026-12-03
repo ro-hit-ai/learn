@@ -1,0 +1,57 @@
+{
+  "slug": "react-module-test",
+  "title": "React: module test",
+  "scope": "module",
+  "ref": "react",
+  "passMark": 75,
+  "timeLimitMin": 20,
+  "questions": [
+    {
+      "id": "m1",
+      "type": "mcq",
+      "tag": "jsx",
+      "prompt": "Which is valid JSX for a CSS class?",
+      "options": [
+        "<div class=\"box\">",
+        "<div className=\"box\">",
+        "<div css=\"box\">",
+        "<div styleName=\"box\">"
+      ],
+      "answer": 1,
+      "explanation": "`class` is a reserved word in JavaScript, so JSX uses `className`."
+    },
+    {
+      "id": "m2",
+      "type": "mcq",
+      "tag": "props",
+      "prompt": "Can a child component change the props it receives?",
+      "options": [
+        "Yes, by assigning to props.x",
+        "No, props are read-only; the parent owns them",
+        "Only for objects",
+        "Only with useEffect"
+      ],
+      "answer": 1,
+      "explanation": "Props flow down and are read-only. To change them, the parent passes a callback that updates its own state."
+    },
+    {
+      "id": "m3",
+      "type": "predict-output",
+      "tag": "state-updates",
+      "prompt": "`count` starts at 5. After one click, what is shown?",
+      "code": "<button onClick={() => {\n  setCount(c => c + 1);\n  setCount(c => c * 2);\n}}>{count}</button>",
+      "answer": "12",
+      "explanation": "Updaters run in order: 5 + 1 = 6, then 6 * 2 = 12."
+    },
+    {
+      "id": "m4",
+      "type": "short",
+      "tag": "lists-keys",
+      "prompt": "When rendering a list with `.map()`, which prop must each item get so React can track it?",
+      "answer": [
+        "key"
+      ],
+      "explanation": "Give each item a stable, unique `key`, ideally an id from your data, not the array index."
+    }
+  ]
+}

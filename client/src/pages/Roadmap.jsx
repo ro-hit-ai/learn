@@ -1,0 +1,111 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { endpoints } from '../api/client.js';
+import { useApi } from '../hooks/useApi.js';
+import { useToast } from '../context/ToastContext.jsx';
+import { ErrorState, Loading } from '../components/PageState.jsx';
+import StatusBadge from '../components/StatusBadge.jsx';
+import Icon from '../components/Icon.jsx';
+
+const cellStyle = {
+  done: 'border-emerald-400 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/40',
+  today: 'border-indigo-500 bg-indigo-50 ring-2 ring-indigo-500/30 dark:bg-indigo-950/50',
+  behind: 'border-amber-300 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/30',
+  upcoming: 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900',
+};
+const statusText = { done: 'Done', today: 'Today', behind: 'Behind', upcoming: 'Upcoming' };
+const weeks = [[1, 7], [8, 14], [15, 21], [22, 30]];
+
+export default function Roadmap() {
+  const toast = useToast();
+  const { data, loading, error, reload, setData } = useApi(() => endpoints.plan(), []);
+  const [selected, setSelected] = useState(null);
+  if (loading && !data) return <Loading />;
+  if (error) return <ErrorState error={error} onRetry={reload} />;
+
+  const day = data.days.find((d) => d.day === (selected ?? data.today));
+
+  async function toggle(i) {
+    const checked = day.checked.includes(i) ? day.checked.filter((x) => x !== i) : [...day.checked, i];
+    try {
+      await endpoints.checkDay(day.day, checked);
+      reload(); // the server decides the new status
+      setData((d) => ({ ...d, days: d.days.map((x) => (x.day === day.day ? { ...x, checked } : x)) }));
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-5xl space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold">30-day roadmap</h1>
+        <p className="muted">A day is done when you tick everything on its checklist.</p>
+      </div>
+
+      <div className="space-y-4">
+        {weeks.map(([from, to], w) => (
+          <div key={w}>
+            <h2 className="mb-2 text-sm font-semibold muted">Week {w + 1}</h2>
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 md:grid-cols-9">
+              {data.days.filter((d) => d.day >= from && d.day <= to).map((d) => (
+                <button key={d.day} onClick={() => setSelected(d.day)}
+                  className={`rounded-lg border p-2 text-left transition hover:shadow ${cellStyle[d.status]} ${day.day === d.day ? 'outline-2 outline-offset-2 outline-indigo-500' : ''}`}>
+                  <span className="flex items-center justify-between text-xs font-semibold">
+                    Day {d.day}
+                    {d.status === 'done' && <Icon name="check" className="h-3.5 w-3.5 text-emerald-600" />}
+                  </span>
+                  <span className="mt-1 line-clamp-2 block text-xs muted">{d.title}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {day && (
+        <section className="card space-y-4 p-5">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-lg font-semibold">Day {day.day}: {day.title}</h2>
+            <span className="text-xs muted">({statusText[day.status]})</span>
+          </div>
+          <div className="grid gap-6 md:grid-cols-3">
+            <div>
+              <h3 className="mb-2 text-sm font-semibold muted">Goals</h3>
+              <ul className="list-disc space-y-1 pl-5 text-sm">{day.goals.map((g) => <li key={g}>{g}</li>)}</ul>
+              <h3 className="mb-2 mt-4 text-sm font-semibold muted">Practice</h3>
+              <ul className="list-disc space-y-1 pl-5 text-sm">{day.practiceTasks.map((t) => <li key={t}>{t}</li>)}</ul>
+            </div>
+            <div>
+              <h3 className="mb-2 text-sm font-semibold muted">Lessons</h3>
+              {day.lessons.length === 0 && <p className="text-sm muted">None in the app for this day.</p>}
+              <ul className="space-y-2">
+                {day.lessons.map((l) => (
+                  <li key={l.slug} className="flex items-center justify-between gap-2 text-sm">
+                    {l.available
+                      ? <Link className="text-indigo-600 hover:underline dark:text-indigo-400" to={`/lessons/${l.slug}`}>{l.title}</Link>
+                      : <span className="muted">{l.title} (not written yet)</span>}
+                    {l.available && <StatusBadge status={l.status} />}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h3 className="mb-2 text-sm font-semibold muted">Checklist</h3>
+              <ul className="space-y-2">
+                {day.checklist.map((item, i) => (
+                  <li key={item}>
+                    <label className="flex cursor-pointer items-center gap-2 text-sm">
+                      <input type="checkbox" checked={day.checked.includes(i)} onChange={() => toggle(i)} />
+                      <span className={day.checked.includes(i) ? 'line-through muted' : ''}>{item}</span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
