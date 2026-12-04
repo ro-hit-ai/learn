@@ -79,15 +79,13 @@
       "Variables, types and functions",
       "Execution context, call stack and hoisting",
       "Scope chain, lexical environment, block scope and shadowing",
-      "Closures",
-      "The this keyword"
+      "Closures"
     ],
     "lessonSlugs": [
       "js-variables-types-functions",
       "execution-context-hoisting",
       "scope-and-lexical-environment",
-      "closures",
-      "this-keyword"
+      "closures"
     ],
     "practiceTasks": [
       "15 function exercises"
@@ -101,18 +99,18 @@
   },
   {
     "day": 5,
-    "title": "Arrays and objects",
+    "title": "this, arrays and objects",
     "goals": [
+      "The this keyword",
       "Objects, arrays and references",
       "Higher-order functions: map, filter, reduce",
-      "Destructuring, spread and rest",
-      "ES modules"
+      "Destructuring, spread and rest"
     ],
     "lessonSlugs": [
+      "this-keyword",
       "objects-and-arrays",
       "higher-order-functions",
-      "destructuring-spread-rest",
-      "es-modules"
+      "destructuring-spread-rest"
     ],
     "practiceTasks": [
       "Data-transformation exercises"
@@ -126,23 +124,23 @@
   },
   {
     "day": 6,
-    "title": "Async JavaScript",
+    "title": "Modules and async JavaScript",
     "goals": [
+      "ES modules",
       "The event loop and setTimeout",
       "Callbacks and callback hell",
       "Promises: create, chain, handle errors",
-      "Promise.all, allSettled, race and any",
-      "async/await and fetch"
+      "Promise.all, allSettled, race and any"
     ],
     "lessonSlugs": [
+      "es-modules",
       "event-loop",
       "callbacks-and-callback-hell",
       "promises",
-      "promise-apis",
-      "async-await-fetch"
+      "promise-apis"
     ],
     "practiceTasks": [
-      "Fetch and render API data"
+      "Run the event loop and promise labs, predicting each output first"
     ],
     "checklist": [
       "Read the theory",
@@ -153,16 +151,19 @@
   },
   {
     "day": 7,
-    "title": "DOM, events and the Week 1 project",
+    "title": "async/await, the DOM and the Week 1 project",
     "goals": [
+      "async/await and fetch",
       "The DOM and events",
       "Take the Week 1 topic assessments",
       "Mini project: vanilla JS todo with a public API"
     ],
     "lessonSlugs": [
+      "async-await-fetch",
       "dom-and-events"
     ],
     "practiceTasks": [
+      "Fetch and render API data",
       "Explain the event loop out loud"
     ],
     "checklist": [
