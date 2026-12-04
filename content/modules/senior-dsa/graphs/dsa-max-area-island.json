@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-max-area-island",
+  "order": 5,
+  "title": "Maximum area of an island",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function maxAreaOfIsland(grid) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(maxAreaOfIsland([[0, 0, 1, 0], [1, 1, 1, 0], [0, 0, 0, 1]])).toEqual(4);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(maxAreaOfIsland([[0, 0]])).toEqual(0);"
+      },
+      {
+        "name": "empty",
+        "code": "expect(maxAreaOfIsland([])).toBe(0);"
+      },
+      {
+        "name": "two islands picks the bigger",
+        "code": "expect(maxAreaOfIsland([[1, 0, 1], [0, 0, 1]])).toBe(2);"
+      },
+      {
+        "name": "large island",
+        "code": "expect(maxAreaOfIsland(Array.from({ length: 200 }, () => new Array(200).fill(1)))).toBe(40000);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "It is island counting with a size.",
+      "Count cells as you visit them.",
+      "Keep the maximum."
+    ],
+    "solutionMd": "### Idea\n\nTraverse each component once, measuring it.\n\n### Solution\n\n```js\nfunction maxAreaOfIsland(grid) {\n  const seen = new Set();\n  const cols = grid[0]?.length ?? 0;\n  let best = 0;\n  for (let r = 0; r < grid.length; r++) {\n    for (let c = 0; c < cols; c++) {\n      if (grid[r][c] !== 1 || seen.has(r * cols + c)) continue;\n      seen.add(r * cols + c);\n      const stack = [[r, c]];\n      let area = 0;\n      while (stack.length) {\n        const [y, x] = stack.pop();\n        area++;\n        for (const [a, b] of [[y + 1, x], [y - 1, x], [y, x + 1], [y, x - 1]]) {\n          if (grid[a]?.[b] === 1 && !seen.has(a * cols + b)) {\n            seen.add(a * cols + b);\n            stack.push([a, b]);\n          }\n        }\n      }\n      best = Math.max(best, area);\n    }\n  }\n  return best;\n}\n```\n\n### Complexity\n\nTime O(rows × columns), space O(rows × columns)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "graphs"
+  ],
+  "resources": []
+}

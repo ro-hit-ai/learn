@@ -1,0 +1,68 @@
+{
+  "slug": "dsa-alien-dictionary",
+  "order": 16,
+  "title": "Alien dictionary",
+  "estMinutes": 50,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "const valid = (words, order) => { const letters = new Set(words.join('')); if (typeof order !== 'string' || order.length !== letters.size || new Set(order).size !== letters.size || ![...order].every((c) => letters.has(c))) return false; const rank = (w) => [...w].map((c) => String.fromCharCode(65 + order.indexOf(c))).join(''); return words.every((w, i) => i === 0 || rank(words[i - 1]) <= rank(w)); };\nconst check = (words) => valid(words, alienOrder(words));\n\nfunction alienOrder(words) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(alienOrder(['z', 'x'])).toEqual('zx');"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(check(['wrt', 'wrf', 'er', 'ett', 'rftt'])).toEqual(true);"
+      },
+      {
+        "name": "example 3",
+        "code": "expect(alienOrder(['z', 'x', 'z'])).toEqual('');"
+      },
+      {
+        "name": "longer word before its prefix is impossible",
+        "code": "expect(alienOrder(['abc', 'ab'])).toBe('');"
+      },
+      {
+        "name": "single word uses all its letters",
+        "code": "expect(check(['zyx'])).toBe(true);"
+      },
+      {
+        "name": "repeated evidence",
+        "code": "expect(check(['ac', 'ab', 'dc', 'db'])).toBe(true);"
+      },
+      {
+        "name": "longer cycle",
+        "code": "expect(alienOrder(['a', 'b', 'c', 'a'])).toBe('');"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "What does one adjacent pair of words tell you?",
+      "Only the first differing letter gives an ordering.",
+      "Collect those as edges and topologically sort."
+    ],
+    "solutionMd": "### Idea\n\nDerive one precedence edge per adjacent pair, reject the prefix violation, and topologically sort the letters.\n\n### Solution\n\n```js\nfunction alienOrder(words) {\n  const next = new Map();\n  const need = new Map();\n  for (const c of words.join('')) {\n    next.set(c, new Set());\n    need.set(c, 0);\n  }\n  for (let i = 1; i < words.length; i++) {\n    const a = words[i - 1];\n    const b = words[i];\n    let j = 0;\n    while (j < a.length && j < b.length && a[j] === b[j]) j++;\n    if (j === b.length && a.length > b.length) return '';\n    if (j < a.length && j < b.length && !next.get(a[j]).has(b[j])) {\n      next.get(a[j]).add(b[j]);\n      need.set(b[j], need.get(b[j]) + 1);\n    }\n  }\n  const order = [...need.keys()].filter((c) => need.get(c) === 0);\n  for (let h = 0; h < order.length; h++) {\n    for (const v of next.get(order[h])) {\n      need.set(v, need.get(v) - 1);\n      if (need.get(v) === 0) order.push(v);\n    }\n  }\n  return order.length === need.size ? order.join('') : '';\n}\n```\n\n### Complexity\n\nTime O(total characters), space O(1) for a 26-letter alphabet."
+  },
+  "tags": [
+    "senior",
+    "stretch",
+    "dsa",
+    "problem",
+    "hard",
+    "graphs"
+  ],
+  "resources": []
+}

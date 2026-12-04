@@ -1,0 +1,64 @@
+{
+  "slug": "dsa-course-schedule",
+  "order": 8,
+  "title": "Course schedule",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function canFinish(n, prerequisites) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(canFinish(2, [[1, 0]])).toEqual(true);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(canFinish(2, [[1, 0], [0, 1]])).toEqual(false);"
+      },
+      {
+        "name": "self requirement",
+        "code": "expect(canFinish(1, [[0, 0]])).toBe(false);"
+      },
+      {
+        "name": "diamond is fine",
+        "code": "expect(canFinish(4, [[1, 0], [2, 0], [3, 1], [3, 2]])).toBe(true);"
+      },
+      {
+        "name": "cycle beside a valid part",
+        "code": "expect(canFinish(4, [[1, 0], [2, 3], [3, 2]])).toBe(false);"
+      },
+      {
+        "name": "long chain",
+        "code": "expect(canFinish(100000, Array.from({ length: 99999 }, (_, i) => [i + 1, i]))).toBe(true);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "When is it impossible?",
+      "When the requirements contain a cycle.",
+      "Repeatedly take courses with nothing left to wait for."
+    ],
+    "solutionMd": "### Idea\n\nKahn's topological sort: if every course gets taken there is no cycle.\n\n### Solution\n\n```js\nfunction canFinish(n, prerequisites) {\n  const next = Array.from({ length: n }, () => []);\n  const need = new Array(n).fill(0);\n  for (const [a, b] of prerequisites) {\n    next[b].push(a);\n    need[a]++;\n  }\n  const ready = [];\n  need.forEach((d, i) => d === 0 && ready.push(i));\n  let done = 0;\n  while (ready.length) {\n    const u = ready.pop();\n    done++;\n    for (const v of next[u]) if (--need[v] === 0) ready.push(v);\n  }\n  return done === n;\n}\n```\n\n### Complexity\n\nTime O(n + p), space O(n + p)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "graphs"
+  ],
+  "resources": []
+}

@@ -1,0 +1,64 @@
+{
+  "slug": "dsa-course-schedule-order",
+  "order": 9,
+  "title": "Course schedule: find an order",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "const valid = (n, pre, order) => { if (!Array.isArray(order) || order.length !== n || new Set(order).size !== n) return false; const at = new Map(order.map((v, i) => [v, i])); return pre.every(([a, b]) => at.get(b) < at.get(a)); };\nconst check = (n, pre) => valid(n, pre, findOrder(n, pre));\n\nfunction findOrder(n, prerequisites) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(check(2, [[1, 0]])).toEqual(true);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(check(4, [[1, 0], [2, 0], [3, 1], [3, 2]])).toEqual(true);"
+      },
+      {
+        "name": "example 3",
+        "code": "expect(findOrder(2, [[0, 1], [1, 0]])).toEqual([]);"
+      },
+      {
+        "name": "no requirements",
+        "code": "expect(check(3, [])).toBe(true);"
+      },
+      {
+        "name": "cycle gives empty",
+        "code": "expect(findOrder(3, [[1, 0], [2, 1], [0, 2]])).toEqual([]);"
+      },
+      {
+        "name": "long chain",
+        "code": "expect(check(50000, Array.from({ length: 49999 }, (_, i) => [i, i + 1]))).toBe(true);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Which courses can be taken first?",
+      "Finishing one may free others.",
+      "The sequence in which you free them is an order."
+    ],
+    "solutionMd": "### Idea\n\nKahn's algorithm, using the output list itself as the queue.\n\n### Solution\n\n```js\nfunction findOrder(n, prerequisites) {\n  const next = Array.from({ length: n }, () => []);\n  const need = new Array(n).fill(0);\n  for (const [a, b] of prerequisites) {\n    next[b].push(a);\n    need[a]++;\n  }\n  const order = [];\n  need.forEach((d, i) => d === 0 && order.push(i));\n  for (let h = 0; h < order.length; h++) {\n    for (const v of next[order[h]]) if (--need[v] === 0) order.push(v);\n  }\n  return order.length === n ? order : [];\n}\n```\n\n### Complexity\n\nTime O(n + p), space O(n + p)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "graphs"
+  ],
+  "resources": []
+}

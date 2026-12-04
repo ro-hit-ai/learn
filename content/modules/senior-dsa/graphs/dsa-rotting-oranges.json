@@ -1,0 +1,64 @@
+{
+  "slug": "dsa-rotting-oranges",
+  "order": 7,
+  "title": "Rotting oranges",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function orangesRotting(grid) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(orangesRotting([[2, 1, 1], [1, 1, 0], [0, 1, 1]])).toEqual(4);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(orangesRotting([[2, 1, 1], [0, 1, 1], [1, 0, 1]])).toEqual(-1);"
+      },
+      {
+        "name": "example 3",
+        "code": "expect(orangesRotting([[0, 2]])).toEqual(0);"
+      },
+      {
+        "name": "fresh with no rotten",
+        "code": "expect(orangesRotting([[1]])).toBe(-1);"
+      },
+      {
+        "name": "two sources spread together",
+        "code": "expect(orangesRotting([[2, 1, 1, 1, 2]])).toBe(2);"
+      },
+      {
+        "name": "large grid",
+        "code": "const g = Array.from({ length: 150 }, () => new Array(150).fill(1)); g[0][0] = 2; expect(orangesRotting(g)).toBe(298);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "All rotten oranges spread at the same time.",
+      "Start the search from all of them at once.",
+      "Process one wave per minute and count fresh ones left."
+    ],
+    "solutionMd": "### Idea\n\nMulti-source breadth-first search, one level per minute.\n\n### Solution\n\n```js\nfunction orangesRotting(grid) {\n  const g = grid.map((r) => [...r]);\n  let wave = [];\n  let fresh = 0;\n  g.forEach((row, r) => row.forEach((v, c) => {\n    if (v === 2) wave.push([r, c]);\n    if (v === 1) fresh++;\n  }));\n  let minutes = 0;\n  while (fresh && wave.length) {\n    const next = [];\n    for (const [r, c] of wave) {\n      for (const [a, b] of [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]) {\n        if (g[a]?.[b] === 1) {\n          g[a][b] = 2;\n          fresh--;\n          next.push([a, b]);\n        }\n      }\n    }\n    wave = next;\n    minutes++;\n  }\n  return fresh ? -1 : minutes;\n}\n```\n\n### Complexity\n\nTime O(rows × columns), space O(rows × columns)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "graphs"
+  ],
+  "resources": []
+}

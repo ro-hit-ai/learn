@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-flood-fill",
+  "order": 2,
+  "title": "Flood fill",
+  "estMinutes": 20,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function floodFill(image, sr, sc, color) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(floodFill([[1, 1, 1], [1, 1, 0], [1, 0, 1]], 1, 1, 2)).toEqual([[2, 2, 2], [2, 2, 0], [2, 0, 1]]);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(floodFill([[0, 0]], 0, 0, 0)).toEqual([[0, 0]]);"
+      },
+      {
+        "name": "diagonals are not connected",
+        "code": "expect(floodFill([[1, 0], [0, 1]], 0, 0, 5)).toEqual([[5, 0], [0, 1]]);"
+      },
+      {
+        "name": "same colour does not loop",
+        "code": "expect(floodFill([[3, 3], [3, 3]], 0, 0, 3)).toEqual([[3, 3], [3, 3]]);"
+      },
+      {
+        "name": "large area without recursion limits",
+        "code": "const g = Array.from({ length: 200 }, () => new Array(200).fill(1)); expect(floodFill(g, 0, 0, 2)[199][199]).toBe(2);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Remember the original colour.",
+      "Visit neighbours that still have it.",
+      "What if the new colour equals the old one?"
+    ],
+    "solutionMd": "### Idea\n\nA depth-first fill from the start; repainting a cell also marks it visited.\n\n### Solution\n\n```js\nfunction floodFill(image, sr, sc, color) {\n  const old = image[sr][sc];\n  if (old === color) return image;\n  const stack = [[sr, sc]];\n  while (stack.length) {\n    const [r, c] = stack.pop();\n    if (image[r]?.[c] !== old) continue;\n    image[r][c] = color;\n    stack.push([r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]);\n  }\n  return image;\n}\n```\n\n### Complexity\n\nTime O(rows × columns), space O(rows × columns)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "easy",
+    "graphs"
+  ],
+  "resources": []
+}

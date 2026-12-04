@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-word-ladder",
+  "order": 15,
+  "title": "Word ladder",
+  "estMinutes": 50,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function ladderLength(begin, end, words) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(ladderLength('hit', 'cog', ['hot', 'dot', 'dog', 'lot', 'log', 'cog'])).toEqual(5);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(ladderLength('hit', 'cog', ['hot', 'dot', 'dog', 'lot', 'log'])).toEqual(0);"
+      },
+      {
+        "name": "one step",
+        "code": "expect(ladderLength('a', 'c', ['a', 'b', 'c'])).toBe(2);"
+      },
+      {
+        "name": "end not listed",
+        "code": "expect(ladderLength('ab', 'cd', ['ad'])).toBe(0);"
+      },
+      {
+        "name": "large dictionary needs pattern buckets",
+        "code": "const letters = 'abcdefghij'; const w = []; for (const a of letters) for (const b of letters) for (const c of letters) for (const d of letters) w.push(a + b + c + d); expect(ladderLength('aaaa', 'jjjj', w)).toBe(5);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Words are nodes; neighbours differ in one letter.",
+      "Shortest sequence means breadth-first search.",
+      "Group words by patterns like h*t to find neighbours quickly."
+    ],
+    "solutionMd": "### Idea\n\nBreadth-first search over words, using wildcard patterns as adjacency buckets and clearing each bucket after first use.\n\n### Solution\n\n```js\nfunction ladderLength(begin, end, words) {\n  const patterns = (w) => [...w].map((_, i) => `${w.slice(0, i)}*${w.slice(i + 1)}`);\n  const buckets = new Map();\n  for (const w of words) {\n    for (const p of patterns(w)) {\n      if (!buckets.has(p)) buckets.set(p, []);\n      buckets.get(p).push(w);\n    }\n  }\n  const seen = new Set([begin]);\n  let wave = [begin];\n  for (let steps = 1; wave.length; steps++) {\n    const next = [];\n    for (const w of wave) {\n      if (w === end) return steps;\n      for (const p of patterns(w)) {\n        for (const v of buckets.get(p) ?? []) {\n          if (!seen.has(v)) {\n            seen.add(v);\n            next.push(v);\n          }\n        }\n        buckets.delete(p);\n      }\n    }\n    wave = next;\n  }\n  return 0;\n}\n```\n\n### Complexity\n\nTime O(n · L²) for n words of length L, space O(n · L²)."
+  },
+  "tags": [
+    "senior",
+    "stretch",
+    "dsa",
+    "problem",
+    "hard",
+    "graphs"
+  ],
+  "resources": []
+}

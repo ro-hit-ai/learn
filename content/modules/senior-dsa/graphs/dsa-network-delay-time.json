@@ -1,0 +1,64 @@
+{
+  "slug": "dsa-network-delay-time",
+  "order": 13,
+  "title": "Network delay time",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function networkDelayTime(times, n, k) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(networkDelayTime([[2, 1, 1], [2, 3, 1], [3, 4, 1]], 4, 2)).toEqual(2);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(networkDelayTime([[1, 2, 1]], 2, 2)).toEqual(-1);"
+      },
+      {
+        "name": "longer route can be cheaper",
+        "code": "expect(networkDelayTime([[1, 3, 10], [1, 2, 1], [2, 3, 1]], 3, 1)).toBe(2);"
+      },
+      {
+        "name": "single node",
+        "code": "expect(networkDelayTime([], 1, 1)).toBe(0);"
+      },
+      {
+        "name": "zero weights",
+        "code": "expect(networkDelayTime([[1, 2, 0]], 2, 1)).toBe(0);"
+      },
+      {
+        "name": "large chain",
+        "code": "const t = Array.from({ length: 50000 }, (_, i) => [i + 1, i + 2, 1]); expect(networkDelayTime(t, 50001, 1)).toBe(50000);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "You need shortest distances to all nodes.",
+      "Weights differ, so plain BFS is not enough.",
+      "Dijkstra with a min-heap, then take the largest distance."
+    ],
+    "solutionMd": "### Idea\n\nDijkstra's algorithm from k; the answer is the farthest shortest distance.\n\n### Solution\n\n```js\nfunction networkDelayTime(times, n, k) {\n  const graph = Array.from({ length: n + 1 }, () => []);\n  for (const [a, b, w] of times) graph[a].push([b, w]);\n  const dist = new Array(n + 1).fill(Infinity);\n  dist[k] = 0;\n  const heap = [[0, k]];\n  const swap = (i, j) => ([heap[i], heap[j]] = [heap[j], heap[i]]);\n  const push = (item) => {\n    heap.push(item);\n    for (let i = heap.length - 1; i > 0; ) {\n      const p = (i - 1) >> 1;\n      if (heap[i][0] >= heap[p][0]) break;\n      swap(i, p);\n      i = p;\n    }\n  };\n  const pop = () => {\n    const top = heap[0];\n    const last = heap.pop();\n    if (heap.length) {\n      heap[0] = last;\n      for (let i = 0; ; ) {\n        let m = i;\n        for (const c of [2 * i + 1, 2 * i + 2]) if (c < heap.length && heap[c][0] < heap[m][0]) m = c;\n        if (m === i) break;\n        swap(i, m);\n        i = m;\n      }\n    }\n    return top;\n  };\n  while (heap.length) {\n    const [d, u] = pop();\n    if (d > dist[u]) continue;\n    for (const [v, w] of graph[u]) {\n      if (d + w < dist[v]) {\n        dist[v] = d + w;\n        push([d + w, v]);\n      }\n    }\n  }\n  const worst = dist.slice(1).reduce((m, d) => Math.max(m, d), 0);\n  return worst === Infinity ? -1 : worst;\n}\n```\n\n### Complexity\n\nTime O((V + E) log V), space O(V + E)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "graphs"
+  ],
+  "resources": []
+}

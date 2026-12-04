@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-number-of-islands",
+  "order": 4,
+  "title": "Number of islands",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "const g = (...rows) => rows.map((r) => r.split(''));\n\nfunction numIslands(grid) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(numIslands(g('11110', '11010', '11000', '00000'))).toEqual(1);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(numIslands(g('11000', '11000', '00100', '00011'))).toEqual(3);"
+      },
+      {
+        "name": "empty and all water",
+        "code": "expect(numIslands([])).toBe(0); expect(numIslands(g('000'))).toBe(0);"
+      },
+      {
+        "name": "diagonal pieces are separate",
+        "code": "expect(numIslands(g('10', '01'))).toBe(2);"
+      },
+      {
+        "name": "one huge island",
+        "code": "expect(numIslands(g(...new Array(200).fill('1'.repeat(200))))).toBe(1);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Each time you find unvisited land, you found a new island.",
+      "Then mark the whole island.",
+      "Use a stack or queue and four directions."
+    ],
+    "solutionMd": "### Idea\n\nCount connected components of land cells with a flood fill per unvisited cell.\n\n### Solution\n\n```js\nfunction numIslands(grid) {\n  const seen = grid.map((row) => row.map(() => false));\n  let count = 0;\n  for (let r = 0; r < grid.length; r++) {\n    for (let c = 0; c < grid[r].length; c++) {\n      if (grid[r][c] !== '1' || seen[r][c]) continue;\n      count++;\n      const stack = [[r, c]];\n      seen[r][c] = true;\n      while (stack.length) {\n        const [y, x] = stack.pop();\n        for (const [a, b] of [[y + 1, x], [y - 1, x], [y, x + 1], [y, x - 1]]) {\n          if (grid[a]?.[b] === '1' && !seen[a][b]) {\n            seen[a][b] = true;\n            stack.push([a, b]);\n          }\n        }\n      }\n    }\n  }\n  return count;\n}\n```\n\n### Complexity\n\nTime O(rows × columns), space O(rows × columns)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "graphs"
+  ],
+  "resources": []
+}

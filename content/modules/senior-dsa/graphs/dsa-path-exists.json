@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-path-exists",
+  "order": 3,
+  "title": "Find if a path exists",
+  "estMinutes": 20,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function validPath(n, edges, source, destination) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(validPath(3, [[0, 1], [1, 2], [2, 0]], 0, 2)).toEqual(true);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(validPath(6, [[0, 1], [0, 2], [3, 5], [5, 4], [4, 3]], 0, 5)).toEqual(false);"
+      },
+      {
+        "name": "same vertex",
+        "code": "expect(validPath(1, [], 0, 0)).toBe(true);"
+      },
+      {
+        "name": "edges work both ways",
+        "code": "expect(validPath(2, [[1, 0]], 0, 1)).toBe(true);"
+      },
+      {
+        "name": "long chain",
+        "code": "const e = Array.from({ length: 100000 }, (_, i) => [i, i + 1]); expect(validPath(100001, e, 0, 100000)).toBe(true);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Turn the edge list into neighbour lists.",
+      "Search from the source.",
+      "Never visit a vertex twice."
+    ],
+    "solutionMd": "### Idea\n\nBuild an adjacency list and traverse from the source.\n\n### Solution\n\n```js\nfunction validPath(n, edges, source, destination) {\n  const graph = Array.from({ length: n }, () => []);\n  for (const [a, b] of edges) {\n    graph[a].push(b);\n    graph[b].push(a);\n  }\n  const seen = new Set([source]);\n  const stack = [source];\n  while (stack.length) {\n    const u = stack.pop();\n    if (u === destination) return true;\n    for (const v of graph[u]) {\n      if (!seen.has(v)) {\n        seen.add(v);\n        stack.push(v);\n      }\n    }\n  }\n  return false;\n}\n```\n\n### Complexity\n\nTime O(V + E), space O(V + E)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "easy",
+    "graphs"
+  ],
+  "resources": []
+}

@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-redundant-connection",
+  "order": 14,
+  "title": "Redundant connection",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function findRedundantConnection(edges) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(findRedundantConnection([[1, 2], [1, 3], [2, 3]])).toEqual([2, 3]);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(findRedundantConnection([[1, 2], [2, 3], [3, 4], [1, 4], [1, 5]])).toEqual([1, 4]);"
+      },
+      {
+        "name": "extra edge in the middle of the list",
+        "code": "expect(findRedundantConnection([[1, 2], [2, 3], [1, 3], [3, 4]])).toEqual([1, 3]);"
+      },
+      {
+        "name": "triangle given backwards",
+        "code": "expect(findRedundantConnection([[3, 2], [2, 1], [3, 1]])).toEqual([3, 1]);"
+      },
+      {
+        "name": "large ring",
+        "code": "const e = Array.from({ length: 50000 }, (_, i) => [i + 1, (i + 1) % 50000 + 1]); expect(findRedundantConnection(e)).toEqual([50000, 1]);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Add edges one at a time.",
+      "When does an edge create a cycle?",
+      "When its ends are already connected."
+    ],
+    "solutionMd": "### Idea\n\nUnion-find: the first edge joining two nodes of the same set closes the only cycle, and it is the last cycle edge in input order.\n\n### Solution\n\n```js\nfunction findRedundantConnection(edges) {\n  const parent = Array.from({ length: edges.length + 1 }, (_, i) => i);\n  const find = (x) => {\n    while (parent[x] !== x) {\n      parent[x] = parent[parent[x]];\n      x = parent[x];\n    }\n    return x;\n  };\n  for (const [a, b] of edges) {\n    const x = find(a);\n    const y = find(b);\n    if (x === y) return [a, b];\n    parent[x] = y;\n  }\n  return null;\n}\n```\n\n### Complexity\n\nNearly O(n), space O(n)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "graphs"
+  ],
+  "resources": []
+}

@@ -1,0 +1,64 @@
+{
+  "slug": "dsa-surrounded-regions",
+  "order": 11,
+  "title": "Surrounded regions",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "const g = (...rows) => rows.map((r) => r.split(''));\nconst show = (b) => b.map((r) => r.join(''));\n\nfunction solve(board) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(show(solve(g('XXXX', 'XOOX', 'XXOX', 'XOXX')))).toEqual(['XXXX', 'XXXX', 'XXXX', 'XOXX']);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(show(solve(g('X')))).toEqual(['X']);"
+      },
+      {
+        "name": "connected to the border survives",
+        "code": "expect(show(solve(g('XOX', 'XOX', 'XXX')))).toEqual(['XOX', 'XOX', 'XXX']);"
+      },
+      {
+        "name": "same array",
+        "code": "const b = g('XXX', 'XOX', 'XXX'); expect(solve(b)).toBe(b); expect(b[1][1]).toBe('X');"
+      },
+      {
+        "name": "empty",
+        "code": "expect(solve([])).toEqual([]);"
+      },
+      {
+        "name": "large open board",
+        "code": "const b = g(...new Array(200).fill('O'.repeat(200))); expect(solve(b)[100][100]).toBe('O');"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Which O cells can never be captured?",
+      "Those connected to the border.",
+      "Mark them first, then flip the rest and restore the marks."
+    ],
+    "solutionMd": "### Idea\n\nFlood from border cells to mark safe regions; everything else becomes X.\n\n### Solution\n\n```js\nfunction solve(board) {\n  const rows = board.length;\n  const cols = board[0]?.length ?? 0;\n  const stack = [];\n  for (let r = 0; r < rows; r++) {\n    for (let c = 0; c < cols; c++) {\n      if (r === 0 || c === 0 || r === rows - 1 || c === cols - 1) stack.push([r, c]);\n    }\n  }\n  while (stack.length) {\n    const [r, c] = stack.pop();\n    if (board[r]?.[c] !== 'O') continue;\n    board[r][c] = 'S';\n    stack.push([r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]);\n  }\n  for (const row of board) {\n    for (let c = 0; c < row.length; c++) row[c] = row[c] === 'S' ? 'O' : 'X';\n  }\n  return board;\n}\n```\n\n### Complexity\n\nTime O(rows × columns), space O(rows × columns)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "graphs"
+  ],
+  "resources": []
+}
