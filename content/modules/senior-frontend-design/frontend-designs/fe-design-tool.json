@@ -1,0 +1,80 @@
+{
+  "slug": "fe-design-tool",
+  "order": 10,
+  "title": "Frontend design: design tool",
+  "estMinutes": 120,
+  "objectives": [
+    "Model a scene of shapes",
+    "Choose a rendering technology",
+    "Handle selection and transforms",
+    "Implement undo and persistence"
+  ],
+  "examples": [
+    {
+      "title": "Zoom around a point",
+      "language": "javascript",
+      "code": "function zoomAt(cam, p, zoom) {\n  const wx = p.x / cam.zoom + cam.x, wy = p.y / cam.zoom + cam.y;\n  return { zoom, x: wx - p.x / zoom, y: wy - p.y / zoom };\n}\nconst c = zoomAt({ x: 0, y: 0, zoom: 1 }, { x: 100, y: 100 }, 2);\nconsole.log(c.x, c.y);   // -> 50 50",
+      "explanation": "The world point under the cursor stays under the cursor after zooming."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `createHistory(initial)` with `apply(fn)` (new state is `fn(state)`; clears redo; ignore if the same reference is returned), `undo()`, `redo()` and `state()`.",
+    "starterFiles": {
+      "index.js": "function createHistory(initial) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "apply",
+        "code": "const h = createHistory(1); h.apply((n) => n + 1); expect(h.state()).toBe(2);"
+      },
+      {
+        "name": "undo redo",
+        "code": "const h = createHistory(1); h.apply(() => 2); h.undo(); expect(h.state()).toBe(1); h.redo(); expect(h.state()).toBe(2);"
+      },
+      {
+        "name": "new action clears redo",
+        "code": "const h = createHistory(1); h.apply(() => 2); h.undo(); h.apply(() => 3); h.redo(); expect(h.state()).toBe(3);"
+      },
+      {
+        "name": "safe at the ends",
+        "code": "const h = createHistory(1); h.undo(); h.redo(); expect(h.state()).toBe(1);"
+      },
+      {
+        "name": "no-op not recorded",
+        "code": "const h = createHistory(1); h.apply(() => 2); h.apply((n) => n); h.undo(); expect(h.state()).toBe(1);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Design multi-selection with drag, resize and snapping to other shapes. Cover the gesture states, performance and undo.",
+    "rubric": "Gesture state machine, group bounds, snapping thresholds, indexed search, single undo entry, escape to cancel.",
+    "hints": [
+      "What is stored when the gesture starts?",
+      "How do you find nearby edges quickly?",
+      "What does Escape do mid-drag?"
+    ],
+    "solutionMd": "On pointer down capture original shapes; during moves compute a delta and snap using an index of edges within a threshold; preview without committing; on release record one command; Escape restores the originals."
+  },
+  "tags": [
+    "senior",
+    "stretch",
+    "frontend-design",
+    "canvas"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Canvas tutorial",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API/Tutorial"
+    },
+    {
+      "title": "MDN: Pointer events",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events"
+    },
+    {
+      "title": "Figma blog: Building a professional design tool on the web",
+      "url": "https://www.figma.com/blog/building-a-professional-design-tool-on-the-web/"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "slug": "fe-product-page",
+  "order": 8,
+  "title": "Frontend design: e-commerce product page",
+  "estMinutes": 100,
+  "objectives": [
+    "Choose a rendering strategy",
+    "Prioritise the main content",
+    "Handle variants",
+    "Protect cart and price integrity"
+  ],
+  "examples": [
+    {
+      "title": "Disabled with a reason",
+      "language": "javascript",
+      "code": "const label = (v) => (!v ? 'Unavailable' : v.stock === 0 ? 'Sold out' : 'Add to cart');\nconsole.log(label(), '|', label({ stock: 0 }), '|', label({ stock: 1 }));   // -> Unavailable | Sold out | Add to cart",
+      "explanation": "The button always says what will happen or why it cannot."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `options(variants, selected)`: variants are `{ size, colour, stock }`; `selected` may have `size` and/or `colour`. Return `{ sizes, colours }`: lists of `{ value, available }` in first-appearance order, where a value is available if some in-stock variant has it together with the other attribute's current selection.",
+    "starterFiles": {
+      "index.js": "function options(variants, selected) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "no selection",
+        "code": "const v = [{ size: 'S', colour: 'r', stock: 1 }, { size: 'M', colour: 'r', stock: 0 }]; expect(options(v, {}).sizes).toEqual([{ value: 'S', available: true }, { value: 'M', available: false }]);"
+      },
+      {
+        "name": "depends on other",
+        "code": "const v = [{ size: 'S', colour: 'r', stock: 1 }, { size: 'M', colour: 'b', stock: 1 }]; expect(options(v, { colour: 'b' }).sizes).toEqual([{ value: 'S', available: false }, { value: 'M', available: true }]);"
+      },
+      {
+        "name": "own selection does not restrict",
+        "code": "const v = [{ size: 'S', colour: 'r', stock: 1 }, { size: 'M', colour: 'r', stock: 1 }]; expect(options(v, { size: 'S' }).sizes.every((s) => s.available)).toBe(true);"
+      },
+      {
+        "name": "colours",
+        "code": "const v = [{ size: 'S', colour: 'r', stock: 0 }, { size: 'S', colour: 'b', stock: 2 }]; expect(options(v, { size: 'S' }).colours).toEqual([{ value: 'r', available: false }, { value: 'b', available: true }]);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "This page's LCP is 4.5 s on mobile. Give your investigation steps, likely causes and fixes in order, and how you will confirm the improvement.",
+    "rubric": "Measures in lab and field, breaks LCP into parts, targeted fixes, verification with real user data.",
+    "hints": [
+      "When did the main image start downloading?",
+      "What blocks rendering?",
+      "Which users are affected?"
+    ],
+    "solutionMd": "Check field data, trace the LCP element's timing (server response, discovery, download, render), then cache HTML, preload and size the hero, remove blocking scripts and styles, and compare field percentiles after release."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "frontend-design",
+    "ecommerce"
+  ],
+  "resources": [
+    {
+      "title": "web.dev: Optimise LCP",
+      "url": "https://web.dev/articles/optimize-lcp"
+    },
+    {
+      "title": "web.dev: Rendering on the web",
+      "url": "https://web.dev/articles/rendering-on-the-web"
+    },
+    {
+      "title": "schema.org: Product",
+      "url": "https://schema.org/Product"
+    }
+  ]
+}

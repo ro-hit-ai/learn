@@ -1,0 +1,76 @@
+{
+  "slug": "fe-framework",
+  "order": 1,
+  "title": "A framework for frontend design questions",
+  "estMinutes": 100,
+  "objectives": [
+    "Follow requirements, architecture, data, interface and optimisation",
+    "Scope a frontend question",
+    "Discuss accessibility and performance",
+    "State trade-offs"
+  ],
+  "examples": [
+    {
+      "title": "Deriving instead of storing",
+      "language": "javascript",
+      "code": "const todos = [{ done: true }, { done: false }, { done: false }];\nconst remaining = todos.filter((t) => !t.done).length;\nconsole.log(remaining);   // -> 2",
+      "explanation": "Values that can be computed should not be stored separately and drift."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `normalise(posts)`: each post is `{ id, author: { id, name }, text }`. Return `{ posts: {id: {id, authorId, text}}, users: {id: user}, order: [ids] }`.",
+    "starterFiles": {
+      "index.js": "function normalise(posts) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "order",
+        "code": "expect(normalise([{ id: 'p2', author: { id: 'u', name: 'A' }, text: 'x' }, { id: 'p1', author: { id: 'u', name: 'A' }, text: 'y' }]).order).toEqual(['p2', 'p1']);"
+      },
+      {
+        "name": "authors deduped",
+        "code": "const r = normalise([{ id: 'p1', author: { id: 'u', name: 'A' }, text: 'x' }, { id: 'p2', author: { id: 'u', name: 'A' }, text: 'y' }]); expect(Object.keys(r.users)).toEqual(['u']);"
+      },
+      {
+        "name": "reference by id",
+        "code": "expect(normalise([{ id: 'p1', author: { id: 'u', name: 'A' }, text: 'x' }]).posts.p1).toEqual({ id: 'p1', authorId: 'u', text: 'x' });"
+      },
+      {
+        "name": "empty",
+        "code": "expect(normalise([])).toEqual({ posts: {}, users: {}, order: [] });"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Apply the five steps to a \"notes app with search\" in 30 minutes. Include an ASCII component diagram and the API.",
+    "rubric": "All five steps, a diagram, state placement, API shapes, at least one accessibility and one failure consideration.",
+    "hints": [
+      "What are the three core flows?",
+      "Which state is remote?",
+      "What happens offline?"
+    ],
+    "solutionMd": "A good answer scopes create, edit and search; shows list, editor and search components over a query cache; defines note entities and paginated search; and covers debounce, autosave status, keyboard use and error retry."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "frontend-design",
+    "interview"
+  ],
+  "resources": [
+    {
+      "title": "GreatFrontEnd: Front end system design playbook",
+      "url": "https://www.greatfrontend.com/front-end-system-design-playbook"
+    },
+    {
+      "title": "web.dev: Web Vitals",
+      "url": "https://web.dev/articles/vitals"
+    },
+    {
+      "title": "MDN: Accessibility",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Accessibility"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "slug": "fe-autocomplete",
+  "order": 4,
+  "title": "Frontend design: autocomplete",
+  "estMinutes": 110,
+  "objectives": [
+    "Debounce and cancel requests",
+    "Avoid stale results",
+    "Cache by query",
+    "Build an accessible combobox"
+  ],
+  "examples": [
+    {
+      "title": "Normalised cache key",
+      "language": "javascript",
+      "code": "const key = (q) => q.trim().toLowerCase().replace(/\\s+/g, ' ');\nconsole.log(key('  React   Hooks ') === key('react hooks'));   // -> true",
+      "explanation": "Equivalent queries share one cache entry."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `createSearcher(fetcher, { wait })` returning `search(query)` which returns a promise. Calls within `wait` ms are debounced; superseded calls resolve to `null`; cached queries (trimmed, lower-cased) resolve without calling `fetcher` again; an empty query resolves to `[]` immediately.",
+    "starterFiles": {
+      "index.js": "function createSearcher(fetcher, { wait }) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "debounces",
+        "code": "let n = 0; const s = createSearcher(async (q) => { n++; return [q]; }, { wait: 20 }); const a = s('r'); const b = s('re'); expect(await a).toBe(null); expect(await b).toEqual(['re']); expect(n).toBe(1);"
+      },
+      {
+        "name": "caches",
+        "code": "let n = 0; const s = createSearcher(async (q) => { n++; return [q]; }, { wait: 5 }); await s('React'); expect(await s(' react ')).toEqual(['react']); expect(n).toBe(1);"
+      },
+      {
+        "name": "empty",
+        "code": "let n = 0; const s = createSearcher(async () => { n++; return ['x']; }, { wait: 5 }); expect(await s('  ')).toEqual([]); expect(n).toBe(0);"
+      },
+      {
+        "name": "slow old result ignored",
+        "code": "const s = createSearcher(async (q) => { await sleep(q === 'a' ? 60 : 5); return [q]; }, { wait: 5 }); const a = s('a'); await sleep(20); const b = s('ab'); expect(await b).toEqual(['ab']); expect(await a).toBe(null);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Write the component's public API and keyboard and screen reader behaviour for a multi-select version with removable chips.",
+    "rubric": "Clear props and events, keyboard for chips and list, announcements, duplicate handling.",
+    "hints": [
+      "How is a chip removed by keyboard?",
+      "What is announced after selecting?",
+      "Does the list stay open?"
+    ],
+    "solutionMd": "Props for value, onChange, fetchOptions; keep the list open after selection, mark selected options, Backspace on empty input highlights then removes the last chip, each chip has a labelled remove button and changes are announced."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "frontend-design",
+    "autocomplete"
+  ],
+  "resources": [
+    {
+      "title": "WAI-ARIA: Combobox pattern",
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/"
+    },
+    {
+      "title": "MDN: AbortController",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/AbortController"
+    },
+    {
+      "title": "web.dev: Optimise INP",
+      "url": "https://web.dev/articles/optimize-inp"
+    }
+  ]
+}

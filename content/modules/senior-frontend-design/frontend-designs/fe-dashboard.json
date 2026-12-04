@@ -1,0 +1,80 @@
+{
+  "slug": "fe-dashboard",
+  "order": 6,
+  "title": "Frontend design: dashboard",
+  "estMinutes": 100,
+  "objectives": [
+    "Compose independent widgets",
+    "Fetch and refresh data efficiently",
+    "Isolate failures",
+    "Keep charts fast and accessible"
+  ],
+  "examples": [
+    {
+      "title": "Staleness label",
+      "language": "javascript",
+      "code": "const age = (updated, now) => { const s = Math.round((now - updated) / 1000); return s < 60 ? 'just now' : `${Math.floor(s / 60)} min ago`; };\nconsole.log(age(0, 5000), '|', age(0, 200000));   // -> just now | 3 min ago",
+      "explanation": "Telling users how old numbers are prevents wrong decisions."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `createQueryCache(fetcher, ttl, now)` returning `get(key)` (a promise): share in-flight requests, reuse a successful value younger than `ttl`, and never cache failures.",
+    "starterFiles": {
+      "index.js": "function createQueryCache(fetcher, ttl, now) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "shares",
+        "code": "let n = 0; const get = createQueryCache(async () => { await sleep(10); return ++n; }, 100, () => 0); expect(await Promise.all([get('a'), get('a')])).toEqual([1, 1]);"
+      },
+      {
+        "name": "fresh reused",
+        "code": "let n = 0; const get = createQueryCache(async () => ++n, 100, () => 0); await get('a'); expect(await get('a')).toBe(1);"
+      },
+      {
+        "name": "stale refetched",
+        "code": "let t = 0, n = 0; const get = createQueryCache(async () => ++n, 100, () => t); await get('a'); t = 100; expect(await get('a')).toBe(2);"
+      },
+      {
+        "name": "failure not cached",
+        "code": "let n = 0; const get = createQueryCache(async () => { if (++n === 1) throw new Error('x'); return 'ok'; }, 100, () => 0); await expect(get('a')).toReject('x'); expect(await get('a')).toBe('ok');"
+      },
+      {
+        "name": "keys separate",
+        "code": "let n = 0; const get = createQueryCache(async (k) => k + ++n, 100, () => 0); expect([await get('a'), await get('b')]).toEqual(['a1', 'b2']);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Let users rearrange and resize widgets and keep their layout. Cover the data model, saving, conflicts between tabs and keyboard operation.",
+    "rubric": "Layout schema with version, debounced save, conflict handling, defaults for new widgets, keyboard alternative to dragging.",
+    "hints": [
+      "What is stored per widget?",
+      "What happens when a new widget type ships?",
+      "How is it moved without a mouse?"
+    ],
+    "solutionMd": "Store positions and sizes with a schema version per user, save debounced with a revision check, merge unknown or new widgets with defaults and offer move and resize commands operable by keyboard."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "frontend-design",
+    "dashboard"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Page Visibility API",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API"
+    },
+    {
+      "title": "react.dev: Component error boundaries",
+      "url": "https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary"
+    },
+    {
+      "title": "W3C WAI: Complex images",
+      "url": "https://www.w3.org/WAI/tutorials/images/complex/"
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "slug": "fe-video-player",
+  "order": 7,
+  "title": "Frontend design: video player",
+  "estMinutes": 110,
+  "objectives": [
+    "Model player state",
+    "Use the media element events",
+    "Adapt quality and buffer",
+    "Make controls accessible"
+  ],
+  "examples": [
+    {
+      "title": "Keyboard seeking",
+      "language": "javascript",
+      "code": "const seek = (t, key, duration) => Math.max(0, Math.min(duration, t + ({ ArrowLeft: -5, ArrowRight: 5 }[key] ?? 0)));\nconsole.log(seek(2, 'ArrowLeft', 60), seek(58, 'ArrowRight', 60));   // -> 0 60",
+      "explanation": "Clamping keeps the position inside the video."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `createWatchTracker()` with `record(from, to)` for watched intervals in seconds and `watched()` returning the total unique seconds, merging overlapping or touching intervals. Ignore intervals where `to <= from`.",
+    "starterFiles": {
+      "index.js": "function createWatchTracker() {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "single",
+        "code": "const w = createWatchTracker(); w.record(0, 10); expect(w.watched()).toBe(10);"
+      },
+      {
+        "name": "overlap counted once",
+        "code": "const w = createWatchTracker(); w.record(0, 10); w.record(5, 15); expect(w.watched()).toBe(15);"
+      },
+      {
+        "name": "separate",
+        "code": "const w = createWatchTracker(); w.record(0, 5); w.record(10, 12); expect(w.watched()).toBe(7);"
+      },
+      {
+        "name": "bridges a gap",
+        "code": "const w = createWatchTracker(); w.record(0, 5); w.record(10, 15); w.record(4, 11); expect(w.watched()).toBe(15);"
+      },
+      {
+        "name": "ignores backwards",
+        "code": "const w = createWatchTracker(); w.record(5, 5); w.record(9, 2); expect(w.watched()).toBe(0);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Design \"continue watching\" across devices: what is saved, how often, offline behaviour and when a video counts as finished.",
+    "rubric": "Sensible save cadence, page-hide save, conflict rule, completion threshold, privacy.",
+    "hints": [
+      "What if the tab closes suddenly?",
+      "Two devices report different positions.",
+      "Do credits count?"
+    ],
+    "solutionMd": "Save position every few seconds and on pause and page hide (using a beacon style request), keep the newest by timestamp, treat nearly complete as finished with a threshold and queue updates offline."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "frontend-design",
+    "video"
+  ],
+  "resources": [
+    {
+      "title": "MDN: HTMLMediaElement",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement"
+    },
+    {
+      "title": "MDN: Media Source Extensions",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Media_Source_Extensions_API"
+    },
+    {
+      "title": "MDN: Video and audio content",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/HTML_video_and_audio"
+    }
+  ]
+}

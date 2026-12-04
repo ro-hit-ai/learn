@@ -1,0 +1,80 @@
+{
+  "slug": "fe-news-feed",
+  "order": 2,
+  "title": "Frontend design: news feed",
+  "estMinutes": 120,
+  "objectives": [
+    "Design infinite scrolling",
+    "Merge pages without duplicates",
+    "Virtualise long lists",
+    "Handle optimistic actions"
+  ],
+  "examples": [
+    {
+      "title": "Optimistic update and rollback",
+      "language": "javascript",
+      "code": "let likes = 5;\nasync function like(request) {\n  likes += 1;\n  try { await request(); } catch { likes -= 1; }\n}\nawait like(async () => { throw new Error('offline'); });\nconsole.log(likes);   // -> 5",
+      "explanation": "The interface reacts immediately but returns to the truth when the server refuses."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `visibleRange({ scrollTop, viewport, rowHeight, total, overscan })` returning `{ start, end, offsetTop, totalHeight }` for fixed-height rows. `end` is inclusive; for `total` 0 return `start` 0 and `end` -1.",
+    "starterFiles": {
+      "index.js": "function visibleRange({ scrollTop, viewport, rowHeight, total, overscan }) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "top",
+        "code": "expect(visibleRange({ scrollTop: 0, viewport: 300, rowHeight: 100, total: 50, overscan: 0 })).toEqual({ start: 0, end: 2, offsetTop: 0, totalHeight: 5000 });"
+      },
+      {
+        "name": "middle with overscan",
+        "code": "expect(visibleRange({ scrollTop: 1000, viewport: 600, rowHeight: 100, total: 500, overscan: 2 })).toEqual({ start: 8, end: 17, offsetTop: 800, totalHeight: 50000 });"
+      },
+      {
+        "name": "partial rows",
+        "code": "expect(visibleRange({ scrollTop: 50, viewport: 100, rowHeight: 100, total: 10, overscan: 0 }).end).toBe(1);"
+      },
+      {
+        "name": "clamped",
+        "code": "expect(visibleRange({ scrollTop: 900, viewport: 500, rowHeight: 100, total: 10, overscan: 3 }).end).toBe(9);"
+      },
+      {
+        "name": "empty",
+        "code": "expect(visibleRange({ scrollTop: 0, viewport: 300, rowHeight: 100, total: 0, overscan: 2 })).toEqual({ start: 0, end: -1, offsetTop: 0, totalHeight: 0 });"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Design the same feed for posts of very different heights with images and video. Explain measurement, scroll anchoring and media loading.",
+    "rubric": "Estimated then measured heights, anchoring to a visible item, reserved media space, pause offscreen video.",
+    "hints": [
+      "What is the height before rendering?",
+      "What happens when an item above changes size?",
+      "When should video download?"
+    ],
+    "solutionMd": "Estimate heights, measure with ResizeObserver, keep an anchor item fixed when sizes above change, reserve aspect ratio boxes, lazy load images and load and play video only near the viewport."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "frontend-design",
+    "feed"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Intersection Observer API",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API"
+    },
+    {
+      "title": "web.dev: Virtualise long lists",
+      "url": "https://web.dev/articles/virtualize-long-lists-react-window"
+    },
+    {
+      "title": "WAI-ARIA: Feed pattern",
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/feed/"
+    }
+  ]
+}

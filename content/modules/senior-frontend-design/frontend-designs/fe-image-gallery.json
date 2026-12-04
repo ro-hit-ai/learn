@@ -1,0 +1,76 @@
+{
+  "slug": "fe-image-gallery",
+  "order": 5,
+  "title": "Frontend design: image gallery",
+  "estMinutes": 100,
+  "objectives": [
+    "Serve responsive images",
+    "Lazy load and prioritise",
+    "Build an accessible lightbox",
+    "Prevent layout shift"
+  ],
+  "examples": [
+    {
+      "title": "Reserving space",
+      "language": "javascript",
+      "code": "const height = (width, w, h) => Math.round((width * h) / w);\nconsole.log(height(300, 4000, 3000));   // -> 225",
+      "explanation": "Knowing the ratio lets the layout leave exactly the right gap before the image arrives."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `masonry(items, columns, columnWidth)`: items are `{ id, width, height }`. Place each in the currently shortest column (ties: leftmost), scaling height to `columnWidth` and rounding. Return `{ columns: [[ids]], height }` where `height` is the tallest column.",
+    "starterFiles": {
+      "index.js": "function masonry(items, columns, columnWidth) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "fills shortest",
+        "code": "const r = masonry([{ id: 'a', width: 1, height: 2 }, { id: 'b', width: 1, height: 1 }, { id: 'c', width: 1, height: 1 }], 2, 100); expect(r.columns).toEqual([['a'], ['b', 'c']]); expect(r.height).toBe(200);"
+      },
+      {
+        "name": "scales",
+        "code": "expect(masonry([{ id: 'a', width: 400, height: 300 }], 1, 200).height).toBe(150);"
+      },
+      {
+        "name": "empty",
+        "code": "expect(masonry([], 3, 100)).toEqual({ columns: [[], [], []], height: 0 });"
+      },
+      {
+        "name": "tie goes left",
+        "code": "expect(masonry([{ id: 'a', width: 1, height: 1 }], 2, 10).columns).toEqual([['a'], []]);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Add uploading to the gallery with previews, progress, cancellation and failure. Describe the states and limits.",
+    "rubric": "Client validation plus server enforcement, progress and cancel, retry, preview cleanup, accessible status.",
+    "hints": [
+      "How is a preview shown before upload?",
+      "What must be freed afterwards?",
+      "Who really enforces the size limit?"
+    ],
+    "solutionMd": "Preview with object URLs and revoke them, upload with limited concurrency and progress, allow cancel and retry per file, validate on both sides and announce results."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "frontend-design",
+    "images"
+  ],
+  "resources": [
+    {
+      "title": "web.dev: Learn images",
+      "url": "https://web.dev/learn/images"
+    },
+    {
+      "title": "MDN: Responsive images",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Responsive_images"
+    },
+    {
+      "title": "WAI-ARIA: Modal dialog pattern",
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/"
+    }
+  ]
+}

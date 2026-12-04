@@ -1,0 +1,104 @@
+{
+  "slug": "senior-frontend-design-frontend-designs",
+  "title": "Frontend design: topic assessment",
+  "scope": "topic",
+  "ref": "senior-frontend-design/frontend-designs",
+  "passMark": 70,
+  "timeLimitMin": 12,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "framework",
+      "prompt": "In RADIO, the first step is...",
+      "options": [
+        "Rendering",
+        "Requirements",
+        "Routing",
+        "Refactoring"
+      ],
+      "answer": 1,
+      "explanation": "Clarify what is needed."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "state",
+      "prompt": "What is logged?",
+      "code": "const a = { n: { v: 1 } };\nconst b = { ...a };\nconsole.log(a.n === b.n);",
+      "answer": "true",
+      "explanation": "Spread is shallow."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "feed",
+      "prompt": "Good infinite feed practice?",
+      "options": [
+        "Cursor pagination",
+        "Dedupe by id",
+        "Mount every item for ever",
+        "Reserve media space"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Bound the DOM."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "autocomplete",
+      "prompt": "Which browser object cancels a fetch request? (one word)",
+      "answer": [
+        "AbortController",
+        "abortcontroller"
+      ],
+      "explanation": "AbortController."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "images",
+      "prompt": "Which image should not be lazy loaded?",
+      "options": [
+        "One far below",
+        "The main above-the-fold image",
+        "A thumbnail off screen",
+        "A footer logo"
+      ],
+      "answer": 1,
+      "explanation": "It determines LCP."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "chat",
+      "prompt": "A temporary client id on a message is used to...",
+      "options": [
+        "Encrypt it",
+        "Match the server echo to the pending bubble",
+        "Sort by time",
+        "Cache images"
+      ],
+      "answer": 1,
+      "explanation": "It prevents duplicates."
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "tag": "dashboard",
+      "prompt": "One widget's request fails. The page should...",
+      "options": [
+        "Go blank",
+        "Show an error in that widget only",
+        "Reload for ever",
+        "Hide all charts"
+      ],
+      "answer": 1,
+      "explanation": "Isolate failure."
+    }
+  ]
+}

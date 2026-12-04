@@ -1,0 +1,11 @@
+{
+  "slug": "senior-frontend-design",
+  "title": "Senior · Frontend System Design",
+  "order": 10,
+  "track": "senior",
+  "summary": "Senior Track. A framework for frontend design questions and nine worked designs.",
+  "estimatedHours": 18,
+  "topics": [
+    { "slug": "frontend-designs", "title": "Frontend designs", "order": 1, "summary": "CORE with STRETCH. Requirements, architecture, data, interfaces and optimisation." }
+  ]
+}

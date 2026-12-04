@@ -1,0 +1,145 @@
+{
+  "slug": "senior-frontend-design-module-test",
+  "title": "Senior Frontend System Design: module test",
+  "scope": "module",
+  "ref": "senior-frontend-design",
+  "passMark": 75,
+  "timeLimitMin": 25,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "performance",
+      "prompt": "Which metric measures how quickly the main content appears?",
+      "options": [
+        "CLS",
+        "LCP",
+        "TTL",
+        "RTT"
+      ],
+      "answer": 1,
+      "explanation": "Largest Contentful Paint."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "feed",
+      "prompt": "What is logged?",
+      "code": "console.log(Math.floor(1000 / 100), Math.ceil(1600 / 100) - 1);",
+      "answer": "10 15",
+      "explanation": "First and last visible rows without overscan."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "accessibility",
+      "prompt": "A custom combobox needs...",
+      "options": [
+        "Keyboard navigation",
+        "Appropriate roles and states",
+        "Mouse only selection",
+        "Announced results"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "It must work without a mouse."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "rendering",
+      "prompt": "What is attaching client behaviour to server-rendered HTML called? (one word)",
+      "answer": [
+        "hydration"
+      ],
+      "explanation": "Hydration."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "state",
+      "prompt": "Where should dashboard filters live so they can be shared?",
+      "options": [
+        "A global variable",
+        "The URL",
+        "A cookie only",
+        "Component state only"
+      ],
+      "answer": 1,
+      "explanation": "Links reproduce the view."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "video",
+      "prompt": "video.play() may be rejected because of...",
+      "options": [
+        "Autoplay policy",
+        "CSS",
+        "The DOM order",
+        "Semicolons"
+      ],
+      "answer": 0,
+      "explanation": "Handle the promise."
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "tag": "chat",
+      "prompt": "Messages should be ordered by...",
+      "options": [
+        "Device clock",
+        "Server sequence",
+        "Text length",
+        "Arrival of images"
+      ],
+      "answer": 1,
+      "explanation": "One authority."
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "tag": "spreadsheet",
+      "prompt": "After editing a cell you should recalculate...",
+      "options": [
+        "Every cell",
+        "Its dependents in dependency order",
+        "Only visible cells",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "Follow the graph."
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "tag": "canvas",
+      "prompt": "A whole drag gesture should create...",
+      "options": [
+        "One undo entry",
+        "One per pixel",
+        "No history",
+        "Two entries"
+      ],
+      "answer": 0,
+      "explanation": "Undo matches user intent."
+    },
+    {
+      "id": "q10",
+      "type": "mcq",
+      "tag": "images",
+      "prompt": "To prevent layout shift from images...",
+      "options": [
+        "Set dimensions or aspect ratio",
+        "Use larger files",
+        "Remove alt text",
+        "Load them last"
+      ],
+      "answer": 0,
+      "explanation": "Reserve the space."
+    }
+  ]
+}
