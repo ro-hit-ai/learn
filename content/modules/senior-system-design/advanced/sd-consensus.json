@@ -1,0 +1,76 @@
+{
+  "slug": "sd-consensus",
+  "order": 2,
+  "title": "Leader election and consensus",
+  "estMinutes": 100,
+  "objectives": [
+    "Explain why a majority is needed",
+    "Describe Raft's roles and terms",
+    "Use leases and fencing tokens",
+    "Know when to use an existing service"
+  ],
+  "examples": [
+    {
+      "title": "One vote per term",
+      "language": "javascript",
+      "code": "const voted = new Map();\nconst vote = (term, who) => { if (!voted.has(term)) voted.set(term, who); return voted.get(term) === who; };\nconsole.log(vote(1, 'a'), vote(1, 'b'), vote(2, 'b'));   // -> true false true",
+      "explanation": "Voting once per term prevents two winners in that term."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `createLock(now)` with `acquire(owner, ttl)` returning a new, increasing token or `null` if held by another unexpired owner, and `release(owner)` returning true only if that owner currently holds it.",
+    "starterFiles": {
+      "index.js": "function createLock(now) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "exclusive",
+        "code": "const l = createLock(() => 0); l.acquire('a', 10); expect(l.acquire('b', 10)).toBe(null);"
+      },
+      {
+        "name": "expires and token grows",
+        "code": "let t = 0; const l = createLock(() => t); const first = l.acquire('a', 10); t = 10; const second = l.acquire('b', 10); expect(second > first).toBe(true);"
+      },
+      {
+        "name": "release",
+        "code": "const l = createLock(() => 0); l.acquire('a', 10); expect(l.release('b')).toBe(false); expect(l.release('a')).toBe(true); expect(l.acquire('b', 10) !== null).toBe(true);"
+      },
+      {
+        "name": "expired owner cannot release",
+        "code": "let t = 0; const l = createLock(() => t); l.acquire('a', 5); t = 6; expect(l.release('a')).toBe(false);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Only one worker may generate the monthly invoices. Design this, assuming workers can pause or die. Say what protects against double invoices even if two workers believe they lead.",
+    "rubric": "Lease or election plus a data-level guarantee such as a unique constraint or fencing; recovery after death.",
+    "hints": [
+      "Can the lock alone be trusted?",
+      "What uniqueness does an invoice have?",
+      "How does another worker resume?"
+    ],
+    "solutionMd": "Use a lease to pick a worker, but make invoices unique by (customer, month) so duplicates are impossible, record progress so another worker can resume, and reject writes carrying an older fencing token."
+  },
+  "tags": [
+    "senior",
+    "stretch",
+    "system-design",
+    "consensus"
+  ],
+  "resources": [
+    {
+      "title": "Raft consensus algorithm",
+      "url": "https://raft.github.io/"
+    },
+    {
+      "title": "Martin Kleppmann: How to do distributed locking",
+      "url": "https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html"
+    },
+    {
+      "title": "etcd: Documentation",
+      "url": "https://etcd.io/docs/"
+    }
+  ]
+}

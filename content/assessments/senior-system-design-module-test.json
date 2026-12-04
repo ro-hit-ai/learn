@@ -1,0 +1,146 @@
+{
+  "slug": "senior-system-design-module-test",
+  "title": "Senior System Design: module test",
+  "scope": "module",
+  "ref": "senior-system-design",
+  "passMark": 75,
+  "timeLimitMin": 30,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "predict-output",
+      "tag": "estimation",
+      "prompt": "What is logged?",
+      "code": "console.log(Math.round(86400000 / 86400));",
+      "answer": "1000",
+      "explanation": "A day is 86,400 seconds."
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "tag": "cap",
+      "prompt": "Without a partition, PACELC says you trade...",
+      "options": [
+        "Cost and size",
+        "Latency and consistency",
+        "Reads and writes",
+        "Security and speed"
+      ],
+      "answer": 1,
+      "explanation": "Else: latency or consistency."
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "tag": "caching",
+      "prompt": "Many requests rebuild an expired key at once. Name of the fix?",
+      "options": [
+        "Request coalescing",
+        "Longer URLs",
+        "Sharding",
+        "Polling"
+      ],
+      "answer": 0,
+      "explanation": "One rebuild, others wait."
+    },
+    {
+      "id": "q4",
+      "type": "multi",
+      "tag": "queues",
+      "prompt": "Robust consumers need...",
+      "options": [
+        "Idempotency",
+        "Dead-lettering",
+        "Acknowledging before work",
+        "Retry with backoff"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Acknowledge after the work."
+    },
+    {
+      "id": "q5",
+      "type": "short",
+      "tag": "consensus",
+      "prompt": "How many failed nodes can a five-node majority system tolerate? (number)",
+      "answer": [
+        "2",
+        "two"
+      ],
+      "explanation": "Three remain, a majority."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "sharding",
+      "prompt": "Which is the weakest range shard key for heavy inserts?",
+      "options": [
+        "Hashed user id",
+        "Creation timestamp",
+        "Tenant plus user",
+        "Random id"
+      ],
+      "answer": 1,
+      "explanation": "Increasing keys create a hot shard."
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "tag": "rate-limiting",
+      "prompt": "Status code for too many requests?",
+      "options": [
+        "403",
+        "409",
+        "429",
+        "503"
+      ],
+      "answer": 2,
+      "explanation": "429."
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "tag": "sagas",
+      "prompt": "Where should irreversible saga steps go?",
+      "options": [
+        "First",
+        "Last",
+        "In parallel",
+        "Anywhere"
+      ],
+      "answer": 1,
+      "explanation": "After everything that can fail."
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "tag": "availability",
+      "prompt": "Two independent 99% replicas in parallel give about...",
+      "options": [
+        "99%",
+        "99.99%",
+        "98%",
+        "100%"
+      ],
+      "answer": 1,
+      "explanation": "1 - 0.01 x 0.01."
+    },
+    {
+      "id": "q10",
+      "type": "mcq",
+      "tag": "design",
+      "prompt": "A payment call times out. You should...",
+      "options": [
+        "Charge again with a new key",
+        "Treat it as unknown and check or retry with the same key",
+        "Mark it failed",
+        "Ignore it"
+      ],
+      "answer": 1,
+      "explanation": "Idempotency keys exist for this."
+    }
+  ]
+}

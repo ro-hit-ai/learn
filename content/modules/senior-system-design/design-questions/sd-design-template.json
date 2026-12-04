@@ -1,0 +1,68 @@
+{
+  "slug": "sd-design-template",
+  "order": 1,
+  "title": "The design template and how to use it",
+  "estMinutes": 90,
+  "objectives": [
+    "Follow a repeatable structure",
+    "Budget interview time",
+    "Clarify before designing",
+    "State trade-offs"
+  ],
+  "examples": [
+    {
+      "title": "Prioritising",
+      "language": "javascript",
+      "code": "const reqs = [{ n: 'send message', p: 1 }, { n: 'stickers', p: 3 }, { n: 'history', p: 2 }];\nconsole.log(reqs.filter((r) => r.p <= 2).sort((a, b) => a.p - b.p).map((r) => r.n).join(' > '));   // -> send message > history",
+      "explanation": "Say what is in scope, in order, and what you are leaving out."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `plan(totalMinutes, weights)`: split the time in proportion to the weights (an object), rounding down, then give the leftover minutes one each to the keys in their original order. Return an object.",
+    "starterFiles": {
+      "index.js": "function plan(totalMinutes, weights) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "even",
+        "code": "expect(plan(10, { a: 1, b: 1 })).toEqual({ a: 5, b: 5 });"
+      },
+      {
+        "name": "leftover to first keys",
+        "code": "expect(plan(10, { a: 1, b: 1, c: 1 })).toEqual({ a: 4, b: 3, c: 3 });"
+      },
+      {
+        "name": "weighted",
+        "code": "expect(plan(45, { req: 5, design: 10, deep: 15 })).toEqual({ req: 8, design: 15, deep: 22 });"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Pick a service you use daily. Write only steps 1 to 3 of the template for it in 15 minutes.",
+    "rubric": "Clear functional and non-functional requirements, explicit out-of-scope list, numbers with assumptions, API and entities that match.",
+    "hints": [
+      "What are the three actions that matter most?",
+      "Which quality would users notice if missing?",
+      "Does every entity appear in an API call?"
+    ],
+    "solutionMd": "A good answer is narrow: three actions, two qualities with targets, a scale estimate, a handful of endpoints and the entities they touch, plus a list of what was deliberately left out."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "system-design",
+    "interview"
+  ],
+  "resources": [
+    {
+      "title": "System Design Primer: How to approach a question",
+      "url": "https://github.com/donnemartin/system-design-primer#how-to-approach-a-system-design-interview-question"
+    },
+    {
+      "title": "roadmap.sh: System design",
+      "url": "https://roadmap.sh/system-design"
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "slug": "sd-sharding",
+  "order": 9,
+  "title": "Sharding and consistent hashing",
+  "estMinutes": 120,
+  "objectives": [
+    "Decide when to shard",
+    "Choose a shard key",
+    "Explain consistent hashing",
+    "Handle hot partitions"
+  ],
+  "examples": [
+    {
+      "title": "Splitting a hot key",
+      "language": "javascript",
+      "code": "const shardsFor = (key, n) => Array.from({ length: n }, (_, i) => `${key}#${i}`);\nconsole.log(shardsFor('likes:7', 3).join(' '));   // -> likes:7#0 likes:7#1 likes:7#2",
+      "explanation": "Writes pick one suffix at random; reads add all of them."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `createRing(hash)` with `add(node, points)`, `remove(node)` and `lookup(key)`. `points` is an array of numbers (the node's positions). `lookup` uses `hash(key)` and returns the node at the first position greater than or equal to it, wrapping to the smallest. Return `null` for an empty ring.",
+    "starterFiles": {
+      "index.js": "function createRing(hash) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "empty",
+        "code": "expect(createRing(Number).lookup('1')).toBe(null);"
+      },
+      {
+        "name": "next clockwise",
+        "code": "const r = createRing(Number); r.add('a', [10]); r.add('b', [20]); expect(r.lookup('15')).toBe('b'); expect(r.lookup('10')).toBe('a');"
+      },
+      {
+        "name": "wraps",
+        "code": "const r = createRing(Number); r.add('a', [10]); r.add('b', [20]); expect(r.lookup('25')).toBe('a');"
+      },
+      {
+        "name": "virtual nodes",
+        "code": "const r = createRing(Number); r.add('a', [10, 30]); r.add('b', [20, 40]); expect(['15', '25', '35'].map((k) => r.lookup(k))).toEqual(['b', 'a', 'b']);"
+      },
+      {
+        "name": "removal moves only its keys",
+        "code": "const r = createRing(Number); r.add('a', [10]); r.add('b', [20]); r.add('c', [30]); r.remove('b'); expect(['5', '15', '25'].map((k) => r.lookup(k))).toEqual(['a', 'c', 'c']);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "A chat app stores messages in one database that is nearly full. Propose a shard key, show how the two commonest queries route, name one query that becomes expensive and say how you would migrate without downtime.",
+    "rubric": "Key justified (for example conversation id), hot-conversation and growth considered, migration with dual writes or built-in balancing and verification.",
+    "hints": [
+      "Which query happens on every screen?",
+      "Can one conversation be too big?",
+      "How do you know the copy is complete?"
+    ],
+    "solutionMd": "Shard by conversation id, perhaps with a time bucket for huge rooms; loading a conversation hits one shard. Searching all of a user's messages becomes scatter-gather, so maintain a per-user index. Migrate by dual writing, backfilling, comparing, switching reads, then retiring the old store."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "system-design",
+    "sharding"
+  ],
+  "resources": [
+    {
+      "title": "MongoDB: Sharding",
+      "url": "https://www.mongodb.com/docs/manual/sharding/"
+    },
+    {
+      "title": "MongoDB: Choose a shard key",
+      "url": "https://www.mongodb.com/docs/manual/core/sharding-choose-a-shard-key/"
+    },
+    {
+      "title": "System Design Primer: Sharding",
+      "url": "https://github.com/donnemartin/system-design-primer#sharding"
+    }
+  ]
+}

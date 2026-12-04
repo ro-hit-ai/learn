@@ -1,0 +1,76 @@
+{
+  "slug": "sd-microservices",
+  "order": 14,
+  "title": "Microservices vs monolith and service discovery",
+  "estMinutes": 90,
+  "objectives": [
+    "Argue both sides",
+    "Draw service boundaries",
+    "Explain discovery",
+    "Handle partial failure"
+  ],
+  "examples": [
+    {
+      "title": "Boundary check",
+      "language": "javascript",
+      "code": "const writes = { orders: ['orders'], billing: ['invoices', 'orders'] };\nconst shared = Object.values(writes).flat().filter((t, i, a) => a.indexOf(t) !== i);\nconsole.log(shared.join());   // -> orders",
+      "explanation": "A table written by two services means the boundary is not real."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `createRegistry(now, ttl)` with `register(service, address)` (also used as a heartbeat) and `lookup(service)` returning the addresses whose last registration is less than `ttl` ago, in first-registration order.",
+    "starterFiles": {
+      "index.js": "function createRegistry(now, ttl) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "lists",
+        "code": "const r = createRegistry(() => 0, 10); r.register('a', 'x'); r.register('a', 'y'); expect(r.lookup('a')).toEqual(['x', 'y']);"
+      },
+      {
+        "name": "expires",
+        "code": "let t = 0; const r = createRegistry(() => t, 10); r.register('a', 'x'); t = 10; expect(r.lookup('a')).toEqual([]);"
+      },
+      {
+        "name": "heartbeat keeps alive",
+        "code": "let t = 0; const r = createRegistry(() => t, 10); r.register('a', 'x'); t = 8; r.register('a', 'x'); t = 15; expect(r.lookup('a')).toEqual(['x']);"
+      },
+      {
+        "name": "unknown",
+        "code": "expect(createRegistry(() => 0, 1).lookup('zz')).toEqual([]);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Take the learning platform you are using (users, lessons, progress, assessments). Would you split it? Draw your choice in ASCII, defend it and name the first thing you would extract if load grew.",
+    "rubric": "Reasoned choice, data ownership shown, a trigger for change, an incremental extraction.",
+    "hints": [
+      "How large is the team?",
+      "Which part has different load or risk?",
+      "What data would it own?"
+    ],
+    "solutionMd": "A modular monolith suits a small team. If something were extracted, code execution or grading is a good first candidate: it has different resource and security needs and a narrow interface."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "system-design",
+    "microservices"
+  ],
+  "resources": [
+    {
+      "title": "Martin Fowler: Monolith first",
+      "url": "https://martinfowler.com/bliki/MonolithFirst.html"
+    },
+    {
+      "title": "Martin Fowler: Microservices",
+      "url": "https://martinfowler.com/articles/microservices.html"
+    },
+    {
+      "title": "microservices.io: Server-side discovery",
+      "url": "https://microservices.io/patterns/server-side-discovery.html"
+    }
+  ]
+}

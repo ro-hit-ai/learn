@@ -1,0 +1,85 @@
+{
+  "slug": "sd-ride-sharing",
+  "order": 11,
+  "title": "Design: ride sharing",
+  "estMinutes": 120,
+  "objectives": [
+    "Ingest frequent location updates",
+    "Index by geography",
+    "Match riders and drivers safely",
+    "Manage the trip state machine"
+  ],
+  "examples": [
+    {
+      "title": "Distance filter",
+      "language": "javascript",
+      "code": "const near = (a, b, r) => Math.hypot(a.x - b.x, a.y - b.y) <= r;\nconsole.log(near({ x: 0, y: 0 }, { x: 3, y: 4 }, 5), near({ x: 0, y: 0 }, { x: 4, y: 4 }, 5));   // -> true false",
+      "explanation": "A flat approximation for illustration; real distances use the earth's shape and roads."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `createGrid(size)` with `update(id, x, y)`, `remove(id)` and `nearby(x, y, radius)` returning ids within `radius` (straight line), nearest first. Search only cells that could contain a match.",
+    "starterFiles": {
+      "index.js": "function createGrid(size) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "finds",
+        "code": "const g = createGrid(10); g.update('a', 1, 1); expect(g.nearby(0, 0, 5)).toEqual(['a']);"
+      },
+      {
+        "name": "across a border",
+        "code": "const g = createGrid(10); g.update('a', 10.5, 0); expect(g.nearby(9.5, 0, 2)).toEqual(['a']);"
+      },
+      {
+        "name": "sorted",
+        "code": "const g = createGrid(10); g.update('far', 8, 0); g.update('near', 2, 0); expect(g.nearby(0, 0, 20)).toEqual(['near', 'far']);"
+      },
+      {
+        "name": "moves",
+        "code": "const g = createGrid(10); g.update('a', 0, 0); g.update('a', 100, 100); expect(g.nearby(0, 0, 5)).toEqual([]); expect(g.nearby(100, 100, 5)).toEqual(['a']);"
+      },
+      {
+        "name": "removes",
+        "code": "const g = createGrid(10); g.update('a', 0, 0); g.remove('a'); expect(g.nearby(0, 0, 5)).toEqual([]);"
+      },
+      {
+        "name": "negative coordinates",
+        "code": "const g = createGrid(10); g.update('a', -1, -1); expect(g.nearby(1, 1, 5)).toEqual(['a']);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Design what happens from \"request ride\" to \"driver accepted\", including timeouts, declines, two simultaneous requests and the app losing connection.",
+    "rubric": "State machine, atomic offer with expiry, retries to next driver, idempotent client actions.",
+    "hints": [
+      "Who owns the trip state?",
+      "What if accept arrives after timeout?",
+      "How does a reconnecting app learn the state?"
+    ],
+    "solutionMd": "The trip service owns state; it atomically reserves a driver with a deadline, sends the offer, and on decline or timeout releases and tries the next. Late accepts fail the conditional transition. Clients fetch current trip state on reconnect and send actions with ids."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "system-design",
+    "design",
+    "geo"
+  ],
+  "resources": [
+    {
+      "title": "Redis: Geospatial indexes",
+      "url": "https://redis.io/docs/latest/develop/data-types/geospatial/"
+    },
+    {
+      "title": "MongoDB: Geospatial queries",
+      "url": "https://www.mongodb.com/docs/manual/geospatial-queries/"
+    },
+    {
+      "title": "H3: Documentation",
+      "url": "https://h3geo.org/docs/"
+    }
+  ]
+}

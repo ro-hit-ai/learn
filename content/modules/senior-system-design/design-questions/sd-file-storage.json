@@ -1,0 +1,77 @@
+{
+  "slug": "sd-file-storage",
+  "order": 8,
+  "title": "Design: file storage and sync",
+  "estMinutes": 110,
+  "objectives": [
+    "Chunk and deduplicate files",
+    "Separate metadata and blocks",
+    "Sync devices",
+    "Resolve conflicts"
+  ],
+  "examples": [
+    {
+      "title": "Which to upload",
+      "language": "javascript",
+      "code": "const missing = (manifest, stored) => manifest.filter((h) => !stored.has(h));\nconsole.log(missing(['a', 'b', 'c'], new Set(['a', 'c'])).join());   // -> b",
+      "explanation": "Only unknown hashes are transferred."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `createDrive()`: `commit(path, hashes, parentVersion)` returning `{ ok: true, version }` when `parentVersion` matches the current version (0 for new), otherwise stores it as `path + ' (conflict)'` and returns `{ ok: false, path: thatPath }`. `read(path)` returns the hashes or `null`.",
+    "starterFiles": {
+      "index.js": "function createDrive() {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "create",
+        "code": "const d = createDrive(); expect(d.commit('a', ['1'], 0)).toEqual({ ok: true, version: 1 }); expect(d.read('a')).toEqual(['1']);"
+      },
+      {
+        "name": "update",
+        "code": "const d = createDrive(); d.commit('a', ['1'], 0); expect(d.commit('a', ['2'], 1).version).toBe(2);"
+      },
+      {
+        "name": "conflict keeps both",
+        "code": "const d = createDrive(); d.commit('a', ['1'], 0); d.commit('a', ['2'], 1); expect(d.commit('a', ['3'], 1)).toEqual({ ok: false, path: 'a (conflict)' }); expect(d.read('a')).toEqual(['2']); expect(d.read('a (conflict)')).toEqual(['3']);"
+      },
+      {
+        "name": "missing",
+        "code": "expect(createDrive().read('x')).toBe(null);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Add sharing a folder with another user with view or edit rights. Cover the data model, permission checks, sync to their devices and revocation.",
+    "rubric": "Membership model, checks on metadata and download URLs, journal inclusion, revocation behaviour stated honestly.",
+    "hints": [
+      "Who may get a download URL?",
+      "Whose journal receives changes?",
+      "What about files already downloaded?"
+    ],
+    "solutionMd": "Store folder membership with roles; check on every metadata call and issue short-lived URLs only after the check; write changes into each member's journal; revocation stops future access and sync but cannot erase copies already taken."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "system-design",
+    "design",
+    "storage"
+  ],
+  "resources": [
+    {
+      "title": "Dropbox tech blog: Streaming file synchronisation",
+      "url": "https://dropbox.tech/infrastructure/streaming-file-synchronization"
+    },
+    {
+      "title": "AWS S3: Multipart upload",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html"
+    },
+    {
+      "title": "MDN: SubtleCrypto digest",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/digest"
+    }
+  ]
+}

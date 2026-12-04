@@ -1,0 +1,81 @@
+{
+  "slug": "sd-ticket-booking",
+  "order": 14,
+  "title": "Design: ticket booking",
+  "estMinutes": 100,
+  "objectives": [
+    "Hold seats safely",
+    "Handle contention",
+    "Expire holds",
+    "Keep the seat map fresh"
+  ],
+  "examples": [
+    {
+      "title": "All or nothing",
+      "language": "javascript",
+      "code": "const canHold = (taken, wanted) => wanted.every((s) => !taken.has(s));\nconsole.log(canHold(new Set(['A2']), ['A1', 'A2']), canHold(new Set(), ['A1', 'A2']));   // -> false true",
+      "explanation": "Check the whole group before changing anything, inside one transaction."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `createSeats(now)` with `hold(user, seatIds, ttl)` (all or nothing; a user may refresh their own hold), `buy(user, seatIds)` (true only if the user holds all of them, unexpired) and `status(seatId)` returning `'free'`, `'held'` or `'sold'`.",
+    "starterFiles": {
+      "index.js": "function createSeats(now) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "hold",
+        "code": "const s = createSeats(() => 0); expect(s.hold('a', ['1'], 10)).toBe(true); expect(s.status('1')).toBe('held'); expect(s.hold('b', ['1'], 10)).toBe(false);"
+      },
+      {
+        "name": "all or nothing",
+        "code": "const s = createSeats(() => 0); s.hold('a', ['2'], 10); expect(s.hold('b', ['1', '2'], 10)).toBe(false); expect(s.status('1')).toBe('free');"
+      },
+      {
+        "name": "expiry",
+        "code": "let t = 0; const s = createSeats(() => t); s.hold('a', ['1'], 5); t = 5; expect(s.status('1')).toBe('free'); expect(s.buy('a', ['1'])).toBe(false); expect(s.hold('b', ['1'], 5)).toBe(true);"
+      },
+      {
+        "name": "buy",
+        "code": "const s = createSeats(() => 0); s.hold('a', ['1', '2'], 5); expect(s.buy('a', ['1', '2'])).toBe(true); expect(s.status('2')).toBe('sold'); expect(s.hold('b', ['2'], 5)).toBe(false);"
+      },
+      {
+        "name": "cannot buy another's",
+        "code": "const s = createSeats(() => 0); s.hold('a', ['1'], 5); expect(s.buy('b', ['1'])).toBe(false);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Write the sequence for payment that returns success two minutes after the hold expired. Cover both the seat still free and the seat taken.",
+    "rubric": "Atomic claim attempt at confirmation, automatic refund path, idempotency, user communication.",
+    "hints": [
+      "What do you check before issuing the ticket?",
+      "Could the payment arrive twice?",
+      "What does the buyer see?"
+    ],
+    "solutionMd": "On confirmation atomically claim if free or still theirs and mark sold; otherwise record the payment, trigger an idempotent refund, notify the buyer and offer alternatives."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "system-design",
+    "design",
+    "booking"
+  ],
+  "resources": [
+    {
+      "title": "PostgreSQL: Explicit locking",
+      "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+    },
+    {
+      "title": "MongoDB: Transactions",
+      "url": "https://www.mongodb.com/docs/manual/core/transactions/"
+    },
+    {
+      "title": "MDN: Server-sent events",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events"
+    }
+  ]
+}

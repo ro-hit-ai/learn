@@ -1,0 +1,80 @@
+{
+  "slug": "sd-circuit-breakers",
+  "order": 4,
+  "title": "Circuit breakers and bulkheads",
+  "estMinutes": 100,
+  "objectives": [
+    "Stop cascading failure",
+    "Implement breaker states",
+    "Set timeouts and retry budgets",
+    "Isolate resources"
+  ],
+  "examples": [
+    {
+      "title": "Backoff ceiling",
+      "language": "javascript",
+      "code": "const delay = (attempt, base = 100, cap = 2000) => Math.min(cap, base * 2 ** attempt);\nconsole.log([0, 1, 2, 5].map((a) => delay(a)).join());   // -> 100,200,400,2000",
+      "explanation": "Real code also adds randomness so clients do not retry in step."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `createBreaker(fn, { threshold, coolDown }, now)` returning an async function. After `threshold` consecutive failures it rejects with `new Error('open')` without calling `fn` until `coolDown` has passed; then one call is tried: success closes it, failure reopens it.",
+    "starterFiles": {
+      "index.js": "function createBreaker(fn, { threshold, coolDown }, now) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "passes through",
+        "code": "const b = createBreaker(async (x) => x, { threshold: 2, coolDown: 10 }, () => 0); expect(await b(5)).toBe(5);"
+      },
+      {
+        "name": "opens",
+        "code": "let n = 0; const b = createBreaker(async () => { n++; throw new Error('down'); }, { threshold: 2, coolDown: 10 }, () => 0); await expect(b()).toReject('down'); await expect(b()).toReject('down'); await expect(b()).toReject('open'); expect(n).toBe(2);"
+      },
+      {
+        "name": "recovers",
+        "code": "let t = 0, up = false; const b = createBreaker(async () => { if (!up) throw new Error('down'); return 'ok'; }, { threshold: 1, coolDown: 10 }, () => t); await expect(b()).toReject('down'); t = 10; up = true; expect(await b()).toBe('ok'); expect(await b()).toBe('ok');"
+      },
+      {
+        "name": "failed probe reopens",
+        "code": "let t = 0; const b = createBreaker(async () => { throw new Error('down'); }, { threshold: 1, coolDown: 10 }, () => t); await expect(b()).toReject('down'); t = 10; await expect(b()).toReject('down'); t = 11; await expect(b()).toReject('open');"
+      },
+      {
+        "name": "success resets count",
+        "code": "let ok = false; const b = createBreaker(async () => { if (!ok) throw new Error('down'); return 1; }, { threshold: 2, coolDown: 10 }, () => 0); await expect(b()).toReject('down'); ok = true; await b(); ok = false; await expect(b()).toReject('down'); await expect(b()).toReject('down');"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Your recommendations service is slow and the whole shop now times out. Describe the chain of events and the changes: timeouts, breaker, bulkhead and what users see.",
+    "rubric": "Explains resource exhaustion; gives concrete limits and an honest fallback; mentions monitoring.",
+    "hints": [
+      "What are waiting requests holding?",
+      "Is this feature essential to buying?",
+      "How will you know the breaker opened?"
+    ],
+    "solutionMd": "Requests wait on recommendations and exhaust connections. Add a short timeout, a concurrency limit for that dependency and a breaker; render the page without recommendations or with a cached list, and alert on breaker state."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "system-design",
+    "resilience"
+  ],
+  "resources": [
+    {
+      "title": "Martin Fowler: CircuitBreaker",
+      "url": "https://martinfowler.com/bliki/CircuitBreaker.html"
+    },
+    {
+      "title": "microservices.io: Circuit breaker",
+      "url": "https://microservices.io/patterns/reliability/circuit-breaker.html"
+    },
+    {
+      "title": "AWS Builders Library: Timeouts, retries and backoff",
+      "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+    }
+  ]
+}

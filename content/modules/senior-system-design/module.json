@@ -1,0 +1,13 @@
+{
+  "slug": "senior-system-design",
+  "title": "Senior · System Design",
+  "order": 9,
+  "track": "senior",
+  "summary": "Senior Track. Building blocks, advanced patterns and worked design questions with ASCII diagrams.",
+  "estimatedHours": 75,
+  "topics": [
+    { "slug": "foundations", "title": "Foundations", "order": 1, "summary": "CORE. Scaling, availability, caching, data, queues and estimation." },
+    { "slug": "advanced", "title": "Advanced patterns", "order": 2, "summary": "CORE with STRETCH. Sagas, consensus, resilience, regions and security." },
+    { "slug": "design-questions", "title": "Design questions", "order": 3, "summary": "CORE with one STRETCH. A template and 17 worked designs." }
+  ]
+}

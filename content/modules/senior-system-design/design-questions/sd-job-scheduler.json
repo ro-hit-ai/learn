@@ -1,0 +1,89 @@
+{
+  "slug": "sd-job-scheduler",
+  "order": 17,
+  "title": "Design: job scheduler",
+  "estMinutes": 110,
+  "objectives": [
+    "Run delayed and repeating jobs",
+    "Claim jobs safely",
+    "Retry and detect stuck work",
+    "Scale the timer"
+  ],
+  "examples": [
+    {
+      "title": "Next run without drift",
+      "language": "javascript",
+      "code": "const next = (scheduled, interval, now) => scheduled + Math.ceil((now - scheduled + 1) / interval) * interval;\nconsole.log(next(0, 60, 5), next(0, 60, 130));   // -> 60 180",
+      "explanation": "Base the next time on the schedule, not on when the job happened to finish."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `createScheduler(now, leaseMs, maxAttempts)` with `add(id, runAt)`, `claim()` returning the id of the earliest due job (pending, or running with an expired lease) or `null`, `done(id)`, `fail(id, retryDelay)`, and `status(id)`: `'pending'`, `'running'`, `'done'` or `'dead'`. Each claim counts as an attempt; a failure (or expired lease) after the last attempt makes the job dead.",
+    "starterFiles": {
+      "index.js": "function createScheduler(now, leaseMs, maxAttempts) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "due only",
+        "code": "let t = 0; const s = createScheduler(() => t, 10, 3); s.add('a', 5); expect(s.claim()).toBe(null); t = 5; expect(s.claim()).toBe('a'); expect(s.status('a')).toBe('running');"
+      },
+      {
+        "name": "earliest first",
+        "code": "const s = createScheduler(() => 9, 10, 3); s.add('late', 8); s.add('early', 1); expect(s.claim()).toBe('early');"
+      },
+      {
+        "name": "lease expires",
+        "code": "let t = 0; const s = createScheduler(() => t, 10, 3); s.add('a', 0); s.claim(); expect(s.claim()).toBe(null); t = 10; expect(s.claim()).toBe('a');"
+      },
+      {
+        "name": "retry delay",
+        "code": "let t = 0; const s = createScheduler(() => t, 10, 3); s.add('a', 0); s.claim(); s.fail('a', 50); expect(s.claim()).toBe(null); t = 50; expect(s.claim()).toBe('a');"
+      },
+      {
+        "name": "dead after attempts",
+        "code": "let t = 0; const s = createScheduler(() => t, 10, 1); s.add('a', 0); s.claim(); s.fail('a', 0); expect(s.status('a')).toBe('dead'); expect(s.claim()).toBe(null);"
+      },
+      {
+        "name": "dead after expired last lease",
+        "code": "let t = 0; const s = createScheduler(() => t, 10, 1); s.add('a', 0); s.claim(); t = 10; expect(s.claim()).toBe(null); expect(s.status('a')).toBe('dead');"
+      },
+      {
+        "name": "done",
+        "code": "const s = createScheduler(() => 0, 10, 3); s.add('a', 0); s.claim(); s.done('a'); expect(s.status('a')).toBe('done');"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "\"Send every user a report at 9 am in their own time zone.\" Design scheduling, daylight saving handling, spreading load and avoiding duplicates.",
+    "rubric": "Stores zone and local rule, computes next UTC instant, jitter or batching, unique key per user and date.",
+    "hints": [
+      "Is 9 am a fixed UTC time?",
+      "What if the local time does not exist that day?",
+      "What makes a report unique?"
+    ],
+    "solutionMd": "Store each user's time zone, compute the next UTC run from the local rule after each send, spread within a window, and enforce a unique (user, local date) record so retries cannot duplicate. Define behaviour for skipped or repeated local hours."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "system-design",
+    "design",
+    "scheduling"
+  ],
+  "resources": [
+    {
+      "title": "MongoDB: findOneAndUpdate",
+      "url": "https://www.mongodb.com/docs/manual/reference/method/db.collection.findOneAndUpdate/"
+    },
+    {
+      "title": "PostgreSQL: SELECT locking clause",
+      "url": "https://www.postgresql.org/docs/current/sql-select.html"
+    },
+    {
+      "title": "crontab format",
+      "url": "https://man7.org/linux/man-pages/man5/crontab.5.html"
+    }
+  ]
+}

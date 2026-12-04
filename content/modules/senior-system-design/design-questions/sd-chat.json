@@ -1,0 +1,81 @@
+{
+  "slug": "sd-chat",
+  "order": 6,
+  "title": "Design: chat (WhatsApp-style)",
+  "estMinutes": 120,
+  "objectives": [
+    "Manage persistent connections",
+    "Deliver with acknowledgements",
+    "Order messages",
+    "Handle offline users and groups"
+  ],
+  "examples": [
+    {
+      "title": "Missing messages",
+      "language": "javascript",
+      "code": "const gaps = (have) => { const out = []; for (let i = 1; i < Math.max(...have); i++) if (!have.includes(i)) out.push(i); return out; };\nconsole.log(gaps([1, 2, 5]).join());   // -> 3,4",
+      "explanation": "Sequence numbers let a client detect what to request."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `createInbox()` for a client: `receive({ seq, text })` and `messages()` returning texts in order up to the first gap, plus `missing()` returning missing sequence numbers below the highest seen. Sequences start at 1; duplicates are ignored.",
+    "starterFiles": {
+      "index.js": "function createInbox() {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "in order",
+        "code": "const i = createInbox(); i.receive({ seq: 1, text: 'a' }); i.receive({ seq: 2, text: 'b' }); expect(i.messages()).toEqual(['a', 'b']);"
+      },
+      {
+        "name": "holds back after a gap",
+        "code": "const i = createInbox(); i.receive({ seq: 1, text: 'a' }); i.receive({ seq: 3, text: 'c' }); expect(i.messages()).toEqual(['a']); expect(i.missing()).toEqual([2]);"
+      },
+      {
+        "name": "fills the gap",
+        "code": "const i = createInbox(); i.receive({ seq: 2, text: 'b' }); i.receive({ seq: 1, text: 'a' }); expect(i.messages()).toEqual(['a', 'b']); expect(i.missing()).toEqual([]);"
+      },
+      {
+        "name": "duplicate ignored",
+        "code": "const i = createInbox(); i.receive({ seq: 1, text: 'a' }); i.receive({ seq: 1, text: 'z' }); expect(i.messages()).toEqual(['a']);"
+      },
+      {
+        "name": "empty",
+        "code": "expect(createInbox().missing()).toEqual([]);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Add multi-device support: a user's phone and laptop must both show the same conversations and read state. Describe storage, sync and read receipts.",
+    "rubric": "Per-device cursors, fan-out to all devices, merge rule for read state, new-device history decision.",
+    "hints": [
+      "What does each device remember?",
+      "Which read position wins?",
+      "What does a new laptop receive?"
+    ],
+    "solutionMd": "Keep a delivery cursor per device and a read position per user per conversation that only moves forward; send each message to all devices; sync a new device from server history (or from another device when end-to-end encrypted)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "system-design",
+    "design",
+    "chat"
+  ],
+  "resources": [
+    {
+      "title": "MDN: WebSockets API",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API"
+    },
+    {
+      "title": "Signal: Technical documentation",
+      "url": "https://signal.org/docs/"
+    },
+    {
+      "title": "System Design Primer",
+      "url": "https://github.com/donnemartin/system-design-primer"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "slug": "sd-idempotency-gateway",
+  "order": 13,
+  "title": "Idempotency and API gateways",
+  "estMinutes": 100,
+  "objectives": [
+    "Define idempotency",
+    "Design idempotency keys",
+    "Describe gateway duties",
+    "Avoid a gateway monolith"
+  ],
+  "examples": [
+    {
+      "title": "Gateway routing",
+      "language": "javascript",
+      "code": "const routes = [['/api/users', 'users'], ['/api/orders', 'orders']];\nconst route = (path) => routes.find(([prefix]) => path === prefix || path.startsWith(prefix + '/'))?.[1] ?? '404';\nconsole.log(route('/api/orders/7'), route('/api/ordersX'));   // -> orders 404",
+      "explanation": "Matching on a path boundary avoids accidental routes."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `createIdempotent(operation)` returning `async (key, input) => result`. The same key must run `operation(input)` only once, including concurrent calls; if it fails, the key is forgotten so a later call can retry.",
+    "starterFiles": {
+      "index.js": "function createIdempotent(operation) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "once",
+        "code": "let n = 0; const f = createIdempotent(async (x) => { n++; return x; }); await f('k', 1); expect(await f('k', 2)).toBe(1); expect(n).toBe(1);"
+      },
+      {
+        "name": "concurrent",
+        "code": "let n = 0; const f = createIdempotent(async () => { await sleep(20); return ++n; }); expect(await Promise.all([f('k'), f('k')])).toEqual([1, 1]);"
+      },
+      {
+        "name": "different keys",
+        "code": "let n = 0; const f = createIdempotent(async () => ++n); await f('a'); await f('b'); expect(n).toBe(2);"
+      },
+      {
+        "name": "failure can retry",
+        "code": "let n = 0; const f = createIdempotent(async () => { if (++n === 1) throw new Error('down'); return 'ok'; }); await expect(f('k')).toReject('down'); expect(await f('k')).toBe('ok');"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Design idempotency for \"create transfer\". Include the table or document you store, states, concurrent duplicates, body mismatch, expiry and the crash-in-the-middle case.",
+    "rubric": "Unique constraint, in-progress state, stored response, mismatch rejection, expiry and recovery plan.",
+    "hints": [
+      "What is written before money moves?",
+      "What does a second request see meanwhile?",
+      "How is a stuck \"in progress\" resolved?"
+    ],
+    "solutionMd": "Insert (client, key, body hash, state) under a unique index; run the transfer in the same transaction where possible; save the response; repeats read it, mismatched hashes are rejected, in-progress returns a retry-later answer, and a reconciler resolves stale ones against the ledger."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "system-design",
+    "idempotency",
+    "api-gateway"
+  ],
+  "resources": [
+    {
+      "title": "Stripe: Idempotent requests",
+      "url": "https://docs.stripe.com/api/idempotent_requests"
+    },
+    {
+      "title": "MDN: Idempotent",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/Idempotent"
+    },
+    {
+      "title": "microservices.io: API gateway",
+      "url": "https://microservices.io/patterns/apigateway.html"
+    }
+  ]
+}

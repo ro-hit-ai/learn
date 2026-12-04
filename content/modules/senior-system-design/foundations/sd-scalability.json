@@ -1,0 +1,84 @@
+{
+  "slug": "sd-scalability",
+  "order": 1,
+  "title": "Scalability, latency and throughput",
+  "estMinutes": 100,
+  "objectives": [
+    "Separate latency from throughput",
+    "Read percentiles",
+    "Choose vertical or horizontal scaling",
+    "Find the bottleneck"
+  ],
+  "examples": [
+    {
+      "title": "Little's law",
+      "language": "javascript",
+      "code": "const inFlight = (perSecond, seconds) => perSecond * seconds;\nconsole.log(inFlight(200, 0.5));   // -> 100\nconsole.log(inFlight(200, 2));     // -> 400",
+      "explanation": "If responses slow from 0.5 s to 2 s at the same traffic, four times as many requests are open at once."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `percentile(values, p)` (nearest-rank method, p from 1 to 100). Do not modify the input. Return `undefined` for an empty list.",
+    "starterFiles": {
+      "index.js": "function percentile(values, p) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "median",
+        "code": "expect(percentile([3, 1, 2], 50)).toBe(2);"
+      },
+      {
+        "name": "p99 catches the outlier",
+        "code": "expect(percentile([1, 1, 1, 1, 1, 1, 1, 1, 1, 500], 99)).toBe(500);"
+      },
+      {
+        "name": "p100 is the maximum",
+        "code": "expect(percentile([5, 9, 7], 100)).toBe(9);"
+      },
+      {
+        "name": "sorts numerically",
+        "code": "expect(percentile([100, 9, 20], 100)).toBe(100);"
+      },
+      {
+        "name": "input untouched",
+        "code": "const a = [3, 1, 2]; percentile(a, 50); expect(a).toEqual([3, 1, 2]);"
+      },
+      {
+        "name": "empty",
+        "code": "expect(percentile([], 50)).toBe(undefined);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "A product page makes 8 backend calls one after another and takes 1.2 s at p95. Describe how you would find the cost, three changes in the order you would try them, and what you would measure after each.",
+    "rubric": "Starts with measurement or tracing; proposes parallelism, caching or fewer calls with reasons; states a percentile target.",
+    "hints": [
+      "Which calls depend on each other?",
+      "What happens to latency if independent calls run together?",
+      "Which results change rarely?"
+    ],
+    "solutionMd": "Trace the request to see each call's p95. Run independent calls in parallel, cache slow-changing data, then batch or precompute the rest, and add timeouts with fallbacks for optional parts. Compare page p50 and p95 after every change."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "system-design",
+    "scalability"
+  ],
+  "resources": [
+    {
+      "title": "System Design Primer",
+      "url": "https://github.com/donnemartin/system-design-primer"
+    },
+    {
+      "title": "roadmap.sh: System design",
+      "url": "https://roadmap.sh/system-design"
+    },
+    {
+      "title": "Google SRE book: Monitoring",
+      "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+    }
+  ]
+}

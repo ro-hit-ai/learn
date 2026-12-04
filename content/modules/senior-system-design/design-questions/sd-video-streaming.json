@@ -1,0 +1,81 @@
+{
+  "slug": "sd-video-streaming",
+  "order": 9,
+  "title": "Design: video streaming",
+  "estMinutes": 110,
+  "objectives": [
+    "Design upload and transcoding",
+    "Explain adaptive bitrate",
+    "Deliver through a CDN",
+    "Estimate bandwidth"
+  ],
+  "examples": [
+    {
+      "title": "Segment count",
+      "language": "javascript",
+      "code": "console.log(Math.ceil((95 * 60) / 6));   // -> 950",
+      "explanation": "A 95 minute film in 6 second segments is 950 segments per rendition."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `chooseRendition(renditions, bandwidth, bufferSeconds)`: `renditions` are bitrates ascending. If the buffer is under 5 seconds return the lowest. Otherwise return the highest bitrate not above 80% of bandwidth, or the lowest if none.",
+    "starterFiles": {
+      "index.js": "function chooseRendition(renditions, bandwidth, bufferSeconds) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "low buffer",
+        "code": "expect(chooseRendition([1, 3, 6], 100, 2)).toBe(1);"
+      },
+      {
+        "name": "margin",
+        "code": "expect(chooseRendition([1, 3, 6], 7, 20)).toBe(3);"
+      },
+      {
+        "name": "top",
+        "code": "expect(chooseRendition([1, 3, 6], 20, 20)).toBe(6);"
+      },
+      {
+        "name": "exact margin",
+        "code": "expect(chooseRendition([1, 4], 5, 20)).toBe(4);"
+      },
+      {
+        "name": "very slow",
+        "code": "expect(chooseRendition([1, 3], 0.2, 20)).toBe(1);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Design live streaming on top of this. What changes in the pipeline, latency, CDN behaviour and failure handling?",
+    "rubric": "Continuous ingest and segmenting, latency trade-off with segment length, manifest freshness, ingest redundancy.",
+    "hints": [
+      "Is there a complete file?",
+      "What sets the delay behind real time?",
+      "How long may the manifest be cached?"
+    ],
+    "solutionMd": "Ingest a continuous stream, transcode in real time into short segments, update the manifest with very short caching, trade segment length against delay and stability, and run redundant ingest paths, keeping the recording for later playback."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "system-design",
+    "design",
+    "video"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Web video codecs guide",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Video_codecs"
+    },
+    {
+      "title": "MDN: Audio and video delivery",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Audio_and_video_delivery"
+    },
+    {
+      "title": "Apple: HTTP Live Streaming",
+      "url": "https://developer.apple.com/streaming/"
+    }
+  ]
+}

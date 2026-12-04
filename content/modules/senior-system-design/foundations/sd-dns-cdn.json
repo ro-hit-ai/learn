@@ -1,0 +1,77 @@
+{
+  "slug": "sd-dns-cdn",
+  "order": 5,
+  "title": "DNS and CDN",
+  "estMinutes": 90,
+  "objectives": [
+    "Trace a name lookup",
+    "Use TTLs deliberately",
+    "Explain edge caching",
+    "Design cache keys and invalidation"
+  ],
+  "examples": [
+    {
+      "title": "Long-lived or not",
+      "language": "javascript",
+      "code": "const policy = (file) => (/\\.[0-9a-f]{5,}\\.(js|css)$/.test(file) ? 'immutable' : 'revalidate');\nconsole.log(policy('app.9f2c1.js'));   // -> immutable\nconsole.log(policy('index.html'));     // -> revalidate",
+      "explanation": "Only names that change with content are safe to cache for a long time."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `createTtlCache(now)` with `set(key, value, ttlSeconds)` and `get(key)`, where `now()` returns seconds. An entry is expired once `now() >= setTime + ttl`.",
+    "starterFiles": {
+      "index.js": "function createTtlCache(now) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "hit",
+        "code": "let t = 0; const c = createTtlCache(() => t); c.set('a', 1, 10); t = 9; expect(c.get('a')).toBe(1);"
+      },
+      {
+        "name": "expires on the boundary",
+        "code": "let t = 0; const c = createTtlCache(() => t); c.set('a', 1, 10); t = 10; expect(c.get('a')).toBe(undefined);"
+      },
+      {
+        "name": "overwrite resets",
+        "code": "let t = 0; const c = createTtlCache(() => t); c.set('a', 1, 10); t = 8; c.set('a', 2, 10); t = 15; expect(c.get('a')).toBe(2);"
+      },
+      {
+        "name": "missing",
+        "code": "expect(createTtlCache(() => 0).get('x')).toBe(undefined);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Plan a move of your site to a new server with no visible downtime. Include DNS TTL timing, what runs on both servers, how you verify and how you roll back.",
+    "rubric": "Lowers TTL in advance, keeps the old server serving, handles data writes, verifies and has rollback.",
+    "hints": [
+      "When must the TTL change to take effect in time?",
+      "Some clients keep old answers: what serves them?",
+      "Where do writes go during the overlap?"
+    ],
+    "solutionMd": "Lower the TTL at least one old TTL ahead; deploy and verify the new server against the same data store (or freeze writes during a copy); switch records; keep the old one running as a proxy or twin until traffic drains; roll back by restoring the record; raise the TTL afterwards."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "system-design",
+    "dns",
+    "cdn"
+  ],
+  "resources": [
+    {
+      "title": "MDN: DNS",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/DNS"
+    },
+    {
+      "title": "MDN: CDN",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
+    },
+    {
+      "title": "MDN: HTTP caching",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+    }
+  ]
+}

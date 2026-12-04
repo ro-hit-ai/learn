@@ -1,0 +1,73 @@
+{
+  "slug": "sd-pastebin",
+  "order": 4,
+  "title": "Design: Pastebin",
+  "estMinutes": 90,
+  "objectives": [
+    "Separate metadata from content",
+    "Handle expiry",
+    "Serve large text cheaply",
+    "Control access"
+  ],
+  "examples": [
+    {
+      "title": "Visibility check",
+      "language": "javascript",
+      "code": "const canRead = (p, user) => p.visibility !== 'private' || p.ownerId === user;\nconsole.log(canRead({ visibility: 'unlisted' }, null), canRead({ visibility: 'private', ownerId: 'a' }, 'b'));   // -> true false",
+      "explanation": "Unlisted relies on the id being unguessable; private requires identity."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `createPasteStore(now)`: `create(id, content, ttl)` (ttl optional), `read(id)` returning content or `null` when missing or expired, and `sweep()` removing expired pastes and returning how many.",
+    "starterFiles": {
+      "index.js": "function createPasteStore(now) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "read",
+        "code": "const s = createPasteStore(() => 0); s.create('a', 'hi'); expect(s.read('a')).toBe('hi');"
+      },
+      {
+        "name": "expiry on read",
+        "code": "let t = 0; const s = createPasteStore(() => t); s.create('a', 'hi', 5); t = 5; expect(s.read('a')).toBe(null);"
+      },
+      {
+        "name": "sweep",
+        "code": "let t = 0; const s = createPasteStore(() => t); s.create('a', 'x', 5); s.create('b', 'y'); t = 9; expect(s.sweep()).toBe(1); expect(s.read('b')).toBe('y'); expect(s.sweep()).toBe(0);"
+      },
+      {
+        "name": "missing",
+        "code": "expect(createPasteStore(() => 0).read('zz')).toBe(null);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Add \"burn after reading\": a paste readable exactly once. Handle two simultaneous readers, link previewers and caching.",
+    "rubric": "Atomic claim, no caching, an explicit confirmation step against previewers, content deletion.",
+    "hints": [
+      "Which operation marks it read?",
+      "Do chat apps fetch links automatically?",
+      "Can the CDN keep a copy?"
+    ],
+    "solutionMd": "Require an explicit reveal action (POST), atomically flip the record from unread to read and return content only to the winner, disable caching, and delete the object shortly after."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "system-design",
+    "design",
+    "storage"
+  ],
+  "resources": [
+    {
+      "title": "System Design Primer: Pastebin solution",
+      "url": "https://github.com/donnemartin/system-design-primer/blob/master/solutions/system_design/pastebin/README.md"
+    },
+    {
+      "title": "AWS S3: Lifecycle management",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html"
+    }
+  ]
+}

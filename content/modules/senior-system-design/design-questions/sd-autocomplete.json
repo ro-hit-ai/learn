@@ -1,0 +1,85 @@
+{
+  "slug": "sd-autocomplete",
+  "order": 10,
+  "title": "Design: search autocomplete",
+  "estMinutes": 100,
+  "objectives": [
+    "Serve suggestions within a tight budget",
+    "Build a prefix index",
+    "Update from query logs",
+    "Cache aggressively"
+  ],
+  "examples": [
+    {
+      "title": "Precomputed table",
+      "language": "javascript",
+      "code": "const table = new Map();\nfor (const w of ['cat', 'car']) for (let i = 1; i <= w.length; i++) { const p = w.slice(0, i); table.set(p, [...(table.get(p) ?? []), w]); }\nconsole.log(table.get('ca').join(), table.get('car').join());   // -> cat,car car",
+      "explanation": "Memory is traded for instant lookups."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `createSuggester(entries, k)` where `entries` are `[word, count]`. Return `suggest(prefix)` giving up to `k` words starting with the prefix (case-insensitive), highest count first, ties alphabetical. An empty prefix returns `[]`.",
+    "starterFiles": {
+      "index.js": "function createSuggester(entries, k) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "ranked",
+        "code": "const s = createSuggester([['car', 5], ['cat', 9], ['cup', 1]], 2); expect(s('c')).toEqual(['cat', 'car']);"
+      },
+      {
+        "name": "narrows",
+        "code": "const s = createSuggester([['car', 5], ['cart', 7], ['cat', 9]], 5); expect(s('car')).toEqual(['cart', 'car']);"
+      },
+      {
+        "name": "ties alphabetical",
+        "code": "expect(createSuggester([['bb', 1], ['ba', 1]], 5)('b')).toEqual(['ba', 'bb']);"
+      },
+      {
+        "name": "case",
+        "code": "expect(createSuggester([['React', 1]], 5)('re')).toEqual(['React']);"
+      },
+      {
+        "name": "empty prefix",
+        "code": "expect(createSuggester([['a', 1]], 5)('')).toEqual([]);"
+      },
+      {
+        "name": "no match",
+        "code": "expect(createSuggester([['a', 1]], 5)('z')).toEqual([]);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "A trending event must appear in suggestions within five minutes. Extend the design and explain how you stop manipulation and bad content.",
+    "rubric": "A fast trending path merged with the stable index, thresholds based on distinct users, filtering and kill switch.",
+    "hints": [
+      "Can the big index be rebuilt that fast?",
+      "How could someone fake popularity?",
+      "How is a bad term removed immediately?"
+    ],
+    "solutionMd": "Maintain a small streaming \"recent\" index over a short window, merge at serving time, require volume from many distinct users, apply blocklists and give operators an instant removal list checked on every response."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "system-design",
+    "design",
+    "search"
+  ],
+  "resources": [
+    {
+      "title": "System Design Primer",
+      "url": "https://github.com/donnemartin/system-design-primer"
+    },
+    {
+      "title": "Elasticsearch: Completion suggester",
+      "url": "https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-suggesters"
+    },
+    {
+      "title": "MDN: AbortController",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/AbortController"
+    }
+  ]
+}

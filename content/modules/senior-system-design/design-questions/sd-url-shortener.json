@@ -1,0 +1,76 @@
+{
+  "slug": "sd-url-shortener",
+  "order": 2,
+  "title": "Design: URL shortener",
+  "estMinutes": 110,
+  "objectives": [
+    "Scope and estimate",
+    "Generate unique codes",
+    "Serve a read-heavy path",
+    "Handle analytics and abuse"
+  ],
+  "examples": [
+    {
+      "title": "Allocating ranges",
+      "language": "javascript",
+      "code": "let next = 0;\nconst allocate = (size) => { const start = next; next += size; return [start, next - 1]; };\nconsole.log(allocate(1000).join('-'), allocate(1000).join('-'));   // -> 0-999 1000-1999",
+      "explanation": "Each server hands out codes from its own block without coordinating per request."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `encode(n)` and `decode(s)` for base62 with the alphabet `0-9`, then `a-z`, then `A-Z`.",
+    "starterFiles": {
+      "index.js": "function encode(n) {\n  // your code\n}\nfunction decode(s) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "zero",
+        "code": "expect(encode(0)).toBe('0');"
+      },
+      {
+        "name": "digits and letters",
+        "code": "expect([encode(9), encode(10), encode(35), encode(36), encode(61)]).toEqual(['9', 'a', 'z', 'A', 'Z']);"
+      },
+      {
+        "name": "two characters",
+        "code": "expect(encode(62)).toBe('10');"
+      },
+      {
+        "name": "round trip",
+        "code": "for (const n of [1, 63, 3844, 123456789]) expect(decode(encode(n))).toBe(n);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Extend the design with per-link analytics (clicks by day and country) for the owner. Cover ingestion, storage, accuracy, delay and privacy.",
+    "rubric": "Asynchronous pipeline, aggregation model, stated freshness and accuracy, minimal personal data.",
+    "hints": [
+      "Must the dashboard be exact to the second?",
+      "What is stored per click and per day?",
+      "Do you need the IP address after lookup?"
+    ],
+    "solutionMd": "Emit click events to a queue, derive country then drop the address, aggregate into (code, day, country) counters with idempotent batches, show data a minute or so behind and expire raw events."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "system-design",
+    "design"
+  ],
+  "resources": [
+    {
+      "title": "System Design Primer: Pastebin and URL shortener",
+      "url": "https://github.com/donnemartin/system-design-primer/blob/master/solutions/system_design/pastebin/README.md"
+    },
+    {
+      "title": "MDN: 301 Moved Permanently",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/301"
+    },
+    {
+      "title": "MDN: 302 Found",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/302"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "slug": "sd-sagas",
+  "order": 1,
+  "title": "Distributed transactions and sagas",
+  "estMinutes": 110,
+  "objectives": [
+    "Explain why two-phase commit blocks",
+    "Design a saga with compensations",
+    "Compare orchestration and choreography",
+    "Handle partial failure"
+  ],
+  "examples": [
+    {
+      "title": "Pending first",
+      "language": "javascript",
+      "code": "const order = { status: 'pending' };\nconst confirm = (paid, reserved) => (paid && reserved ? 'confirmed' : order.status);\nconsole.log(confirm(true, false), confirm(true, true));   // -> pending confirmed",
+      "explanation": "The pending state tells other readers the order is not final."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `runSaga(steps)` where each step is `{ name, run, undo }` (async). Return `{ ok: true }`, or `{ ok: false, failed: name, undone: [names] }` after undoing completed steps in reverse order. A failing undo is retried once before moving on.",
+    "starterFiles": {
+      "index.js": "async function runSaga(steps) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "success",
+        "code": "expect(await runSaga([{ name: 'a', run: async () => {}, undo: async () => {} }])).toEqual({ ok: true });"
+      },
+      {
+        "name": "compensates in reverse",
+        "code": "const s = (n) => ({ name: n, run: async () => {}, undo: async () => {} }); const r = await runSaga([s('a'), s('b'), { name: 'c', run: async () => { throw new Error(); }, undo: async () => {} }]); expect(r).toEqual({ ok: false, failed: 'c', undone: ['b', 'a'] });"
+      },
+      {
+        "name": "failed step not undone",
+        "code": "let u = 0; await runSaga([{ name: 'a', run: async () => { throw new Error(); }, undo: async () => { u++; } }]); expect(u).toBe(0);"
+      },
+      {
+        "name": "undo retried",
+        "code": "let n = 0; const r = await runSaga([{ name: 'a', run: async () => {}, undo: async () => { if (++n === 1) throw new Error(); } }, { name: 'b', run: async () => { throw new Error(); } }]); expect(n).toBe(2); expect(r.undone).toEqual(['a']);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Design the saga for \"cancel a paid order that may already be packed\". Draw the states, list steps and compensations, say what is irreversible and how a stuck saga is found.",
+    "rubric": "Explicit states, idempotent steps, handling of the irreversible case, monitoring of stuck sagas.",
+    "hints": [
+      "What if the parcel has left?",
+      "Where is the saga's progress stored?",
+      "What age means \"stuck\"?"
+    ],
+    "solutionMd": "States such as cancel_requested, stopping_fulfilment, refunding, cancelled or return_required. Persist the state with each step; if shipped, switch to a return flow instead of undoing. Alert on sagas older than a threshold and offer a manual repair action."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "system-design",
+    "sagas",
+    "transactions"
+  ],
+  "resources": [
+    {
+      "title": "microservices.io: Saga",
+      "url": "https://microservices.io/patterns/data/saga.html"
+    },
+    {
+      "title": "microservices.io: Transactional outbox",
+      "url": "https://microservices.io/patterns/data/transactional-outbox.html"
+    },
+    {
+      "title": "AWS: Saga pattern",
+      "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga.html"
+    }
+  ]
+}

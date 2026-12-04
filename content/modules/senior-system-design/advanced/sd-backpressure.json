@@ -1,0 +1,76 @@
+{
+  "slug": "sd-backpressure",
+  "order": 5,
+  "title": "Backpressure",
+  "estMinutes": 90,
+  "objectives": [
+    "Recognise unbounded queues",
+    "Apply bounded buffers",
+    "Choose to block, drop or reject",
+    "Signal producers"
+  ],
+  "examples": [
+    {
+      "title": "Time to drain",
+      "language": "javascript",
+      "code": "const drain = (backlog, inRate, outRate) => (outRate > inRate ? backlog / (outRate - inRate) : Infinity);\nconsole.log(drain(12000, 100, 120), drain(1, 100, 100));   // -> 600 Infinity",
+      "explanation": "Without spare capacity a backlog never clears."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `createGate(maxActive, maxQueued)` returning `run(task)` for async tasks: at most `maxActive` run at once, up to `maxQueued` wait in order, and further calls reject immediately with `new Error('busy')`.",
+    "starterFiles": {
+      "index.js": "function createGate(maxActive, maxQueued) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "limits concurrency",
+        "code": "const run = createGate(2, 10); let now = 0, peak = 0; const job = async () => { peak = Math.max(peak, ++now); await sleep(20); now--; }; await Promise.all([run(job), run(job), run(job), run(job)]); expect(peak).toBe(2);"
+      },
+      {
+        "name": "rejects when full",
+        "code": "const run = createGate(1, 1); const slow = () => sleep(30); const a = run(slow), b = run(slow); await expect(run(slow)).toReject('busy'); await Promise.all([a, b]);"
+      },
+      {
+        "name": "keeps order",
+        "code": "const run = createGate(1, 5); const seen = []; await Promise.all([1, 2, 3].map((n) => run(async () => { await sleep(5); seen.push(n); }))); expect(seen).toEqual([1, 2, 3]);"
+      },
+      {
+        "name": "failure frees the slot",
+        "code": "const run = createGate(1, 0); await expect(run(async () => { throw new Error('x'); })).toReject('x'); expect(await run(async () => 7)).toBe(7);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "An image-processing service accepts uploads faster than it can resize them. Design the limits, what the user sees, the priority rules and the metrics.",
+    "rubric": "Bounded queues, explicit overload behaviour, user-facing state, age and depth metrics.",
+    "hints": [
+      "What happens at ten times normal load?",
+      "Which uploads matter most?",
+      "Can the upload succeed while processing waits?"
+    ],
+    "solutionMd": "Accept uploads to storage, queue jobs with a depth and age limit, prioritise interactive users over bulk imports, show \"processing\" status, reject bulk work with a retry hint when over limits and alert on oldest-job age."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "system-design",
+    "backpressure"
+  ],
+  "resources": [
+    {
+      "title": "Node.js: Backpressuring in streams",
+      "url": "https://nodejs.org/en/learn/modules/backpressuring-in-streams"
+    },
+    {
+      "title": "Reactive Manifesto: Glossary",
+      "url": "https://www.reactivemanifesto.org/glossary#Back-Pressure"
+    },
+    {
+      "title": "AWS Builders Library: Avoiding insurmountable queue backlogs",
+      "url": "https://aws.amazon.com/builders-library/avoiding-insurmountable-queue-backlogs/"
+    }
+  ]
+}

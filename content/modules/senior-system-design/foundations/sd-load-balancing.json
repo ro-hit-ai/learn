@@ -1,0 +1,80 @@
+{
+  "slug": "sd-load-balancing",
+  "order": 6,
+  "title": "Load balancing (L4/L7) and reverse proxies",
+  "estMinutes": 100,
+  "objectives": [
+    "Compare layer 4 and layer 7",
+    "Choose an algorithm",
+    "Design health checks",
+    "Avoid sticky-session traps"
+  ],
+  "examples": [
+    {
+      "title": "Weighted turns",
+      "language": "javascript",
+      "code": "const turns = (w) => Object.entries(w).flatMap(([id, n]) => Array(n).fill(id));\nconsole.log(turns({ big: 3, small: 1 }).join(','));   // -> big,big,big,small",
+      "explanation": "Real balancers interleave the turns more smoothly, but the proportion is the same."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `createBalancer(ids)` using least connections with ties going to the earliest id. Methods: `acquire()` returns an id (or `null` if none healthy), `release(id)`, `setHealthy(id, bool)`.",
+    "starterFiles": {
+      "index.js": "function createBalancer(ids) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "spreads",
+        "code": "const b = createBalancer(['a', 'b']); expect([b.acquire(), b.acquire(), b.acquire()]).toEqual(['a', 'b', 'a']);"
+      },
+      {
+        "name": "release matters",
+        "code": "const b = createBalancer(['a', 'b']); b.acquire(); b.acquire(); b.release('b'); expect(b.acquire()).toBe('b');"
+      },
+      {
+        "name": "unhealthy skipped",
+        "code": "const b = createBalancer(['a', 'b']); b.setHealthy('a', false); expect(b.acquire()).toBe('b');"
+      },
+      {
+        "name": "none healthy",
+        "code": "const b = createBalancer(['a']); b.setHealthy('a', false); expect(b.acquire()).toBe(null);"
+      },
+      {
+        "name": "recovers",
+        "code": "const b = createBalancer(['a']); b.setHealthy('a', false); b.setHealthy('a', true); expect(b.acquire()).toBe('a');"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Design health checking for an API that depends on a database and an optional email service. Say what liveness and readiness check, and what happens if the database fails for all instances.",
+    "rubric": "Distinguishes the checks, excludes the optional dependency from readiness, avoids restart loops and total removal.",
+    "hints": [
+      "Would restarting fix a database outage?",
+      "Should email being down stop logins?",
+      "What if every instance reports unready?"
+    ],
+    "solutionMd": "Liveness checks only that the process can respond; readiness checks what is required to serve. Email is reported but does not fail readiness. For a shared database failure, restarting is useless: keep instances up, return clear errors or serve cached data, and alert."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "system-design",
+    "load-balancing"
+  ],
+  "resources": [
+    {
+      "title": "AWS: What is load balancing",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+    },
+    {
+      "title": "nginx: HTTP load balancing",
+      "url": "https://nginx.org/en/docs/http/load_balancing.html"
+    },
+    {
+      "title": "System Design Primer: Load balancer",
+      "url": "https://github.com/donnemartin/system-design-primer#load-balancer"
+    }
+  ]
+}

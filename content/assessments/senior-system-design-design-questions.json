@@ -1,0 +1,117 @@
+{
+  "slug": "senior-system-design-design-questions",
+  "title": "System design questions: topic assessment",
+  "scope": "topic",
+  "ref": "senior-system-design/design-questions",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "interview",
+      "prompt": "First step in a design question?",
+      "options": [
+        "Choose a database",
+        "Clarify requirements and scale",
+        "Draw microservices",
+        "Discuss caching"
+      ],
+      "answer": 1,
+      "explanation": "Scope comes first."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "design",
+      "prompt": "What is logged?",
+      "code": "console.log((61).toString(36).length);",
+      "answer": "2",
+      "explanation": "61 is larger than 35, so it needs two base36 digits."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "feed",
+      "prompt": "A hybrid news feed...",
+      "options": [
+        "Pushes ordinary authors' posts",
+        "Pulls very popular authors at read time",
+        "Never caches",
+        "Pages by cursor"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Push, pull and cursors."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "payments",
+      "prompt": "What kind of bookkeeping makes every transaction sum to zero? (two words, ... entry)",
+      "answer": [
+        "double"
+      ],
+      "explanation": "Double entry."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "booking",
+      "prompt": "Best guard against selling one seat twice?",
+      "options": [
+        "Client check",
+        "Atomic claim with a unique constraint",
+        "Longer cache",
+        "Polling"
+      ],
+      "answer": 1,
+      "explanation": "The store enforces it."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "chat",
+      "prompt": "Message order within a conversation should come from...",
+      "options": [
+        "Client clocks",
+        "A per-conversation sequence number",
+        "Random ids",
+        "Arrival at the phone"
+      ],
+      "answer": 1,
+      "explanation": "One authority orders them."
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "tag": "video",
+      "prompt": "Adaptive streaming needs...",
+      "options": [
+        "One large file",
+        "Aligned segments at several bitrates",
+        "A faster database",
+        "Cookies"
+      ],
+      "answer": 1,
+      "explanation": "The player switches per segment."
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "tag": "scheduling",
+      "prompt": "A worker dies mid-job. What returns the job?",
+      "options": [
+        "A lease expiring",
+        "A restart of the database",
+        "Nothing",
+        "The CDN"
+      ],
+      "answer": 0,
+      "explanation": "Expired leases are reclaimed."
+    }
+  ]
+}

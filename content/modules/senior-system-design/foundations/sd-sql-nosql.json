@@ -1,0 +1,73 @@
+{
+  "slug": "sd-sql-nosql",
+  "order": 10,
+  "title": "SQL vs NoSQL and indexing",
+  "estMinutes": 100,
+  "objectives": [
+    "Choose a store from access patterns",
+    "Explain how indexes help and cost",
+    "Order compound index fields",
+    "Know when to denormalise"
+  ],
+  "examples": [
+    {
+      "title": "Binary search is the idea",
+      "language": "javascript",
+      "code": "function search(a, x) { let lo = 0, hi = a.length - 1, looks = 0; while (lo <= hi) { const m = (lo + hi) >> 1; looks++; if (a[m] === x) return looks; if (a[m] < x) lo = m + 1; else hi = m - 1; } return looks; }\nconsole.log(search(Array.from({ length: 1023 }, (_, i) => i), 0));   // -> 10",
+      "explanation": "Ten looks in about a thousand entries, instead of up to a thousand."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `esrOrder(query)`: given `{ equality: [], sort: [], range: [] }` field names, return one list in equality, sort, range order without duplicates (the first position wins).",
+    "starterFiles": {
+      "index.js": "function esrOrder(query) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "order",
+        "code": "expect(esrOrder({ equality: ['u'], sort: ['p'], range: ['d'] })).toEqual(['u', 'p', 'd']);"
+      },
+      {
+        "name": "sort and range same field",
+        "code": "expect(esrOrder({ equality: ['u'], sort: ['d'], range: ['d'] })).toEqual(['u', 'd']);"
+      },
+      {
+        "name": "equality only",
+        "code": "expect(esrOrder({ equality: ['a', 'b'], sort: [], range: [] })).toEqual(['a', 'b']);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "For an order system list five queries, then give the indexes you would create, the store you would choose and one query your choice handles badly.",
+    "rubric": "Indexes map to queries with sensible field order; store choice argued from guarantees; an honest weakness.",
+    "hints": [
+      "Which filters are exact matches?",
+      "Which results need sorting?",
+      "Which report spans everything?"
+    ],
+    "solutionMd": "Index for each frequent query (for example userId then createdAt descending), keep money and stock where transactions are strong, and admit that broad analytics belongs in a replica or warehouse rather than the transactional store."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "system-design",
+    "databases",
+    "indexing"
+  ],
+  "resources": [
+    {
+      "title": "Use The Index, Luke",
+      "url": "https://use-the-index-luke.com/"
+    },
+    {
+      "title": "MongoDB: Equality, sort, range",
+      "url": "https://www.mongodb.com/docs/manual/tutorial/equality-sort-range-guideline/"
+    },
+    {
+      "title": "System Design Primer: Database",
+      "url": "https://github.com/donnemartin/system-design-primer#database"
+    }
+  ]
+}

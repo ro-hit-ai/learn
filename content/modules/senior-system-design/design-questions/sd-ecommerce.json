@@ -1,0 +1,81 @@
+{
+  "slug": "sd-ecommerce",
+  "order": 13,
+  "title": "Design: e-commerce",
+  "estMinutes": 110,
+  "objectives": [
+    "Split catalogue, cart, order and inventory",
+    "Scale reads and protect writes",
+    "Prevent overselling",
+    "Handle a sale spike"
+  ],
+  "examples": [
+    {
+      "title": "Order snapshot",
+      "language": "javascript",
+      "code": "const product = { name: 'Lamp', cents: 900 };\nconst line = { ...product, qty: 1 };\nproduct.cents = 1200;\nconsole.log(line.cents, product.cents);   // -> 900 1200",
+      "explanation": "The order keeps what was agreed."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `createInventory(stock, now)` with `reserve(orderId, qty, ttl)` returning boolean, `confirm(orderId)` returning boolean (false if missing or expired), `release(orderId)` and `available()`. Expired reservations no longer hold stock.",
+    "starterFiles": {
+      "index.js": "function createInventory(stock, now) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "reserve limits",
+        "code": "const i = createInventory(2, () => 0); expect(i.reserve('a', 2, 10)).toBe(true); expect(i.reserve('b', 1, 10)).toBe(false); expect(i.available()).toBe(0);"
+      },
+      {
+        "name": "expiry frees",
+        "code": "let t = 0; const i = createInventory(1, () => t); i.reserve('a', 1, 5); t = 5; expect(i.available()).toBe(1); expect(i.confirm('a')).toBe(false);"
+      },
+      {
+        "name": "confirm sells",
+        "code": "let t = 0; const i = createInventory(3, () => t); i.reserve('a', 2, 5); expect(i.confirm('a')).toBe(true); t = 100; expect(i.available()).toBe(1); expect(i.confirm('a')).toBe(false);"
+      },
+      {
+        "name": "release",
+        "code": "const i = createInventory(1, () => 0); i.reserve('a', 1, 5); i.release('a'); expect(i.available()).toBe(1);"
+      },
+      {
+        "name": "same order twice",
+        "code": "const i = createInventory(5, () => 0); i.reserve('a', 2, 5); expect(i.reserve('a', 2, 5)).toBe(true); expect(i.available()).toBe(3);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Design a 10-minute launch of 1,000 units with 200,000 interested buyers. Cover admission, fairness, bots, reservation expiry and what the unlucky see.",
+    "rubric": "Waiting room or queue, server-enforced limits, anti-abuse, expiry returning stock, honest messaging.",
+    "hints": [
+      "How many can be served per second?",
+      "What stops one person buying all?",
+      "What happens to unpaid reservations?"
+    ],
+    "solutionMd": "Static launch page from the edge, a queue issuing signed admission tokens at a controlled rate, per-account limits and bot checks, short reservations that return stock on expiry, and clear sold-out or position messages."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "system-design",
+    "design",
+    "ecommerce"
+  ],
+  "resources": [
+    {
+      "title": "MongoDB: Atomicity",
+      "url": "https://www.mongodb.com/docs/manual/core/write-operations-atomicity/"
+    },
+    {
+      "title": "microservices.io: Saga",
+      "url": "https://microservices.io/patterns/data/saga.html"
+    },
+    {
+      "title": "AWS Builders Library: Using load shedding",
+      "url": "https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/"
+    }
+  ]
+}

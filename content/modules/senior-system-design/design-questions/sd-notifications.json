@@ -1,0 +1,81 @@
+{
+  "slug": "sd-notifications",
+  "order": 7,
+  "title": "Design: notification service",
+  "estMinutes": 100,
+  "objectives": [
+    "Fan out across channels",
+    "Respect preferences",
+    "Retry safely",
+    "Avoid notification floods"
+  ],
+  "examples": [
+    {
+      "title": "Quiet hours across midnight",
+      "language": "javascript",
+      "code": "const quiet = (hour, from, to) => (from <= to ? hour >= from && hour < to : hour >= from || hour < to);\nconsole.log(quiet(23, 22, 7), quiet(12, 22, 7), quiet(6, 22, 7));   // -> true false true",
+      "explanation": "A window that wraps past midnight needs \"or\" instead of \"and\"."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `channelsFor(notification, prefs, hour)`: `notification` is `{ type: 'security'|'social'|'marketing', channels }`; `prefs` is `{ disabled: [channels], optOutMarketing, quiet: [from, to] }`. Security keeps all requested channels. Otherwise remove disabled channels; remove everything for opted-out marketing; during quiet hours remove `sms` and `push`.",
+    "starterFiles": {
+      "index.js": "function channelsFor(notification, prefs, hour) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "security bypasses",
+        "code": "expect(channelsFor({ type: 'security', channels: ['sms'] }, { disabled: ['sms'], quiet: [22, 7] }, 23)).toEqual(['sms']);"
+      },
+      {
+        "name": "disabled removed",
+        "code": "expect(channelsFor({ type: 'social', channels: ['email', 'push'] }, { disabled: ['push'], quiet: [22, 7] }, 12)).toEqual(['email']);"
+      },
+      {
+        "name": "marketing opt out",
+        "code": "expect(channelsFor({ type: 'marketing', channels: ['email'] }, { disabled: [], optOutMarketing: true, quiet: [22, 7] }, 12)).toEqual([]);"
+      },
+      {
+        "name": "quiet wraps midnight",
+        "code": "expect(channelsFor({ type: 'social', channels: ['email', 'push', 'sms'] }, { disabled: [], quiet: [22, 7] }, 3)).toEqual(['email']);"
+      },
+      {
+        "name": "quiet end is open",
+        "code": "expect(channelsFor({ type: 'social', channels: ['push'] }, { disabled: [], quiet: [22, 7] }, 7)).toEqual(['push']);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Design the digest: \"12 people liked your post\" instead of 12 pushes. Cover grouping window, storage, cancellation (unlike) and the first-event experience.",
+    "rubric": "Grouping key and window, delayed send, handling of reversals, sensible immediacy trade-off.",
+    "hints": [
+      "What is the grouping key?",
+      "When is the message actually sent?",
+      "What if all likes are removed?"
+    ],
+    "solutionMd": "Send the first immediately, then collect further events under (user, post, type) with a delayed job; at send time count the current likes, skip if zero, and reset the window."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "system-design",
+    "design",
+    "notifications"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Push API",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Push_API"
+    },
+    {
+      "title": "Firebase: Cloud Messaging",
+      "url": "https://firebase.google.com/docs/cloud-messaging"
+    },
+    {
+      "title": "RabbitMQ: Dead letter exchanges",
+      "url": "https://www.rabbitmq.com/docs/dlx"
+    }
+  ]
+}

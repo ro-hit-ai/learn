@@ -1,0 +1,77 @@
+{
+  "slug": "sd-news-feed",
+  "order": 5,
+  "title": "Design: news feed",
+  "estMinutes": 120,
+  "objectives": [
+    "Compare fan-out on write and read",
+    "Handle celebrity accounts",
+    "Page stably",
+    "Rank simply"
+  ],
+  "examples": [
+    {
+      "title": "Write amplification",
+      "language": "javascript",
+      "code": "console.log((5_000_000 * 3) / 86400 > 100);   // -> true",
+      "explanation": "Three daily posts from one five-million-follower account already mean over a hundred insertions every second on average, arriving in bursts."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `feedPage(lists, cursor, limit)`: `lists` are arrays of numeric post ids, each sorted newest (largest) first. Return `{ items, next }`: up to `limit` unique ids smaller than `cursor` (cursor `null` means from the top), newest first; `next` is the last item if more remain, else `null`.",
+    "starterFiles": {
+      "index.js": "function feedPage(lists, cursor, limit) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "merge",
+        "code": "expect(feedPage([[9, 5], [8]], null, 2)).toEqual({ items: [9, 8], next: 8 });"
+      },
+      {
+        "name": "cursor",
+        "code": "expect(feedPage([[9, 5], [8]], 8, 2)).toEqual({ items: [5], next: null });"
+      },
+      {
+        "name": "dedupe",
+        "code": "expect(feedPage([[3, 2], [3]], null, 5).items).toEqual([3, 2]);"
+      },
+      {
+        "name": "exact fit",
+        "code": "expect(feedPage([[2, 1]], null, 2)).toEqual({ items: [2, 1], next: null });"
+      },
+      {
+        "name": "stable after new posts",
+        "code": "expect(feedPage([[99, 9, 8, 5]], 8, 2).items).toEqual([5]);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Add ranking by \"interesting first\". Describe what is computed when, how paging stays stable and how you would judge whether ranking helped.",
+    "rubric": "Candidate generation then scoring within a latency budget, snapshot or session cursor, measurable metrics with guard rails.",
+    "hints": [
+      "How many posts can you score per request?",
+      "What if scores change between pages?",
+      "Which metric could ranking harm?"
+    ],
+    "solutionMd": "Gather a few hundred candidates, score with precomputed features, store the ranked list for the session and page through it; compare engagement and complaint or hide rates in an experiment."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "system-design",
+    "design",
+    "feed"
+  ],
+  "resources": [
+    {
+      "title": "System Design Primer: Twitter solution",
+      "url": "https://github.com/donnemartin/system-design-primer/blob/master/solutions/system_design/twitter/README.md"
+    },
+    {
+      "title": "MongoDB: Query optimisation",
+      "url": "https://www.mongodb.com/docs/manual/core/query-optimization/"
+    }
+  ]
+}

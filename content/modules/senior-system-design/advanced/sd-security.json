@@ -1,0 +1,84 @@
+{
+  "slug": "sd-security",
+  "order": 7,
+  "title": "Security architecture",
+  "estMinutes": 110,
+  "objectives": [
+    "Draw trust boundaries",
+    "Apply least privilege and defence in depth",
+    "Protect data and secrets",
+    "Model threats systematically"
+  ],
+  "examples": [
+    {
+      "title": "Default deny",
+      "language": "javascript",
+      "code": "const allow = (policy, who, what) => Boolean(policy[who]?.[what]);\nconsole.log(allow({ asha: { read: true } }, 'asha', 'delete'), allow({}, 'x', 'read'));   // -> false false",
+      "explanation": "Only an explicit grant allows anything."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `authorise(user, action, resource)`: admins may do anything; owners may `read`, `update` and `delete` their own resource; anyone logged in may `read` a resource with `public: true`; otherwise false. A missing user is always false.",
+    "starterFiles": {
+      "index.js": "function authorise(user, action, resource) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "admin",
+        "code": "expect(authorise({ id: 1, role: 'admin' }, 'delete', { ownerId: 2 })).toBe(true);"
+      },
+      {
+        "name": "owner",
+        "code": "expect(authorise({ id: 2 }, 'update', { ownerId: 2 })).toBe(true);"
+      },
+      {
+        "name": "stranger",
+        "code": "expect(authorise({ id: 3 }, 'update', { ownerId: 2 })).toBe(false);"
+      },
+      {
+        "name": "public read only",
+        "code": "expect(authorise({ id: 3 }, 'read', { ownerId: 2, public: true })).toBe(true); expect(authorise({ id: 3 }, 'delete', { ownerId: 2, public: true })).toBe(false);"
+      },
+      {
+        "name": "anonymous",
+        "code": "expect(authorise(null, 'read', { public: true })).toBe(false);"
+      },
+      {
+        "name": "unknown action",
+        "code": "expect(authorise({ id: 2 }, 'transfer', { ownerId: 2 })).toBe(false);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Threat model a file-sharing feature with links. Draw the boundaries, list six threats and a mitigation for each, and say which risk you accept.",
+    "rubric": "Boundaries drawn, varied realistic threats, concrete mitigations, an explicit accepted risk.",
+    "hints": [
+      "Who can guess or forward a link?",
+      "What can be uploaded?",
+      "What is logged?"
+    ],
+    "solutionMd": "Threats such as guessable links (long random tokens), forwarded links (expiry and access lists), malicious files (type checks, scanning, separate download domain), oversized uploads (limits), unauthorised revocation (ownership checks) and missing audit (logs); accept for example that a recipient can copy what they may view."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "system-design",
+    "security"
+  ],
+  "resources": [
+    {
+      "title": "OWASP Top Ten",
+      "url": "https://owasp.org/www-project-top-ten/"
+    },
+    {
+      "title": "OWASP: Threat modeling",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html"
+    },
+    {
+      "title": "OWASP: Secrets management",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+    }
+  ]
+}

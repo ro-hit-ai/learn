@@ -1,0 +1,76 @@
+{
+  "slug": "sd-availability",
+  "order": 2,
+  "title": "Availability",
+  "estMinutes": 90,
+  "objectives": [
+    "Convert nines into downtime",
+    "Combine availability in series and parallel",
+    "Remove single points of failure",
+    "Use SLIs, SLOs and error budgets"
+  ],
+  "examples": [
+    {
+      "title": "Error budget",
+      "language": "javascript",
+      "code": "const budget = (slo, requests) => Math.round((1 - slo) * requests);\nconsole.log(budget(0.999, 2_000_000));   // -> 2000",
+      "explanation": "With two million requests a month, a 99.9% objective allows two thousand failures."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `availability(system)`. A number is a component's availability; `{ series: [...] }` multiplies; `{ parallel: [...] }` is one minus the product of failures. Structures can nest.",
+    "starterFiles": {
+      "index.js": "function availability(system) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "single",
+        "code": "expect(availability(0.99)).toBe(0.99);"
+      },
+      {
+        "name": "series",
+        "code": "expect(availability({ series: [0.9, 0.9] }).toFixed(2)).toBe('0.81');"
+      },
+      {
+        "name": "parallel",
+        "code": "expect(availability({ parallel: [0.9, 0.9] }).toFixed(2)).toBe('0.99');"
+      },
+      {
+        "name": "nested",
+        "code": "expect(availability({ series: [0.999, { parallel: [0.99, 0.99] }] }).toFixed(4)).toBe('0.9989');"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Draw an ASCII diagram of a web app with one server and one database. Mark every single point of failure, then redraw it targeting 99.95% and justify each addition.",
+    "rubric": "Finds server, database, network entry and deployment as risks; adds redundancy across zones with failover; notes what independence is assumed.",
+    "hints": [
+      "What else is single besides servers?",
+      "Where would two copies still fail together?",
+      "Who or what triggers the switch?"
+    ],
+    "solutionMd": "Add a load balancer service, at least two app instances in separate zones, a replicated database with automatic failover, tested backups, staged deploys with rollback, and monitoring that checks real user paths."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "system-design",
+    "availability"
+  ],
+  "resources": [
+    {
+      "title": "Google SRE book: Service level objectives",
+      "url": "https://sre.google/sre-book/service-level-objectives/"
+    },
+    {
+      "title": "Google SRE book: Embracing risk",
+      "url": "https://sre.google/sre-book/embracing-risk/"
+    },
+    {
+      "title": "System Design Primer: Availability",
+      "url": "https://github.com/donnemartin/system-design-primer#availability-patterns"
+    }
+  ]
+}

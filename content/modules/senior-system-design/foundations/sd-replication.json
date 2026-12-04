@@ -1,0 +1,77 @@
+{
+  "slug": "sd-replication",
+  "order": 8,
+  "title": "Database replication",
+  "estMinutes": 90,
+  "objectives": [
+    "Compare replication topologies",
+    "Reason about synchronous and asynchronous copies",
+    "Handle failover safely",
+    "Separate replication from backup"
+  ],
+  "examples": [
+    {
+      "title": "Choosing the new primary",
+      "language": "javascript",
+      "code": "const members = [{ id: 'b', applied: 98 }, { id: 'c', applied: 104 }];\nconsole.log(members.sort((x, y) => y.applied - x.applied)[0].id);   // -> c",
+      "explanation": "The most advanced replica loses the least data when promoted."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `elect(members, total)`: `members` are the reachable ones as `{ id, applied }`. Return the id with the highest `applied` (ties: smallest id) only if reachable members form a strict majority of `total`, otherwise `null`.",
+    "starterFiles": {
+      "index.js": "function elect(members, total) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "picks most advanced",
+        "code": "expect(elect([{ id: 'a', applied: 1 }, { id: 'b', applied: 5 }], 3)).toBe('b');"
+      },
+      {
+        "name": "no majority",
+        "code": "expect(elect([{ id: 'a', applied: 9 }], 3)).toBe(null);"
+      },
+      {
+        "name": "half is not enough",
+        "code": "expect(elect([{ id: 'a', applied: 1 }, { id: 'b', applied: 1 }], 4)).toBe(null);"
+      },
+      {
+        "name": "tie by id",
+        "code": "expect(elect([{ id: 'c', applied: 2 }, { id: 'b', applied: 2 }], 3)).toBe('b');"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "A team has one primary and one asynchronous replica and promotes manually. Describe two ways they could lose data and propose an improved setup with its costs.",
+    "rubric": "Covers unreplicated writes and replicated mistakes or split brain; proposes three members, majority writes and tested backups; states latency and money costs.",
+    "hints": [
+      "What is in flight when the primary dies?",
+      "What happens to a bad delete?",
+      "How many members make a majority?"
+    ],
+    "solutionMd": "Recent writes may not have reached the replica, and destructive mistakes copy over. Use three members with automatic majority election, majority write concern for important data, and separate point-in-time backups; writes get slower and there is a third node to pay for."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "system-design",
+    "databases",
+    "replication"
+  ],
+  "resources": [
+    {
+      "title": "MongoDB: Replication",
+      "url": "https://www.mongodb.com/docs/manual/replication/"
+    },
+    {
+      "title": "PostgreSQL: High availability and replication",
+      "url": "https://www.postgresql.org/docs/current/high-availability.html"
+    },
+    {
+      "title": "System Design Primer: Replication",
+      "url": "https://github.com/donnemartin/system-design-primer#replication"
+    }
+  ]
+}

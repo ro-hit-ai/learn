@@ -1,0 +1,77 @@
+{
+  "slug": "sd-web-crawler",
+  "order": 15,
+  "title": "Design: web crawler",
+  "estMinutes": 100,
+  "objectives": [
+    "Manage a URL frontier",
+    "Be polite",
+    "Deduplicate URLs and content",
+    "Scale and recover"
+  ],
+  "examples": [
+    {
+      "title": "Same host together",
+      "language": "javascript",
+      "code": "const owner = (host, n) => [...host].reduce((a, c) => a + c.charCodeAt(0), 0) % n;\nconsole.log(owner('a.com', 4) === owner('a.com', 4));   // -> true",
+      "explanation": "Partitioning by host keeps one worker responsible for its rate."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `createFrontier(delayMs, now)` with `add(url)` (ignore ones already seen; the hash part does not make a URL new) and `next()` returning a URL whose host has not been served in the last `delayMs`, in insertion order, or `null` if none is ready.",
+    "starterFiles": {
+      "index.js": "function createFrontier(delayMs, now) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "returns in order",
+        "code": "const f = createFrontier(100, () => 0); f.add('https://a.com/1'); f.add('https://b.com/1'); expect([f.next(), f.next()]).toEqual(['https://a.com/1', 'https://b.com/1']);"
+      },
+      {
+        "name": "polite",
+        "code": "let t = 0; const f = createFrontier(100, () => t); f.add('https://a.com/1'); f.add('https://a.com/2'); f.next(); expect(f.next()).toBe(null); t = 100; expect(f.next()).toBe('https://a.com/2');"
+      },
+      {
+        "name": "skips a busy host",
+        "code": "const f = createFrontier(100, () => 0); f.add('https://a.com/1'); f.add('https://a.com/2'); f.add('https://b.com/1'); f.next(); expect(f.next()).toBe('https://b.com/1');"
+      },
+      {
+        "name": "dedupes",
+        "code": "const f = createFrontier(0, () => 0); f.add('https://a.com/1#x'); f.add('https://a.com/1'); f.next(); expect(f.next()).toBe(null);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Your crawler accepts URLs submitted by users. List the risks, especially server-side request forgery, and design the protections.",
+    "rubric": "Scheme and address checks after DNS resolution and on redirects, network isolation, limits, abuse controls.",
+    "hints": [
+      "What can the server reach that a user cannot?",
+      "What if a public name resolves to a private address?",
+      "What about redirects?"
+    ],
+    "solutionMd": "Allow only http and https, resolve and block private, loopback and metadata ranges, re-check on every redirect, connect to the checked address, run fetchers in an isolated network with timeouts, size limits and per-user quotas."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "system-design",
+    "design",
+    "crawler"
+  ],
+  "resources": [
+    {
+      "title": "RFC 9309: Robots Exclusion Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc9309"
+    },
+    {
+      "title": "System Design Primer: Web crawler solution",
+      "url": "https://github.com/donnemartin/system-design-primer/blob/master/solutions/system_design/web_crawler/README.md"
+    },
+    {
+      "title": "MDN: URL",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/URL"
+    }
+  ]
+}

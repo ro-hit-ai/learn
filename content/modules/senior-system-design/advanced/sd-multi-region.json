@@ -1,0 +1,72 @@
+{
+  "slug": "sd-multi-region",
+  "order": 6,
+  "title": "Multi-region design",
+  "estMinutes": 100,
+  "objectives": [
+    "State why to use several regions",
+    "Compare active-passive and active-active",
+    "Handle data and conflicts",
+    "Plan failover and recovery objectives"
+  ],
+  "examples": [
+    {
+      "title": "Choosing a tier",
+      "language": "javascript",
+      "code": "const tier = (rtoMinutes) => (rtoMinutes < 1 ? 'active-active' : rtoMinutes <= 30 ? 'warm standby' : 'backup and restore');\nconsole.log(tier(0.5), '|', tier(15), '|', tier(240));   // -> active-active | warm standby | backup and restore",
+      "explanation": "Illustrative thresholds: the real mapping depends on the system."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `route(users, regions)`: `regions` are `{ name, healthy }` in preference order per request, and `users` is a user's home region name. Return the home region if healthy, otherwise the first healthy region with `{ name, readOnly: true }`; if home is healthy `readOnly` is false; if none is healthy return `null`.",
+    "starterFiles": {
+      "index.js": "function route(home, regions) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "home",
+        "code": "expect(route('b', [{ name: 'a', healthy: true }, { name: 'b', healthy: true }])).toEqual({ name: 'b', readOnly: false });"
+      },
+      {
+        "name": "failover is read only",
+        "code": "expect(route('b', [{ name: 'a', healthy: true }, { name: 'b', healthy: false }])).toEqual({ name: 'a', readOnly: true });"
+      },
+      {
+        "name": "nothing",
+        "code": "expect(route('a', [{ name: 'a', healthy: false }])).toBe(null);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Your app serves India and Europe and must survive losing a region with at most five minutes of data loss and thirty minutes of downtime. Draw and justify a design.",
+    "rubric": "Meets both objectives with replication and a runbook; addresses data location, capacity and failback.",
+    "hints": [
+      "How often must data be copied?",
+      "Who decides to fail over?",
+      "Can the surviving region take all traffic?"
+    ],
+    "solutionMd": "Warm standby or active-active reads with home regions, continuous asynchronous replication with lag alerts under five minutes, scripted promotion with human approval, capacity headroom, and quarterly drills."
+  },
+  "tags": [
+    "senior",
+    "stretch",
+    "system-design",
+    "multi-region"
+  ],
+  "resources": [
+    {
+      "title": "AWS: Disaster recovery options",
+      "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+    },
+    {
+      "title": "Google Cloud: Disaster recovery planning guide",
+      "url": "https://cloud.google.com/architecture/dr-scenarios-planning-guide"
+    },
+    {
+      "title": "Google SRE book: Managing critical state",
+      "url": "https://sre.google/sre-book/managing-critical-state/"
+    }
+  ]
+}

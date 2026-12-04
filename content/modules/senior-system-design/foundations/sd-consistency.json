@@ -1,0 +1,80 @@
+{
+  "slug": "sd-consistency",
+  "order": 4,
+  "title": "Consistency models",
+  "estMinutes": 100,
+  "objectives": [
+    "Name the main models",
+    "Recognise anomalies from replica lag",
+    "Provide read-your-writes",
+    "Handle concurrent writes"
+  ],
+  "examples": [
+    {
+      "title": "A grow-only counter",
+      "language": "javascript",
+      "code": "const merge = (a, b) => Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map((k) => [k, Math.max(a[k] ?? 0, b[k] ?? 0)]));\nconst total = (c) => Object.values(c).reduce((x, y) => x + y, 0);\nconsole.log(total(merge({ n1: 3 }, { n1: 1, n2: 2 })));   // -> 5",
+      "explanation": "Each node counts only its own increments, so taking the maximum per node merges safely in any order."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `createStore()` with `read(key)` returning `{ value, version }` (version 0 when missing) and `write(key, value, expectedVersion)` returning `true` on success or `false` on a version mismatch.",
+    "starterFiles": {
+      "index.js": "function createStore() {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "missing",
+        "code": "expect(createStore().read('a')).toEqual({ value: undefined, version: 0 });"
+      },
+      {
+        "name": "first write",
+        "code": "const s = createStore(); expect(s.write('a', 1, 0)).toBe(true); expect(s.read('a')).toEqual({ value: 1, version: 1 });"
+      },
+      {
+        "name": "stale writer loses",
+        "code": "const s = createStore(); s.write('a', 1, 0); expect(s.write('a', 2, 0)).toBe(false); expect(s.read('a').value).toBe(1);"
+      },
+      {
+        "name": "retry succeeds",
+        "code": "const s = createStore(); s.write('a', 1, 0); const { version } = s.read('a'); expect(s.write('a', 2, version)).toBe(true);"
+      },
+      {
+        "name": "keys independent",
+        "code": "const s = createStore(); s.write('a', 1, 0); expect(s.write('b', 1, 0)).toBe(true);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Users report that after changing their profile photo they sometimes see the old one, then the new one, then the old one. Explain the cause and give two designs that fix it, with their costs.",
+    "rubric": "Identifies lagging replicas or caches; fixes address both monotonic reads and read-your-writes; states costs.",
+    "hints": [
+      "Are all reads going to the same place?",
+      "What could the client remember?",
+      "Are image URLs reused?"
+    ],
+    "solutionMd": "Reads alternate between replicas or caches at different versions. Either pin the session or require a minimum version (extra routing or waiting), or give each new photo a new URL so caches cannot serve the old one under the new reference (extra storage and cleanup)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "system-design",
+    "consistency"
+  ],
+  "resources": [
+    {
+      "title": "Jepsen: Consistency models",
+      "url": "https://jepsen.io/consistency"
+    },
+    {
+      "title": "MongoDB: Causal consistency",
+      "url": "https://www.mongodb.com/docs/manual/core/causal-consistency-read-write-concerns/"
+    },
+    {
+      "title": "System Design Primer: Consistency patterns",
+      "url": "https://github.com/donnemartin/system-design-primer#consistency-patterns"
+    }
+  ]
+}

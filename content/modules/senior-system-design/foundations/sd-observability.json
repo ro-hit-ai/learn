@@ -1,0 +1,76 @@
+{
+  "slug": "sd-observability",
+  "order": 15,
+  "title": "Observability",
+  "estMinutes": 90,
+  "objectives": [
+    "Use logs, metrics and traces",
+    "Choose golden signals",
+    "Alert on symptoms",
+    "Correlate a request across services"
+  ],
+  "examples": [
+    {
+      "title": "Error rate",
+      "language": "javascript",
+      "code": "const statuses = [200, 200, 500, 404, 503];\nconsole.log(statuses.filter((s) => s >= 500).length / statuses.length);   // -> 0.4",
+      "explanation": "Server errors count against reliability; a 404 usually does not."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `redact(record, secretKeys)`: return a deep copy where any property whose name (case-insensitive) is in `secretKeys` is replaced by `'[redacted]'`. Handle nested objects and arrays.",
+    "starterFiles": {
+      "index.js": "function redact(record, secretKeys) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "top level",
+        "code": "expect(redact({ password: 'x', a: 1 }, ['password'])).toEqual({ password: '[redacted]', a: 1 });"
+      },
+      {
+        "name": "nested and case",
+        "code": "expect(redact({ h: { Authorization: 't' } }, ['authorization'])).toEqual({ h: { Authorization: '[redacted]' } });"
+      },
+      {
+        "name": "arrays",
+        "code": "expect(redact({ u: [{ token: 1 }] }, ['token'])).toEqual({ u: [{ token: '[redacted]' }] });"
+      },
+      {
+        "name": "input untouched",
+        "code": "const r = { token: 'a' }; redact(r, ['token']); expect(r.token).toBe('a');"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Define observability for a checkout flow: four metrics, the log fields, what a trace should show, two alerts with thresholds and the first three steps of the runbook.",
+    "rubric": "Golden signals covered, user-facing alerts with thresholds, correlation id, no sensitive data, actionable runbook.",
+    "hints": [
+      "What would a customer notice first?",
+      "What lets you join the services' logs?",
+      "What would you check at 3 a.m.?"
+    ],
+    "solutionMd": "Success rate, latency percentiles, request rate and payment provider errors; logs with request and order id but no card data; spans per dependency; alert on success below target and p95 above target; runbook: check recent deploys, provider status, then the slowest span."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "system-design",
+    "observability"
+  ],
+  "resources": [
+    {
+      "title": "OpenTelemetry: Observability primer",
+      "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+    },
+    {
+      "title": "Google SRE book: Monitoring",
+      "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+    },
+    {
+      "title": "Prometheus: Metric types",
+      "url": "https://prometheus.io/docs/concepts/metric_types/"
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "slug": "senior-system-design-advanced",
+  "title": "System design advanced patterns: topic assessment",
+  "scope": "topic",
+  "ref": "senior-system-design/advanced",
+  "passMark": 70,
+  "timeLimitMin": 12,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "sagas",
+      "prompt": "A failed step in a saga is handled by...",
+      "options": [
+        "A database rollback across services",
+        "Compensating actions",
+        "Restarting everything",
+        "Ignoring it"
+      ],
+      "answer": 1,
+      "explanation": "Compensations undo effects."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "consensus",
+      "prompt": "What is logged?",
+      "code": "console.log(Math.floor((5 - 1) / 2));",
+      "answer": "2",
+      "explanation": "Five nodes tolerate two failures."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "resilience",
+      "prompt": "Which reduce cascading failure?",
+      "options": [
+        "Timeouts",
+        "Circuit breakers",
+        "Unlimited retries",
+        "Bulkheads"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Unlimited retries make it worse."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "resilience",
+      "prompt": "What state lets one trial call through after a breaker has been open?",
+      "answer": [
+        "half-open",
+        "half open"
+      ],
+      "explanation": "Half-open."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "backpressure",
+      "prompt": "Arrival rate above service rate means a queue...",
+      "options": [
+        "Stays steady",
+        "Grows without limit",
+        "Empties",
+        "Speeds up consumers"
+      ],
+      "answer": 1,
+      "explanation": "Something must give."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "security",
+      "prompt": "Which principle grants only what is needed?",
+      "options": [
+        "Least privilege",
+        "Security by obscurity",
+        "Implicit trust",
+        "Open by default"
+      ],
+      "answer": 0,
+      "explanation": "Least privilege."
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "tag": "event-sourcing",
+      "prompt": "In event sourcing, a correction is...",
+      "options": [
+        "An edit to the old event",
+        "A new event",
+        "A deletion",
+        "A cache flush"
+      ],
+      "answer": 1,
+      "explanation": "The log is append-only."
+    }
+  ]
+}

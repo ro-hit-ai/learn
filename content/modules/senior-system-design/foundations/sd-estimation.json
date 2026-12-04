@@ -1,0 +1,72 @@
+{
+  "slug": "sd-estimation",
+  "order": 16,
+  "title": "Back-of-envelope estimation",
+  "estMinutes": 110,
+  "objectives": [
+    "Estimate traffic, storage and bandwidth",
+    "Round with confidence",
+    "Size caches and servers",
+    "Use numbers to pick designs"
+  ],
+  "examples": [
+    {
+      "title": "Servers at peak",
+      "language": "javascript",
+      "code": "const servers = (peakRps, perServer, spare = 1) => Math.ceil(peakRps / perServer) + spare;\nconsole.log(servers(7000, 800));   // -> 10",
+      "explanation": "Nine to carry the load and one so that losing a machine is survivable."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `estimate({ dailyUsers, writesPerUser, bytesPerWrite, years, replicas, peakFactor })` returning `{ peakWritesPerSecond, storageTB }`, using 86400 seconds, 365 days, 1 TB = 1e12 bytes, peak rate rounded up and storage rounded to one decimal.",
+    "starterFiles": {
+      "index.js": "function estimate(input) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "worked example",
+        "code": "expect(estimate({ dailyUsers: 10000000, writesPerUser: 2, bytesPerWrite: 1000, years: 3, replicas: 1, peakFactor: 1 })).toEqual({ peakWritesPerSecond: 232, storageTB: 21.9 });"
+      },
+      {
+        "name": "replicas and peak",
+        "code": "expect(estimate({ dailyUsers: 10000000, writesPerUser: 2, bytesPerWrite: 1000, years: 3, replicas: 3, peakFactor: 3 })).toEqual({ peakWritesPerSecond: 695, storageTB: 65.7 });"
+      },
+      {
+        "name": "tiny",
+        "code": "expect(estimate({ dailyUsers: 1, writesPerUser: 1, bytesPerWrite: 1, years: 1, replicas: 1, peakFactor: 1 })).toEqual({ peakWritesPerSecond: 1, storageTB: 0 });"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Estimate for a video-sharing site with 5 million daily viewers watching 30 minutes each and 20,000 uploads a day of 10 minutes. State assumptions, give storage per year and peak bandwidth, and name two design consequences.",
+    "rubric": "Explicit assumptions, correct units, peak factor, replication or renditions, consequences such as CDN and tiered storage.",
+    "hints": [
+      "Pick a bitrate for one stream.",
+      "How many people watch at once?",
+      "Uploads are stored in several qualities."
+    ],
+    "solutionMd": "At an assumed 2.5 Mbit/s, 5M x 1800 s is about 2.25e16 bits a day, an average near 260 Gbit/s and several times that at peak, so a CDN is essential. Uploads of 10 minutes are about 190 MB, around 3.8 TB a day before extra renditions and copies, so object storage with colder tiers."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "system-design",
+    "estimation"
+  ],
+  "resources": [
+    {
+      "title": "System Design Primer: Back of the envelope",
+      "url": "https://github.com/donnemartin/system-design-primer#back-of-the-envelope-calculations"
+    },
+    {
+      "title": "Latency numbers every programmer should know",
+      "url": "https://gist.github.com/jboner/2841832"
+    },
+    {
+      "title": "roadmap.sh: System design",
+      "url": "https://roadmap.sh/system-design"
+    }
+  ]
+}

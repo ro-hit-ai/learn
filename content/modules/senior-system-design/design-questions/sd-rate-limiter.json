@@ -1,0 +1,81 @@
+{
+  "slug": "sd-rate-limiter",
+  "order": 3,
+  "title": "Design: rate limiter",
+  "estMinutes": 100,
+  "objectives": [
+    "Design a shared limiter service",
+    "Keep latency low",
+    "Handle failure",
+    "Configure rules"
+  ],
+  "examples": [
+    {
+      "title": "Splitting a quota",
+      "language": "javascript",
+      "code": "const split = (limit, nodes) => Array.from({ length: nodes }, (_, i) => Math.floor(limit / nodes) + (i < limit % nodes ? 1 : 0));\nconsole.log(split(100, 3).join());   // -> 34,33,33",
+      "explanation": "Shares add exactly to the limit, but an idle node's share is wasted until rebalanced."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement a sliding window log limiter: `createLimiter(limit, windowMs, now)` returning `check(key)` which returns `{ allowed, remaining, retryAfterMs }`. Rejected requests are not recorded.",
+    "starterFiles": {
+      "index.js": "function createLimiter(limit, windowMs, now) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "counts down",
+        "code": "const c = createLimiter(2, 100, () => 0); expect(c('a')).toEqual({ allowed: true, remaining: 1, retryAfterMs: 0 }); expect(c('a').remaining).toBe(0);"
+      },
+      {
+        "name": "rejects with wait",
+        "code": "let t = 0; const c = createLimiter(1, 100, () => t); c('a'); t = 30; expect(c('a')).toEqual({ allowed: false, remaining: 0, retryAfterMs: 70 });"
+      },
+      {
+        "name": "window slides",
+        "code": "let t = 0; const c = createLimiter(1, 100, () => t); c('a'); t = 100; expect(c('a').allowed).toBe(true);"
+      },
+      {
+        "name": "rejected not counted",
+        "code": "let t = 0; const c = createLimiter(1, 100, () => t); c('a'); t = 99; c('a'); t = 100; expect(c('a').allowed).toBe(true);"
+      },
+      {
+        "name": "keys separate",
+        "code": "const c = createLimiter(1, 100, () => 0); c('a'); expect(c('b').allowed).toBe(true);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "A customer in one region is limited globally to 1,000 requests a minute while your servers run in three regions. Design it and state the possible overshoot.",
+    "rubric": "Chooses global store, per-region shares or periodic sync; quantifies latency and overshoot; handles region loss.",
+    "hints": [
+      "How long is a cross-region call?",
+      "What if shares are uneven?",
+      "How much error is acceptable?"
+    ],
+    "solutionMd": "Give each region a share and rebalance every few seconds from observed demand. Overshoot is bounded by what can be spent between syncs; exact global limiting would add cross-region latency to every request."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "system-design",
+    "design",
+    "rate-limiting"
+  ],
+  "resources": [
+    {
+      "title": "Cloudflare blog: Counting things at scale",
+      "url": "https://blog.cloudflare.com/counting-things-a-lot-of-different-things/"
+    },
+    {
+      "title": "Redis: Scripting with Lua",
+      "url": "https://redis.io/docs/latest/develop/programmability/eval-intro/"
+    },
+    {
+      "title": "MDN: 429 Too Many Requests",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429"
+    }
+  ]
+}

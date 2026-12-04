@@ -1,0 +1,77 @@
+{
+  "slug": "sd-event-sourcing",
+  "order": 3,
+  "title": "Event sourcing and CQRS",
+  "estMinutes": 100,
+  "objectives": [
+    "Derive state from events",
+    "Separate write and read models",
+    "Handle projections and snapshots",
+    "Judge when it is worth it"
+  ],
+  "examples": [
+    {
+      "title": "Rejecting by rules",
+      "language": "javascript",
+      "code": "const withdraw = (balance, amount) => (amount > balance ? { type: 'Rejected' } : { type: 'Withdrawn', amount });\nconsole.log(withdraw(50, 80).type, withdraw(50, 20).type);   // -> Rejected Withdrawn",
+      "explanation": "Commands are checked against current state before a fact is recorded."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `createStream()` with `append(event, expectedVersion)` (true on success; false if the version, the number of events, differs) and `project(reducer, initial)`.",
+    "starterFiles": {
+      "index.js": "function createStream() {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "append and project",
+        "code": "const s = createStream(); s.append(2, 0); s.append(3, 1); expect(s.project((a, b) => a + b, 0)).toBe(5);"
+      },
+      {
+        "name": "conflict",
+        "code": "const s = createStream(); s.append('a', 0); expect(s.append('b', 0)).toBe(false); expect(s.project((a, e) => a + e, '')).toBe('a');"
+      },
+      {
+        "name": "empty",
+        "code": "expect(createStream().project((a) => a, 7)).toBe(7);"
+      },
+      {
+        "name": "rebuild differently",
+        "code": "const s = createStream(); s.append(5, 0); s.append(6, 1); expect(s.project((n) => n + 1, 0)).toBe(2);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Choose a feature (inventory, wallet or document editing). List its events, one invariant checked on write, two read models, and argue whether event sourcing is justified.",
+    "rubric": "Past-tense events, a clear invariant, rebuildable views and an honest verdict.",
+    "hints": [
+      "What questions about history will be asked?",
+      "Which view needs to be fast?",
+      "What simpler design would also work?"
+    ],
+    "solutionMd": "A wallet is a good fit: Deposited, Spent, Refunded; invariant: balance never negative; views for current balance and monthly statement; justified by audit needs, whereas a simple profile page would not be."
+  },
+  "tags": [
+    "senior",
+    "stretch",
+    "system-design",
+    "event-sourcing",
+    "cqrs"
+  ],
+  "resources": [
+    {
+      "title": "microservices.io: Event sourcing",
+      "url": "https://microservices.io/patterns/data/event-sourcing.html"
+    },
+    {
+      "title": "microservices.io: CQRS",
+      "url": "https://microservices.io/patterns/data/cqrs.html"
+    },
+    {
+      "title": "Martin Fowler: CQRS",
+      "url": "https://martinfowler.com/bliki/CQRS.html"
+    }
+  ]
+}

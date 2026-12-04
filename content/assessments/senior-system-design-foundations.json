@@ -1,0 +1,147 @@
+{
+  "slug": "senior-system-design-foundations",
+  "title": "System design foundations: topic assessment",
+  "scope": "topic",
+  "ref": "senior-system-design/foundations",
+  "passMark": 70,
+  "timeLimitMin": 20,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "predict-output",
+      "tag": "availability",
+      "prompt": "What is logged?",
+      "code": "console.log((0.9 * 0.9).toFixed(2));",
+      "answer": "0.81",
+      "explanation": "Components in series multiply."
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "tag": "cap",
+      "prompt": "CAP forces a choice between consistency and availability...",
+      "options": [
+        "Always",
+        "During a network partition",
+        "Only in SQL",
+        "Only with caches"
+      ],
+      "answer": 1,
+      "explanation": "Otherwise the trade is latency against consistency."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "scalability",
+      "prompt": "What makes horizontal scaling of web servers easier?",
+      "options": [
+        "Sessions in a shared store",
+        "State kept in process memory",
+        "Uploads in object storage",
+        "Health checks"
+      ],
+      "answer": [
+        0,
+        2,
+        3
+      ],
+      "explanation": "Instances must be interchangeable."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "sharding",
+      "prompt": "Which hashing technique moves few keys when a node is added? (two words)",
+      "answer": [
+        "consistent hashing",
+        "consistent"
+      ],
+      "explanation": "Consistent hashing."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "caching",
+      "prompt": "Common cache-aside write step?",
+      "options": [
+        "Write only the cache",
+        "Update the database, then delete the key",
+        "Delete the database row",
+        "Restart the cache"
+      ],
+      "answer": 1,
+      "explanation": "The next read reloads."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "queues",
+      "prompt": "With at-least-once delivery, consumers must be...",
+      "options": [
+        "Fast",
+        "Idempotent",
+        "Single threaded",
+        "In memory"
+      ],
+      "answer": 1,
+      "explanation": "Duplicates will happen."
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "tag": "rate-limiting",
+      "prompt": "Which algorithm allows bursts while bounding the average?",
+      "options": [
+        "Token bucket",
+        "Leaky bucket",
+        "No limit",
+        "Round robin"
+      ],
+      "answer": 0,
+      "explanation": "Saved tokens permit a burst."
+    },
+    {
+      "id": "q8",
+      "type": "short",
+      "tag": "estimation",
+      "prompt": "About how many requests per second is 86.4 million per day? (number)",
+      "answer": [
+        "1000",
+        "1,000"
+      ],
+      "explanation": "86.4e6 / 86400."
+    },
+    {
+      "id": "q9",
+      "type": "multi",
+      "tag": "replication",
+      "prompt": "True about asynchronous replicas?",
+      "options": [
+        "Reads may be stale",
+        "They replace backups",
+        "Failover can lose recent writes",
+        "They add read capacity"
+      ],
+      "answer": [
+        0,
+        2,
+        3
+      ],
+      "explanation": "Mistakes replicate too, so keep backups."
+    },
+    {
+      "id": "q10",
+      "type": "mcq",
+      "tag": "load-balancing",
+      "prompt": "Path-based routing needs a balancer at layer...",
+      "options": [
+        "2",
+        "3",
+        "4",
+        "7"
+      ],
+      "answer": 3,
+      "explanation": "It must read HTTP."
+    }
+  ]
+}

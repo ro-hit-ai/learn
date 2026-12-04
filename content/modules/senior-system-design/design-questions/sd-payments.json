@@ -1,0 +1,77 @@
+{
+  "slug": "sd-payments",
+  "order": 12,
+  "title": "Design: payment system",
+  "estMinutes": 120,
+  "objectives": [
+    "Keep an auditable ledger",
+    "Make operations idempotent",
+    "Integrate providers and webhooks",
+    "Reconcile"
+  ],
+  "examples": [
+    {
+      "title": "Splitting without losing a cent",
+      "language": "javascript",
+      "code": "const split = (cents, n) => Array.from({ length: n }, (_, i) => Math.floor(cents / n) + (i < cents % n ? 1 : 0));\nconsole.log(split(100, 3).join());   // -> 34,33,33",
+      "explanation": "Distribute remainders explicitly so the parts add back to the total."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `createLedger()` with `post(id, entries)` where entries are `{ account, amount }` in integer cents. Reject (return false) if amounts are not integers or do not sum to zero. Posting an existing id again returns true without applying. `balance(account)` returns the total.",
+    "starterFiles": {
+      "index.js": "function createLedger() {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "posts",
+        "code": "const l = createLedger(); expect(l.post('1', [{ account: 'a', amount: -5 }, { account: 'b', amount: 5 }])).toBe(true); expect(l.balance('b')).toBe(5);"
+      },
+      {
+        "name": "unbalanced",
+        "code": "const l = createLedger(); expect(l.post('1', [{ account: 'a', amount: -5 }, { account: 'b', amount: 4 }])).toBe(false); expect(l.balance('a')).toBe(0);"
+      },
+      {
+        "name": "non integer",
+        "code": "const l = createLedger(); expect(l.post('1', [{ account: 'a', amount: -0.5 }, { account: 'b', amount: 0.5 }])).toBe(false);"
+      },
+      {
+        "name": "idempotent",
+        "code": "const l = createLedger(); const e = [{ account: 'a', amount: -5 }, { account: 'b', amount: 5 }]; l.post('1', e); expect(l.post('1', e)).toBe(true); expect(l.balance('b')).toBe(5);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Design refunds, including partial refunds, double clicks, refunding after payout and a provider that reports success hours later.",
+    "rubric": "New ledger entries, limit on refundable amount enforced atomically, idempotency, pending state, negative payable handling.",
+    "hints": [
+      "What is the most that can be refunded?",
+      "What if two partial refunds race?",
+      "Where does money come from after payout?"
+    ],
+    "solutionMd": "Record refunds as their own pending transactions with idempotency keys, check atomically that the sum does not exceed the charge, post reversing entries on confirmation, and carry a negative merchant balance to recover from future payouts."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "system-design",
+    "design",
+    "payments"
+  ],
+  "resources": [
+    {
+      "title": "Stripe: Payment intents",
+      "url": "https://docs.stripe.com/payments/payment-intents"
+    },
+    {
+      "title": "Stripe: Idempotent requests",
+      "url": "https://docs.stripe.com/api/idempotent_requests"
+    },
+    {
+      "title": "PCI Security Standards Council",
+      "url": "https://www.pcisecuritystandards.org/"
+    }
+  ]
+}

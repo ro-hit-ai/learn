@@ -1,0 +1,76 @@
+{
+  "slug": "sd-cap",
+  "order": 3,
+  "title": "CAP and PACELC",
+  "estMinutes": 90,
+  "objectives": [
+    "State CAP precisely",
+    "Apply PACELC to everyday operation",
+    "Classify choices per operation",
+    "Avoid common misreadings"
+  ],
+  "examples": [
+    {
+      "title": "Majority size",
+      "language": "javascript",
+      "code": "const majority = (n) => Math.floor(n / 2) + 1;\nconsole.log(majority(3), majority(5));   // -> 2 3",
+      "explanation": "Two majorities of the same group always share a member, which is why majorities are used for agreement."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `quorum(n, w, r)` returning `{ overlap, writeTolerates, readTolerates }`: whether reads overlap writes, and how many replicas may be down while writes and reads still succeed.",
+    "starterFiles": {
+      "index.js": "function quorum(n, w, r) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "balanced",
+        "code": "expect(quorum(3, 2, 2)).toEqual({ overlap: true, writeTolerates: 1, readTolerates: 1 });"
+      },
+      {
+        "name": "fast but stale",
+        "code": "expect(quorum(3, 1, 1)).toEqual({ overlap: false, writeTolerates: 2, readTolerates: 2 });"
+      },
+      {
+        "name": "write all read one",
+        "code": "expect(quorum(3, 3, 1)).toEqual({ overlap: true, writeTolerates: 0, readTolerates: 2 });"
+      },
+      {
+        "name": "five replicas",
+        "code": "expect(quorum(5, 3, 3).writeTolerates).toBe(2);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "For a social app list five operations. For each, say what should happen during a partition and during normal operation (latency or consistency), with one sentence of reasoning.",
+    "rubric": "Five operations, both situations covered, choices tied to user harm.",
+    "hints": [
+      "Which mistake would cost money or trust?",
+      "Which staleness would nobody notice?",
+      "Is uniqueness involved?"
+    ],
+    "solutionMd": "For example: login password change leans consistent; posting leans available with later fan-out; like counts available and low latency; username registration consistent; blocking a user consistent, since showing content to a blocked person causes harm."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "system-design",
+    "cap"
+  ],
+  "resources": [
+    {
+      "title": "System Design Primer: CAP theorem",
+      "url": "https://github.com/donnemartin/system-design-primer#cap-theorem"
+    },
+    {
+      "title": "Martin Kleppmann: Please stop calling databases CP or AP",
+      "url": "https://martin.kleppmann.com/2015/05/11/please-stop-calling-databases-cp-or-ap.html"
+    },
+    {
+      "title": "MongoDB: Read concern",
+      "url": "https://www.mongodb.com/docs/manual/reference/read-concern/"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "slug": "sd-caching",
+  "order": 7,
+  "title": "Caching and invalidation",
+  "estMinutes": 110,
+  "objectives": [
+    "Choose a caching pattern",
+    "Implement LRU",
+    "Prevent stampedes",
+    "Reason about staleness"
+  ],
+  "examples": [
+    {
+      "title": "Cache-aside",
+      "language": "javascript",
+      "code": "const db = new Map([['u1', 'Asha']]);\nconst cache = new Map();\nconst read = (k) => { if (!cache.has(k)) cache.set(k, db.get(k)); return cache.get(k); };\nconst write = (k, v) => { db.set(k, v); cache.delete(k); };\nconsole.log(read('u1'));   // -> Asha\nwrite('u1', 'Ravi');\nconsole.log(read('u1'));   // -> Ravi",
+      "explanation": "Deleting after the write means the next read loads the fresh value."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `createLru(capacity)` with `get(key)` (undefined when missing), `set(key, value)` and `size()`. Both get and set make a key most recent.",
+    "starterFiles": {
+      "index.js": "function createLru(capacity) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "stores",
+        "code": "const c = createLru(2); c.set('a', 1); expect(c.get('a')).toBe(1);"
+      },
+      {
+        "name": "evicts the oldest",
+        "code": "const c = createLru(2); c.set('a', 1); c.set('b', 2); c.set('c', 3); expect(c.get('a')).toBe(undefined); expect(c.size()).toBe(2);"
+      },
+      {
+        "name": "get refreshes",
+        "code": "const c = createLru(2); c.set('a', 1); c.set('b', 2); c.get('a'); c.set('c', 3); expect(c.get('a')).toBe(1); expect(c.get('b')).toBe(undefined);"
+      },
+      {
+        "name": "update refreshes",
+        "code": "const c = createLru(2); c.set('a', 1); c.set('b', 2); c.set('a', 9); c.set('c', 3); expect(c.get('a')).toBe(9);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Your product page cache has a 60 second TTL and the database spikes every minute. Explain why and give three fixes, with the staleness each allows.",
+    "rubric": "Explains synchronised expiry or stampede; offers coalescing, jitter, stale-while-revalidate or refresh-ahead; states staleness.",
+    "hints": [
+      "When do the popular keys expire?",
+      "How many callers miss at once?",
+      "Can an old value be served while rebuilding?"
+    ],
+    "solutionMd": "Popular keys expire together and every concurrent request rebuilds them. Add TTL jitter, coalesce rebuilds behind a lock or shared promise, and serve stale while refreshing in the background, accepting slightly older prices on the page while checkout reads the source."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "system-design",
+    "caching"
+  ],
+  "resources": [
+    {
+      "title": "Redis: Key eviction",
+      "url": "https://redis.io/docs/latest/develop/reference/eviction/"
+    },
+    {
+      "title": "AWS: Caching best practices",
+      "url": "https://aws.amazon.com/caching/best-practices/"
+    },
+    {
+      "title": "System Design Primer: Cache",
+      "url": "https://github.com/donnemartin/system-design-primer#cache"
+    }
+  ]
+}

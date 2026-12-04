@@ -1,0 +1,77 @@
+{
+  "slug": "sd-collaborative-editor",
+  "order": 18,
+  "title": "Design: collaborative editor",
+  "estMinutes": 120,
+  "objectives": [
+    "Explain why naive merging fails",
+    "Compare operational transformation and CRDTs",
+    "Sync offline edits",
+    "Show presence"
+  ],
+  "examples": [
+    {
+      "title": "Last write wins loses work",
+      "language": "javascript",
+      "code": "let doc = 'hi';\nconst alice = doc + ' there', bob = doc.toUpperCase();\ndoc = alice; doc = bob;\nconsole.log(doc);   // -> HI",
+      "explanation": "Alice's change vanished: documents need operation-level merging."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `merge(a, b)` for a character set CRDT: each input is an array of `{ id: [number, userId], ch, deleted }`. Return the union by id (deleted if either says deleted), sorted by number then userId, and `text(chars)` returning the visible string.",
+    "starterFiles": {
+      "index.js": "function merge(a, b) {\n  // your code\n}\nfunction text(chars) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "union ordered",
+        "code": "const a = [{ id: [1, 'a'], ch: 'h' }]; const b = [{ id: [2, 'b'], ch: 'i' }]; expect(text(merge(a, b))).toBe('hi');"
+      },
+      {
+        "name": "commutative",
+        "code": "const a = [{ id: [1, 'b'], ch: 'y' }]; const b = [{ id: [1, 'a'], ch: 'x' }]; expect(text(merge(a, b))).toBe('xy'); expect(text(merge(b, a))).toBe('xy');"
+      },
+      {
+        "name": "delete wins",
+        "code": "const a = [{ id: [1, 'a'], ch: 'x', deleted: true }]; const b = [{ id: [1, 'a'], ch: 'x' }]; expect(text(merge(a, b))).toBe(''); expect(text(merge(b, a))).toBe('');"
+      },
+      {
+        "name": "idempotent",
+        "code": "const a = [{ id: [1, 'a'], ch: 'x' }]; expect(merge(a, a).length).toBe(1);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Design saving and loading for a document with a million past operations. Cover snapshots, loading time, history view and what can be discarded.",
+    "rubric": "Periodic snapshots plus tail, bounded load, retention policy, consideration of offline clients before compaction.",
+    "hints": [
+      "What must be replayed on open?",
+      "Who might still send old operations?",
+      "What does history need?"
+    ],
+    "solutionMd": "Load the latest snapshot and replay only newer operations; keep coarse versions for history; compact or drop tombstones only when no client can reference them (or force old clients to resync)."
+  },
+  "tags": [
+    "senior",
+    "stretch",
+    "system-design",
+    "design",
+    "collaboration"
+  ],
+  "resources": [
+    {
+      "title": "CRDT.tech: About CRDTs",
+      "url": "https://crdt.tech/"
+    },
+    {
+      "title": "Yjs documentation",
+      "url": "https://docs.yjs.dev/"
+    },
+    {
+      "title": "Figma blog: How multiplayer technology works",
+      "url": "https://www.figma.com/blog/how-figmas-multiplayer-technology-works/"
+    }
+  ]
+}

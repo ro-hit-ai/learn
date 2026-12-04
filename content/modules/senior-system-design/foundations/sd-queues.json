@@ -1,0 +1,80 @@
+{
+  "slug": "sd-queues",
+  "order": 11,
+  "title": "Message queues and pub/sub",
+  "estMinutes": 110,
+  "objectives": [
+    "Decouple work with queues",
+    "Compare queues, pub/sub and logs",
+    "Design idempotent consumers",
+    "Handle retries and dead letters"
+  ],
+  "examples": [
+    {
+      "title": "Depth over time",
+      "language": "javascript",
+      "code": "const depth = (inPerSec, outPerSec, seconds) => Math.max(0, (inPerSec - outPerSec) * seconds);\nconsole.log(depth(120, 100, 600));   // -> 12000",
+      "explanation": "A 20 per second shortfall for ten minutes leaves twelve thousand waiting."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `createQueue(maxAttempts)` with `push(msg)`, `process(handler)` which runs the handler on every waiting message once (a message whose handler throws goes back to the queue until it has been tried `maxAttempts` times, then to `dead`), `size()` and `dead()` returning the dead messages.",
+    "starterFiles": {
+      "index.js": "function createQueue(maxAttempts) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "success removes",
+        "code": "const q = createQueue(3); q.push('a'); q.process(() => {}); expect(q.size()).toBe(0);"
+      },
+      {
+        "name": "failure requeues",
+        "code": "const q = createQueue(3); q.push('a'); q.process(() => { throw new Error('x'); }); expect(q.size()).toBe(1);"
+      },
+      {
+        "name": "dead after limit",
+        "code": "const q = createQueue(2); q.push('a'); const bad = () => { throw new Error('x'); }; q.process(bad); q.process(bad); expect(q.size()).toBe(0); expect(q.dead()).toEqual(['a']);"
+      },
+      {
+        "name": "others continue",
+        "code": "const q = createQueue(2); q.push('a'); q.push('b'); const seen = []; q.process((m) => { if (m === 'a') throw new Error('x'); seen.push(m); }); expect(seen).toEqual(['b']);"
+      },
+      {
+        "name": "one pass only",
+        "code": "const q = createQueue(5); q.push('a'); let n = 0; q.process(() => { n++; throw new Error('x'); }); expect(n).toBe(1);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Signup currently saves the user, sends email and creates a workspace in one request that often times out. Redesign it with a queue. Cover what the user sees, duplicates, failures and ordering.",
+    "rubric": "Keeps the essential write synchronous, uses outbox or equivalent, idempotent consumers, retries with dead letters, honest user state.",
+    "hints": [
+      "What must be true before you answer the user?",
+      "What if the worker runs twice?",
+      "How does the user learn the workspace is ready?"
+    ],
+    "solutionMd": "Save the user and an outbox event in one transaction and respond. Workers send email and create the workspace idempotently keyed by user id, retry with backoff and dead-letter. The UI shows a preparing state and polls or subscribes for readiness."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "system-design",
+    "queues"
+  ],
+  "resources": [
+    {
+      "title": "RabbitMQ tutorials",
+      "url": "https://www.rabbitmq.com/tutorials"
+    },
+    {
+      "title": "Apache Kafka: Introduction",
+      "url": "https://kafka.apache.org/intro"
+    },
+    {
+      "title": "System Design Primer: Asynchronism",
+      "url": "https://github.com/donnemartin/system-design-primer#asynchronism"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "slug": "sd-distributed-cache",
+  "order": 16,
+  "title": "Design: distributed cache",
+  "estMinutes": 110,
+  "objectives": [
+    "Partition keys",
+    "Replicate for availability",
+    "Evict and expire",
+    "Handle hot keys and node loss"
+  ],
+  "examples": [
+    {
+      "title": "Slot assignment",
+      "language": "javascript",
+      "code": "const nodeFor = (slot, ranges) => ranges.find(([, from, to]) => slot >= from && slot <= to)[0];\nconsole.log(nodeFor(9000, [['a', 0, 8191], ['b', 8192, 16383]]));   // -> b",
+      "explanation": "A small table is enough to route every key."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `rebalance(assignment, newNode)`: `assignment` is an array where index is a slot and value is a node name. Return a new array where `newNode` receives `Math.floor(slots / (existingNodes + 1))` slots, moving them one at a time from whichever node currently owns the most (ties: alphabetically first), taking that node's highest-numbered slot. Move nothing else.",
+    "starterFiles": {
+      "index.js": "function rebalance(assignment, newNode) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "gets a fair share",
+        "code": "const r = rebalance(['a', 'a', 'a', 'b', 'b', 'b'], 'c'); expect(r.filter((n) => n === 'c').length).toBe(2);"
+      },
+      {
+        "name": "takes from the top",
+        "code": "expect(rebalance(['a', 'a', 'a', 'b', 'b', 'b'], 'c')).toEqual(['a', 'a', 'c', 'b', 'b', 'c']);"
+      },
+      {
+        "name": "single node",
+        "code": "expect(rebalance(['a', 'a'], 'b')).toEqual(['a', 'b']);"
+      },
+      {
+        "name": "input untouched",
+        "code": "const a = ['a', 'a']; rebalance(a, 'b'); expect(a).toEqual(['a', 'a']);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Plan adding two nodes to a busy cache without overwhelming the database. Include the order of steps, what you watch and how you abort.",
+    "rubric": "Gradual slot movement, hit-rate and database monitoring, protection against stampedes, rollback.",
+    "hints": [
+      "What happens to moved keys?",
+      "Can data be copied rather than lost?",
+      "Which number tells you to stop?"
+    ],
+    "solutionMd": "Add one node at a time, migrate slots in small batches with data copied, watch hit rate, latency and database load, pause or reverse if thresholds are crossed, and keep request coalescing on."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "system-design",
+    "design",
+    "caching"
+  ],
+  "resources": [
+    {
+      "title": "Redis: Scaling with cluster",
+      "url": "https://redis.io/docs/latest/operate/oss_and_stack/management/scaling/"
+    },
+    {
+      "title": "Redis: Key eviction",
+      "url": "https://redis.io/docs/latest/develop/reference/eviction/"
+    },
+    {
+      "title": "Memcached wiki: Overview",
+      "url": "https://github.com/memcached/memcached/wiki/Overview"
+    }
+  ]
+}

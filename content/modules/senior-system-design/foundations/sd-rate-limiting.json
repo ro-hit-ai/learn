@@ -1,0 +1,76 @@
+{
+  "slug": "sd-rate-limiting",
+  "order": 12,
+  "title": "Rate limiting algorithms",
+  "estMinutes": 110,
+  "objectives": [
+    "Compare the main algorithms",
+    "Implement a token bucket",
+    "Choose keys and responses",
+    "Limit across many servers"
+  ],
+  "examples": [
+    {
+      "title": "Retry-After",
+      "language": "javascript",
+      "code": "const retryAfter = (tokens, perSecond) => Math.ceil((1 - tokens) / perSecond);\nconsole.log(retryAfter(0, 0.5));     // -> 2\nconsole.log(retryAfter(0.5, 0.5));   // -> 1",
+      "explanation": "The wait is the time to regain one whole token."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `createBucket({ capacity, refillPerSecond }, now)` returning `{ take() }` which returns `true` or `false`. `now()` gives seconds. The bucket starts full and refills continuously up to capacity.",
+    "starterFiles": {
+      "index.js": "function createBucket({ capacity, refillPerSecond }, now) {\n  // your code\n}\n"
+    },
+    "tests": [
+      {
+        "name": "burst",
+        "code": "let t = 0; const b = createBucket({ capacity: 3, refillPerSecond: 1 }, () => t); expect([b.take(), b.take(), b.take(), b.take()]).toEqual([true, true, true, false]);"
+      },
+      {
+        "name": "refills",
+        "code": "let t = 0; const b = createBucket({ capacity: 1, refillPerSecond: 1 }, () => t); b.take(); t = 1; expect(b.take()).toBe(true);"
+      },
+      {
+        "name": "partial is not enough",
+        "code": "let t = 0; const b = createBucket({ capacity: 1, refillPerSecond: 1 }, () => t); b.take(); t = 0.5; expect(b.take()).toBe(false); t = 1; expect(b.take()).toBe(true);"
+      },
+      {
+        "name": "capped",
+        "code": "let t = 0; const b = createBucket({ capacity: 2, refillPerSecond: 1 }, () => t); t = 100; expect([b.take(), b.take(), b.take()]).toEqual([true, true, false]);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Define limits for login, search and file export in one product. For each give the key, algorithm, numbers, response and behaviour if the limiter's store is down.",
+    "rubric": "Three distinct policies with reasoned keys and numbers and an explicit fail-open or fail-closed choice.",
+    "hints": [
+      "Which endpoint is attacked?",
+      "Which is expensive?",
+      "Which would you rather block when unsure?"
+    ],
+    "solutionMd": "For example: login limited by account and IP with a small window, failing closed or to a strict local limit; search a per-user token bucket failing open; export a low concurrency quota per account, failing closed because it is expensive."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "system-design",
+    "rate-limiting"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Rate limit",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/Rate_limit"
+    },
+    {
+      "title": "MDN: 429 Too Many Requests",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429"
+    },
+    {
+      "title": "Redis: INCR rate limiter pattern",
+      "url": "https://redis.io/docs/latest/commands/incr/"
+    }
+  ]
+}
