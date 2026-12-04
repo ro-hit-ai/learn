@@ -1,0 +1,88 @@
+{
+  "slug": "senior-react-internals",
+  "title": "React internals and concurrency: topic assessment",
+  "scope": "topic",
+  "ref": "senior-react/internals",
+  "passMark": 70,
+  "timeLimitMin": 12,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "reconciliation",
+      "prompt": "State is preserved when type, position and ... match.",
+      "options": [
+        "props",
+        "key",
+        "children",
+        "CSS class"
+      ],
+      "answer": 1,
+      "explanation": "Keys identify the position among siblings."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "batching",
+      "prompt": "What is logged?",
+      "code": "let s = 0;\nfor (const u of [(x) => x + 5, (x) => x * 2]) s = u(s);\nconsole.log(s);",
+      "answer": "10",
+      "explanation": "Updaters apply in order."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "errors",
+      "prompt": "Which errors does an error boundary catch?",
+      "options": [
+        "Errors during render below it",
+        "Errors in event handlers",
+        "Errors in child constructors",
+        "Errors in a later setTimeout"
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explanation": "Handlers and timers are outside rendering."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "concurrency",
+      "prompt": "Which hook safely reads an external store?",
+      "answer": [
+        "useSyncExternalStore"
+      ],
+      "explanation": "It prevents tearing."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "effects",
+      "prompt": "Which runs before the browser paints?",
+      "options": [
+        "useEffect",
+        "useLayoutEffect",
+        "setTimeout",
+        "requestIdleCallback"
+      ],
+      "answer": 1,
+      "explanation": "Layout effects are synchronous after commit."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "suspense",
+      "prompt": "Why cache a promise read with use?",
+      "options": [
+        "To save memory",
+        "A new promise each render would never finish",
+        "Caching is required by CSS",
+        "To avoid keys"
+      ],
+      "answer": 1,
+      "explanation": "Each new promise suspends again."
+    }
+  ]
+}

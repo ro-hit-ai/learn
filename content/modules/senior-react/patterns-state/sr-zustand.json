@@ -1,0 +1,80 @@
+{
+  "slug": "sr-zustand",
+  "order": 7,
+  "title": "Zustand",
+  "estMinutes": 90,
+  "objectives": [
+    "Create a store",
+    "Select efficiently",
+    "Persist and reset",
+    "Compare with context and Redux"
+  ],
+  "examples": [
+    {
+      "title": "Selector comparison",
+      "language": "javascript",
+      "code": "const state = { count: 1, name: 'x' };\nconst next = { ...state, name: 'y' };\nconst select = (s) => s.count;\nconsole.log(select(state) === select(next));   // -> true",
+      "explanation": "A component selecting only count would not re-render."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build a theme and counter store with Zustand. Create the store with a factory inside App so tests are isolated. Buttons `Add` and `Toggle theme`; show `Count: n` and `Theme: light|dark`. The component showing the theme must be separate and call `window.__themeRenders` increment when it renders; adding must not re-render it.\n\n**src/App.jsx** (starter):\n\n```jsx\nexport default function App() {\n  return <p>TODO</p>;\n}\n```\n\n**src/App.test.jsx**:\n\n```jsx\nimport { render, screen } from '@testing-library/react';\nimport userEvent from '@testing-library/user-event';\nimport { test, expect } from 'vitest';\nimport App from './App.jsx';\n\ntest('selective updates', async () => {\n  const user = userEvent.setup();\n  render(<App />);\n  const before = window.__themeRenders;\n  await user.click(screen.getByText('Add'));\n  await user.click(screen.getByText('Add'));\n  expect(screen.getByText('Count: 2')).toBeTruthy();\n  expect(window.__themeRenders).toBe(before);\n  await user.click(screen.getByText('Toggle theme'));\n  expect(screen.getByText('Theme: dark')).toBeTruthy();\n});\n```",
+    "steps": [
+      {
+        "text": "Create a React project for this lab",
+        "command": "npm create vite@latest sr-zustand -- --template react && cd sr-zustand && npm install"
+      },
+      {
+        "text": "Install the test tools and libraries",
+        "command": "npm install -D vitest jsdom @testing-library/react @testing-library/dom @testing-library/user-event && npm install zustand"
+      },
+      {
+        "text": "Replace src/App.jsx with the starter and add src/App.test.jsx"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "npx vitest run --environment jsdom --globals"
+      },
+      {
+        "text": "Implement src/App.jsx until every test passes",
+        "command": "npx vitest --environment jsdom --globals"
+      },
+      {
+        "text": "Try it in the browser, using only the keyboard too",
+        "command": "npm run dev"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Add persistence of the theme. Explain storage, versioning, server rendering and a broken stored value.",
+    "rubric": "Persist only needed fields, version and migrate, avoid hydration mismatch, handle parse errors.",
+    "hints": [
+      "Which fields should be saved?",
+      "What exists on the server?",
+      "What if the JSON is corrupt?"
+    ],
+    "solutionMd": "Use the persist middleware with partialize for theme, a version and migrate function, apply stored values after mount or via an early script to avoid mismatch, and fall back to defaults on errors."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "react",
+    "zustand"
+  ],
+  "resources": [
+    {
+      "title": "Zustand documentation",
+      "url": "https://zustand.docs.pmnd.rs/"
+    },
+    {
+      "title": "Zustand on GitHub",
+      "url": "https://github.com/pmndrs/zustand"
+    },
+    {
+      "title": "react.dev: useSyncExternalStore",
+      "url": "https://react.dev/reference/react/useSyncExternalStore"
+    }
+  ]
+}

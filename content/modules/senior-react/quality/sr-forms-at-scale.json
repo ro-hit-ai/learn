@@ -1,0 +1,58 @@
+{
+  "slug": "sr-forms-at-scale",
+  "order": 1,
+  "title": "Forms at scale",
+  "estMinutes": 115,
+  "objectives": [
+    "Choose controlled or uncontrolled",
+    "Validate at the right time",
+    "Show accessible errors",
+    "Handle submission safely"
+  ],
+  "examples": [
+    {
+      "title": "Uncontrolled submit",
+      "language": "jsx",
+      "code": "import { useState } from 'react';\n\nexport default function App() {\n  const [sent, setSent] = useState('');\n  return (\n    <form onSubmit={(e) => { e.preventDefault(); setSent(new FormData(e.currentTarget).get('city')); }}>\n      <label>City <input name=\"city\" defaultValue=\"Pune\" /></label>\n      <button>Save</button>\n      <p>{sent}</p>\n    </form>\n  );\n}",
+      "explanation": "No state is needed for the input; values are read once, on submit."
+    }
+  ],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "Build a signup form with labelled inputs `Email` and `Password` and a button `Create`. On submit show `Enter a valid email` (no `@`) and `Use at least 8 characters`; invalid inputs get `aria-invalid=\"true\"`. When valid, call `await window.save({email, password})`; while waiting the button is disabled; then show `Account created`.",
+    "starterFiles": {
+      "/App.js": "export default function App() {\n  return (\n    <form>\n      <label>Email <input name=\"email\" /></label>\n      <label>Password <input name=\"password\" type=\"password\" /></label>\n      <button>Create</button>\n    </form>\n  );\n}\n"
+    }
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Design a multi-step form with 40 fields. Explain state placement, validation per step, draft saving and the back button.",
+    "rubric": "Per-step schemas, single draft store, URL or history per step, autosave, server errors mapped to steps.",
+    "hints": [
+      "What survives a refresh?",
+      "What does Back do?",
+      "Where do server errors appear?"
+    ],
+    "solutionMd": "Keep one draft object with per-step local fields, validate each step with its schema, reflect the step in the URL, save drafts debounced to storage or server and jump to the first step containing a returned error."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "react",
+    "forms"
+  ],
+  "resources": [
+    {
+      "title": "react.dev: form",
+      "url": "https://react.dev/reference/react-dom/components/form"
+    },
+    {
+      "title": "MDN: FormData",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/FormData"
+    },
+    {
+      "title": "W3C WAI: Forms tutorial",
+      "url": "https://www.w3.org/WAI/tutorials/forms/"
+    }
+  ]
+}

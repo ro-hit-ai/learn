@@ -1,0 +1,79 @@
+{
+  "slug": "sr-build-data-table",
+  "order": 6,
+  "title": "Build: data table with sorting and filtering",
+  "estMinutes": 115,
+  "objectives": [
+    "Derive rows from state",
+    "Sort stably and by type",
+    "Paginate after filtering",
+    "Expose sort state"
+  ],
+  "examples": [
+    {
+      "title": "Derived filtering",
+      "language": "jsx",
+      "code": "import { useState } from 'react';\n\nconst names = ['Asha', 'Ravi', 'Meera'];\n\nexport default function App() {\n  const [q, setQ] = useState('');\n  return <><input aria-label=\"f\" value={q} onChange={(e) => setQ(e.target.value)} /><ul>{names.filter((n) => n.toLowerCase().includes(q.toLowerCase())).map((n) => <li key={n}>{n}</li>)}</ul></>;\n}",
+      "explanation": "No second copy of the list exists."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build `App({ rows })` with `rows` of `{id, name, age}`. Input `Filter` (case-insensitive on name), header buttons `Name` and `Age` that toggle ascending/descending with `aria-sort` on the `th`, 3 rows per page with `Previous`/`Next` and text `Page x of y`. Filtering resets to page 1. Show `No matches` when empty. Do not mutate `rows`.\n\n**src/App.jsx** (starter):\n\n```jsx\nexport default function App({ rows }) {\n  return <table />;\n}\n```\n\n**src/App.test.jsx**:\n\n```jsx\nimport { render, screen } from '@testing-library/react';\nimport userEvent from '@testing-library/user-event';\nimport { test, expect } from 'vitest';\nimport App from './App.jsx';\n\nconst rows = [['Ravi', 41], ['Asha', 9], ['Meera', 30], ['Kiran', 100], ['Dev', 22]].map(([name, age], id) => ({ id, name, age }));\nconst names = () => screen.getAllByRole('row').slice(1).map((r) => r.cells[0].textContent);\n\ntest('sorts by number, both directions', async () => {\n  const user = userEvent.setup();\n  const original = rows.map((r) => r.name).join();\n  render(<App rows={rows} />);\n  await user.click(screen.getByRole('button', { name: 'Age' }));\n  expect(names()).toEqual(['Asha', 'Dev', 'Meera']);\n  expect(screen.getByRole('columnheader', { name: 'Age' }).getAttribute('aria-sort')).toBe('ascending');\n  await user.click(screen.getByRole('button', { name: 'Age' }));\n  expect(names()).toEqual(['Kiran', 'Ravi', 'Meera']);\n  expect(rows.map((r) => r.name).join()).toBe(original);\n});\n\ntest('filtering resets the page and shows empty state', async () => {\n  const user = userEvent.setup();\n  render(<App rows={rows} />);\n  await user.click(screen.getByText('Next'));\n  expect(screen.getByText('Page 2 of 2')).toBeTruthy();\n  await user.type(screen.getByLabelText('Filter'), 'RA');\n  expect(screen.getByText('Page 1 of 1')).toBeTruthy();\n  expect(names()).toEqual(['Ravi', 'Meera', 'Kiran'].filter((n) => n.toLowerCase().includes('ra')));\n  await user.type(screen.getByLabelText('Filter'), 'zzz');\n  expect(screen.getByText('No matches')).toBeTruthy();\n});\n```",
+    "steps": [
+      {
+        "text": "Create a React project for this lab",
+        "command": "npm create vite@latest sr-build-data-table -- --template react && cd sr-build-data-table && npm install"
+      },
+      {
+        "text": "Install the test tools",
+        "command": "npm install -D vitest jsdom @testing-library/react @testing-library/dom @testing-library/user-event"
+      },
+      {
+        "text": "Replace src/App.jsx with the starter and add src/App.test.jsx"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "npx vitest run --environment jsdom --globals"
+      },
+      {
+        "text": "Implement src/App.jsx until every test passes",
+        "command": "npx vitest --environment jsdom --globals"
+      },
+      {
+        "text": "Try it in the browser, using only the keyboard too",
+        "command": "npm run dev"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Move sorting, filtering and paging to a server. Design the API and the client states.",
+    "rubric": "Query parameters, stable ordering with tie-breaker, indexes, loading and stale handling, URL.",
+    "hints": [
+      "What breaks ties?",
+      "Offset or cursor?",
+      "What shows while loading the next page?"
+    ],
+    "solutionMd": "Accept q, sort, direction and cursor with a validated whitelist, add id as tie-breaker, index the sort fields, keep previous rows while fetching and mirror the parameters in the URL."
+  },
+  "tags": [
+    "senior",
+    "build",
+    "react"
+  ],
+  "resources": [
+    {
+      "title": "WAI-ARIA: Sortable table example",
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/table/examples/sortable-table/"
+    },
+    {
+      "title": "MDN: Array.prototype.toSorted",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/toSorted"
+    },
+    {
+      "title": "MDN: localeCompare",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/localeCompare"
+    }
+  ]
+}

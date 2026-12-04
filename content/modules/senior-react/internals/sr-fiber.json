@@ -1,0 +1,58 @@
+{
+  "slug": "sr-fiber",
+  "order": 1,
+  "title": "Fiber and reconciliation",
+  "estMinutes": 110,
+  "objectives": [
+    "Explain elements, fibers and the DOM",
+    "Predict when state is kept or reset",
+    "Use keys correctly",
+    "Describe why work can be interrupted"
+  ],
+  "examples": [
+    {
+      "title": "Resetting with a key",
+      "language": "jsx",
+      "code": "import { useState } from 'react';\n\nfunction Note() {\n  const [text, setText] = useState('');\n  return <input aria-label=\"note\" value={text} onChange={(e) => setText(e.target.value)} />;\n}\n\nexport default function App() {\n  const [user, setUser] = useState('asha');\n  return (\n    <div>\n      <button onClick={() => setUser(user === 'asha' ? 'ravi' : 'asha')}>Switch user</button>\n      <p>Note for {user}</p>\n      <Note key={user} />\n    </div>\n  );\n}",
+      "explanation": "Because the key includes the user, switching gives a fresh, empty note instead of leaking one person's draft to another."
+    }
+  ],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "Fix the bug: type something in the first guest's note, then press \"Add at top\". The note must stay with the same guest. Keep the button label `Add at top`; each input is labelled with the guest's name.",
+    "starterFiles": {
+      "/App.js": "import { useState } from 'react';\n\nfunction Row({ name }) {\n  const [note, setNote] = useState('');\n  return (\n    <li>\n      {name} <input aria-label={name} value={note} onChange={(e) => setNote(e.target.value)} />\n    </li>\n  );\n}\n\nexport default function App() {\n  const [guests, setGuests] = useState([{ id: 1, name: 'Asha' }, { id: 2, name: 'Ravi' }]);\n  const add = () => setGuests([{ id: guests.length + 1, name: 'Guest ' + (guests.length + 1) }, ...guests]);\n  return (\n    <div>\n      <button onClick={add}>Add at top</button>\n      <ul>{guests.map((g, i) => <Row key={i} name={g.name} />)}</ul>\n    </div>\n  );\n}\n"
+    }
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain, for a tabbed interface where each tab has a form, three ways the form state can be kept or lost when switching tabs, and which you would choose.",
+    "rubric": "Covers same position preserving state, different type or key resetting it, and hiding or lifting state to keep it; makes a reasoned choice.",
+    "hints": [
+      "What does React compare between the two renders?",
+      "What happens to an unmounted component's state?",
+      "Where could state live so unmounting does not matter?"
+    ],
+    "solutionMd": "Rendering the same component at the same position shares state between tabs (usually a bug); distinct keys reset it on switch; keeping all tabs mounted but hidden, or lifting form state to the parent, preserves each tab's input. Choose based on whether drafts should survive."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "react",
+    "internals"
+  ],
+  "resources": [
+    {
+      "title": "react.dev: Preserving and resetting state",
+      "url": "https://react.dev/learn/preserving-and-resetting-state"
+    },
+    {
+      "title": "react.dev: Rendering lists",
+      "url": "https://react.dev/learn/rendering-lists"
+    },
+    {
+      "title": "React Fiber architecture (acdlite)",
+      "url": "https://github.com/acdlite/react-fiber-architecture"
+    }
+  ]
+}

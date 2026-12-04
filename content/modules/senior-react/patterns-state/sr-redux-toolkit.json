@@ -1,0 +1,80 @@
+{
+  "slug": "sr-redux-toolkit",
+  "order": 6,
+  "title": "Redux Toolkit in depth",
+  "estMinutes": 120,
+  "objectives": [
+    "Model slices",
+    "Use selectors",
+    "Handle async thunks",
+    "Test reducers"
+  ],
+  "examples": [
+    {
+      "title": "A hand-made store",
+      "language": "javascript",
+      "code": "function createStore(reducer) {\n  let state = reducer(undefined, { type: 'init' });\n  const subs = new Set();\n  return { get: () => state, dispatch(a) { state = reducer(state, a); subs.forEach((f) => f()); }, subscribe: (f) => subs.add(f) };\n}\nconst store = createStore((s = 0, a) => (a.type === 'add' ? s + a.by : s));\nstore.dispatch({ type: 'add', by: 4 });\nconsole.log(store.get());   // -> 4",
+      "explanation": "This is the core idea that Redux builds upon."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build a cart with Redux Toolkit. Export `default App`. Create the store inside App once. Buttons `Add tea` (price 10) and `Add cake` (price 25) increase quantities. Show `tea x n` / `cake x n` list items only for products in the cart, `Total: t`, and a `Clear` button.\n\n**src/App.jsx** (starter):\n\n```jsx\nexport default function App() {\n  return <p>TODO</p>;\n}\n```\n\n**src/App.test.jsx**:\n\n```jsx\nimport { render, screen } from '@testing-library/react';\nimport userEvent from '@testing-library/user-event';\nimport { test, expect } from 'vitest';\nimport App from './App.jsx';\n\ntest('cart adds, totals and clears', async () => {\n  const user = userEvent.setup();\n  render(<App />);\n  expect(screen.getByText('Total: 0')).toBeTruthy();\n  await user.click(screen.getByText('Add tea'));\n  await user.click(screen.getByText('Add tea'));\n  await user.click(screen.getByText('Add cake'));\n  expect(screen.getByText('tea x 2')).toBeTruthy();\n  expect(screen.getByText('Total: 45')).toBeTruthy();\n  await user.click(screen.getByText('Clear'));\n  expect(screen.queryAllByRole('listitem').length).toBe(0);\n});\n\ntest('each render gets a fresh store', () => {\n  render(<App />);\n  expect(screen.getByText('Total: 0')).toBeTruthy();\n});\n```",
+    "steps": [
+      {
+        "text": "Create a React project for this lab",
+        "command": "npm create vite@latest sr-redux-toolkit -- --template react && cd sr-redux-toolkit && npm install"
+      },
+      {
+        "text": "Install the test tools and libraries",
+        "command": "npm install -D vitest jsdom @testing-library/react @testing-library/dom @testing-library/user-event && npm install @reduxjs/toolkit react-redux"
+      },
+      {
+        "text": "Replace src/App.jsx with the starter and add src/App.test.jsx"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "npx vitest run --environment jsdom --globals"
+      },
+      {
+        "text": "Implement src/App.jsx until every test passes",
+        "command": "npx vitest --environment jsdom --globals"
+      },
+      {
+        "text": "Try it in the browser, using only the keyboard too",
+        "command": "npm run dev"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Add loading products from a server with a thunk. Describe the states, errors and how you avoid fetching twice.",
+    "rubric": "Pending, fulfilled and rejected handling, a status field, condition or guard, mention of RTK Query as alternative.",
+    "hints": [
+      "What does createAsyncThunk dispatch?",
+      "Where is status stored?",
+      "How can a thunk refuse to start?"
+    ],
+    "solutionMd": "Use createAsyncThunk with extraReducers for three actions, store status and error, add a condition checking status, or use RTK Query which handles caching and deduplication."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "react",
+    "redux"
+  ],
+  "resources": [
+    {
+      "title": "Redux Toolkit: Getting started",
+      "url": "https://redux-toolkit.js.org/introduction/getting-started"
+    },
+    {
+      "title": "Redux: Style guide",
+      "url": "https://redux.js.org/style-guide/"
+    },
+    {
+      "title": "React Redux: Hooks",
+      "url": "https://react-redux.js.org/api/hooks"
+    }
+  ]
+}

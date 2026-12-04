@@ -1,0 +1,89 @@
+{
+  "slug": "senior-react-apis-performance",
+  "title": "React APIs and performance: topic assessment",
+  "scope": "topic",
+  "ref": "senior-react/apis-performance",
+  "passMark": 70,
+  "timeLimitMin": 10,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "portals",
+      "prompt": "An event inside a portal bubbles through...",
+      "options": [
+        "DOM ancestors only",
+        "React ancestors",
+        "Nothing",
+        "The window only"
+      ],
+      "answer": 1,
+      "explanation": "React tree order."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "memo",
+      "prompt": "What is logged?",
+      "code": "console.log(Object.is([], []), Object.is(0, 0));",
+      "answer": "false true",
+      "explanation": "New arrays differ by reference."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "performance",
+      "prompt": "Good first steps for a slow interaction?",
+      "options": [
+        "Profile it",
+        "Move state closer to its use",
+        "Memoise everything immediately",
+        "Measure again after changing"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Measure and make targeted changes."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "refs",
+      "prompt": "Which hook customises the value a parent receives through a ref?",
+      "answer": [
+        "useImperativeHandle"
+      ],
+      "explanation": "useImperativeHandle."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "virtualization",
+      "prompt": "Why is a tall spacer needed?",
+      "options": [
+        "For styling",
+        "So the scrollbar reflects the full list",
+        "To cache rows",
+        "To add keys"
+      ],
+      "answer": 1,
+      "explanation": "Scroll geometry."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "memo",
+      "prompt": "What defeats React.memo?",
+      "options": [
+        "A string prop",
+        "A new inline object each render",
+        "A number prop",
+        "No props"
+      ],
+      "answer": 1,
+      "explanation": "Shallow comparison sees a new reference."
+    }
+  ]
+}

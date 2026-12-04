@@ -1,0 +1,58 @@
+{
+  "slug": "sr-error-boundaries",
+  "order": 6,
+  "title": "Error boundaries",
+  "estMinutes": 100,
+  "objectives": [
+    "Catch rendering errors",
+    "Reset after failure",
+    "Know what is not caught",
+    "Report errors"
+  ],
+  "examples": [
+    {
+      "title": "Reset with a key",
+      "language": "jsx",
+      "code": "import { Component, useState } from 'react';\n\nclass Boundary extends Component {\n  state = { failed: false };\n  static getDerivedStateFromError() { return { failed: true }; }\n  render() { return this.state.failed ? <p>Failed</p> : this.props.children; }\n}\n\nexport default function App() {\n  const [attempt, setAttempt] = useState(0);\n  return (\n    <div>\n      <button onClick={() => setAttempt(attempt + 1)}>Retry</button>\n      <Boundary key={attempt}><p>Attempt {attempt}</p></Boundary>\n    </div>\n  );\n}",
+      "explanation": "A new key creates a new boundary with clean state."
+    }
+  ],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "Add an error boundary around `Fragile` so the heading survives. The fallback must have `role=\"alert\"` and a `Try again` button that re-renders the child. After pressing `Fix` and then `Try again`, `All good` must appear. Keep the `Fix` button outside the boundary.",
+    "starterFiles": {
+      "/App.js": "import { useState } from 'react';\n\nlet broken = true;\n\nfunction Fragile() {\n  if (broken) throw new Error('boom');\n  return <p>All good</p>;\n}\n\nexport default function App() {\n  return (\n    <div>\n      <h1>Dashboard</h1>\n      <button onClick={() => { broken = false; }}>Fix</button>\n      <p>TODO: wrap Fragile in a boundary and render it here</p>\n    </div>\n  );\n}\n"
+    }
+  },
+  "assignment": {
+    "type": "written",
+    "question": "List the error paths of a page that loads data, submits a form and runs a timer, and say how each is shown and reported.",
+    "rubric": "Separates render, handler, async and timer errors, with a mechanism, user message and reporting for each.",
+    "hints": [
+      "Which of these happen during render?",
+      "Where would you catch a submit failure?",
+      "What should the user be able to do next?"
+    ],
+    "solutionMd": "Render errors go to boundaries; data errors come from the data layer or are thrown to boundaries; submit errors are caught in the handler and shown by the form; timer errors need their own try and catch; all report to the same logging service."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "react",
+    "errors"
+  ],
+  "resources": [
+    {
+      "title": "react.dev: Catching rendering errors",
+      "url": "https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary"
+    },
+    {
+      "title": "react.dev: createRoot error options",
+      "url": "https://react.dev/reference/react-dom/client/createRoot"
+    },
+    {
+      "title": "react-error-boundary",
+      "url": "https://github.com/bvaughn/react-error-boundary"
+    }
+  ]
+}

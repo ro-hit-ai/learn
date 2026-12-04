@@ -1,0 +1,58 @@
+{
+  "slug": "sr-render-props-hoc",
+  "order": 2,
+  "title": "Render props and higher-order components",
+  "estMinutes": 90,
+  "objectives": [
+    "Recognise both patterns",
+    "Convert them to hooks",
+    "Avoid wrapper pitfalls",
+    "Know where they still fit"
+  ],
+  "examples": [
+    {
+      "title": "Render prop for a list",
+      "language": "jsx",
+      "code": "function List({ items, renderItem }) {\n  return <ul>{items.map((item) => <li key={item}>{renderItem(item)}</li>)}</ul>;\n}\n\nexport default function App() {\n  return <List items={['tea', 'coffee']} renderItem={(x) => <strong>{x}</strong>} />;\n}",
+      "explanation": "The list owns iteration; the caller owns appearance."
+    }
+  ],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "Replace the duplicated toggle logic with a `Toggler` component that takes a function child: `{(on, toggle) => ...}`. Keep buttons `Details` and `Help`, which show `Details text` and `Help text`.",
+    "starterFiles": {
+      "/App.js": "export default function App() {\n  return <p>TODO: build Toggler and use it twice</p>;\n}\n"
+    }
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Rewrite your Toggler as a custom hook and compare the three versions for readability, flexibility and testing.",
+    "rubric": "A correct hook sketch and a balanced comparison with a preference.",
+    "hints": [
+      "What does the hook return?",
+      "Who owns the markup now?",
+      "Which is easiest to test?"
+    ],
+    "solutionMd": "useToggle returns the value and a toggle function; markup moves to callers; it adds no wrapper nodes and is easy to test. A render prop remains useful when the component must decide where or how often to call the renderer."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "react",
+    "patterns"
+  ],
+  "resources": [
+    {
+      "title": "react.dev: Reusing logic with custom hooks",
+      "url": "https://react.dev/learn/reusing-logic-with-custom-hooks"
+    },
+    {
+      "title": "React legacy docs: Render props",
+      "url": "https://legacy.reactjs.org/docs/render-props.html"
+    },
+    {
+      "title": "React legacy docs: Higher-order components",
+      "url": "https://legacy.reactjs.org/docs/higher-order-components.html"
+    }
+  ]
+}

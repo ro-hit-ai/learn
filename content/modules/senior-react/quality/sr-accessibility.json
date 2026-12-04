@@ -1,0 +1,58 @@
+{
+  "slug": "sr-accessibility",
+  "order": 2,
+  "title": "Accessibility in React",
+  "estMinutes": 115,
+  "objectives": [
+    "Use semantic HTML first",
+    "Manage focus",
+    "Announce changes",
+    "Test with keyboard and tools"
+  ],
+  "examples": [
+    {
+      "title": "A named icon button with status",
+      "language": "jsx",
+      "code": "import { useState } from 'react';\n\nexport default function App() {\n  const [msg, setMsg] = useState('');\n  return (\n    <div>\n      <button aria-label=\"Delete note\" onClick={() => setMsg('Note deleted')}><span aria-hidden=\"true\">x</span></button>\n      <p role=\"status\">{msg}</p>\n    </div>\n  );\n}",
+      "explanation": "The button has a name and the always-present region announces the result."
+    }
+  ],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "Fix this list. Each delete control must be a button named `Delete <item>`. After deleting, a `role=\"status\"` region (always present) says `<item> deleted` and focus moves to the heading `Items`.",
+    "starterFiles": {
+      "/App.js": "import { useState } from 'react';\n\nexport default function App() {\n  const [items, setItems] = useState(['Milk', 'Bread']);\n  return (\n    <div>\n      <h2>Items</h2>\n      <ul>{items.map((x) => <li key={x}>{x} <div onClick={() => setItems(items.filter((i) => i !== x))}>x</div></li>)}</ul>\n    </div>\n  );\n}\n"
+    }
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Audit one page of your own app with only the keyboard. List five problems or confirmations, each with the fix and how you would test it.",
+    "rubric": "Concrete findings, correct fixes preferring native HTML, a test per item.",
+    "hints": [
+      "Can you see where focus is?",
+      "What happens after a route change?",
+      "Do all controls have names?"
+    ],
+    "solutionMd": "A useful audit covers focus visibility, order, names of icon buttons, dialog behaviour, error announcement and contrast, with role-based tests for the behaviour."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "react",
+    "accessibility"
+  ],
+  "resources": [
+    {
+      "title": "react.dev: useId",
+      "url": "https://react.dev/reference/react/useId"
+    },
+    {
+      "title": "WAI-ARIA Authoring Practices",
+      "url": "https://www.w3.org/WAI/ARIA/apg/"
+    },
+    {
+      "title": "MDN: ARIA live regions",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Guides/Live_regions"
+    }
+  ]
+}

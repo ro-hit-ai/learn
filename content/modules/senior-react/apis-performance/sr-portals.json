@@ -1,0 +1,58 @@
+{
+  "slug": "sr-portals",
+  "order": 1,
+  "title": "Portals",
+  "estMinutes": 90,
+  "objectives": [
+    "Render outside the parent DOM node",
+    "Explain event bubbling through portals",
+    "Keep portals accessible",
+    "Know when not to use one"
+  ],
+  "examples": [
+    {
+      "title": "A portalled status message",
+      "language": "jsx",
+      "code": "import { useState } from 'react';\nimport { createPortal } from 'react-dom';\n\nexport default function App() {\n  const [on, setOn] = useState(false);\n  return (\n    <div style={{ overflow: 'hidden', height: 40 }}>\n      <button onClick={() => setOn(!on)}>Notify</button>\n      {on && createPortal(<div role=\"status\" style={{ position: 'fixed', top: 8, right: 8 }}>Saved</div>, document.body)}\n    </div>\n  );\n}",
+      "explanation": "The message escapes the clipped container."
+    }
+  ],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "Move the dialog into `document.body` with a portal, give it `role=\"dialog\"`, and close it with the `Close` button or the Escape key. The button `Open` shows it.",
+    "starterFiles": {
+      "/App.js": "import { useState } from 'react';\n\nexport default function App() {\n  const [open, setOpen] = useState(false);\n  return (\n    <div id=\"card\" style={{ overflow: 'hidden', height: 60 }}>\n      <button onClick={() => setOpen(true)}>Open</button>\n      {open && <div>Details</div>}\n    </div>\n  );\n}\n"
+    }
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Compare a portal-based modal with the native dialog element's showModal. Which would you ship and why?",
+    "rubric": "Mentions focus handling, background inertness, stacking, styling and browser behaviour; makes a reasoned choice.",
+    "hints": [
+      "What does showModal give for free?",
+      "What does a div-based modal make you build?",
+      "Are there styling or animation needs?"
+    ],
+    "solutionMd": "Native showModal provides top-layer stacking, Escape and background blocking, reducing custom code; a portal modal gives full control but you must implement focus and inertness. Prefer native unless a requirement rules it out."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "react",
+    "portals"
+  ],
+  "resources": [
+    {
+      "title": "react.dev: createPortal",
+      "url": "https://react.dev/reference/react-dom/createPortal"
+    },
+    {
+      "title": "MDN: dialog element",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog"
+    },
+    {
+      "title": "WAI-ARIA: Modal dialog pattern",
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/"
+    }
+  ]
+}

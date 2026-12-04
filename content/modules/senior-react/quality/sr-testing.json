@@ -1,0 +1,80 @@
+{
+  "slug": "sr-testing",
+  "order": 3,
+  "title": "Testing strategies",
+  "estMinutes": 120,
+  "objectives": [
+    "Balance test levels",
+    "Test behaviour, not internals",
+    "Fake the boundaries",
+    "Avoid flaky tests"
+  ],
+  "examples": [
+    {
+      "title": "Retry logic made testable",
+      "language": "javascript",
+      "code": "async function retry(fn, times) { for (let i = 1; ; i++) { try { return await fn(); } catch (e) { if (i === times) throw e; } } }\nlet n = 0;\nretry(async () => { if (++n < 3) throw new Error(); return n; }, 5).then((v) => console.log(v));   // -> 3",
+      "explanation": "Because the unstable part is injected, the test controls failures exactly."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Write the component these tests describe. `App` receives `load`, an async function. A button `Load` fetches a name. While waiting show `Loading`; on success `Hello <name>`; on failure `role=\"alert\"` with `Could not load` and the button can be pressed again to retry. The button is disabled while loading.\n\n**src/App.jsx** (starter):\n\n```jsx\nexport default function App({ load }) {\n  return <button>Load</button>;\n}\n```\n\n**src/App.test.jsx**:\n\n```jsx\nimport { render, screen } from '@testing-library/react';\nimport userEvent from '@testing-library/user-event';\nimport { test, expect, vi } from 'vitest';\nimport App from './App.jsx';\n\ntest('shows loading then the greeting', async () => {\n  const user = userEvent.setup();\n  let finish;\n  render(<App load={() => new Promise((r) => { finish = r; })} />);\n  await user.click(screen.getByRole('button', { name: 'Load' }));\n  expect(screen.getByText('Loading')).toBeTruthy();\n  expect(screen.getByRole('button', { name: 'Load' }).disabled).toBe(true);\n  finish('Asha');\n  expect(await screen.findByText('Hello Asha')).toBeTruthy();\n});\n\ntest('shows an error and can retry', async () => {\n  const user = userEvent.setup();\n  const load = vi.fn().mockRejectedValueOnce(new Error('x')).mockResolvedValueOnce('Ravi');\n  render(<App load={load} />);\n  await user.click(screen.getByRole('button', { name: 'Load' }));\n  expect((await screen.findByRole('alert')).textContent).toBe('Could not load');\n  await user.click(screen.getByRole('button', { name: 'Load' }));\n  expect(await screen.findByText('Hello Ravi')).toBeTruthy();\n  expect(screen.queryByRole('alert')).toBe(null);\n});\n```",
+    "steps": [
+      {
+        "text": "Create a React project for this lab",
+        "command": "npm create vite@latest sr-testing -- --template react && cd sr-testing && npm install"
+      },
+      {
+        "text": "Install the test tools",
+        "command": "npm install -D vitest jsdom @testing-library/react @testing-library/dom @testing-library/user-event"
+      },
+      {
+        "text": "Replace src/App.jsx with the starter and add src/App.test.jsx"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "npx vitest run --environment jsdom --globals"
+      },
+      {
+        "text": "Implement src/App.jsx until every test passes",
+        "command": "npx vitest --environment jsdom --globals"
+      },
+      {
+        "text": "Try it in the browser, using only the keyboard too",
+        "command": "npm run dev"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Write a test plan for login in a web app: what is covered at each level, which boundaries are faked and three cases people forget.",
+    "rubric": "Levels justified, boundaries explicit, includes failures such as expired session, double submit, rate limit.",
+    "hints": [
+      "What needs a real browser?",
+      "What happens when the server is slow?",
+      "What after the session expires?"
+    ],
+    "solutionMd": "Unit test validators, integration test the form with a faked API for success and errors, end-to-end the happy path and logout; include double submission, expired session redirect and keyboard-only use."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "react",
+    "testing"
+  ],
+  "resources": [
+    {
+      "title": "Testing Library: Guiding principles",
+      "url": "https://testing-library.com/docs/guiding-principles/"
+    },
+    {
+      "title": "Vitest: Getting started",
+      "url": "https://vitest.dev/guide/"
+    },
+    {
+      "title": "Testing Library: Which query to use",
+      "url": "https://testing-library.com/docs/queries/about/"
+    }
+  ]
+}

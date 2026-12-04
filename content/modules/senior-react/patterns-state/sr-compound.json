@@ -1,0 +1,58 @@
+{
+  "slug": "sr-compound",
+  "order": 1,
+  "title": "Compound components",
+  "estMinutes": 110,
+  "objectives": [
+    "Share implicit state with context",
+    "Design a flexible API",
+    "Guard against misuse",
+    "Keep it accessible"
+  ],
+  "examples": [
+    {
+      "title": "A tiny compound toggle",
+      "language": "jsx",
+      "code": "import { createContext, useContext, useState } from 'react';\n\nconst Ctx = createContext(null);\nfunction Toggle({ children }) {\n  const [on, setOn] = useState(false);\n  return <Ctx.Provider value={{ on, flip: () => setOn((v) => !v) }}>{children}</Ctx.Provider>;\n}\nToggle.Button = function Button() { const { on, flip } = useContext(Ctx); return <button aria-pressed={on} onClick={flip}>Power</button>; };\nToggle.On = function On({ children }) { return useContext(Ctx).on ? children : null; };\n\nexport default function App() {\n  return <Toggle><Toggle.On><p>It is on</p></Toggle.On><Toggle.Button /></Toggle>;\n}",
+      "explanation": "The caller decides the layout; the parts stay in sync."
+    }
+  ],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "Build `Menu`, `Menu.Button`, `Menu.List` and `Menu.Item`. The button shows `Actions` and sets `aria-expanded`. The list (`role=\"menu\"`) appears when open; items have `role=\"menuitem\"`. Clicking an item calls its `onSelect` and closes the menu.",
+    "starterFiles": {
+      "/App.js": "import { useState } from 'react';\n\nexport default function App() {\n  const [chosen, setChosen] = useState('none');\n  return (\n    <div>\n      <p>Chosen: {chosen}</p>\n      {/* TODO: <Menu><Menu.Button>Actions</Menu.Button><Menu.List><Menu.Item onSelect={() => setChosen('copy')}>Copy</Menu.Item></Menu.List></Menu> */}\n    </div>\n  );\n}\n"
+    }
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Add keyboard support to this menu. List every key, where focus goes and which state each part needs.",
+    "rubric": "Covers Enter or Space, arrows, Escape returning focus, Home and End, item registration or DOM query.",
+    "hints": [
+      "Where is focus after opening?",
+      "What does Escape do?",
+      "How do parts know their order?"
+    ],
+    "solutionMd": "Opening moves focus to the first item, arrows cycle, Home and End jump, Escape closes and returns focus to the button, Enter selects; items can be found through a ref to the list."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "react",
+    "patterns"
+  ],
+  "resources": [
+    {
+      "title": "react.dev: Passing data deeply with context",
+      "url": "https://react.dev/learn/passing-data-deeply-with-context"
+    },
+    {
+      "title": "react.dev: useContext",
+      "url": "https://react.dev/reference/react/useContext"
+    },
+    {
+      "title": "WAI-ARIA: Disclosure pattern",
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/"
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "slug": "sr-build-undo-redo",
+  "order": 10,
+  "title": "Build: undo and redo",
+  "estMinutes": 105,
+  "objectives": [
+    "Model history",
+    "Keep updates pure",
+    "Clear the redo branch",
+    "Bind shortcuts"
+  ],
+  "examples": [
+    {
+      "title": "Reducer in use",
+      "language": "jsx",
+      "code": "import { useReducer } from 'react';\n\nexport default function App() {\n  const [h, dispatch] = useReducer((s, a) => (a === 'add' ? [...s, s.length] : s.slice(0, -1)), []);\n  return <><button onClick={() => dispatch('add')}>Add</button><button onClick={() => dispatch('back')}>Back</button><p>{h.join(',')}</p></>;\n}",
+      "explanation": "All transitions are in one pure function."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build a colour picker with history. Buttons `Red`, `Green`, `Blue` set the colour (start `none`), shown as `Colour: x`. Buttons `Undo` and `Redo` are disabled when unavailable. Ctrl+Z undoes and Ctrl+Shift+Z or Ctrl+Y redoes. Choosing the current colour adds no history; keep at most 5 past steps. Use `useReducer`; it must work under `StrictMode`.\n\n**src/App.jsx** (starter):\n\n```jsx\nexport default function App() {\n  return <p>Colour: none</p>;\n}\n```\n\n**src/App.test.jsx**:\n\n```jsx\nimport { StrictMode } from 'react';\nimport { render, screen } from '@testing-library/react';\nimport userEvent from '@testing-library/user-event';\nimport { test, expect } from 'vitest';\nimport App from './App.jsx';\n\nconst colour = () => screen.getByText(/^Colour:/).textContent;\nconst setup = () => { const user = userEvent.setup(); render(<StrictMode><App /></StrictMode>); return { user, click: (t) => user.click(screen.getByText(t)) }; };\n\ntest('undo, redo and a new branch', async () => {\n  const { user, click } = setup();\n  expect(screen.getByText('Undo').disabled).toBe(true);\n  await click('Red'); await click('Green'); await click('Green');\n  await click('Undo');\n  expect(colour()).toBe('Colour: red');\n  await user.keyboard('{Control>}{Shift>}z{/Shift}{/Control}');\n  expect(colour()).toBe('Colour: green');\n  await user.keyboard('{Control>}z{/Control}');\n  await click('Blue');\n  expect(screen.getByText('Redo').disabled).toBe(true);\n});\n\ntest('history is capped at five', async () => {\n  const { click } = setup();\n  for (const c of ['Red', 'Green', 'Red', 'Green', 'Red', 'Green', 'Red']) await click(c);\n  let steps = 0;\n  while (!screen.getByText('Undo').disabled) { await click('Undo'); steps++; }\n  expect(steps).toBe(5);\n});\n```",
+    "steps": [
+      {
+        "text": "Create a React project for this lab",
+        "command": "npm create vite@latest sr-build-undo-redo -- --template react && cd sr-build-undo-redo && npm install"
+      },
+      {
+        "text": "Install the test tools",
+        "command": "npm install -D vitest jsdom @testing-library/react @testing-library/dom @testing-library/user-event"
+      },
+      {
+        "text": "Replace src/App.jsx with the starter and add src/App.test.jsx"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "npx vitest run --environment jsdom --globals"
+      },
+      {
+        "text": "Implement src/App.jsx until every test passes",
+        "command": "npx vitest --environment jsdom --globals"
+      },
+      {
+        "text": "Try it in the browser, using only the keyboard too",
+        "command": "npm run dev"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Design undo for a text editor: grouping, memory, cursor position and interaction with server saves.",
+    "rubric": "Grouping rule, snapshot or command choice, selection restore, autosave interaction.",
+    "hints": [
+      "What is one \"step\"?",
+      "What else must be restored?",
+      "Does undo trigger a save?"
+    ],
+    "solutionMd": "Group typing by pauses and word boundaries, store operations with inverses, record selection with each step, cap memory, and treat undo as an ordinary change that autosave persists."
+  },
+  "tags": [
+    "senior",
+    "build",
+    "react",
+    "state"
+  ],
+  "resources": [
+    {
+      "title": "react.dev: useReducer",
+      "url": "https://react.dev/reference/react/useReducer"
+    },
+    {
+      "title": "Redux: Implementing undo history",
+      "url": "https://redux.js.org/usage/implementing-undo-history"
+    },
+    {
+      "title": "MDN: KeyboardEvent",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent"
+    }
+  ]
+}

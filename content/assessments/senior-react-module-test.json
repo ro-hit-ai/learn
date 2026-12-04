@@ -1,0 +1,147 @@
+{
+  "slug": "senior-react-module-test",
+  "title": "Advanced React: module test",
+  "scope": "module",
+  "ref": "senior-react",
+  "passMark": 75,
+  "timeLimitMin": 25,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "internals",
+      "prompt": "During which phase may React pause and restart work?",
+      "options": [
+        "Commit",
+        "Render",
+        "Layout effects",
+        "Painting"
+      ],
+      "answer": 1,
+      "explanation": "Rendering is interruptible with concurrent features."
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "tag": "concurrent",
+      "prompt": "useTransition is for...",
+      "options": [
+        "CSS animation",
+        "Marking updates as non-urgent",
+        "Fetching data",
+        "Routing"
+      ],
+      "answer": 1,
+      "explanation": "Keeps urgent updates responsive."
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "tag": "suspense",
+      "prompt": "What catches a rendering error?",
+      "options": [
+        "Suspense",
+        "An error boundary",
+        "try around JSX",
+        "useEffect"
+      ],
+      "answer": 1,
+      "explanation": "Error boundaries."
+    },
+    {
+      "id": "q4",
+      "type": "multi",
+      "tag": "performance",
+      "prompt": "Which can reduce wasted rendering?",
+      "options": [
+        "Moving state down",
+        "A new object context value each render",
+        "memo with stable props",
+        "Index keys"
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explanation": "Locality and stable props."
+    },
+    {
+      "id": "q5",
+      "type": "short",
+      "tag": "performance",
+      "prompt": "Rendering only the visible rows is called?",
+      "answer": [
+        "virtualization",
+        "virtualisation",
+        "windowing",
+        "list virtualization"
+      ],
+      "explanation": "Windowing."
+    },
+    {
+      "id": "q6",
+      "type": "predict-output",
+      "tag": "state",
+      "prompt": "What is logged?",
+      "code": "const list = [1, 2];\nconst next = [...list, 3];\nconsole.log(list.length, next.length);",
+      "answer": "2 3",
+      "explanation": "Spread copies."
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "tag": "server-state",
+      "prompt": "After a successful mutation, cached lists should usually be...",
+      "options": [
+        "Kept forever",
+        "Invalidated",
+        "Moved to context",
+        "Reloaded with the whole page"
+      ],
+      "answer": 1,
+      "explanation": "Invalidate and refetch."
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "tag": "accessibility",
+      "prompt": "Preferred element for a clickable action?",
+      "options": [
+        "div",
+        "span",
+        "button",
+        "p"
+      ],
+      "answer": 2,
+      "explanation": "Native semantics."
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "tag": "rsc",
+      "prompt": "Which can a server component not use?",
+      "options": [
+        "async await",
+        "useState",
+        "Database access",
+        "children"
+      ],
+      "answer": 1,
+      "explanation": "No client state."
+    },
+    {
+      "id": "q10",
+      "type": "mcq",
+      "tag": "testing",
+      "prompt": "Good tests assert...",
+      "options": [
+        "Private state",
+        "Observable behaviour",
+        "Component names",
+        "Render counts always"
+      ],
+      "answer": 1,
+      "explanation": "Behaviour survives refactoring."
+    }
+  ]
+}

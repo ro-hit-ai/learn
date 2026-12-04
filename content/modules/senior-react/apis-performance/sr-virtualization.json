@@ -1,0 +1,59 @@
+{
+  "slug": "sr-virtualization",
+  "order": 5,
+  "title": "List virtualization",
+  "estMinutes": 110,
+  "objectives": [
+    "Compute a visible window",
+    "Keep scroll geometry correct",
+    "Handle variable heights",
+    "Know the accessibility costs"
+  ],
+  "examples": [
+    {
+      "title": "A fixed-height window",
+      "language": "jsx",
+      "code": "import { useState } from 'react';\n\nexport default function App() {\n  const [top, setTop] = useState(0);\n  const start = Math.floor(top / 20);\n  return (\n    <div style={{ height: 100, overflow: 'auto' }} onScroll={(e) => setTop(e.currentTarget.scrollTop)}>\n      <div style={{ height: 20000, position: 'relative' }}>\n        <div style={{ transform: `translateY(${start * 20}px)` }}>\n          {Array.from({ length: 6 }, (_, i) => <div key={start + i} style={{ height: 20 }}>Row {start + i}</div>)}\n        </div>\n      </div>\n    </div>\n  );\n}",
+      "explanation": "Six rows represent a thousand."
+    }
+  ],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "Virtualise the list of 1000 rows. The scroll container has `data-testid=\"scroller\"`, is 200px high, rows are 20px. Render only visible rows (at most 14) with text `Row n`, based on the container's `scrollTop`.",
+    "starterFiles": {
+      "/App.js": "export default function App() {\n  return (\n    <div data-testid=\"scroller\" style={{ height: 200, overflow: 'auto' }}>\n      {Array.from({ length: 1000 }, (_, i) => <div key={i} style={{ height: 20 }}>Row {i}</div>)}\n    </div>\n  );\n}\n"
+    }
+  },
+  "assignment": {
+    "type": "written",
+    "question": "A virtualised list of editable rows loses what users typed when they scroll away and back. Explain and fix, and name two other problems virtualisation introduces.",
+    "rubric": "Explains unmounting; moves state to the data keyed by id; names find, focus, accessibility or printing issues.",
+    "hints": [
+      "What happens to a row that leaves the window?",
+      "Where can the value live?",
+      "What can the browser no longer see?"
+    ],
+    "solutionMd": "Rows unmount and lose local state; keep drafts in a store keyed by row id. Also handle focus loss on unmount and the fact that browser search and screen readers cannot see unrendered rows."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "react",
+    "performance",
+    "virtualization"
+  ],
+  "resources": [
+    {
+      "title": "TanStack Virtual",
+      "url": "https://tanstack.com/virtual/latest"
+    },
+    {
+      "title": "web.dev: Virtualise long lists",
+      "url": "https://web.dev/articles/virtualize-long-lists-react-window"
+    },
+    {
+      "title": "MDN: content-visibility",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/content-visibility"
+    }
+  ]
+}

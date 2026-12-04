@@ -1,0 +1,80 @@
+{
+  "slug": "sr-react-19",
+  "order": 3,
+  "title": "React 19 features",
+  "estMinutes": 110,
+  "objectives": [
+    "Use actions",
+    "Handle pending and result state",
+    "Apply optimistic updates",
+    "Read resources with use"
+  ],
+  "examples": [
+    {
+      "title": "Action with pending state",
+      "language": "jsx",
+      "code": "import { useActionState } from 'react';\n\nexport default function App() {\n  const [count, add, pending] = useActionState(async (n) => n + 1, 0);\n  return <form action={add}><button disabled={pending}>Add</button><p>{count}</p></form>;\n}",
+      "explanation": "Submitting the form runs the action and the returned value becomes the state."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build a todo form with React 19 actions. `App` receives `save(title)`, an async function that resolves on success or rejects. Input `New todo`, button `Add`. While saving show the new item as `<title> (saving)` using `useOptimistic` and disable the button. On success show `<title>`; on failure remove it and show `role=\"alert\"` with `Save failed`.\n\n**src/App.jsx** (starter):\n\n```jsx\nexport default function App({ save }) {\n  return <p>TODO</p>;\n}\n```\n\n**src/App.test.jsx**:\n\n```jsx\nimport { render, screen } from '@testing-library/react';\nimport userEvent from '@testing-library/user-event';\nimport { test, expect } from 'vitest';\nimport App from './App.jsx';\n\nfunction control() {\n  let ok, fail;\n  const save = () => new Promise((a, b) => { ok = a; fail = b; });\n  return { save, ok: () => ok(), fail: () => fail(new Error('x')) };\n}\n\ntest('optimistic item becomes real', async () => {\n  const user = userEvent.setup();\n  const c = control();\n  render(<App save={c.save} />);\n  await user.type(screen.getByLabelText('New todo'), 'Read');\n  await user.click(screen.getByText('Add'));\n  expect(await screen.findByText('Read (saving)')).toBeTruthy();\n  expect(screen.getByText('Add').disabled).toBe(true);\n  c.ok();\n  expect(await screen.findByText('Read')).toBeTruthy();\n  expect(screen.queryByText('Read (saving)')).toBe(null);\n});\n\ntest('failure reverts', async () => {\n  const user = userEvent.setup();\n  const c = control();\n  render(<App save={c.save} />);\n  await user.type(screen.getByLabelText('New todo'), 'Nope');\n  await user.click(screen.getByText('Add'));\n  await screen.findByText('Nope (saving)');\n  c.fail();\n  expect((await screen.findByRole('alert')).textContent).toBe('Save failed');\n  expect(screen.queryAllByRole('listitem').length).toBe(0);\n});\n```",
+    "steps": [
+      {
+        "text": "Create a React project for this lab",
+        "command": "npm create vite@latest sr-react-19 -- --template react && cd sr-react-19 && npm install"
+      },
+      {
+        "text": "Install the test tools",
+        "command": "npm install -D vitest jsdom @testing-library/react @testing-library/dom @testing-library/user-event"
+      },
+      {
+        "text": "Replace src/App.jsx with the starter and add src/App.test.jsx"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "npx vitest run --environment jsdom --globals"
+      },
+      {
+        "text": "Implement src/App.jsx until every test passes",
+        "command": "npx vitest --environment jsdom --globals"
+      },
+      {
+        "text": "Try it in the browser, using only the keyboard too",
+        "command": "npm run dev"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Plan the upgrade of a React 18 app to 19. List the checks, the likely breakages and how you would roll it out.",
+    "rubric": "Warnings first, library compatibility, removed APIs, tests, staged rollout.",
+    "hints": [
+      "What did StrictMode warn about?",
+      "Which libraries touch internals?",
+      "How do you roll back?"
+    ],
+    "solutionMd": "Move to the latest 18 release and clear warnings, check library peers, replace removed legacy APIs such as ReactDOM.render, run codemods and tests, then release behind staged deployment with an easy revert."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "react",
+    "react-19"
+  ],
+  "resources": [
+    {
+      "title": "react.dev: React 19",
+      "url": "https://react.dev/blog/2024/12/05/react-19"
+    },
+    {
+      "title": "react.dev: useActionState",
+      "url": "https://react.dev/reference/react/useActionState"
+    },
+    {
+      "title": "react.dev: useOptimistic",
+      "url": "https://react.dev/reference/react/useOptimistic"
+    }
+  ]
+}

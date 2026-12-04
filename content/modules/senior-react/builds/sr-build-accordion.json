@@ -1,0 +1,80 @@
+{
+  "slug": "sr-build-accordion",
+  "order": 4,
+  "title": "Build: accordion",
+  "estMinutes": 95,
+  "objectives": [
+    "Model open sections",
+    "Support single and multiple",
+    "Connect headers and panels",
+    "Add keyboard movement"
+  ],
+  "examples": [
+    {
+      "title": "Native disclosure",
+      "language": "jsx",
+      "code": "export default function App() {\n  return <details><summary>Shipping</summary><p>Two days.</p></details>;\n}",
+      "explanation": "No state and keyboard support included."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build `App({ multiple = false })` with sections `Shipping`, `Returns`, `Warranty`, each with text `<name> details`. Headers are buttons inside `h3` with `aria-expanded` and `aria-controls`; panels have `role=\"region\"` labelled by the header and are `hidden` when closed. In single mode opening one closes others. ArrowDown/ArrowUp move between headers (wrapping), Home and End jump.\n\n**src/App.jsx** (starter):\n\n```jsx\nexport default function App({ multiple = false }) {\n  return <h3>Shipping</h3>;\n}\n```\n\n**src/App.test.jsx**:\n\n```jsx\nimport { render, screen } from '@testing-library/react';\nimport userEvent from '@testing-library/user-event';\nimport { test, expect } from 'vitest';\nimport App from './App.jsx';\n\nconst button = (name) => screen.getByRole('button', { name });\nconst state = () => ['Shipping', 'Returns', 'Warranty'].map((n) => button(n).getAttribute('aria-expanded'));\n\ntest('single mode keeps one open', async () => {\n  const user = userEvent.setup();\n  render(<App />);\n  await user.click(button('Shipping'));\n  await user.click(button('Returns'));\n  expect(state()).toEqual(['false', 'true', 'false']);\n  expect(screen.getByRole('region', { name: 'Returns' }).textContent).toBe('Returns details');\n  expect(screen.queryByRole('region', { name: 'Shipping' })).toBe(null);\n});\n\ntest('multiple mode and keyboard', async () => {\n  const user = userEvent.setup();\n  render(<App multiple />);\n  await user.click(button('Shipping'));\n  await user.keyboard('{ArrowUp}');\n  expect(document.activeElement).toBe(button('Warranty'));\n  await user.keyboard('{Enter}{Home}');\n  expect(document.activeElement).toBe(button('Shipping'));\n  expect(state()).toEqual(['true', 'false', 'true']);\n  expect(button('Shipping').getAttribute('aria-controls')).toBeTruthy();\n});\n```",
+    "steps": [
+      {
+        "text": "Create a React project for this lab",
+        "command": "npm create vite@latest sr-build-accordion -- --template react && cd sr-build-accordion && npm install"
+      },
+      {
+        "text": "Install the test tools",
+        "command": "npm install -D vitest jsdom @testing-library/react @testing-library/dom @testing-library/user-event"
+      },
+      {
+        "text": "Replace src/App.jsx with the starter and add src/App.test.jsx"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "npx vitest run --environment jsdom --globals"
+      },
+      {
+        "text": "Implement src/App.jsx until every test passes",
+        "command": "npx vitest --environment jsdom --globals"
+      },
+      {
+        "text": "Try it in the browser, using only the keyboard too",
+        "command": "npm run dev"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Turn the accordion into a reusable compound component with controlled mode. Write the API and one usage example for each mode.",
+    "rubric": "Clear parts, value and onChange, defaults, ids.",
+    "hints": [
+      "What identifies an item?",
+      "What shape is value in each mode?",
+      "Who creates ids?"
+    ],
+    "solutionMd": "Accordion with type, value, defaultValue and onChange, plus Item, Header and Panel parts; single mode uses an id or null, multiple an array; ids from useId inside Item."
+  },
+  "tags": [
+    "senior",
+    "build",
+    "react",
+    "accessibility"
+  ],
+  "resources": [
+    {
+      "title": "WAI-ARIA: Accordion pattern",
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/accordion/"
+    },
+    {
+      "title": "MDN: details element",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/details"
+    },
+    {
+      "title": "react.dev: Sharing state between components",
+      "url": "https://react.dev/learn/sharing-state-between-components"
+    }
+  ]
+}

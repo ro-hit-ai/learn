@@ -1,0 +1,59 @@
+{
+  "slug": "sr-render-commit",
+  "order": 2,
+  "title": "Render and commit phases",
+  "estMinutes": 100,
+  "objectives": [
+    "Separate render from commit",
+    "Order layout effects and effects",
+    "Explain batching",
+    "Avoid side effects in render"
+  ],
+  "examples": [
+    {
+      "title": "Measuring before paint",
+      "language": "jsx",
+      "code": "import { useLayoutEffect, useRef, useState } from 'react';\n\nexport default function App() {\n  const ref = useRef(null);\n  const [width, setWidth] = useState(null);\n  useLayoutEffect(() => { setWidth(ref.current.getBoundingClientRect().width); }, []);\n  return <div><p ref={ref}>Measure me</p><small>width: {width}</small></div>;\n}",
+      "explanation": "The measurement and re-render both happen before the first paint, so the user never sees the empty value."
+    }
+  ],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "The button should add **three** each click but adds one. Fix it using updater functions. Keep the button text `Add 3` and show `Total: n`.",
+    "starterFiles": {
+      "/App.js": "import { useState } from 'react';\n\nexport default function App() {\n  const [total, setTotal] = useState(0);\n  function addThree() {\n    setTotal(total + 1);\n    setTotal(total + 1);\n    setTotal(total + 1);\n  }\n  return (<div><p>Total: {total}</p><button onClick={addThree}>Add 3</button></div>);\n}\n"
+    }
+  },
+  "assignment": {
+    "type": "written",
+    "question": "A tooltip flickers: it appears in the wrong place for one frame, then jumps. Explain the cause and fix, and say when the fix would be harmful.",
+    "rubric": "Identifies measuring after paint; moves to a layout effect; notes it blocks painting and should be used sparingly.",
+    "hints": [
+      "When does the first paint happen relative to the effect?",
+      "Which hook runs earlier?",
+      "What does blocking cost if the work is slow?"
+    ],
+    "solutionMd": "The position is computed in useEffect after the browser painted the default position. Compute it in useLayoutEffect so the update happens before paint. Heavy work there delays every frame, so keep it small."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "react",
+    "internals",
+    "effects"
+  ],
+  "resources": [
+    {
+      "title": "react.dev: Render and commit",
+      "url": "https://react.dev/learn/render-and-commit"
+    },
+    {
+      "title": "react.dev: useLayoutEffect",
+      "url": "https://react.dev/reference/react/useLayoutEffect"
+    },
+    {
+      "title": "react.dev: Queueing state updates",
+      "url": "https://react.dev/learn/queueing-a-series-of-state-updates"
+    }
+  ]
+}

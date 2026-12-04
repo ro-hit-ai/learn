@@ -1,0 +1,80 @@
+{
+  "slug": "sr-build-star-rating",
+  "order": 7,
+  "title": "Build: star rating",
+  "estMinutes": 90,
+  "objectives": [
+    "Model value and hover",
+    "Use radio semantics",
+    "Support controlled use",
+    "Offer read-only mode"
+  ],
+  "examples": [
+    {
+      "title": "Read-only display",
+      "language": "jsx",
+      "code": "export default function App() {\n  const value = 3;\n  return <p role=\"img\" aria-label={`${value} out of 5`}>{'★'.repeat(value) + '☆'.repeat(5 - value)}</p>;\n}",
+      "explanation": "One labelled image is clearer than five announced symbols."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build `App({ onChange })`: a fieldset with legend `Rating`, five radios labelled `1 star` ... `5 stars`. Each label shows `★` when filled and `☆` when not (mark the symbol `aria-hidden`). Hovering a label previews; leaving restores. `onChange(n)` on selection. A `Clear` button resets to 0 and calls `onChange(0)`.\n\n**src/App.jsx** (starter):\n\n```jsx\nexport default function App({ onChange }) {\n  return <fieldset><legend>Rating</legend></fieldset>;\n}\n```\n\n**src/App.test.jsx**:\n\n```jsx\nimport { render, screen } from '@testing-library/react';\nimport userEvent from '@testing-library/user-event';\nimport { test, expect, vi } from 'vitest';\nimport App from './App.jsx';\n\nconst stars = () => screen.getAllByRole('radio').map((r) => r.parentElement.textContent).join('');\nconst radio = (name) => screen.getByRole('radio', { name });\n\ntest('select, preview, keyboard and clear', async () => {\n  const user = userEvent.setup();\n  const onChange = vi.fn();\n  render(<App onChange={onChange} />);\n  expect(screen.getByRole('group', { name: 'Rating' })).toBeTruthy();\n  await user.click(radio('3 stars'));\n  expect(stars()).toBe('★★★☆☆');\n  await user.hover(radio('5 stars').parentElement);\n  expect(stars()).toBe('★★★★★');\n  await user.unhover(radio('5 stars').parentElement);\n  expect(stars()).toBe('★★★☆☆');\n  radio('3 stars').focus();\n  await user.keyboard('{ArrowRight}');\n  expect(radio('4 stars').checked).toBe(true);\n  await user.click(screen.getByText('Clear'));\n  expect(stars()).toBe('☆☆☆☆☆');\n  expect(onChange.mock.calls.map((c) => c[0])).toEqual([3, 4, 0]);\n});\n```",
+    "steps": [
+      {
+        "text": "Create a React project for this lab",
+        "command": "npm create vite@latest sr-build-star-rating -- --template react && cd sr-build-star-rating && npm install"
+      },
+      {
+        "text": "Install the test tools",
+        "command": "npm install -D vitest jsdom @testing-library/react @testing-library/dom @testing-library/user-event"
+      },
+      {
+        "text": "Replace src/App.jsx with the starter and add src/App.test.jsx"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "npx vitest run --environment jsdom --globals"
+      },
+      {
+        "text": "Implement src/App.jsx until every test passes",
+        "command": "npx vitest --environment jsdom --globals"
+      },
+      {
+        "text": "Try it in the browser, using only the keyboard too",
+        "command": "npm run dev"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Add average rating display with fractions and a vote count. Explain the visual technique and the accessible text.",
+    "rubric": "Overlay or gradient technique, rounding, text alternative, empty case.",
+    "hints": [
+      "How draw 3.7 stars?",
+      "What should be announced?",
+      "What if there are no votes?"
+    ],
+    "solutionMd": "Overlay filled stars clipped to value/5 width over empty ones, expose \"3.7 out of 5 from 12 ratings\" as the label and show \"No ratings yet\" for zero."
+  },
+  "tags": [
+    "senior",
+    "build",
+    "react",
+    "accessibility"
+  ],
+  "resources": [
+    {
+      "title": "WAI-ARIA: Radio group pattern",
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/radio/"
+    },
+    {
+      "title": "MDN: input type radio",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/radio"
+    },
+    {
+      "title": "react.dev: input",
+      "url": "https://react.dev/reference/react-dom/components/input"
+    }
+  ]
+}

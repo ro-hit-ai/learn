@@ -1,0 +1,88 @@
+{
+  "slug": "senior-react-quality",
+  "title": "React quality: topic assessment",
+  "scope": "topic",
+  "ref": "senior-react/quality",
+  "passMark": 70,
+  "timeLimitMin": 10,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "forms",
+      "prompt": "An unchecked checkbox in FormData is...",
+      "options": [
+        "false",
+        "Missing",
+        "An empty string",
+        "off"
+      ],
+      "answer": 1,
+      "explanation": "It is not included."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "forms",
+      "prompt": "What is logged?",
+      "code": "const fd = new FormData();\nfd.append('n', 5);\nconsole.log(fd.get('n') + 1);",
+      "answer": "51",
+      "explanation": "Values are strings."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "accessibility",
+      "prompt": "Which help screen reader users?",
+      "options": [
+        "A persistent live region",
+        "A clickable div",
+        "Labels linked to inputs",
+        "Removing outlines"
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explanation": "Announcements and names."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "accessibility",
+      "prompt": "Attribute marking a field as failing validation?",
+      "answer": [
+        "aria-invalid"
+      ],
+      "explanation": "aria-invalid."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "testing",
+      "prompt": "Which query waits for an element to appear?",
+      "options": [
+        "getByText",
+        "queryByText",
+        "findByText",
+        "hasText"
+      ],
+      "answer": 2,
+      "explanation": "findBy returns a promise."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "testing",
+      "prompt": "Preferred query for a button?",
+      "options": [
+        "Class name",
+        "Role and name",
+        "Test id first",
+        "DOM index"
+      ],
+      "answer": 1,
+      "explanation": "Mirrors users."
+    }
+  ]
+}

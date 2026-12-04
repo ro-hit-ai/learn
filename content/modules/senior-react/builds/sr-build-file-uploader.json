@@ -1,0 +1,80 @@
+{
+  "slug": "sr-build-file-uploader",
+  "order": 8,
+  "title": "Build: file uploader",
+  "estMinutes": 120,
+  "objectives": [
+    "Validate files",
+    "Show progress",
+    "Cancel and retry",
+    "Revoke preview URLs"
+  ],
+  "examples": [
+    {
+      "title": "Choosing files",
+      "language": "jsx",
+      "code": "import { useState } from 'react';\n\nexport default function App() {\n  const [names, setNames] = useState([]);\n  return <><label>Files <input type=\"file\" multiple onChange={(e) => setNames([...e.target.files].map((f) => f.name))} /></label><p>{names.join(', ')}</p></>;\n}",
+      "explanation": "`files` is array-like, so spread it into an array."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build `App({ upload })`, where `upload(file, { onProgress, signal })` returns a promise. Input labelled `Choose images` (multiple). Reject non-images (`<name>: Images only`) and files over 1000 bytes (`<name>: Too large`) without uploading. For others show `<name> <p>%`, then `<name> done`; on failure `<name> failed` with a button `Retry <name>`; while uploading a button `Cancel <name>` aborts and removes it.\n\n**src/App.jsx** (starter):\n\n```jsx\nexport default function App({ upload }) {\n  return <label>Choose images <input type=\"file\" /></label>;\n}\n```\n\n**src/App.test.jsx**:\n\n```jsx\nimport { render, screen, act } from '@testing-library/react';\nimport userEvent from '@testing-library/user-event';\nimport { test, expect, vi } from 'vitest';\nimport App from './App.jsx';\n\nconst image = (name, size = 10) => new File(['x'.repeat(size)], name, { type: 'image/png' });\nconst text = (t) => screen.getByText((_, el) => el.tagName === 'SPAN' && el.textContent === t);\nfunction fake() {\n  const jobs = [];\n  const upload = vi.fn((file, opts) => new Promise((ok, fail) => jobs.push({ file, opts, ok, fail })));\n  return { upload, jobs };\n}\n\ntest('validates and tracks progress per file', async () => {\n  const user = userEvent.setup({ applyAccept: false });\n  const { upload, jobs } = fake();\n  render(<App upload={upload} />);\n  await user.upload(screen.getByLabelText('Choose images'), [image('a.png'), image('big.png', 2000), new File(['x'], 'n.txt', { type: 'text/plain' })]);\n  expect(text('big.png: Too large')).toBeTruthy();\n  expect(text('n.txt: Images only')).toBeTruthy();\n  expect(upload).toHaveBeenCalledTimes(1);\n  await act(async () => jobs[0].opts.onProgress(40));\n  expect(text('a.png 40%')).toBeTruthy();\n  await act(async () => jobs[0].ok());\n  expect(text('a.png done')).toBeTruthy();\n});\n\ntest('retry after failure and cancel', async () => {\n  const user = userEvent.setup();\n  const { upload, jobs } = fake();\n  render(<App upload={upload} />);\n  await user.upload(screen.getByLabelText('Choose images'), image('b.png'));\n  await act(async () => jobs[0].fail(new Error('x')));\n  expect(text('b.png failed')).toBeTruthy();\n  await user.click(screen.getByText('Retry b.png'));\n  expect(upload).toHaveBeenCalledTimes(2);\n  await user.click(screen.getByText('Cancel b.png'));\n  expect(jobs[1].opts.signal.aborted).toBe(true);\n  expect(screen.queryAllByRole('listitem').length).toBe(0);\n});\n```",
+    "steps": [
+      {
+        "text": "Create a React project for this lab",
+        "command": "npm create vite@latest sr-build-file-uploader -- --template react && cd sr-build-file-uploader && npm install"
+      },
+      {
+        "text": "Install the test tools",
+        "command": "npm install -D vitest jsdom @testing-library/react @testing-library/dom @testing-library/user-event"
+      },
+      {
+        "text": "Replace src/App.jsx with the starter and add src/App.test.jsx"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "npx vitest run --environment jsdom --globals"
+      },
+      {
+        "text": "Implement src/App.jsx until every test passes",
+        "command": "npx vitest --environment jsdom --globals"
+      },
+      {
+        "text": "Try it in the browser, using only the keyboard too",
+        "command": "npm run dev"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Design resumable uploads of large videos: client, server and storage.",
+    "rubric": "Chunking, upload ids, resume query, signed URLs, integrity check, cleanup of abandoned parts.",
+    "hints": [
+      "How does the client know what arrived?",
+      "Where do bytes go?",
+      "What removes orphans?"
+    ],
+    "solutionMd": "Create an upload session, send numbered chunks directly to storage with signed URLs, query completed parts to resume, verify checksums, finalise, and expire incomplete sessions."
+  },
+  "tags": [
+    "senior",
+    "build",
+    "react",
+    "files"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Using files from web applications",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/File_API/Using_files_from_web_applications"
+    },
+    {
+      "title": "MDN: XMLHttpRequest upload",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest/upload"
+    },
+    {
+      "title": "MDN: URL.createObjectURL",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/URL/createObjectURL_static"
+    }
+  ]
+}

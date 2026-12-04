@@ -1,0 +1,59 @@
+{
+  "slug": "sr-transitions",
+  "order": 4,
+  "title": "useTransition and useDeferredValue",
+  "estMinutes": 110,
+  "objectives": [
+    "Mark updates as non-urgent",
+    "Show pending state",
+    "Defer expensive subtrees",
+    "Choose between the two"
+  ],
+  "examples": [
+    {
+      "title": "Stale hint",
+      "language": "jsx",
+      "code": "import { useState, useDeferredValue, memo } from 'react';\n\nconst items = Array.from({ length: 200 }, (_, i) => 'Item ' + i);\nconst List = memo(function List({ query }) {\n  return <ul>{items.filter((x) => x.includes(query)).slice(0, 20).map((x) => <li key={x}>{x}</li>)}</ul>;\n});\n\nexport default function App() {\n  const [query, setQuery] = useState('');\n  const deferred = useDeferredValue(query);\n  return (\n    <div>\n      <input aria-label=\"search\" value={query} onChange={(e) => setQuery(e.target.value)} />\n      <div style={{ opacity: query === deferred ? 1 : 0.5 }}><List query={deferred} /></div>\n    </div>\n  );\n}",
+      "explanation": "The list dims while it is behind the input."
+    }
+  ],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "Add a deferred value so the list is driven by it, and show the text `Stale` while the list lags. Keep the input labelled `search` and show matches as list items.",
+    "starterFiles": {
+      "/App.js": "import { useState } from 'react';\n\nconst fruits = ['apple', 'banana', 'cherry', 'apricot'];\n\nexport default function App() {\n  const [query, setQuery] = useState('');\n  return (\n    <div>\n      <input aria-label=\"search\" value={query} onChange={(e) => setQuery(e.target.value)} />\n      <ul />\n    </div>\n  );\n}\n"
+    }
+  },
+  "assignment": {
+    "type": "written",
+    "question": "A tab switch to a heavy chart page freezes the interface for a second. Describe how you would apply a transition, what the user sees meanwhile, and how you would verify the improvement.",
+    "rubric": "Marks the tab state update as a transition with pending feedback, mentions memo or splitting heavy work, and measures with the profiler or INP.",
+    "hints": [
+      "Which state change triggers the heavy render?",
+      "What should the clicked tab show immediately?",
+      "How would you prove clicks are no longer blocked?"
+    ],
+    "solutionMd": "Wrap the tab update in startTransition, show the pending tab state, keep the old page visible, memoise or split the chart, and compare interaction timings in the profiler before and after."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "react",
+    "concurrency",
+    "performance"
+  ],
+  "resources": [
+    {
+      "title": "react.dev: useTransition",
+      "url": "https://react.dev/reference/react/useTransition"
+    },
+    {
+      "title": "react.dev: useDeferredValue",
+      "url": "https://react.dev/reference/react/useDeferredValue"
+    },
+    {
+      "title": "react.dev: memo",
+      "url": "https://react.dev/reference/react/memo"
+    }
+  ]
+}

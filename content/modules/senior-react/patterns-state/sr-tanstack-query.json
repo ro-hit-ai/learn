@@ -1,0 +1,81 @@
+{
+  "slug": "sr-tanstack-query",
+  "order": 5,
+  "title": "TanStack Query in depth",
+  "estMinutes": 120,
+  "objectives": [
+    "Use query keys",
+    "Control staleness and caching",
+    "Mutate and invalidate",
+    "Update optimistically"
+  ],
+  "examples": [
+    {
+      "title": "Hashing idea in plain code",
+      "language": "javascript",
+      "code": "const cache = new Map();\nconst read = (key, load) => { const k = JSON.stringify(key); if (!cache.has(k)) cache.set(k, load()); return cache.get(k); };\nlet calls = 0;\nread(['u', 1], () => ++calls); read(['u', 1], () => ++calls); read(['u', 2], () => ++calls);\nconsole.log(calls);   // -> 2",
+      "explanation": "Same key, one load; a different key loads again."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build a todo list with TanStack Query. `App` receives an `api` prop: `api.list()` resolves to `[{id,title}]` and `api.add(title)` resolves when saved. Show `Loading` first, then the titles; an input labelled `New todo` and a button `Add`; after saving, the list must refresh from the server. Create the QueryClient once.\n\n**src/App.jsx** (starter):\n\n```jsx\nexport default function App({ api }) {\n  return <p>TODO</p>;\n}\n```\n\n**src/App.test.jsx**:\n\n```jsx\nimport { render, screen } from '@testing-library/react';\nimport userEvent from '@testing-library/user-event';\nimport { test, expect } from 'vitest';\nimport App from './App.jsx';\n\nfunction fakeApi() {\n  const data = [{ id: 1, title: 'Read' }];\n  let lists = 0;\n  return {\n    list: async () => { lists += 1; return data.map((t) => ({ ...t })); },\n    add: async (title) => { data.push({ id: data.length + 1, title }); },\n    lists: () => lists,\n  };\n}\n\ntest('loads, adds and refetches', async () => {\n  const user = userEvent.setup();\n  const api = fakeApi();\n  render(<App api={api} />);\n  expect(screen.getByText('Loading')).toBeTruthy();\n  expect(await screen.findByText('Read')).toBeTruthy();\n  await user.type(screen.getByLabelText('New todo'), 'Write');\n  await user.click(screen.getByText('Add'));\n  expect(await screen.findByText('Write')).toBeTruthy();\n  expect(api.lists()).toBe(2);\n});\n```",
+    "steps": [
+      {
+        "text": "Create a React project for this lab",
+        "command": "npm create vite@latest sr-tanstack-query -- --template react && cd sr-tanstack-query && npm install"
+      },
+      {
+        "text": "Install the test tools and libraries",
+        "command": "npm install -D vitest jsdom @testing-library/react @testing-library/dom @testing-library/user-event && npm install @tanstack/react-query"
+      },
+      {
+        "text": "Replace src/App.jsx with the starter and add src/App.test.jsx"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "npx vitest run --environment jsdom --globals"
+      },
+      {
+        "text": "Implement src/App.jsx until every test passes",
+        "command": "npx vitest --environment jsdom --globals"
+      },
+      {
+        "text": "Try it in the browser, using only the keyboard too",
+        "command": "npm run dev"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Add optimistic creation to your solution. Write the callbacks and explain each, including two quick additions in a row.",
+    "rubric": "Cancel, snapshot, optimistic write with temporary id, rollback, invalidate; considers overlapping mutations.",
+    "hints": [
+      "What could an in-flight refetch overwrite?",
+      "What do you restore on error?",
+      "When is it safe to invalidate?"
+    ],
+    "solutionMd": "In onMutate cancel the todos query, save the previous list and append a temporary item; onError restore; onSettled invalidate. With overlapping mutations a snapshot restore can drop others, so prefer rendering pending variables or invalidate after the last one."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "react",
+    "tanstack-query",
+    "server-state"
+  ],
+  "resources": [
+    {
+      "title": "TanStack Query: Overview",
+      "url": "https://tanstack.com/query/latest/docs/framework/react/overview"
+    },
+    {
+      "title": "TanStack Query: Important defaults",
+      "url": "https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults"
+    },
+    {
+      "title": "TanStack Query: Optimistic updates",
+      "url": "https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates"
+    }
+  ]
+}

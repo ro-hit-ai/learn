@@ -1,0 +1,79 @@
+{
+  "slug": "sr-build-autocomplete",
+  "order": 1,
+  "title": "Build: autocomplete",
+  "estMinutes": 120,
+  "objectives": [
+    "Debounce requests",
+    "Ignore stale responses",
+    "Support the keyboard",
+    "Expose combobox semantics"
+  ],
+  "examples": [
+    {
+      "title": "Debounced value",
+      "language": "jsx",
+      "code": "import { useEffect, useState } from 'react';\n\nexport default function App() {\n  const [text, setText] = useState('');\n  const [late, setLate] = useState('');\n  useEffect(() => { const t = setTimeout(() => setLate(text), 200); return () => clearTimeout(t); }, [text]);\n  return <><input aria-label=\"q\" value={text} onChange={(e) => setText(e.target.value)} /><p>{late}</p></>;\n}",
+      "explanation": "Each keystroke cancels the previous timer."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build `App({ search })`; `search(q)` resolves to a string array. An input with role `combobox` and label `Fruit`; debounce 200ms; show a `listbox` of `option`s; `No results` when empty; ArrowDown and ArrowUp move (`aria-selected=\"true\"` on the highlighted option), Enter puts it in the input and closes, Escape closes. Old responses must be ignored, and nothing is requested for an empty query or right after selecting.\n\n**src/App.jsx** (starter):\n\n```jsx\nexport default function App({ search }) {\n  return <input aria-label=\"Fruit\" role=\"combobox\" />;\n}\n```\n\n**src/App.test.jsx**:\n\n```jsx\nimport { render, screen } from '@testing-library/react';\nimport userEvent from '@testing-library/user-event';\nimport { test, expect, vi } from 'vitest';\nimport App from './App.jsx';\n\nconst sleep = (ms) => new Promise((r) => setTimeout(r, ms));\nconst fruits = ['apple', 'apricot', 'banana'];\nconst find = async (q) => fruits.filter((f) => f.startsWith(q));\n\ntest('debounces into one request', async () => {\n  const user = userEvent.setup();\n  const search = vi.fn(find);\n  render(<App search={search} />);\n  await user.type(screen.getByRole('combobox'), 'ap');\n  expect(await screen.findByText('apricot')).toBeTruthy();\n  expect(search.mock.calls).toEqual([['ap']]);\n});\n\ntest('keyboard selection closes and does not search again', async () => {\n  const user = userEvent.setup();\n  const search = vi.fn(find);\n  render(<App search={search} />);\n  await user.type(screen.getByRole('combobox'), 'ap');\n  await screen.findByText('apricot');\n  await user.keyboard('{ArrowDown}{ArrowDown}');\n  expect(screen.getAllByRole('option')[1].getAttribute('aria-selected')).toBe('true');\n  await user.keyboard('{Enter}');\n  expect(screen.getByRole('combobox').value).toBe('apricot');\n  await sleep(350);\n  expect(screen.queryByRole('listbox')).toBe(null);\n  expect(search).toHaveBeenCalledTimes(1);\n});\n\ntest('ignores an old response and shows empty state', async () => {\n  const user = userEvent.setup();\n  const search = async (q) => { await sleep(q === 'a' ? 500 : 10); return q === 'a' ? ['OLD'] : []; };\n  render(<App search={search} />);\n  await user.type(screen.getByRole('combobox'), 'a');\n  await sleep(260);\n  await user.type(screen.getByRole('combobox'), 'z');\n  expect(await screen.findByText('No results')).toBeTruthy();\n  await sleep(500);\n  expect(screen.queryByText('OLD')).toBe(null);\n});\n```",
+    "steps": [
+      {
+        "text": "Create a React project for this lab",
+        "command": "npm create vite@latest sr-build-autocomplete -- --template react && cd sr-build-autocomplete && npm install"
+      },
+      {
+        "text": "Install the test tools",
+        "command": "npm install -D vitest jsdom @testing-library/react @testing-library/dom @testing-library/user-event"
+      },
+      {
+        "text": "Replace src/App.jsx with the starter and add src/App.test.jsx"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "npx vitest run --environment jsdom --globals"
+      },
+      {
+        "text": "Implement src/App.jsx until every test passes",
+        "command": "npx vitest --environment jsdom --globals"
+      },
+      {
+        "text": "Try it in the browser, using only the keyboard too",
+        "command": "npm run dev"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Extend your design with caching, highlighting of the matched text and a mobile layout. Describe each and its pitfalls.",
+    "rubric": "Cache invalidation, safe highlighting without raw HTML, touch targets and focus.",
+    "hints": [
+      "How old may a cached answer be?",
+      "How highlight without innerHTML?",
+      "What covers the keyboard on phones?"
+    ],
+    "solutionMd": "Cache by normalised query with a short expiry, highlight by splitting the string into elements, and use a full-screen sheet with a scrollable list on small screens."
+  },
+  "tags": [
+    "senior",
+    "build",
+    "react"
+  ],
+  "resources": [
+    {
+      "title": "WAI-ARIA: Combobox pattern",
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/"
+    },
+    {
+      "title": "react.dev: Synchronizing with effects",
+      "url": "https://react.dev/learn/synchronizing-with-effects"
+    },
+    {
+      "title": "MDN: AbortController",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/AbortController"
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "slug": "sr-build-toasts",
+  "order": 9,
+  "title": "Build: toast system",
+  "estMinutes": 110,
+  "objectives": [
+    "Provide a global API",
+    "Manage timers",
+    "Announce politely",
+    "Limit and pause"
+  ],
+  "examples": [
+    {
+      "title": "A self-removing note",
+      "language": "jsx",
+      "code": "import { useEffect, useState } from 'react';\n\nexport default function App() {\n  const [shown, setShown] = useState(true);\n  useEffect(() => { const t = setTimeout(() => setShown(false), 3000); return () => clearTimeout(t); }, []);\n  return <div role=\"status\">{shown ? 'Saved' : ''}</div>;\n}",
+      "explanation": "The region remains; only its text goes."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build `ToastProvider` and `useToast`. `App({ duration = 500 })` has buttons `Save` and `Warn` pushing `Saved n` / `Warning n` (n counts presses). A persistent `role=\"status\"` region lists toasts; each disappears after `duration` ms, pauses while hovered (restart on leave), has a button `Dismiss`, and at most 3 are shown (oldest removed).\n\n**src/App.jsx** (starter):\n\n```jsx\nexport default function App({ duration = 500 }) {\n  return <button>Save</button>;\n}\n```\n\n**src/App.test.jsx**:\n\n```jsx\nimport { render, screen, act, fireEvent } from '@testing-library/react';\nimport { test, expect, vi, afterEach } from 'vitest';\nimport App from './App.jsx';\n\nafterEach(() => vi.useRealTimers());\nconst tick = (ms) => act(() => { vi.advanceTimersByTime(ms); });\nconst texts = () => screen.queryAllByTestId('toast').map((t) => t.querySelector('span').textContent);\nconst save = () => fireEvent.click(screen.getByText('Save'));\n\ntest('each toast has its own timer', () => {\n  vi.useFakeTimers();\n  render(<App duration={500} />);\n  expect(screen.getByRole('status')).toBeTruthy();\n  save(); tick(300); save(); tick(250);\n  expect(texts()).toEqual(['Saved 2']);\n  tick(300);\n  expect(texts()).toEqual([]);\n});\n\ntest('cap, dismiss and pause', () => {\n  vi.useFakeTimers();\n  render(<App duration={500} />);\n  save(); save(); save(); save();\n  expect(texts()).toEqual(['Saved 2', 'Saved 3', 'Saved 4']);\n  fireEvent.click(screen.getAllByText('Dismiss')[0]);\n  expect(texts()).toEqual(['Saved 3', 'Saved 4']);\n  fireEvent.mouseEnter(screen.getAllByTestId('toast')[0]);\n  tick(2000);\n  expect(texts()).toEqual(['Saved 3']);\n  fireEvent.mouseLeave(screen.getAllByTestId('toast')[0]);\n  tick(600);\n  expect(texts()).toEqual([]);\n});\n```",
+    "steps": [
+      {
+        "text": "Create a React project for this lab",
+        "command": "npm create vite@latest sr-build-toasts -- --template react && cd sr-build-toasts && npm install"
+      },
+      {
+        "text": "Install the test tools",
+        "command": "npm install -D vitest jsdom @testing-library/react @testing-library/dom @testing-library/user-event"
+      },
+      {
+        "text": "Replace src/App.jsx with the starter and add src/App.test.jsx"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "npx vitest run --environment jsdom --globals"
+      },
+      {
+        "text": "Implement src/App.jsx until every test passes",
+        "command": "npx vitest --environment jsdom --globals"
+      },
+      {
+        "text": "Try it in the browser, using only the keyboard too",
+        "command": "npm run dev"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Make the toast API callable from non-React code such as a request interceptor. Sketch the store and subscription.",
+    "rubric": "External store, subscribe and snapshot, useSyncExternalStore, no duplicate listeners.",
+    "hints": [
+      "Where does the list live now?",
+      "How does React learn of changes?",
+      "What about server rendering?"
+    ],
+    "solutionMd": "Keep the list in a module with push, remove, subscribe and getSnapshot, read it with useSyncExternalStore, replace the array on every change, and create per-request stores when rendering on the server."
+  },
+  "tags": [
+    "senior",
+    "build",
+    "react"
+  ],
+  "resources": [
+    {
+      "title": "MDN: status role",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/status_role"
+    },
+    {
+      "title": "react.dev: Passing data deeply with context",
+      "url": "https://react.dev/learn/passing-data-deeply-with-context"
+    },
+    {
+      "title": "react.dev: useEffect",
+      "url": "https://react.dev/reference/react/useEffect"
+    }
+  ]
+}

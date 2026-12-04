@@ -1,0 +1,58 @@
+{
+  "slug": "sr-refs",
+  "order": 2,
+  "title": "Refs and imperative handles",
+  "estMinutes": 100,
+  "objectives": [
+    "Choose refs over state correctly",
+    "Forward refs",
+    "Expose a small imperative API",
+    "Use callback refs"
+  ],
+  "examples": [
+    {
+      "title": "Focus on demand",
+      "language": "jsx",
+      "code": "import { useRef } from 'react';\n\nexport default function App() {\n  const input = useRef(null);\n  return (\n    <div>\n      <input aria-label=\"name\" ref={input} />\n      <button onClick={() => input.current.focus()}>Focus name</button>\n    </div>\n  );\n}",
+      "explanation": "Focusing is an action, so a ref suits it."
+    }
+  ],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "Make `SearchBox` expose `focus()` and `clear()` through a ref. The `Reset` button must clear the input (labelled `query`) and focus it. Use `useImperativeHandle`.",
+    "starterFiles": {
+      "/App.js": "import { useRef } from 'react';\n\nfunction SearchBox() {\n  return <input aria-label=\"query\" />;\n}\n\nexport default function App() {\n  const box = useRef(null);\n  return (\n    <div>\n      <SearchBox />\n      <button onClick={() => { /* TODO */ }}>Reset</button>\n    </div>\n  );\n}\n"
+    }
+  },
+  "assignment": {
+    "type": "written",
+    "question": "A parent calls child methods to set the child's data. Explain why this is fragile and redesign it with props.",
+    "rubric": "Identifies hidden data flow; lifts state up or uses controlled props; keeps refs for focus or scroll only.",
+    "hints": [
+      "Where does the data live now?",
+      "What happens if the child remounts?",
+      "Can the parent own it?"
+    ],
+    "solutionMd": "Move the data into the parent and pass value and onChange; the child renders from props, remains correct after remounts and is testable. Keep an imperative handle only for actions like focus."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "react",
+    "refs"
+  ],
+  "resources": [
+    {
+      "title": "react.dev: Referencing values with refs",
+      "url": "https://react.dev/learn/referencing-values-with-refs"
+    },
+    {
+      "title": "react.dev: useImperativeHandle",
+      "url": "https://react.dev/reference/react/useImperativeHandle"
+    },
+    {
+      "title": "react.dev: forwardRef",
+      "url": "https://react.dev/reference/react/forwardRef"
+    }
+  ]
+}

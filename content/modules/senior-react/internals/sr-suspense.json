@@ -1,0 +1,58 @@
+{
+  "slug": "sr-suspense",
+  "order": 5,
+  "title": "Suspense for data",
+  "estMinutes": 120,
+  "objectives": [
+    "Place boundaries deliberately",
+    "Understand what can suspend",
+    "Cache promises",
+    "Combine with errors and transitions"
+  ],
+  "examples": [
+    {
+      "title": "Lazy loading code",
+      "language": "jsx",
+      "code": "import { Suspense, lazy } from 'react';\n\nconst Chart = lazy(() => Promise.resolve({ default: () => <p>Chart ready</p> }));\n\nexport default function App() {\n  return (\n    <Suspense fallback={<p>Loading chart…</p>}>\n      <Chart />\n    </Suspense>\n  );\n}",
+      "explanation": "In a real app the factory is `() => import('./Chart.jsx')`, which creates a separate bundle."
+    }
+  ],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "Wrap the profile in `Suspense` with the fallback text `Loading profile…` and read the cached promise with `use`. The name `Asha` must appear in a heading.",
+    "starterFiles": {
+      "/App.js": "const promise = new Promise((resolve) => setTimeout(() => resolve({ name: 'Asha' }), 20));\n\nfunction Profile() {\n  // TODO: read the promise with use()\n  return <h2>?</h2>;\n}\n\nexport default function App() {\n  return <Profile />;\n}\n"
+    }
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Design the boundaries for a product page with details, price, reviews and recommendations. Draw them and justify what appears together.",
+    "rubric": "Critical content grouped, slow optional parts separate, error boundaries noted, parallel fetching, stable fallbacks.",
+    "hints": [
+      "Which parts are useless without each other?",
+      "Which is slowest and least important?",
+      "What if one fails?"
+    ],
+    "solutionMd": "Details and price share a boundary near the top; reviews and recommendations each have their own with skeletons of similar size and their own error boundaries; all requests start together."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "react",
+    "suspense"
+  ],
+  "resources": [
+    {
+      "title": "react.dev: Suspense",
+      "url": "https://react.dev/reference/react/Suspense"
+    },
+    {
+      "title": "react.dev: use",
+      "url": "https://react.dev/reference/react/use"
+    },
+    {
+      "title": "react.dev: lazy",
+      "url": "https://react.dev/reference/react/lazy"
+    }
+  ]
+}

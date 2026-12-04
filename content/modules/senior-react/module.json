@@ -1,0 +1,16 @@
+{
+  "slug": "senior-react",
+  "title": "Senior · Advanced React",
+  "order": 11,
+  "track": "senior",
+  "summary": "Senior Track. Internals, performance, patterns, state libraries, quality, modern React and ten builds from scratch.",
+  "estimatedHours": 62,
+  "topics": [
+    { "slug": "internals", "title": "Internals and concurrency", "order": 1, "summary": "CORE. Fiber, render and commit, concurrent features, Suspense and error boundaries." },
+    { "slug": "apis-performance", "title": "APIs and performance", "order": 2, "summary": "CORE. Portals, refs, profiling, memoisation and virtualisation." },
+    { "slug": "patterns-state", "title": "Patterns and state", "order": 3, "summary": "CORE. Component patterns and state architecture with popular libraries." },
+    { "slug": "quality", "title": "Quality at scale", "order": 4, "summary": "CORE. Forms, accessibility and testing." },
+    { "slug": "modern", "title": "Server and modern React", "order": 5, "summary": "CORE. Server Components, Next.js and React 19." },
+    { "slug": "builds", "title": "Build from scratch", "order": 6, "summary": "CORE. Ten components with acceptance tests." }
+  ]
+}

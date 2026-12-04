@@ -1,0 +1,79 @@
+{
+  "slug": "sr-build-infinite-scroll",
+  "order": 2,
+  "title": "Build: infinite scroll",
+  "estMinutes": 110,
+  "objectives": [
+    "Observe a sentinel",
+    "Prevent duplicate loads",
+    "Handle end and errors",
+    "Offer an accessible fallback"
+  ],
+  "examples": [
+    {
+      "title": "Observer in an effect",
+      "language": "jsx",
+      "code": "import { useEffect, useRef, useState } from 'react';\n\nexport default function App() {\n  const end = useRef(null);\n  const [seen, setSeen] = useState(false);\n  useEffect(() => {\n    if (typeof IntersectionObserver === 'undefined') return;\n    const o = new IntersectionObserver(([e]) => setSeen(e.isIntersecting));\n    o.observe(end.current);\n    return () => o.disconnect();\n  }, []);\n  return <div ref={end}>{seen ? 'visible' : 'waiting'}</div>;\n}",
+      "explanation": "The cleanup disconnects the observer."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build `App({ load })`. `load(cursor)` (first cursor `0`) resolves to `{ items: string[], next: number | null }`. Load the first page on mount. Show items in a list. Observe a sentinel with `IntersectionObserver` and load the next page when it intersects. Also offer a `Load more` button. Never run two loads at once. Show `No more items` at the end; on failure `role=\"alert\"` text `Failed` and a `Retry` button, with automatic loading paused.\n\n**src/App.jsx** (starter):\n\n```jsx\nexport default function App({ load }) {\n  return <ul />;\n}\n```\n\n**src/App.test.jsx**:\n\n```jsx\nimport { render, screen, act } from '@testing-library/react';\nimport userEvent from '@testing-library/user-event';\nimport { test, expect, vi, beforeEach } from 'vitest';\nimport App from './App.jsx';\n\nlet observers;\nbeforeEach(() => {\n  observers = new Set();\n  globalThis.IntersectionObserver = class {\n    constructor(cb) { this.cb = cb; }\n    observe() { observers.add(this); }\n    disconnect() { observers.delete(this); }\n  };\n});\nconst flush = () => act(async () => {});\nconst intersect = async () => {\n  await flush();\n  await act(async () => { for (const o of [...observers]) { o.cb([{ isIntersecting: true }]); o.cb([{ isIntersecting: true }]); } });\n};\n\nconst pages = { 0: { items: ['a', 'b'], next: 2 }, 2: { items: ['c'], next: null } };\n\ntest('loads pages once each until the end', async () => {\n  const load = vi.fn(async (c) => pages[c]);\n  render(<App load={load} />);\n  expect(await screen.findByText('a')).toBeTruthy();\n  await intersect();\n  expect(await screen.findByText('c')).toBeTruthy();\n  expect(screen.getByText('No more items')).toBeTruthy();\n  expect(load.mock.calls).toEqual([[0], [2]]);\n  expect(screen.getAllByRole('listitem').length).toBe(3);\n});\n\ntest('error pauses and retry recovers', async () => {\n  const user = userEvent.setup();\n  const load = vi.fn().mockResolvedValueOnce(pages[0]).mockRejectedValueOnce(new Error('x')).mockResolvedValue(pages[2]);\n  render(<App load={load} />);\n  await screen.findByText('a');\n  await intersect();\n  expect((await screen.findByRole('alert')).textContent).toBe('Failed');\n  await flush();\n  expect(observers.size).toBe(0);\n  await user.click(screen.getByText('Retry'));\n  expect(await screen.findByText('c')).toBeTruthy();\n});\n```",
+    "steps": [
+      {
+        "text": "Create a React project for this lab",
+        "command": "npm create vite@latest sr-build-infinite-scroll -- --template react && cd sr-build-infinite-scroll && npm install"
+      },
+      {
+        "text": "Install the test tools",
+        "command": "npm install -D vitest jsdom @testing-library/react @testing-library/dom @testing-library/user-event"
+      },
+      {
+        "text": "Replace src/App.jsx with the starter and add src/App.test.jsx"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "npx vitest run --environment jsdom --globals"
+      },
+      {
+        "text": "Implement src/App.jsx until every test passes",
+        "command": "npx vitest --environment jsdom --globals"
+      },
+      {
+        "text": "Try it in the browser, using only the keyboard too",
+        "command": "npm run dev"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Describe how you would restore scroll position and loaded pages when the user returns from a detail page.",
+    "rubric": "Cache pages, store offset, handle staleness and URL.",
+    "hints": [
+      "Where do pages live while away?",
+      "What if data changed?",
+      "What goes into the URL?"
+    ],
+    "solutionMd": "Keep pages in a cache outside the component keyed by filter, store the scroll offset or first visible id, restore after rendering and revalidate in the background."
+  },
+  "tags": [
+    "senior",
+    "build",
+    "react"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Intersection Observer API",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API"
+    },
+    {
+      "title": "web.dev: Pagination and infinite scroll",
+      "url": "https://web.dev/patterns/web-vitals-patterns/infinite-scroll"
+    },
+    {
+      "title": "react.dev: useRef",
+      "url": "https://react.dev/reference/react/useRef"
+    }
+  ]
+}

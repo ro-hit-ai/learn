@@ -1,0 +1,58 @@
+{
+  "slug": "sr-nextjs-rendering",
+  "order": 2,
+  "title": "Next.js: SSR, SSG and streaming",
+  "estMinutes": 115,
+  "objectives": [
+    "Compare rendering strategies",
+    "Use the app router",
+    "Stream with Suspense",
+    "Choose revalidation"
+  ],
+  "examples": [
+    {
+      "title": "Streaming shape",
+      "language": "jsx",
+      "code": "import { Suspense, lazy } from 'react';\n\nconst Reviews = lazy(() => new Promise((r) => setTimeout(() => r({ default: () => <p>Great product</p> }), 10)));\n\nexport default function App() {\n  return <><h1>Product</h1><Suspense fallback={<p>Loading reviews</p>}><Reviews /></Suspense></>;\n}",
+      "explanation": "The heading is available immediately; reviews replace the fallback later."
+    }
+  ],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "Build a dashboard with two slow sections loaded by `lazy`. The heading `Dashboard` shows at once. Each section has its own `Suspense` with fallbacks `Loading sales` and `Loading users`. Use `window.loadSales()` and `window.loadUsers()`, each resolving to `{ default: Component }`.",
+    "starterFiles": {
+      "/App.js": "export default function App() {\n  return <h1>Dashboard</h1>;\n}\n"
+    }
+  },
+  "assignment": {
+    "type": "written",
+    "question": "For a shop with a home page, product pages, cart and account, choose a rendering strategy for each and justify freshness, cost and SEO.",
+    "rubric": "A strategy per page, revalidation trigger, personalised parts isolated, caching risk noted.",
+    "hints": [
+      "Which pages are personal?",
+      "When does a price change?",
+      "Which parts can stream?"
+    ],
+    "solutionMd": "Home and products static with revalidation on content change, price or stock streamed or revalidated, cart and account dynamic and never cached publicly."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "react",
+    "nextjs"
+  ],
+  "resources": [
+    {
+      "title": "Next.js: App Router",
+      "url": "https://nextjs.org/docs/app"
+    },
+    {
+      "title": "Next.js: Fetching data",
+      "url": "https://nextjs.org/docs/app/getting-started/fetching-data"
+    },
+    {
+      "title": "Next.js: loading.js",
+      "url": "https://nextjs.org/docs/app/api-reference/file-conventions/loading"
+    }
+  ]
+}

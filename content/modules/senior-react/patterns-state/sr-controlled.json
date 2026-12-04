@@ -1,0 +1,59 @@
+{
+  "slug": "sr-controlled",
+  "order": 3,
+  "title": "Controlled and uncontrolled component APIs",
+  "estMinutes": 100,
+  "objectives": [
+    "Support both modes",
+    "Use default and change callbacks",
+    "Avoid switching modes",
+    "Design predictable events"
+  ],
+  "examples": [
+    {
+      "title": "Both modes of an input",
+      "language": "jsx",
+      "code": "import { useState } from 'react';\n\nexport default function App() {\n  const [name, setName] = useState('Asha');\n  return (\n    <div>\n      <input aria-label=\"controlled\" value={name} onChange={(e) => setName(e.target.value)} />\n      <input aria-label=\"uncontrolled\" defaultValue=\"Ravi\" />\n      <p>{name}</p>\n    </div>\n  );\n}",
+      "explanation": "Only the controlled input's value is visible to React state."
+    }
+  ],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "Implement `Counter` supporting `value` + `onChange` and `defaultValue`. It renders a button showing the number which adds one. In `App`, keep the three counters: the first uncontrolled starting at 5, the second controlled by state, the third controlled and fixed at 100.",
+    "starterFiles": {
+      "/App.js": "function Counter({ value, defaultValue = 0, onChange }) {\n  return <button>?</button>;\n}\n\nexport default function App() {\n  return (\n    <div>\n      <Counter defaultValue={5} />\n      <Counter value={0} onChange={() => {}} />\n      <Counter value={100} />\n    </div>\n  );\n}\n"
+    }
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Design the public API for a date range picker supporting both modes. Specify props, events and what happens with a half-selected range.",
+    "rubric": "value, defaultValue, onChange shapes, validity of partial selection, no mode switching, accessibility note.",
+    "hints": [
+      "When should onChange fire?",
+      "How is \"only start chosen\" represented?",
+      "What can the parent reject?"
+    ],
+    "solutionMd": "value and defaultValue as { start, end }; keep a draft internally and call onChange only for complete ranges, or document partial values explicitly; in controlled mode reflect only the parent's value plus the temporary draft."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "react",
+    "patterns",
+    "forms"
+  ],
+  "resources": [
+    {
+      "title": "react.dev: Sharing state between components",
+      "url": "https://react.dev/learn/sharing-state-between-components"
+    },
+    {
+      "title": "react.dev: input",
+      "url": "https://react.dev/reference/react-dom/components/input"
+    },
+    {
+      "title": "react.dev: Choosing the state structure",
+      "url": "https://react.dev/learn/choosing-the-state-structure"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "slug": "sr-server-components",
+  "order": 1,
+  "title": "React Server Components",
+  "estMinutes": 105,
+  "objectives": [
+    "Separate server and client work",
+    "Place the client boundary",
+    "Pass serialisable props",
+    "Know what RSC is not"
+  ],
+  "examples": [
+    {
+      "title": "Selecting safe props",
+      "language": "javascript",
+      "code": "const toPublic = ({ id, name }) => ({ id, name });\nconsole.log(JSON.stringify(toPublic({ id: 1, name: 'A', token: 's' })));\n// output:\n//   {\"id\":1,\"name\":\"A\"}",
+      "explanation": "Build the client's view explicitly."
+    }
+  ],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "Model the boundary. `App` holds fake server data `{id, title, body, internalNote}`. Render the title and body as static markup, and pass only `id` and `title` to a `LikeButton`. The button reads `Like <title>` and becomes `Liked <title>`. The internal note must not appear in the page.",
+    "starterFiles": {
+      "/App.js": "const record = { id: 7, title: 'Caching', body: 'Notes on caching', internalNote: 'do not show' };\n\nexport default function App() {\n  return <pre>{JSON.stringify(record)}</pre>;\n}\n"
+    }
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Take a product page and mark every component server or client, with the reason, the props crossing each boundary and where authorisation happens.",
+    "rubric": "Correct boundary placement near leaves, serialisable minimal props, server function checks.",
+    "hints": [
+      "What needs state or events?",
+      "What library could stay on the server?",
+      "Who may call \"add to cart\"?"
+    ],
+    "solutionMd": "Data and description render on the server; gallery controls and cart button are client leaves receiving ids and display values; the cart server function validates input and checks the session itself."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "react",
+    "rsc"
+  ],
+  "resources": [
+    {
+      "title": "react.dev: Server Components",
+      "url": "https://react.dev/reference/rsc/server-components"
+    },
+    {
+      "title": "react.dev: use client",
+      "url": "https://react.dev/reference/rsc/use-client"
+    },
+    {
+      "title": "react.dev: Server Functions",
+      "url": "https://react.dev/reference/rsc/server-functions"
+    }
+  ]
+}

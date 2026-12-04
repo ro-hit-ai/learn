@@ -1,0 +1,59 @@
+{
+  "slug": "sr-state-architecture",
+  "order": 4,
+  "title": "State architecture: server vs client",
+  "estMinutes": 100,
+  "objectives": [
+    "Classify state",
+    "Pick a home for each kind",
+    "Derive rather than duplicate",
+    "Use the URL"
+  ],
+  "examples": [
+    {
+      "title": "Filtering derived during render",
+      "language": "jsx",
+      "code": "import { useState } from 'react';\n\nconst all = ['tea', 'toast', 'coffee'];\n\nexport default function App() {\n  const [query, setQuery] = useState('');\n  const shown = all.filter((x) => x.includes(query));\n  return (\n    <div>\n      <input aria-label=\"filter\" value={query} onChange={(e) => setQuery(e.target.value)} />\n      <p>{shown.length} of {all.length}</p>\n    </div>\n  );\n}",
+      "explanation": "Only the query is state; everything else follows from it."
+    }
+  ],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "This cart stores `total` and `count` separately and gets them wrong. Keep only the items in state and derive the rest. Buttons `Add tea` (price 10) and `Remove last`; show `Items: n` and `Total: t`.",
+    "starterFiles": {
+      "/App.js": "import { useState } from 'react';\n\nexport default function App() {\n  const [items, setItems] = useState([]);\n  const [count, setCount] = useState(0);\n  const [total, setTotal] = useState(0);\n  return (\n    <div>\n      <button onClick={() => { setItems([...items, 10]); setCount(count + 1); setTotal(total + 10); }}>Add tea</button>\n      <button onClick={() => setItems(items.slice(0, -1))}>Remove last</button>\n      <p>Items: {count}</p>\n      <p>Total: {total}</p>\n    </div>\n  );\n}\n"
+    }
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Take a real app screen and classify every piece of state into the four kinds, naming its home.",
+    "rubric": "Complete classification, derived values identified, URL candidates, justified shared state.",
+    "hints": [
+      "Which values come from the network?",
+      "Which should survive a shared link?",
+      "Which can be computed?"
+    ],
+    "solutionMd": "A good table lists each value with kind and home, moves filters and pagination to the URL, keeps fetched records in a query cache, form drafts local and removes derived fields."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "react",
+    "state",
+    "architecture"
+  ],
+  "resources": [
+    {
+      "title": "react.dev: Choosing the state structure",
+      "url": "https://react.dev/learn/choosing-the-state-structure"
+    },
+    {
+      "title": "TanStack Query: Does it replace client state?",
+      "url": "https://tanstack.com/query/latest/docs/framework/react/guides/does-this-replace-client-state"
+    },
+    {
+      "title": "react.dev: Scaling up with reducer and context",
+      "url": "https://react.dev/learn/scaling-up-with-reducer-and-context"
+    }
+  ]
+}

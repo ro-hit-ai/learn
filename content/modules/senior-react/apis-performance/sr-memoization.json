@@ -1,0 +1,59 @@
+{
+  "slug": "sr-memoization",
+  "order": 4,
+  "title": "Memoization judgment (and the compiler)",
+  "estMinutes": 100,
+  "objectives": [
+    "Explain memo, useMemo and useCallback",
+    "Spot ineffective memoisation",
+    "Decide when it pays",
+    "Describe what the React Compiler changes"
+  ],
+  "examples": [
+    {
+      "title": "Caching an expensive calculation",
+      "language": "jsx",
+      "code": "import { useMemo, useState } from 'react';\n\nconst numbers = Array.from({ length: 2000 }, (_, i) => i);\n\nexport default function App() {\n  const [bump, setBump] = useState(0);\n  const total = useMemo(() => numbers.reduce((a, b) => a + b, 0), []);\n  return <button onClick={() => setBump(bump + 1)}>Total {total} (clicks {bump})</button>;\n}",
+      "explanation": "The sum is computed once although the button re-renders on each click."
+    }
+  ],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "`List` is memoised but still re-renders on every click (it counts in `window.__listRenders`). Make its props stable. Keep `memo`, the `Count` button and the list.",
+    "starterFiles": {
+      "/App.js": "import { memo, useState } from 'react';\n\nconst List = memo(function List({ items, onPick }) {\n  window.__listRenders = (window.__listRenders || 0) + 1;\n  return <ul>{items.map((x) => <li key={x} onClick={() => onPick(x)}>{x}</li>)}</ul>;\n});\n\nexport default function App() {\n  const [count, setCount] = useState(0);\n  const items = ['a', 'b'];\n  const pick = (x) => console.log(x);\n  return (<div><button onClick={() => setCount(count + 1)}>Count {count}</button><List items={items} onPick={pick} /></div>);\n}\n"
+    }
+  },
+  "assignment": {
+    "type": "written",
+    "question": "A teammate wraps every component in memo and every function in useCallback. Give your review: what you would keep, what you would remove and how you would decide.",
+    "rubric": "Asks for measurements, identifies ineffective cases, mentions state placement and compiler, constructive.",
+    "hints": [
+      "Which props are always new?",
+      "What is the cost of the extra code?",
+      "What evidence would change your mind?"
+    ],
+    "solutionMd": "Keep memoisation where profiling shows expensive subtrees or identity matters; remove it where props always change or components are trivial; improve state placement first and consider the compiler."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "react",
+    "performance",
+    "memo"
+  ],
+  "resources": [
+    {
+      "title": "react.dev: useMemo",
+      "url": "https://react.dev/reference/react/useMemo"
+    },
+    {
+      "title": "react.dev: useCallback",
+      "url": "https://react.dev/reference/react/useCallback"
+    },
+    {
+      "title": "react.dev: React Compiler",
+      "url": "https://react.dev/learn/react-compiler"
+    }
+  ]
+}

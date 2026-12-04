@@ -1,0 +1,58 @@
+{
+  "slug": "sr-concurrent",
+  "order": 3,
+  "title": "Concurrent rendering",
+  "estMinutes": 100,
+  "objectives": [
+    "Explain interruptible rendering",
+    "Separate urgent from non-urgent updates",
+    "Avoid tearing with external stores",
+    "Write code safe under repeated renders"
+  ],
+  "examples": [
+    {
+      "title": "A tiny external store",
+      "language": "jsx",
+      "code": "import { useSyncExternalStore } from 'react';\n\nlet theme = 'light';\nconst subs = new Set();\nconst subscribe = (f) => { subs.add(f); return () => subs.delete(f); };\nconst toggle = () => { theme = theme === 'light' ? 'dark' : 'light'; subs.forEach((f) => f()); };\n\nfunction Label() {\n  const value = useSyncExternalStore(subscribe, () => theme);\n  return <p>Theme: {value}</p>;\n}\n\nexport default function App() {\n  return <div><Label /><Label /><button onClick={toggle}>Toggle</button></div>;\n}",
+      "explanation": "Both labels read the same snapshot and always change together."
+    }
+  ],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "The two online badges never update. Connect them with `useSyncExternalStore`. Keep the `Toggle network` button; each badge must show `Online` or `Offline`.",
+    "starterFiles": {
+      "/App.js": "let online = true;\nconst subs = new Set();\nconst subscribe = (f) => { subs.add(f); return () => subs.delete(f); };\nconst toggle = () => { online = !online; subs.forEach((f) => f()); };\n\nfunction Badge() {\n  // TODO: subscribe to the store\n  return <strong>{online ? 'Online' : 'Offline'}</strong>;\n}\n\nexport default function App() {\n  return <div><Badge /> <Badge /> <button onClick={toggle}>Toggle network</button></div>;\n}\n"
+    }
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Write the useOnlineStatus hook for the real browser using useSyncExternalStore, and explain the server rendering argument.",
+    "rubric": "Subscribes to online and offline events with cleanup, snapshot from navigator.onLine, supplies a server snapshot and explains why.",
+    "hints": [
+      "Which window events matter?",
+      "What must subscribe return?",
+      "Is navigator available on a server?"
+    ],
+    "solutionMd": "Subscribe by adding online and offline listeners and returning a remover; getSnapshot returns navigator.onLine; getServerSnapshot returns an assumed value such as true because the server has no navigator and the first client render must match."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "react",
+    "concurrency"
+  ],
+  "resources": [
+    {
+      "title": "react.dev: Keeping components pure",
+      "url": "https://react.dev/learn/keeping-components-pure"
+    },
+    {
+      "title": "react.dev: useSyncExternalStore",
+      "url": "https://react.dev/reference/react/useSyncExternalStore"
+    },
+    {
+      "title": "react.dev: StrictMode",
+      "url": "https://react.dev/reference/react/StrictMode"
+    }
+  ]
+}

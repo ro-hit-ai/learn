@@ -1,0 +1,80 @@
+{
+  "slug": "sr-build-modal",
+  "order": 3,
+  "title": "Build: accessible modal",
+  "estMinutes": 110,
+  "objectives": [
+    "Portal the dialog",
+    "Trap and restore focus",
+    "Close in expected ways",
+    "Block the background"
+  ],
+  "examples": [
+    {
+      "title": "Native dialog",
+      "language": "jsx",
+      "code": "import { useRef } from 'react';\n\nexport default function App() {\n  const ref = useRef(null);\n  return (\n    <>\n      <button onClick={() => ref.current.showModal()}>Open</button>\n      <dialog ref={ref} aria-label=\"Info\"><form method=\"dialog\"><button>Close</button></form></dialog>\n    </>\n  );\n}",
+      "explanation": "A form with method dialog closes it without script."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build a hand-made modal. A button `Open settings` opens a portal into `document.body` with `role=\"dialog\"`, `aria-modal=\"true\"` and the name `Settings`, containing inputs `Name` and a button `Close`. Focus the input on open; Tab and Shift+Tab stay inside; Escape, `Close` and clicking the backdrop (`data-testid=\"backdrop\"`) close it; clicks inside do not; focus returns to `Open settings`.\n\n**src/App.jsx** (starter):\n\n```jsx\nexport default function App() {\n  return <button>Open settings</button>;\n}\n```\n\n**src/App.test.jsx**:\n\n```jsx\nimport { render, screen } from '@testing-library/react';\nimport userEvent from '@testing-library/user-event';\nimport { test, expect } from 'vitest';\nimport App from './App.jsx';\n\ntest('focus moves in, is trapped and returns', async () => {\n  const user = userEvent.setup();\n  render(<App />);\n  const opener = screen.getByText('Open settings');\n  await user.click(opener);\n  const dialog = screen.getByRole('dialog', { name: 'Settings' });\n  expect(dialog.getAttribute('aria-modal')).toBe('true');\n  const input = screen.getByRole('textbox');\n  expect(document.activeElement).toBe(input);\n  await user.tab();\n  expect(document.activeElement).toBe(screen.getByText('Close'));\n  await user.tab();\n  expect(document.activeElement).toBe(input);\n  await user.tab({ shift: true });\n  expect(document.activeElement).toBe(screen.getByText('Close'));\n  await user.keyboard('{Escape}');\n  expect(screen.queryByRole('dialog')).toBe(null);\n  expect(document.activeElement).toBe(opener);\n});\n\ntest('backdrop closes but inner clicks do not', async () => {\n  const user = userEvent.setup();\n  render(<App />);\n  await user.click(screen.getByText('Open settings'));\n  await user.click(screen.getByRole('dialog'));\n  expect(screen.getByRole('dialog')).toBeTruthy();\n  await user.click(screen.getByTestId('backdrop'));\n  expect(screen.queryByRole('dialog')).toBe(null);\n});\n```",
+    "steps": [
+      {
+        "text": "Create a React project for this lab",
+        "command": "npm create vite@latest sr-build-modal -- --template react && cd sr-build-modal && npm install"
+      },
+      {
+        "text": "Install the test tools",
+        "command": "npm install -D vitest jsdom @testing-library/react @testing-library/dom @testing-library/user-event"
+      },
+      {
+        "text": "Replace src/App.jsx with the starter and add src/App.test.jsx"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "npx vitest run --environment jsdom --globals"
+      },
+      {
+        "text": "Implement src/App.jsx until every test passes",
+        "command": "npx vitest --environment jsdom --globals"
+      },
+      {
+        "text": "Try it in the browser, using only the keyboard too",
+        "command": "npm run dev"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Rewrite the plan using the native dialog element. What do you delete, what remains and what do you test in a real browser?",
+    "rubric": "Identifies built-ins, remaining focus restore or naming concerns, browser testing.",
+    "hints": [
+      "What does showModal give you?",
+      "Who handles Escape?",
+      "What does jsdom not implement?"
+    ],
+    "solutionMd": "showModal provides top layer, inert background and Escape; keep naming, backdrop clicks and state sync via the close event; verify focus behaviour in real browsers."
+  },
+  "tags": [
+    "senior",
+    "build",
+    "react",
+    "accessibility"
+  ],
+  "resources": [
+    {
+      "title": "WAI-ARIA: Modal dialog pattern",
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/"
+    },
+    {
+      "title": "MDN: dialog element",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog"
+    },
+    {
+      "title": "react.dev: createPortal",
+      "url": "https://react.dev/reference/react-dom/createPortal"
+    }
+  ]
+}
