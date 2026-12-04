@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-daily-temperatures",
+  "order": 7,
+  "title": "Daily temperatures",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function dailyTemperatures(temps) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(dailyTemperatures([73, 74, 75, 71, 69, 72, 76, 73])).toEqual([1, 1, 4, 2, 1, 1, 0, 0]);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(dailyTemperatures([30, 60, 90])).toEqual([1, 1, 0]);"
+      },
+      {
+        "name": "all equal",
+        "code": "expect(dailyTemperatures([50, 50, 50])).toEqual([0, 0, 0]);"
+      },
+      {
+        "name": "single",
+        "code": "expect(dailyTemperatures([1])).toEqual([0]);"
+      },
+      {
+        "name": "large input",
+        "code": "const a = Array.from({ length: 100000 }, (_, i) => 100000 - i); a.push(200000); expect(dailyTemperatures(a)[0]).toBe(100000);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "This is a next-greater problem.",
+      "You need a distance, so what should the stack hold?",
+      "Indices."
+    ],
+    "solutionMd": "### Idea\n\nA decreasing stack of day indices; a warmer day resolves and measures the distance.\n\n### Solution\n\n```js\nfunction dailyTemperatures(temps) {\n  const out = new Array(temps.length).fill(0);\n  const waiting = [];\n  temps.forEach((t, i) => {\n    while (waiting.length && temps[waiting.at(-1)] < t) {\n      const j = waiting.pop();\n      out[j] = i - j;\n    }\n    waiting.push(i);\n  });\n  return out;\n}\n```\n\n### Complexity\n\nTime O(n), space O(n)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "stack"
+  ],
+  "resources": []
+}

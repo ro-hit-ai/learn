@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-next-greater-element",
+  "order": 3,
+  "title": "Next greater element",
+  "estMinutes": 20,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function nextGreater(nums) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(nextGreater([4, 5, 2, 25])).toEqual([5, 25, 25, -1]);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(nextGreater([13, 7, 6, 12])).toEqual([-1, 12, 12, -1]);"
+      },
+      {
+        "name": "equal is not greater",
+        "code": "expect(nextGreater([2, 2])).toEqual([-1, -1]);"
+      },
+      {
+        "name": "empty",
+        "code": "expect(nextGreater([])).toEqual([]);"
+      },
+      {
+        "name": "large decreasing input",
+        "code": "const a = Array.from({ length: 100000 }, (_, i) => 100000 - i); a.push(200000); expect(nextGreater(a)[0]).toBe(200000);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Which earlier positions are still waiting for an answer?",
+      "They form a decreasing sequence.",
+      "A new value resolves every smaller one on top of the stack."
+    ],
+    "solutionMd": "### Idea\n\nA monotonic stack of unresolved indices.\n\n### Solution\n\n```js\nfunction nextGreater(nums) {\n  const out = new Array(nums.length).fill(-1);\n  const waiting = [];\n  nums.forEach((v, i) => {\n    while (waiting.length && nums[waiting.at(-1)] < v) out[waiting.pop()] = v;\n    waiting.push(i);\n  });\n  return out;\n}\n```\n\n### Complexity\n\nTime O(n), space O(n)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "easy",
+    "stack"
+  ],
+  "resources": []
+}

@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-middle-of-list",
+  "order": 5,
+  "title": "Middle of a linked list",
+  "estMinutes": 20,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "const ListNode = (val, next = null) => ({ val, next });\nconst fromArray = (a) => a.reduceRight((next, v) => ListNode(v, next), null);\nconst toArray = (h) => { const out = []; for (; h; h = h.next) out.push(h.val); return out; };\n\nfunction middleNode(head) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(toArray(middleNode(fromArray([1, 2, 3, 4, 5])))).toEqual([3, 4, 5]);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(toArray(middleNode(fromArray([1, 2, 3, 4, 5, 6])))).toEqual([4, 5, 6]);"
+      },
+      {
+        "name": "single",
+        "code": "expect(middleNode(fromArray([1])).val).toBe(1);"
+      },
+      {
+        "name": "two",
+        "code": "expect(middleNode(fromArray([1, 2])).val).toBe(2);"
+      },
+      {
+        "name": "empty",
+        "code": "expect(middleNode(null)).toBe(null);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Counting first needs two passes.",
+      "Move one pointer twice as fast.",
+      "Check where slow is when fast runs out."
+    ],
+    "solutionMd": "### Idea\n\nWhen the fast pointer finishes, the slow one is halfway.\n\n### Solution\n\n```js\nfunction middleNode(head) {\n  let slow = head;\n  let fast = head;\n  while (fast && fast.next) {\n    slow = slow.next;\n    fast = fast.next.next;\n  }\n  return slow;\n}\n```\n\n### Complexity\n\nTime O(n), space O(1)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "easy",
+    "linked-list"
+  ],
+  "resources": []
+}

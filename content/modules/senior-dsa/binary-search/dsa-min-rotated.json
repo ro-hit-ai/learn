@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-min-rotated",
+  "order": 7,
+  "title": "Minimum of a rotated sorted array",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function findMin(nums) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(findMin([3, 4, 5, 1, 2])).toEqual(1);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(findMin([11, 13, 15, 17])).toEqual(11);"
+      },
+      {
+        "name": "single and pair",
+        "code": "expect(findMin([5])).toBe(5); expect(findMin([2, 1])).toBe(1);"
+      },
+      {
+        "name": "every rotation",
+        "code": "for (let r = 0; r < 8; r++) expect(findMin(Array.from({ length: 8 }, (_, i) => (i + r) % 8))).toBe(0);"
+      },
+      {
+        "name": "reads very few elements",
+        "code": "let reads = 0; const a = new Proxy(Array.from({ length: 100000 }, (_, i) => (i + 777) % 100000), { get: (t, k) => { if (/^\\d+$/.test(String(k))) reads++; return t[k]; } }); expect(findMin(a)).toBe(0); expect(reads < 60).toBe(true);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Compare the middle with the right end.",
+      "If mid is larger, where is the drop?",
+      "Otherwise mid itself may be the minimum."
+    ],
+    "solutionMd": "### Idea\n\nThe right end tells which side of the rotation point mid is on.\n\n### Solution\n\n```js\nfunction findMin(nums) {\n  let lo = 0;\n  let hi = nums.length - 1;\n  while (lo < hi) {\n    const mid = (lo + hi) >> 1;\n    if (nums[mid] > nums[hi]) lo = mid + 1;\n    else hi = mid;\n  }\n  return nums[lo];\n}\n```\n\n### Complexity\n\nTime O(log n), space O(1)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "binary-search"
+  ],
+  "resources": []
+}

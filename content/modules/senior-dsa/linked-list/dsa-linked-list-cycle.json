@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-linked-list-cycle",
+  "order": 4,
+  "title": "Detect a cycle",
+  "estMinutes": 20,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "const ListNode = (val, next = null) => ({ val, next });\nconst makeList = (values, pos = -1) => { const nodes = values.map((v) => ListNode(v)); nodes.forEach((n, i) => (n.next = nodes[i + 1] ?? null)); if (pos >= 0) nodes.at(-1).next = nodes[pos]; return nodes[0] ?? null; };\n\nfunction hasCycle(head) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(hasCycle(makeList([3, 2, 0, -4], 1))).toEqual(true);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(hasCycle(makeList([1, 2]))).toEqual(false);"
+      },
+      {
+        "name": "empty and single",
+        "code": "expect(hasCycle(null)).toBe(false); expect(hasCycle(makeList([1]))).toBe(false); expect(hasCycle(makeList([1], 0))).toBe(true);"
+      },
+      {
+        "name": "repeated values are not a cycle",
+        "code": "expect(hasCycle(makeList([7, 7, 7]))).toBe(false);"
+      },
+      {
+        "name": "long list",
+        "code": "expect(hasCycle(makeList(new Array(100000).fill(0), 50000))).toBe(true);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "A visited set works but uses memory.",
+      "What if two walkers move at different speeds?",
+      "In a loop, the faster one must catch the slower."
+    ],
+    "solutionMd": "### Idea\n\nFloyd's tortoise and hare: the gap closes by one each step inside a cycle.\n\n### Solution\n\n```js\nfunction hasCycle(head) {\n  let slow = head;\n  let fast = head;\n  while (fast && fast.next) {\n    slow = slow.next;\n    fast = fast.next.next;\n    if (slow === fast) return true;\n  }\n  return false;\n}\n```\n\n### Complexity\n\nTime O(n), space O(1)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "easy",
+    "linked-list"
+  ],
+  "resources": []
+}

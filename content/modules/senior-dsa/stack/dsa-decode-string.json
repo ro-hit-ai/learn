@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-decode-string",
+  "order": 8,
+  "title": "Decode string",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function decodeString(s) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(decodeString('3[a]2[bc]')).toEqual('aaabcbc');"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(decodeString('3[a2[c]]')).toEqual('accaccacc');"
+      },
+      {
+        "name": "plain text",
+        "code": "expect(decodeString('abc')).toBe('abc');"
+      },
+      {
+        "name": "multi-digit count",
+        "code": "expect(decodeString('12[a]')).toBe('a'.repeat(12));"
+      },
+      {
+        "name": "mixed and nested",
+        "code": "expect(decodeString('x2[y3[z]]w')).toBe('xyzzzyzzzw');"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "What must you remember when you open a bracket?",
+      "The text so far and the repeat count.",
+      "On closing, combine them and continue."
+    ],
+    "solutionMd": "### Idea\n\nSave the outer context on a stack at each opening bracket and restore it at the closing one.\n\n### Solution\n\n```js\nfunction decodeString(s) {\n  const stack = [];\n  let text = '';\n  let times = 0;\n  for (const c of s) {\n    if (c >= '0' && c <= '9') times = times * 10 + Number(c);\n    else if (c === '[') {\n      stack.push([text, times]);\n      text = '';\n      times = 0;\n    } else if (c === ']') {\n      const [before, k] = stack.pop();\n      text = before + text.repeat(k);\n    } else text += c;\n  }\n  return text;\n}\n```\n\n### Complexity\n\nTime and space proportional to the decoded length."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "stack"
+  ],
+  "resources": []
+}

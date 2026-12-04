@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-first-last-position",
+  "order": 5,
+  "title": "First and last position",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function searchRange(nums, target) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(searchRange([5, 7, 7, 8, 8, 10], 8)).toEqual([3, 4]);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(searchRange([5, 7, 7, 8, 8, 10], 6)).toEqual([-1, -1]);"
+      },
+      {
+        "name": "empty",
+        "code": "expect(searchRange([], 0)).toEqual([-1, -1]);"
+      },
+      {
+        "name": "whole array",
+        "code": "expect(searchRange([2, 2, 2], 2)).toEqual([0, 2]);"
+      },
+      {
+        "name": "many repeats need few reads",
+        "code": "let reads = 0; const a = new Proxy(new Array(100000).fill(4), { get: (t, k) => { if (/^\\d+$/.test(String(k))) reads++; return t[k]; } }); expect(searchRange(a, 4)).toEqual([0, 99999]); expect(reads < 100).toBe(true);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Finding one occurrence then walking outward is linear.",
+      "Search for two boundaries instead.",
+      "Lower bound of target and of target + 1."
+    ],
+    "solutionMd": "### Idea\n\nTwo lower-bound searches mark both ends of the block (integer values).\n\n### Solution\n\n```js\nfunction searchRange(nums, target) {\n  const lower = (x) => {\n    let lo = 0;\n    let hi = nums.length;\n    while (lo < hi) {\n      const mid = (lo + hi) >> 1;\n      if (nums[mid] >= x) hi = mid;\n      else lo = mid + 1;\n    }\n    return lo;\n  };\n  const first = lower(target);\n  if (nums[first] !== target) return [-1, -1];\n  return [first, lower(target + 1) - 1];\n}\n```\n\n### Complexity\n\nTime O(log n), space O(1)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "binary-search"
+  ],
+  "resources": []
+}

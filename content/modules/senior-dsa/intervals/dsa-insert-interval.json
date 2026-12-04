@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-insert-interval",
+  "order": 4,
+  "title": "Insert interval",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function insertInterval(intervals, added) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(insertInterval([[1, 3], [6, 9]], [2, 5])).toEqual([[1, 5], [6, 9]]);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(insertInterval([[1, 2], [3, 5], [6, 7], [8, 10], [12, 16]], [4, 8])).toEqual([[1, 2], [3, 10], [12, 16]]);"
+      },
+      {
+        "name": "empty list",
+        "code": "expect(insertInterval([], [5, 7])).toEqual([[5, 7]]);"
+      },
+      {
+        "name": "before and after everything",
+        "code": "expect(insertInterval([[5, 6]], [1, 2])).toEqual([[1, 2], [5, 6]]); expect(insertInterval([[1, 2]], [5, 6])).toEqual([[1, 2], [5, 6]]);"
+      },
+      {
+        "name": "swallows everything",
+        "code": "expect(insertInterval([[2, 3], [4, 5]], [0, 9])).toEqual([[0, 9]]);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "There are three groups: before, overlapping and after.",
+      "What makes an interval entirely before?",
+      "Absorb all overlapping ones into the new interval."
+    ],
+    "solutionMd": "### Idea\n\nCopy the earlier intervals, merge the overlapping run into the new one, copy the rest.\n\n### Solution\n\n```js\nfunction insertInterval(intervals, added) {\n  const out = [];\n  let [start, end] = added;\n  let i = 0;\n  while (i < intervals.length && intervals[i][1] < start) out.push(intervals[i++]);\n  while (i < intervals.length && intervals[i][0] <= end) {\n    start = Math.min(start, intervals[i][0]);\n    end = Math.max(end, intervals[i][1]);\n    i++;\n  }\n  out.push([start, end]);\n  while (i < intervals.length) out.push(intervals[i++]);\n  return out;\n}\n```\n\n### Complexity\n\nTime O(n), space O(n)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "intervals"
+  ],
+  "resources": []
+}

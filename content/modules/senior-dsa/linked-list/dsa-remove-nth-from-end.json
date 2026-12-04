@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-remove-nth-from-end",
+  "order": 6,
+  "title": "Remove the Nth node from the end",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "const ListNode = (val, next = null) => ({ val, next });\nconst fromArray = (a) => a.reduceRight((next, v) => ListNode(v, next), null);\nconst toArray = (h) => { const out = []; for (; h; h = h.next) out.push(h.val); return out; };\n\nfunction removeNthFromEnd(head, n) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(toArray(removeNthFromEnd(fromArray([1, 2, 3, 4, 5]), 2))).toEqual([1, 2, 3, 5]);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(toArray(removeNthFromEnd(fromArray([1]), 1))).toEqual([]);"
+      },
+      {
+        "name": "remove the head",
+        "code": "expect(toArray(removeNthFromEnd(fromArray([1, 2, 3]), 3))).toEqual([2, 3]);"
+      },
+      {
+        "name": "remove the tail",
+        "code": "expect(toArray(removeNthFromEnd(fromArray([1, 2]), 1))).toEqual([1]);"
+      },
+      {
+        "name": "long list",
+        "code": "expect(toArray(removeNthFromEnd(fromArray(Array.from({ length: 100000 }, (_, i) => i)), 100000))[0]).toBe(1);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Can you do it in one pass?",
+      "Keep two pointers n nodes apart.",
+      "Start from a dummy so removing the head is not special."
+    ],
+    "solutionMd": "### Idea\n\nAdvance a lead pointer n steps, then move both until the lead is last; the trail sits just before the target.\n\n### Solution\n\n```js\nfunction removeNthFromEnd(head, n) {\n  const dummy = ListNode(0, head);\n  let lead = dummy;\n  for (let i = 0; i < n; i++) lead = lead.next;\n  let trail = dummy;\n  while (lead.next) {\n    lead = lead.next;\n    trail = trail.next;\n  }\n  trail.next = trail.next.next;\n  return dummy.next;\n}\n```\n\n### Complexity\n\nTime O(n), space O(1)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "linked-list"
+  ],
+  "resources": []
+}

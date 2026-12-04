@@ -1,0 +1,64 @@
+{
+  "slug": "dsa-can-attend-meetings",
+  "order": 2,
+  "title": "Can attend all meetings",
+  "estMinutes": 20,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function canAttendMeetings(meetings) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(canAttendMeetings([[0, 30], [5, 10], [15, 20]])).toEqual(false);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(canAttendMeetings([[7, 10], [2, 4]])).toEqual(true);"
+      },
+      {
+        "name": "touching is fine",
+        "code": "expect(canAttendMeetings([[1, 2], [2, 3]])).toBe(true);"
+      },
+      {
+        "name": "empty",
+        "code": "expect(canAttendMeetings([])).toBe(true);"
+      },
+      {
+        "name": "input untouched",
+        "code": "const m = [[5, 6], [1, 2]]; canAttendMeetings(m); expect(m).toEqual([[5, 6], [1, 2]]);"
+      },
+      {
+        "name": "large input",
+        "code": "expect(canAttendMeetings(Array.from({ length: 100000 }, (_, i) => [i, i + 1]).reverse())).toBe(true);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Which pairs can possibly clash after sorting?",
+      "Neighbours.",
+      "Sort by start and compare with the previous end."
+    ],
+    "solutionMd": "### Idea\n\nOnce sorted by start, any overlap shows up between neighbours.\n\n### Solution\n\n```js\nfunction canAttendMeetings(meetings) {\n  const sorted = [...meetings].sort((a, b) => a[0] - b[0]);\n  return sorted.every((m, i) => i === 0 || sorted[i - 1][1] <= m[0]);\n}\n```\n\n### Complexity\n\nTime O(n log n), space O(n)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "easy",
+    "intervals"
+  ],
+  "resources": []
+}

@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-first-bad-version",
+  "order": 3,
+  "title": "First bad version",
+  "estMinutes": 20,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "const checker = (first) => { const f = (v) => { f.calls++; return v >= first; }; f.calls = 0; return f; };\n\nfunction firstBadVersion(n, isBad) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(firstBadVersion(5, checker(4))).toEqual(4);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(firstBadVersion(1, checker(1))).toEqual(1);"
+      },
+      {
+        "name": "first is bad",
+        "code": "expect(firstBadVersion(10, checker(1))).toBe(1);"
+      },
+      {
+        "name": "last is bad",
+        "code": "expect(firstBadVersion(10, checker(10))).toBe(10);"
+      },
+      {
+        "name": "few calls on a huge range",
+        "code": "const f = checker(1702766719); expect(firstBadVersion(2126753390, f)).toBe(1702766719); expect(f.calls <= 32).toBe(true);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "The answers look like false, false, true, true.",
+      "Find the boundary.",
+      "If mid is bad, it could still be the first."
+    ],
+    "solutionMd": "### Idea\n\nLower-bound search for the first true.\n\n### Solution\n\n```js\nfunction firstBadVersion(n, isBad) {\n  let lo = 1;\n  let hi = n;\n  while (lo < hi) {\n    const mid = Math.floor((lo + hi) / 2);\n    if (isBad(mid)) hi = mid;\n    else lo = mid + 1;\n  }\n  return lo;\n}\n```\n\n### Complexity\n\nO(log n) calls, space O(1)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "easy",
+    "binary-search"
+  ],
+  "resources": []
+}

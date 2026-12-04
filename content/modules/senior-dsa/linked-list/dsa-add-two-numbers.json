@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-add-two-numbers",
+  "order": 8,
+  "title": "Add two numbers",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "const ListNode = (val, next = null) => ({ val, next });\nconst fromArray = (a) => a.reduceRight((next, v) => ListNode(v, next), null);\nconst toArray = (h) => { const out = []; for (; h; h = h.next) out.push(h.val); return out; };\n\nfunction addTwoNumbers(a, b) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(toArray(addTwoNumbers(fromArray([2, 4, 3]), fromArray([5, 6, 4])))).toEqual([7, 0, 8]);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(toArray(addTwoNumbers(fromArray([9, 9]), fromArray([1])))).toEqual([0, 0, 1]);"
+      },
+      {
+        "name": "zeros",
+        "code": "expect(toArray(addTwoNumbers(fromArray([0]), fromArray([0])))).toEqual([0]);"
+      },
+      {
+        "name": "different lengths",
+        "code": "expect(toArray(addTwoNumbers(fromArray([1]), fromArray([9, 9, 9])))).toEqual([0, 0, 0, 1]);"
+      },
+      {
+        "name": "numbers too big for a Number",
+        "code": "const r = toArray(addTwoNumbers(fromArray(new Array(50).fill(9)), fromArray([1]))); expect(r.length).toBe(51); expect(r.at(-1)).toBe(1);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Add digit by digit as on paper.",
+      "What carries over?",
+      "Keep looping while either list or the carry remains."
+    ],
+    "solutionMd": "### Idea\n\nSimulate column addition with a carry.\n\n### Solution\n\n```js\nfunction addTwoNumbers(a, b) {\n  const dummy = ListNode(0);\n  let tail = dummy;\n  let carry = 0;\n  while (a || b || carry) {\n    const sum = (a?.val ?? 0) + (b?.val ?? 0) + carry;\n    carry = Math.floor(sum / 10);\n    tail.next = ListNode(sum % 10);\n    tail = tail.next;\n    a = a?.next;\n    b = b?.next;\n  }\n  return dummy.next;\n}\n```\n\n### Complexity\n\nTime O(max(m, n)), space O(max(m, n)) for the result."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "linked-list"
+  ],
+  "resources": []
+}

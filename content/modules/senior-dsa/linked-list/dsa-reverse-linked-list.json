@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-reverse-linked-list",
+  "order": 2,
+  "title": "Reverse a linked list",
+  "estMinutes": 20,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "const ListNode = (val, next = null) => ({ val, next });\nconst fromArray = (a) => a.reduceRight((next, v) => ListNode(v, next), null);\nconst toArray = (h) => { const out = []; for (; h; h = h.next) out.push(h.val); return out; };\n\nfunction reverseList(head) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(toArray(reverseList(fromArray([1, 2, 3, 4, 5])))).toEqual([5, 4, 3, 2, 1]);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(toArray(reverseList(fromArray([])))).toEqual([]);"
+      },
+      {
+        "name": "single node",
+        "code": "const n = ListNode(1); expect(reverseList(n)).toBe(n);"
+      },
+      {
+        "name": "reuses nodes",
+        "code": "const a = fromArray([1, 2]); const second = a.next; expect(reverseList(a)).toBe(second);"
+      },
+      {
+        "name": "long list without recursion limits",
+        "code": "expect(reverseList(fromArray(Array.from({ length: 100000 }, (_, i) => i))).val).toBe(99999);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Each node must point backwards.",
+      "Save the next node before you overwrite the link.",
+      "Keep previous and current pointers."
+    ],
+    "solutionMd": "### Idea\n\nWalk once, redirecting each link to the previous node.\n\n### Solution\n\n```js\nfunction reverseList(head) {\n  let prev = null;\n  while (head) {\n    const next = head.next;\n    head.next = prev;\n    prev = head;\n    head = next;\n  }\n  return prev;\n}\n```\n\n### Complexity\n\nTime O(n), space O(1)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "easy",
+    "linked-list"
+  ],
+  "resources": []
+}

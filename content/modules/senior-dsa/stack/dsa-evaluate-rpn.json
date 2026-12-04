@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-evaluate-rpn",
+  "order": 6,
+  "title": "Evaluate reverse Polish notation",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function evalRPN(tokens) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(evalRPN(['2', '1', '+', '3', '*'])).toEqual(9);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(evalRPN(['4', '13', '5', '/', '+'])).toEqual(6);"
+      },
+      {
+        "name": "operand order",
+        "code": "expect(evalRPN(['10', '3', '-'])).toBe(7);"
+      },
+      {
+        "name": "truncates toward zero",
+        "code": "expect(evalRPN(['-7', '2', '/'])).toBe(-3); expect(evalRPN(['1', '-3', '/'])).toBe(0);"
+      },
+      {
+        "name": "negative literals are numbers",
+        "code": "expect(evalRPN(['-4', '-5', '*'])).toBe(20);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Where do operands wait?",
+      "An operator consumes the two most recent.",
+      "The first one popped is the right-hand side."
+    ],
+    "solutionMd": "### Idea\n\nPush numbers; each operator pops two and pushes the result.\n\n### Solution\n\n```js\nfunction evalRPN(tokens) {\n  const ops = {\n    '+': (a, b) => a + b,\n    '-': (a, b) => a - b,\n    '*': (a, b) => a * b,\n    '/': (a, b) => Math.trunc(a / b) + 0,\n  };\n  const stack = [];\n  for (const t of tokens) {\n    if (Object.hasOwn(ops, t)) {\n      const b = stack.pop();\n      const a = stack.pop();\n      stack.push(ops[t](a, b));\n    } else stack.push(Number(t));\n  }\n  return stack[0];\n}\n```\n\n### Complexity\n\nTime O(n), space O(n)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "stack"
+  ],
+  "resources": []
+}

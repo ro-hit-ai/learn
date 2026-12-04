@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-cycle-start",
+  "order": 10,
+  "title": "Find where a cycle starts",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "const ListNode = (val, next = null) => ({ val, next });\nconst makeList = (values, pos = -1) => { const nodes = values.map((v) => ListNode(v)); nodes.forEach((n, i) => (n.next = nodes[i + 1] ?? null)); if (pos >= 0) nodes.at(-1).next = nodes[pos]; return nodes[0] ?? null; };\n\nfunction detectCycle(head) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(detectCycle(makeList([3, 2, 0, -4], 1))?.val).toEqual(2);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(detectCycle(makeList([1, 2]))).toEqual(null);"
+      },
+      {
+        "name": "cycle at the head",
+        "code": "const h = makeList([1, 2], 0); expect(detectCycle(h) === h).toBe(true);"
+      },
+      {
+        "name": "self loop at the tail",
+        "code": "const h = makeList([1, 2, 3], 2); expect(detectCycle(h) === h.next.next).toBe(true);"
+      },
+      {
+        "name": "long list",
+        "code": "expect(detectCycle(makeList(Array.from({ length: 100000 }, (_, i) => i), 70000)).val).toBe(70000);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "First detect that a cycle exists.",
+      "Where do slow and fast meet, relative to the start?",
+      "Walk one pointer from the head and one from the meeting point, one step each."
+    ],
+    "solutionMd": "### Idea\n\nAfter Floyd's meeting, the distance from head to the cycle start equals the distance from the meeting point to the start, modulo the cycle length.\n\n### Solution\n\n```js\nfunction detectCycle(head) {\n  let slow = head;\n  let fast = head;\n  while (fast && fast.next) {\n    slow = slow.next;\n    fast = fast.next.next;\n    if (slow === fast) {\n      let p = head;\n      while (p !== slow) {\n        p = p.next;\n        slow = slow.next;\n      }\n      return p;\n    }\n  }\n  return null;\n}\n```\n\n### Complexity\n\nTime O(n), space O(1)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "linked-list"
+  ],
+  "resources": []
+}

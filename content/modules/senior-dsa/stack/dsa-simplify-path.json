@@ -1,0 +1,64 @@
+{
+  "slug": "dsa-simplify-path",
+  "order": 10,
+  "title": "Simplify a Unix path",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function simplifyPath(path) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(simplifyPath('/home/')).toEqual('/home');"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(simplifyPath('/a/./b/../../c/')).toEqual('/c');"
+      },
+      {
+        "name": "example 3",
+        "code": "expect(simplifyPath('/../')).toEqual('/');"
+      },
+      {
+        "name": "repeated slashes",
+        "code": "expect(simplifyPath('//a///b')).toBe('/a/b');"
+      },
+      {
+        "name": "three dots is a normal name",
+        "code": "expect(simplifyPath('/.../x/..')).toBe('/...');"
+      },
+      {
+        "name": "root",
+        "code": "expect(simplifyPath('/')).toBe('/');"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Split on the separator.",
+      "Which parts do nothing?",
+      "\"..\" removes the last directory kept."
+    ],
+    "solutionMd": "### Idea\n\nTreat directories as a stack and rebuild the path at the end.\n\n### Solution\n\n```js\nfunction simplifyPath(path) {\n  const stack = [];\n  for (const part of path.split('/')) {\n    if (part === '' || part === '.') continue;\n    if (part === '..') stack.pop();\n    else stack.push(part);\n  }\n  return '/' + stack.join('/');\n}\n```\n\n### Complexity\n\nTime O(n), space O(n)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "stack"
+  ],
+  "resources": []
+}

@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-reorder-list",
+  "order": 7,
+  "title": "Reorder list",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "const ListNode = (val, next = null) => ({ val, next });\nconst fromArray = (a) => a.reduceRight((next, v) => ListNode(v, next), null);\nconst toArray = (h) => { const out = []; for (; h; h = h.next) out.push(h.val); return out; };\n\nfunction reorderList(head) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(toArray(reorderList(fromArray([1, 2, 3, 4])))).toEqual([1, 4, 2, 3]);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(toArray(reorderList(fromArray([1, 2, 3, 4, 5])))).toEqual([1, 5, 2, 4, 3]);"
+      },
+      {
+        "name": "short lists unchanged",
+        "code": "expect(reorderList(null)).toBe(null); expect(toArray(reorderList(fromArray([1])))).toEqual([1]); expect(toArray(reorderList(fromArray([1, 2])))).toEqual([1, 2]);"
+      },
+      {
+        "name": "no cycle left behind",
+        "code": "expect(toArray(reorderList(fromArray([1, 2, 3, 4, 5, 6])))).toEqual([1, 6, 2, 5, 3, 4]);"
+      },
+      {
+        "name": "long list",
+        "code": "expect(toArray(reorderList(fromArray(Array.from({ length: 100000 }, (_, i) => i))))[1]).toBe(99999);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Break the job into three known steps.",
+      "Find the middle and cut there.",
+      "Reverse the second half and weave the two together."
+    ],
+    "solutionMd": "### Idea\n\nSplit at the middle, reverse the back half, then alternate nodes.\n\n### Solution\n\n```js\nfunction reorderList(head) {\n  if (!head) return head;\n  let slow = head;\n  let fast = head;\n  while (fast.next && fast.next.next) {\n    slow = slow.next;\n    fast = fast.next.next;\n  }\n  let second = slow.next;\n  slow.next = null;\n  let prev = null;\n  while (second) {\n    const next = second.next;\n    second.next = prev;\n    prev = second;\n    second = next;\n  }\n  let first = head;\n  while (prev) {\n    const a = first.next;\n    const b = prev.next;\n    first.next = prev;\n    prev.next = a;\n    first = a;\n    prev = b;\n  }\n  return head;\n}\n```\n\n### Complexity\n\nTime O(n), space O(1)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "linked-list"
+  ],
+  "resources": []
+}

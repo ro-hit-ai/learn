@@ -1,0 +1,64 @@
+{
+  "slug": "dsa-basic-calculator",
+  "order": 12,
+  "title": "Basic calculator",
+  "estMinutes": 50,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function calculate(s) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(calculate('1 + 1')).toEqual(2);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(calculate(' 2-1 + 2 ')).toEqual(3);"
+      },
+      {
+        "name": "example 3",
+        "code": "expect(calculate('(1+(4+5+2)-3)+(6+8)')).toEqual(23);"
+      },
+      {
+        "name": "unary minus",
+        "code": "expect(calculate('-(3 - 5)')).toBe(2); expect(calculate('-2+1')).toBe(-1);"
+      },
+      {
+        "name": "multi-digit",
+        "code": "expect(calculate('100 - (20 + 3)')).toBe(77);"
+      },
+      {
+        "name": "deep nesting without recursion limits",
+        "code": "expect(calculate('('.repeat(50000) + '7' + ')'.repeat(50000))).toBe(7);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Keep a running total and the sign of the next number.",
+      "What must be saved at an opening parenthesis?",
+      "The total so far and the sign in front of the group."
+    ],
+    "solutionMd": "### Idea\n\nProcess left to right with a running total; parentheses save and restore the surrounding total and sign on a stack.\n\n### Solution\n\n```js\nfunction calculate(s) {\n  const stack = [];\n  let total = 0;\n  let sign = 1;\n  let num = 0;\n  for (const c of s) {\n    if (c >= '0' && c <= '9') num = num * 10 + Number(c);\n    else if (c === '+' || c === '-') {\n      total += sign * num;\n      num = 0;\n      sign = c === '+' ? 1 : -1;\n    } else if (c === '(') {\n      stack.push([total, sign]);\n      total = 0;\n      sign = 1;\n    } else if (c === ')') {\n      total += sign * num;\n      num = 0;\n      const [before, outer] = stack.pop();\n      total = before + outer * total;\n      sign = 1;\n    }\n  }\n  return total + sign * num + 0;\n}\n```\n\n### Complexity\n\nTime O(n), space O(depth)."
+  },
+  "tags": [
+    "senior",
+    "stretch",
+    "dsa",
+    "problem",
+    "hard",
+    "stack"
+  ],
+  "resources": []
+}

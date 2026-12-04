@@ -1,0 +1,52 @@
+{
+  "slug": "dsa-min-stack",
+  "order": 5,
+  "title": "Min stack",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "class MinStack {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "tracks the minimum",
+        "code": "const s = new MinStack(); s.push(-2); s.push(0); s.push(-3); expect(s.getMin()).toBe(-3); expect(s.pop()).toBe(-3); expect(s.top()).toBe(0); expect(s.getMin()).toBe(-2);"
+      },
+      {
+        "name": "duplicate minimums",
+        "code": "const s = new MinStack(); s.push(1); s.push(1); s.pop(); expect(s.getMin()).toBe(1);"
+      },
+      {
+        "name": "many operations need constant getMin",
+        "code": "const s = new MinStack(); for (let i = 100000; i > 0; i--) s.push(i); let t = 0; for (let i = 0; i < 100000; i++) { t += s.getMin(); s.pop(); } expect(t).toBe(5000050000);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "The minimum changes only on push and pop.",
+      "What was the minimum at each depth?",
+      "Store it alongside each value."
+    ],
+    "solutionMd": "### Idea\n\nEach entry remembers the minimum of everything at or below it.\n\n### Solution\n\n```js\nclass MinStack {\n  items = [];\n  push(x) {\n    const min = this.items.length ? Math.min(x, this.getMin()) : x;\n    this.items.push([x, min]);\n  }\n  pop() { return this.items.pop()?.[0]; }\n  top() { return this.items.at(-1)?.[0]; }\n  getMin() { return this.items.at(-1)?.[1]; }\n}\n```\n\n### Complexity\n\nTime O(1) per operation, space O(n)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "stack"
+  ],
+  "resources": []
+}

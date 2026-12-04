@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-reverse-k-group",
+  "order": 12,
+  "title": "Reverse nodes in groups of K",
+  "estMinutes": 50,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "const ListNode = (val, next = null) => ({ val, next });\nconst fromArray = (a) => a.reduceRight((next, v) => ListNode(v, next), null);\nconst toArray = (h) => { const out = []; for (; h; h = h.next) out.push(h.val); return out; };\n\nfunction reverseKGroup(head, k) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(toArray(reverseKGroup(fromArray([1, 2, 3, 4, 5]), 2))).toEqual([2, 1, 4, 3, 5]);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(toArray(reverseKGroup(fromArray([1, 2, 3, 4, 5]), 3))).toEqual([3, 2, 1, 4, 5]);"
+      },
+      {
+        "name": "k of one and exact length",
+        "code": "expect(toArray(reverseKGroup(fromArray([1, 2]), 1))).toEqual([1, 2]); expect(toArray(reverseKGroup(fromArray([1, 2]), 2))).toEqual([2, 1]);"
+      },
+      {
+        "name": "k longer than the list",
+        "code": "expect(toArray(reverseKGroup(fromArray([1, 2]), 5))).toEqual([1, 2]);"
+      },
+      {
+        "name": "relinks nodes and handles long lists",
+        "code": "const h = fromArray(Array.from({ length: 100000 }, (_, i) => i)); const second = h.next; const r = reverseKGroup(h, 2); expect(r === second).toBe(true); expect(toArray(r)[99999]).toBe(99998);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "First check that k nodes remain.",
+      "Reverse that block so its tail points to what follows.",
+      "Remember the node before the block to reconnect it."
+    ],
+    "solutionMd": "### Idea\n\nFor each complete block: find its end, reverse with the following node as the initial previous, reconnect, and move on from the old first node.\n\n### Solution\n\n```js\nfunction reverseKGroup(head, k) {\n  const dummy = ListNode(0, head);\n  let before = dummy;\n  while (true) {\n    let end = before;\n    for (let i = 0; i < k && end; i++) end = end.next;\n    if (!end) return dummy.next;\n    const first = before.next;\n    let prev = end.next;\n    let cur = first;\n    for (let i = 0; i < k; i++) {\n      const next = cur.next;\n      cur.next = prev;\n      prev = cur;\n      cur = next;\n    }\n    before.next = prev;\n    before = first;\n  }\n}\n```\n\n### Complexity\n\nTime O(n), space O(1)."
+  },
+  "tags": [
+    "senior",
+    "stretch",
+    "dsa",
+    "problem",
+    "hard",
+    "linked-list"
+  ],
+  "resources": []
+}

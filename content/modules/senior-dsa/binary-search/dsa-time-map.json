@@ -1,0 +1,52 @@
+{
+  "slug": "dsa-time-map",
+  "order": 10,
+  "title": "Time based key-value store",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "class TimeMap {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "latest value at or before",
+        "code": "const t = new TimeMap(); t.set('foo', 'bar', 1); expect(t.get('foo', 3)).toBe('bar'); t.set('foo', 'baz', 4); expect(t.get('foo', 4)).toBe('baz'); expect(t.get('foo', 3)).toBe('bar'); expect(t.get('foo', 0)).toBe('');"
+      },
+      {
+        "name": "unknown key",
+        "code": "const t = new TimeMap(); expect(t.get('nope', 5)).toBe(''); expect(t.get('constructor', 5)).toBe('');"
+      },
+      {
+        "name": "many reads need binary search",
+        "code": "const t = new TimeMap(); for (let i = 1; i <= 50000; i++) t.set('k', 'v' + i, i); let last = ''; for (let i = 1; i <= 50000; i++) last = t.get('k', i); expect(last).toBe('v50000');"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Each key has its own timeline.",
+      "The timeline is already sorted.",
+      "Find the first entry after the timestamp and step back one."
+    ],
+    "solutionMd": "### Idea\n\nKeep a sorted list per key and binary search it for the upper bound.\n\n### Solution\n\n```js\nclass TimeMap {\n  data = new Map();\n  set(key, value, timestamp) {\n    if (!this.data.has(key)) this.data.set(key, []);\n    this.data.get(key).push([timestamp, value]);\n  }\n  get(key, timestamp) {\n    const list = this.data.get(key) ?? [];\n    let lo = 0;\n    let hi = list.length;\n    while (lo < hi) {\n      const mid = (lo + hi) >> 1;\n      if (list[mid][0] > timestamp) hi = mid;\n      else lo = mid + 1;\n    }\n    return lo ? list[lo - 1][1] : '';\n  }\n}\n```\n\n### Complexity\n\nset O(1), get O(log n), space O(n)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "binary-search"
+  ],
+  "resources": []
+}

@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-binary-search",
+  "order": 2,
+  "title": "Binary search",
+  "estMinutes": 20,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function search(nums, target) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(search([-1, 0, 3, 5, 9, 12], 9)).toEqual(4);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(search([-1, 0, 3, 5, 9, 12], 2)).toEqual(-1);"
+      },
+      {
+        "name": "ends",
+        "code": "expect(search([1, 2, 3], 1)).toBe(0); expect(search([1, 2, 3], 3)).toBe(2);"
+      },
+      {
+        "name": "empty",
+        "code": "expect(search([], 1)).toBe(-1);"
+      },
+      {
+        "name": "reads very few elements",
+        "code": "let reads = 0; const a = new Proxy(Array.from({ length: 100000 }, (_, i) => i), { get: (t, k) => { if (/^\\d+$/.test(String(k))) reads++; return t[k]; } }); expect(search(a, 99998)).toBe(99998); expect(reads < 60).toBe(true);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Compare with the middle.",
+      "Which half can be ignored?",
+      "Move a bound past mid."
+    ],
+    "solutionMd": "### Idea\n\nEach comparison halves the candidate range.\n\n### Solution\n\n```js\nfunction search(nums, target) {\n  let lo = 0;\n  let hi = nums.length - 1;\n  while (lo <= hi) {\n    const mid = Math.floor((lo + hi) / 2);\n    if (nums[mid] === target) return mid;\n    if (nums[mid] < target) lo = mid + 1;\n    else hi = mid - 1;\n  }\n  return -1;\n}\n```\n\n### Complexity\n\nTime O(log n), space O(1)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "easy",
+    "binary-search"
+  ],
+  "resources": []
+}

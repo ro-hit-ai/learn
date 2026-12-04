@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-koko-bananas",
+  "order": 9,
+  "title": "Koko eating bananas",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function minEatingSpeed(piles, h) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(minEatingSpeed([3, 6, 7, 11], 8)).toEqual(4);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(minEatingSpeed([30, 11, 23, 4, 20], 5)).toEqual(30);"
+      },
+      {
+        "name": "plenty of time",
+        "code": "expect(minEatingSpeed([5, 5], 100)).toBe(1);"
+      },
+      {
+        "name": "huge piles need search on the answer",
+        "code": "expect(minEatingSpeed([1000000000], 2)).toBe(500000000);"
+      },
+      {
+        "name": "many piles",
+        "code": "expect(minEatingSpeed(new Array(100000).fill(1000000), 100000)).toBe(1000000);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "If speed k works, does k + 1?",
+      "Search over speeds, not over piles.",
+      "The range is 1 to the largest pile."
+    ],
+    "solutionMd": "### Idea\n\nFeasibility is monotonic in speed, so binary search the smallest feasible one.\n\n### Solution\n\n```js\nfunction minEatingSpeed(piles, h) {\n  const hours = (k) => piles.reduce((t, p) => t + Math.ceil(p / k), 0);\n  let lo = 1;\n  let hi = 0;\n  for (const p of piles) hi = Math.max(hi, p);\n  while (lo < hi) {\n    const mid = Math.floor((lo + hi) / 2);\n    if (hours(mid) <= h) hi = mid;\n    else lo = mid + 1;\n  }\n  return lo;\n}\n```\n\n### Complexity\n\nTime O(n log M) where M is the largest pile, space O(1)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "binary-search"
+  ],
+  "resources": []
+}

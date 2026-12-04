@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-copy-random-list",
+  "order": 9,
+  "title": "Copy a list with random pointers",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "const build = (pairs) => { const nodes = pairs.map(([val]) => ({ val, next: null, random: null })); nodes.forEach((n, i) => { n.next = nodes[i + 1] ?? null; n.random = pairs[i][1] === null ? null : nodes[pairs[i][1]]; }); return nodes[0] ?? null; };\nconst nodesOf = (h) => { const out = []; for (; h; h = h.next) out.push(h); return out; };\nconst dump = (h) => { const n = nodesOf(h); return n.map((x) => [x.val, x.random === null ? null : n.indexOf(x.random)]); };\n\nfunction copyRandomList(head) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(dump(copyRandomList(build([[7, null], [13, 0], [11, 1]])))).toEqual([[7, null], [13, 0], [11, 1]]);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(copyRandomList(null)).toEqual(null);"
+      },
+      {
+        "name": "shares no node with the original",
+        "code": "const a = build([[1, 1], [2, 0], [3, 2]]); const old = new Set(nodesOf(a)); const c = copyRandomList(a); expect(nodesOf(c).some((n) => old.has(n) || old.has(n.random))).toBe(false); expect(dump(c)).toEqual([[1, 1], [2, 0], [3, 2]]);"
+      },
+      {
+        "name": "original unchanged",
+        "code": "const a = build([[1, 0], [2, 0]]); copyRandomList(a); expect(dump(a)).toEqual([[1, 0], [2, 0]]);"
+      },
+      {
+        "name": "duplicate values",
+        "code": "expect(dump(copyRandomList(build([[5, 1], [5, 0]])))).toEqual([[5, 1], [5, 0]]);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "A random pointer may refer to a node you have not copied yet.",
+      "First create all the copies.",
+      "Map each original to its copy, then wire the links."
+    ],
+    "solutionMd": "### Idea\n\nTwo passes with a Map from original node to clone: create, then connect.\n\n### Solution\n\n```js\nfunction copyRandomList(head) {\n  const copies = new Map();\n  for (let n = head; n; n = n.next) copies.set(n, { val: n.val, next: null, random: null });\n  for (const [n, c] of copies) {\n    c.next = copies.get(n.next) ?? null;\n    c.random = copies.get(n.random) ?? null;\n  }\n  return copies.get(head) ?? null;\n}\n```\n\n### Complexity\n\nTime O(n), space O(n)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "linked-list"
+  ],
+  "resources": []
+}

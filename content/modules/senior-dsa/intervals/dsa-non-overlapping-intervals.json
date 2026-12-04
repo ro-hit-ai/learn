@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-non-overlapping-intervals",
+  "order": 5,
+  "title": "Non-overlapping intervals",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function eraseOverlapIntervals(intervals) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(eraseOverlapIntervals([[1, 2], [2, 3], [3, 4], [1, 3]])).toEqual(1);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(eraseOverlapIntervals([[1, 2], [1, 2], [1, 2]])).toEqual(2);"
+      },
+      {
+        "name": "long early interval is the one to drop",
+        "code": "expect(eraseOverlapIntervals([[1, 100], [2, 3], [4, 5]])).toBe(1);"
+      },
+      {
+        "name": "none to remove",
+        "code": "expect(eraseOverlapIntervals([[1, 2], [2, 3]])).toBe(0); expect(eraseOverlapIntervals([])).toBe(0);"
+      },
+      {
+        "name": "large input",
+        "code": "expect(eraseOverlapIntervals(new Array(100000).fill([0, 1]))).toBe(99999);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Removing the fewest means keeping the most.",
+      "Which interval leaves the most room?",
+      "Sort by end and take each one that fits."
+    ],
+    "solutionMd": "### Idea\n\nGreedy interval scheduling by earliest end, then subtract from the total.\n\n### Solution\n\n```js\nfunction eraseOverlapIntervals(intervals) {\n  const sorted = [...intervals].sort((a, b) => a[1] - b[1]);\n  let end = -Infinity;\n  let kept = 0;\n  for (const [s, e] of sorted) {\n    if (s >= end) {\n      kept++;\n      end = e;\n    }\n  }\n  return intervals.length - kept;\n}\n```\n\n### Complexity\n\nTime O(n log n), space O(n)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "intervals"
+  ],
+  "resources": []
+}

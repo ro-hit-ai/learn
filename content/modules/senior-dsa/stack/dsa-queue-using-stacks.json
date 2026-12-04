@@ -1,0 +1,56 @@
+{
+  "slug": "dsa-queue-using-stacks",
+  "order": 4,
+  "title": "Queue using stacks",
+  "estMinutes": 20,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "class MyQueue {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "first in first out",
+        "code": "const q = new MyQueue(); q.push(1); q.push(2); expect(q.peek()).toBe(1); expect(q.pop()).toBe(1); expect(q.empty()).toBe(false); expect(q.pop()).toBe(2); expect(q.empty()).toBe(true);"
+      },
+      {
+        "name": "interleaved",
+        "code": "const q = new MyQueue(); q.push(1); q.push(2); q.pop(); q.push(3); expect([q.pop(), q.pop()]).toEqual([2, 3]);"
+      },
+      {
+        "name": "empty queue",
+        "code": "const q = new MyQueue(); expect(q.pop()).toBe(undefined); expect(q.peek()).toBe(undefined);"
+      },
+      {
+        "name": "many operations",
+        "code": "const q = new MyQueue(); for (let i = 0; i < 100000; i++) q.push(i); let s = 0; while (!q.empty()) s += q.pop(); expect(s).toBe(4999950000);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "One stack reverses order. What do two reversals do?",
+      "Keep an input stack and an output stack.",
+      "Pour input into output only when output is empty."
+    ],
+    "solutionMd": "### Idea\n\nEach element is moved from the input stack to the output stack at most once, restoring arrival order.\n\n### Solution\n\n```js\nclass MyQueue {\n  inbox = [];\n  outbox = [];\n  push(x) { this.inbox.push(x); }\n  shift() {\n    if (!this.outbox.length) while (this.inbox.length) this.outbox.push(this.inbox.pop());\n  }\n  pop() { this.shift(); return this.outbox.pop(); }\n  peek() { this.shift(); return this.outbox.at(-1); }\n  empty() { return !this.inbox.length && !this.outbox.length; }\n}\n```\n\n### Complexity\n\nAmortised O(1) per operation, space O(n)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "easy",
+    "stack"
+  ],
+  "resources": []
+}

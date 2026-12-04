@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-split-array-largest-sum",
+  "order": 12,
+  "title": "Split array largest sum",
+  "estMinutes": 50,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function splitArray(nums, k) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(splitArray([7, 2, 5, 10, 8], 2)).toEqual(18);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(splitArray([1, 2, 3, 4, 5], 2)).toEqual(9);"
+      },
+      {
+        "name": "one part and all parts",
+        "code": "expect(splitArray([1, 4, 4], 1)).toBe(9); expect(splitArray([1, 4, 4], 3)).toBe(4);"
+      },
+      {
+        "name": "zeros",
+        "code": "expect(splitArray([0, 0], 2)).toBe(0);"
+      },
+      {
+        "name": "large input",
+        "code": "expect(splitArray(new Array(100000).fill(10), 100)).toBe(10000);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Guess the largest sum: can you check it?",
+      "Greedily count parts needed under a limit.",
+      "Binary search between the biggest element and the total."
+    ],
+    "solutionMd": "### Idea\n\nFor a limit, greedy filling gives the fewest parts; that count falls as the limit grows, so search the smallest limit needing at most k. Extra parts can always be created by splitting.\n\n### Solution\n\n```js\nfunction splitArray(nums, k) {\n  const parts = (limit) => {\n    let count = 1;\n    let sum = 0;\n    for (const n of nums) {\n      if (sum + n > limit) {\n        count++;\n        sum = 0;\n      }\n      sum += n;\n    }\n    return count;\n  };\n  let lo = 0;\n  let hi = 0;\n  for (const n of nums) {\n    lo = Math.max(lo, n);\n    hi += n;\n  }\n  while (lo < hi) {\n    const mid = Math.floor((lo + hi) / 2);\n    if (parts(mid) <= k) hi = mid;\n    else lo = mid + 1;\n  }\n  return lo;\n}\n```\n\n### Complexity\n\nTime O(n log S) where S is the total, space O(1)."
+  },
+  "tags": [
+    "senior",
+    "stretch",
+    "dsa",
+    "problem",
+    "hard",
+    "binary-search"
+  ],
+  "resources": []
+}

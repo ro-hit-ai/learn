@@ -1,0 +1,64 @@
+{
+  "slug": "dsa-asteroid-collision",
+  "order": 9,
+  "title": "Asteroid collision",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function asteroidCollision(asteroids) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(asteroidCollision([5, 10, -5])).toEqual([5, 10]);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(asteroidCollision([8, -8])).toEqual([]);"
+      },
+      {
+        "name": "example 3",
+        "code": "expect(asteroidCollision([10, 2, -5])).toEqual([10]);"
+      },
+      {
+        "name": "moving apart never collide",
+        "code": "expect(asteroidCollision([-2, -1, 1, 2])).toEqual([-2, -1, 1, 2]);"
+      },
+      {
+        "name": "one big one clears several",
+        "code": "expect(asteroidCollision([1, 2, 3, -10])).toEqual([-10]);"
+      },
+      {
+        "name": "large input",
+        "code": "const a = new Array(50000).fill(1); a.push(-2); expect(asteroidCollision(a)).toEqual([-2]);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Which pairs can collide at all?",
+      "Only a right-mover followed by a left-mover.",
+      "Keep survivors on a stack and resolve the newcomer against the top."
+    ],
+    "solutionMd": "### Idea\n\nSurvivors form a stack; a left-moving asteroid destroys smaller right-movers until it dies or none remain.\n\n### Solution\n\n```js\nfunction asteroidCollision(asteroids) {\n  const stack = [];\n  for (const a of asteroids) {\n    let alive = true;\n    while (alive && a < 0 && stack.length && stack.at(-1) > 0) {\n      const top = stack.at(-1);\n      if (top <= -a) stack.pop();\n      alive = top < -a;\n    }\n    if (alive) stack.push(a);\n  }\n  return stack;\n}\n```\n\n### Complexity\n\nTime O(n), space O(n)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "stack"
+  ],
+  "resources": []
+}
