@@ -3,9 +3,9 @@ import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar.jsx';
 import AppHeader from './AppHeader.jsx';
 import { CurriculumProvider, useCurriculum } from '../context/CurriculumContext.jsx';
-import { loadTrack, saveTrack, trackOfPath } from '../lib/track.js';
+import { loadTrack, saveTrack, scrollToTrack, trackOfPath } from '../lib/track.js';
 
-// Which track the sidebar shows. Opening a module or lesson from the other track switches to it.
+// The current track. Opening a module or lesson from the other track switches to it.
 function useTrack() {
   const { modules } = useCurriculum();
   const { pathname } = useLocation();
@@ -23,6 +23,10 @@ function useTrack() {
 function Shell() {
   const [open, setOpen] = useState(false);
   const [track, setTrack] = useTrack();
+  const chooseTrack = (next) => {
+    setTrack(next);
+    scrollToTrack(next);
+  };
   return (
     <div className="min-h-screen lg:flex">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-control focus:bg-surface focus:px-3 focus:py-2">
@@ -30,7 +34,7 @@ function Shell() {
       </a>
       {/* Desktop sidebar */}
       <aside className="hidden w-72 shrink-0 border-r border-line bg-surface lg:block">
-        <div className="sticky top-0 h-screen"><Sidebar track={track} /></div>
+        <div className="sticky top-0 h-screen"><Sidebar /></div>
       </aside>
 
       {/* Mobile drawer */}
@@ -38,13 +42,13 @@ function Shell() {
         <div className="fixed inset-0 z-40 lg:hidden" onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
           <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
           <aside className="absolute inset-y-0 left-0 w-80 max-w-[90vw] bg-surface">
-            <Sidebar track={track} onNavigate={() => setOpen(false)} />
+            <Sidebar onNavigate={() => setOpen(false)} />
           </aside>
         </div>
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <AppHeader track={track} onTrackChange={setTrack} onOpenMenu={() => setOpen(true)} />
+        <AppHeader track={track} onTrackChange={chooseTrack} onOpenMenu={() => setOpen(true)} />
         <main id="main" tabIndex={-1} className="min-w-0 flex-1 p-4 focus:outline-none lg:p-8">
           <Outlet />
         </main>

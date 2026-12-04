@@ -117,7 +117,7 @@ export default function CurriculumTree({ modules, pathname }) {
         return (
           <li key={mod.slug}>
             {i > 0 && i === firstSenior && (
-              <h2 className={`mb-1 mt-3 border-t border-slate-200 px-2 pt-3 text-xs font-semibold uppercase tracking-wide dark:border-slate-700 ${soft}`}>
+              <h2 data-track-heading="senior" className={`mb-1 mt-3 border-t border-slate-200 px-2 pt-3 text-xs font-semibold uppercase tracking-wide dark:border-slate-700 ${soft}`}>
                 Senior Track
               </h2>
             )}

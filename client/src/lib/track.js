@@ -5,6 +5,11 @@ export const trackOf = (mod) => (mod?.track === 'senior' ? 'senior' : 'core');
 export const loadTrack = () => (localStorage.getItem(KEY) === 'senior' ? 'senior' : 'core');
 export const saveTrack = (track) => localStorage.setItem(KEY, track);
 
+// Brings that track's heading to the top of the sidebar list. Both tracks stay listed.
+export function scrollToTrack(track) {
+  document.querySelector(`[data-track-heading="${track}"]`)?.scrollIntoView?.({ block: 'start' });
+}
+
 // The track of the module or lesson in the address bar, or null on other pages.
 export function trackOfPath(modules, pathname) {
   const { moduleSlug } = findLocation(modules, pathname);
