@@ -1,0 +1,63 @@
+{
+  "slug": "senior-dsa-arrays-hashing",
+  "title": "Arrays and hashing: topic assessment",
+  "scope": "topic",
+  "ref": "senior-dsa/arrays-hashing",
+  "passMark": 70,
+  "timeLimitMin": 8,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "hashing",
+      "prompt": "Average cost of Set.has?",
+      "options": [
+        "O(n)",
+        "O(1)",
+        "O(log n)",
+        "O(n log n)"
+      ],
+      "answer": 1,
+      "explanation": "Hashing."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "hashing",
+      "prompt": "What is logged?",
+      "code": "console.log(new Set([1, '1', 1]).size);",
+      "answer": "2",
+      "explanation": "Number and string differ."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "prefix",
+      "prompt": "Prefix sums help with...",
+      "options": [
+        "Range sums",
+        "Sorting",
+        "Counting subarrays with a sum",
+        "Reversing"
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explanation": "Differences of totals."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "hashing",
+      "prompt": "Structure storing key to count?",
+      "answer": [
+        "map",
+        "Map",
+        "hash map",
+        "object"
+      ],
+      "explanation": "A map."
+    }
+  ]
+}

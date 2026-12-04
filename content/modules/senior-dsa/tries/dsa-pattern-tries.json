@@ -1,0 +1,77 @@
+{
+  "slug": "dsa-pattern-tries",
+  "order": 1,
+  "title": "Pattern: tries",
+  "estMinutes": 95,
+  "objectives": [
+    "Build a prefix tree",
+    "Search words and prefixes",
+    "Handle wildcards",
+    "Apply to bits"
+  ],
+  "examples": [
+    {
+      "title": "Longest common prefix",
+      "language": "javascript",
+      "code": "const words = ['flower', 'flow', 'flight'];\nlet p = words[0];\nfor (const w of words) while (!w.startsWith(p)) p = p.slice(0, -1);\nconsole.log(p);   // -> fl",
+      "explanation": "A trie gives the same answer by walking while there is a single child."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Write `countPrefixes(words, queries)` returning, for each query, how many words start with it. Build the trie once.",
+    "starterFiles": {
+      "index.js": "function countPrefixes(words, queries) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "counts",
+        "code": "expect(countPrefixes(['tea', 'ten', 'to', 'a'], ['t', 'te', 'tea', 'x'])).toEqual([3, 2, 1, 0]);"
+      },
+      {
+        "name": "empty prefix counts all",
+        "code": "expect(countPrefixes(['a', 'b'], [''])).toEqual([2]);"
+      },
+      {
+        "name": "no words",
+        "code": "expect(countPrefixes([], ['a'])).toEqual([0]);"
+      },
+      {
+        "name": "many queries",
+        "code": "const w = Array.from({ length: 5000 }, (_, i) => 'w' + i); const q = new Array(5000).fill('w1'); expect(countPrefixes(w, q)[0]).toBe(1111);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Compare the trie with filtering the word list for every query.",
+    "rubric": "Build cost, query cost, memory, when each wins.",
+    "hints": [
+      "What does filtering cost per query?",
+      "What does the trie cost once?",
+      "What if there is only one query?"
+    ],
+    "solutionMd": "Filtering costs words times length for every query; the trie costs the total characters once and then only the query length, at the price of extra memory. For a single query filtering is simpler."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "pattern",
+    "trie"
+  ],
+  "resources": [
+    {
+      "title": "Wikipedia: Trie",
+      "url": "https://en.wikipedia.org/wiki/Trie"
+    },
+    {
+      "title": "cp-algorithms: Aho-Corasick",
+      "url": "https://cp-algorithms.com/string/aho_corasick.html"
+    },
+    {
+      "title": "MDN: Map",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+    }
+  ]
+}

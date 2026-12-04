@@ -1,0 +1,77 @@
+{
+  "slug": "dsa-pattern-arrays-hashing",
+  "order": 1,
+  "title": "Pattern: arrays and hashing",
+  "estMinutes": 100,
+  "objectives": [
+    "Trade memory for speed",
+    "Count and group with a Map",
+    "Use prefix sums",
+    "State complexity"
+  ],
+  "examples": [
+    {
+      "title": "First unique character",
+      "language": "javascript",
+      "code": "function firstUnique(s) {\n  const c = {};\n  for (const ch of s) c[ch] = (c[ch] ?? 0) + 1;\n  return [...s].findIndex((ch) => c[ch] === 1);\n}\nconsole.log(firstUnique('aabcb'));   // -> 3",
+      "explanation": "Two passes are still linear time."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Write `pairsWithSum(nums, target)` returning the **number** of index pairs `i < j` with `nums[i] + nums[j] === target`, in linear time.",
+    "starterFiles": {
+      "index.js": "function pairsWithSum(nums, target) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "counts distinct index pairs",
+        "code": "expect(pairsWithSum([1, 5, 1, 5], 6)).toBe(4);"
+      },
+      {
+        "name": "handles equal halves",
+        "code": "expect(pairsWithSum([3, 3, 3], 6)).toBe(3);"
+      },
+      {
+        "name": "empty and none",
+        "code": "expect(pairsWithSum([], 1)).toBe(0); expect(pairsWithSum([1, 2], 10)).toBe(0);"
+      },
+      {
+        "name": "fast on large input",
+        "code": "const a = new Array(200000).fill(1); expect(pairsWithSum(a, 2)).toBe(19999900000);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "For a problem of your choice in this topic, explain the brute force, the insight and the final complexity.",
+    "rubric": "Both approaches, what is stored in the map, time and space.",
+    "hints": [
+      "What do you search for repeatedly?",
+      "What would let you find it instantly?",
+      "What does that cost in memory?"
+    ],
+    "solutionMd": "For pair problems the brute force checks all pairs in quadratic time; storing seen values with counts lets each element find partners at once: linear time and space."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "pattern",
+    "hashing"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Map",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+    },
+    {
+      "title": "MDN: Set",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set"
+    },
+    {
+      "title": "Big-O Cheat Sheet",
+      "url": "https://www.bigocheatsheet.com/"
+    }
+  ]
+}

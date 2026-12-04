@@ -1,0 +1,62 @@
+{
+  "slug": "senior-dsa-binary-search",
+  "title": "Binary search: topic assessment",
+  "scope": "topic",
+  "ref": "senior-dsa/binary-search",
+  "passMark": 70,
+  "timeLimitMin": 8,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "binary-search",
+      "prompt": "Required property?",
+      "options": [
+        "Unique values",
+        "A predicate that flips once",
+        "Even length",
+        "Integers only"
+      ],
+      "answer": 1,
+      "explanation": "Monotonicity."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "binary-search",
+      "prompt": "What is logged?",
+      "code": "console.log(Math.floor((3 + 4) / 2));",
+      "answer": "3",
+      "explanation": "Rounds down."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "answer-search",
+      "prompt": "Searchable answers?",
+      "options": [
+        "Minimum capacity",
+        "A random value",
+        "Minimum speed to finish",
+        "Unsorted index"
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explanation": "Monotonic feasibility."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "complexity",
+      "prompt": "Time over a sorted array? (big O)",
+      "answer": [
+        "O(log n)",
+        "o(log n)",
+        "O(logn)"
+      ],
+      "explanation": "Logarithmic."
+    }
+  ]
+}

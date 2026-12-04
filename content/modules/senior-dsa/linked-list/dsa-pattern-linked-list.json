@@ -1,0 +1,73 @@
+{
+  "slug": "dsa-pattern-linked-list",
+  "order": 1,
+  "title": "Pattern: linked lists",
+  "estMinutes": 100,
+  "objectives": [
+    "Rewire pointers safely",
+    "Use a dummy head",
+    "Find middle and cycles",
+    "Draw before coding"
+  ],
+  "examples": [
+    {
+      "title": "Length",
+      "language": "javascript",
+      "code": "const len = (n) => (n ? 1 + len(n.next) : 0);\nconsole.log(len({ next: { next: null } }));   // -> 2",
+      "explanation": "Recursion mirrors the structure but uses stack space."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Write `removeValue(head, value)` removing every node with that value and returning the new head.",
+    "starterFiles": {
+      "index.js": "function ListNode(val, next = null) { return { val, next }; }\nfunction fromArray(a) { return a.reduceRight((next, v) => ListNode(v, next), null); }\nfunction toArray(h) { const out = []; for (; h; h = h.next) out.push(h.val); return out; }\n\nfunction removeValue(head, value) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "removes inside and at the ends",
+        "code": "expect(toArray(removeValue(fromArray([6, 1, 6, 6, 2, 6]), 6))).toEqual([1, 2]);"
+      },
+      {
+        "name": "everything removed",
+        "code": "expect(removeValue(fromArray([4, 4]), 4)).toBe(null);"
+      },
+      {
+        "name": "empty and absent",
+        "code": "expect(removeValue(null, 1)).toBe(null); expect(toArray(removeValue(fromArray([1, 2]), 9))).toEqual([1, 2]);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Draw the pointers while removing two adjacent matching nodes and explain why you do not advance after a removal.",
+    "rubric": "Shows that the new next must also be checked.",
+    "hints": [
+      "After unlinking, what is p.next?",
+      "Has it been inspected?",
+      "What if you advanced anyway?"
+    ],
+    "solutionMd": "After removal p.next is a new, unchecked node; advancing would skip it and leave one of two adjacent matches."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "pattern",
+    "linked-list"
+  ],
+  "resources": [
+    {
+      "title": "Wikipedia: Linked list",
+      "url": "https://en.wikipedia.org/wiki/Linked_list"
+    },
+    {
+      "title": "Wikipedia: Cycle detection",
+      "url": "https://en.wikipedia.org/wiki/Cycle_detection"
+    },
+    {
+      "title": "MDN: Working with objects",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Working_with_objects"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "slug": "senior-dsa-dynamic-programming",
+  "title": "Dynamic programming: topic assessment",
+  "scope": "topic",
+  "ref": "senior-dsa/dynamic-programming",
+  "passMark": 70,
+  "timeLimitMin": 8,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "dp",
+      "prompt": "DP needs...",
+      "options": [
+        "Sorted input",
+        "Overlapping subproblems",
+        "A heap",
+        "Recursion only"
+      ],
+      "answer": 1,
+      "explanation": "Reuse."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "dp",
+      "prompt": "What is logged?",
+      "code": "const d = [1, 1];\nfor (let i = 2; i <= 4; i++) d[i] = d[i - 1] + d[i - 2];\nconsole.log(d[4]);",
+      "answer": "5",
+      "explanation": "Fibonacci style."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "approach",
+      "prompt": "DP styles?",
+      "options": [
+        "Memoisation",
+        "Tabulation",
+        "Hashing only",
+        "Bubble sort"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Top-down and bottom-up."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "dp",
+      "prompt": "Caching recursive results is called?",
+      "answer": [
+        "memoization",
+        "memoisation",
+        "memoize",
+        "memoise"
+      ],
+      "explanation": "Memoisation."
+    }
+  ]
+}

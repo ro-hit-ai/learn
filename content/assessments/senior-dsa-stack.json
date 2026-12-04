@@ -1,0 +1,61 @@
+{
+  "slug": "senior-dsa-stack",
+  "title": "Stack: topic assessment",
+  "scope": "topic",
+  "ref": "senior-dsa/stack",
+  "passMark": 70,
+  "timeLimitMin": 8,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "stack",
+      "prompt": "A stack is...",
+      "options": [
+        "FIFO",
+        "LIFO",
+        "Sorted",
+        "Random"
+      ],
+      "answer": 1,
+      "explanation": "Last in, first out."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "stack",
+      "prompt": "What is logged?",
+      "code": "const s = [1, 2, 3]; s.pop(); s.push(4);\nconsole.log(s.join());",
+      "answer": "1,2,4",
+      "explanation": "Top replaced."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "monotonic",
+      "prompt": "Solved well with a monotonic stack?",
+      "options": [
+        "Next greater element",
+        "Shortest path",
+        "Daily temperatures",
+        "Hash lookups"
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explanation": "Next greater family."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "complexity",
+      "prompt": "Total time of a monotonic stack pass? (big O)",
+      "answer": [
+        "O(n)",
+        "o(n)"
+      ],
+      "explanation": "Each item once."
+    }
+  ]
+}

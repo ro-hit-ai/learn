@@ -1,0 +1,61 @@
+{
+  "slug": "senior-dsa-linked-list",
+  "title": "Linked list: topic assessment",
+  "scope": "topic",
+  "ref": "senior-dsa/linked-list",
+  "passMark": 70,
+  "timeLimitMin": 8,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "pointers",
+      "prompt": "Before rewiring cur.next you should...",
+      "options": [
+        "Save it",
+        "Delete cur",
+        "Sort",
+        "Copy the list"
+      ],
+      "answer": 0,
+      "explanation": "Or the rest is lost."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "pointers",
+      "prompt": "What is logged?",
+      "code": "const a = { n: null }; const b = a; b.n = 1;\nconsole.log(a.n);",
+      "answer": "1",
+      "explanation": "Same object."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "fast-slow",
+      "prompt": "Fast and slow pointers find...",
+      "options": [
+        "The middle",
+        "The maximum",
+        "A cycle",
+        "The sum"
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explanation": "Relative speed."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "technique",
+      "prompt": "Extra node placed before the head is called a ... node.",
+      "answer": [
+        "dummy",
+        "sentinel"
+      ],
+      "explanation": "Dummy head."
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "slug": "senior-dsa-two-pointers",
+  "title": "Two pointers: topic assessment",
+  "scope": "topic",
+  "ref": "senior-dsa/two-pointers",
+  "passMark": 70,
+  "timeLimitMin": 8,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "two-pointers",
+      "prompt": "Sorted pair search, sum too big. Move?",
+      "options": [
+        "Left right",
+        "Right pointer left",
+        "Both",
+        "Neither"
+      ],
+      "answer": 1,
+      "explanation": "Reduce the sum."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "sorting",
+      "prompt": "What is logged?",
+      "code": "console.log([5, 40, 6].sort().join());",
+      "answer": "40,5,6",
+      "explanation": "Text order."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "two-pointers",
+      "prompt": "Typical uses?",
+      "options": [
+        "Palindrome check",
+        "Hash grouping",
+        "In-place removal",
+        "Random access by key"
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explanation": "Ends and read/write."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "complexity",
+      "prompt": "Time of a two-pointer scan after sorting is done? (big O)",
+      "answer": [
+        "O(n)",
+        "o(n)"
+      ],
+      "explanation": "Linear."
+    }
+  ]
+}

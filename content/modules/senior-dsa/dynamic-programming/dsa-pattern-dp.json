@@ -1,0 +1,77 @@
+{
+  "slug": "dsa-pattern-dp",
+  "order": 1,
+  "title": "Pattern: dynamic programming",
+  "estMinutes": 120,
+  "objectives": [
+    "Define the state",
+    "Write the recurrence",
+    "Memoise or tabulate",
+    "Reduce memory"
+  ],
+  "examples": [
+    {
+      "title": "Best non-adjacent sum",
+      "language": "javascript",
+      "code": "let take = 0, skip = 0;\nfor (const x of [2, 7, 9, 3, 1]) [take, skip] = [skip + x, Math.max(skip, take)];\nconsole.log(Math.max(take, skip));   // -> 12",
+      "explanation": "Two variables replace the whole table."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Write `countPaths(grid)` counting paths from the top-left to the bottom-right moving only right or down, where cells equal to 1 are blocked.",
+    "starterFiles": {
+      "index.js": "function countPaths(grid) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "open grid",
+        "code": "expect(countPaths([[0, 0, 0], [0, 0, 0], [0, 0, 0]])).toBe(6);"
+      },
+      {
+        "name": "with obstacle",
+        "code": "expect(countPaths([[0, 0, 0], [0, 1, 0], [0, 0, 0]])).toBe(2);"
+      },
+      {
+        "name": "blocked start or end",
+        "code": "expect(countPaths([[1]])).toBe(0); expect(countPaths([[0, 1]])).toBe(0); expect(countPaths([[0]])).toBe(1);"
+      },
+      {
+        "name": "larger grid",
+        "code": "const g = Array.from({ length: 16 }, () => new Array(16).fill(0)); expect(countPaths(g)).toBe(155117520);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Define your state and recurrence in words, then explain how one row of memory is enough.",
+    "rubric": "Clear state, recurrence from top and left, rolling array reasoning.",
+    "hints": [
+      "Where can you arrive from?",
+      "Which values of the previous row are still needed?",
+      "What does row[c] hold before updating?"
+    ],
+    "solutionMd": "The paths to a cell are those from above plus those from the left; before updating, row[c] still holds the value from above, so a single row suffices."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "pattern",
+    "dynamic-programming"
+  ],
+  "resources": [
+    {
+      "title": "Wikipedia: Dynamic programming",
+      "url": "https://en.wikipedia.org/wiki/Dynamic_programming"
+    },
+    {
+      "title": "cp-algorithms: Introduction to dynamic programming",
+      "url": "https://cp-algorithms.com/dynamic_programming/intro-to-dp.html"
+    },
+    {
+      "title": "Wikipedia: Memoization",
+      "url": "https://en.wikipedia.org/wiki/Memoization"
+    }
+  ]
+}

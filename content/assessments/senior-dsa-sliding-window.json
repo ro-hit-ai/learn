@@ -1,0 +1,61 @@
+{
+  "slug": "senior-dsa-sliding-window",
+  "title": "Sliding window: topic assessment",
+  "scope": "topic",
+  "ref": "senior-dsa/sliding-window",
+  "passMark": 70,
+  "timeLimitMin": 8,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "window",
+      "prompt": "Window problems concern...",
+      "options": [
+        "Subsequences",
+        "Contiguous segments",
+        "Trees",
+        "Random subsets"
+      ],
+      "answer": 1,
+      "explanation": "Contiguity."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "window",
+      "prompt": "What is logged?",
+      "code": "let s = 0; [1, 2, 3, 4].forEach((x, i, a) => { s += x; if (i >= 2) s -= a[i - 2]; });\nconsole.log(s);",
+      "answer": "7",
+      "explanation": "Last two elements."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "window",
+      "prompt": "What can window state be?",
+      "options": [
+        "A running sum",
+        "Character counts",
+        "Nothing ever",
+        "A sorted copy each step"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Incremental state."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "complexity",
+      "prompt": "Typical time of a sliding window? (big O)",
+      "answer": [
+        "O(n)",
+        "o(n)"
+      ],
+      "explanation": "Linear."
+    }
+  ]
+}

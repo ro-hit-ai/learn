@@ -1,0 +1,62 @@
+{
+  "slug": "senior-dsa-heaps",
+  "title": "Heaps: topic assessment",
+  "scope": "topic",
+  "ref": "senior-dsa/heaps",
+  "passMark": 70,
+  "timeLimitMin": 8,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "heap",
+      "prompt": "Push cost in a binary heap?",
+      "options": [
+        "O(1) always",
+        "O(log n)",
+        "O(n)",
+        "O(n log n)"
+      ],
+      "answer": 1,
+      "explanation": "Sift up."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "heap",
+      "prompt": "What is logged?",
+      "code": "console.log((7 - 1) >> 1);",
+      "answer": "3",
+      "explanation": "Parent index."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "top-k",
+      "prompt": "Good heap uses?",
+      "options": [
+        "Top K",
+        "Merging sorted lists",
+        "Exact key lookup",
+        "Reversing text"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Priority."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "top-k",
+      "prompt": "Which heap keeps the K largest: min or max?",
+      "answer": [
+        "min",
+        "min-heap",
+        "min heap"
+      ],
+      "explanation": "Evict the smallest."
+    }
+  ]
+}

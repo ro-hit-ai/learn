@@ -1,0 +1,23 @@
+{
+  "slug": "senior-dsa",
+  "title": "Senior · DSA with JavaScript",
+  "order": 14,
+  "track": "senior",
+  "summary": "Senior Track. Thirteen patterns, each with a full lesson and a graded set of problems with auto-tests.",
+  "estimatedHours": 122,
+  "topics": [
+    { "slug": "arrays-hashing", "title": "Arrays and hashing", "order": 1, "summary": "Pattern lesson and 18 problems." },
+    { "slug": "two-pointers", "title": "Two pointers", "order": 2, "summary": "Pattern lesson and 10 problems." },
+    { "slug": "sliding-window", "title": "Sliding window", "order": 3, "summary": "Pattern lesson and 10 problems." },
+    { "slug": "stack", "title": "Stack", "order": 4, "summary": "Pattern lesson and 11 problems." },
+    { "slug": "binary-search", "title": "Binary search", "order": 5, "summary": "Pattern lesson and 11 problems." },
+    { "slug": "linked-list", "title": "Linked list", "order": 6, "summary": "Pattern lesson and 11 problems." },
+    { "slug": "trees", "title": "Trees", "order": 7, "summary": "Pattern lesson and 17 problems." },
+    { "slug": "graphs", "title": "Graphs", "order": 8, "summary": "Pattern lesson and 15 problems." },
+    { "slug": "heaps", "title": "Heaps", "order": 9, "summary": "Pattern lesson and 9 problems." },
+    { "slug": "backtracking", "title": "Recursion and backtracking", "order": 10, "summary": "Pattern lesson and 11 problems." },
+    { "slug": "dynamic-programming", "title": "Dynamic programming", "order": 11, "summary": "Pattern lesson and 15 problems." },
+    { "slug": "intervals", "title": "Intervals", "order": 12, "summary": "Pattern lesson and 6 problems." },
+    { "slug": "tries", "title": "Tries", "order": 13, "summary": "Pattern lesson and 6 problems." }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "slug": "dsa-pattern-trees",
+  "order": 1,
+  "title": "Pattern: trees",
+  "estMinutes": 115,
+  "objectives": [
+    "Traverse depth first",
+    "Traverse by level",
+    "Return information upward",
+    "Use BST ordering"
+  ],
+  "examples": [
+    {
+      "title": "Count nodes with a stack",
+      "language": "javascript",
+      "code": "let n = 0;\nconst st = [{ l: { }, r: { l: {} } }];\nwhile (st.length) { const x = st.pop(); n++; if (x.l) st.push(x.l); if (x.r) st.push(x.r); }\nconsole.log(n);   // -> 4",
+      "explanation": "An explicit stack avoids recursion limits."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Write `leaves(root)` returning the values of leaf nodes from left to right.",
+    "starterFiles": {
+      "index.js": "function TreeNode(val, left = null, right = null) { return { val, left, right }; }\n\nfunction leaves(root) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "mixed tree",
+        "code": "const t = TreeNode(1, TreeNode(2, TreeNode(4)), TreeNode(3, TreeNode(5), TreeNode(6))); expect(leaves(t)).toEqual([4, 5, 6]);"
+      },
+      {
+        "name": "single and empty",
+        "code": "expect(leaves(TreeNode(9))).toEqual([9]); expect(leaves(null)).toEqual([]);"
+      },
+      {
+        "name": "one sided",
+        "code": "expect(leaves(TreeNode(1, null, TreeNode(2, null, TreeNode(3))))).toEqual([3]);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Rewrite your solution without recursion and compare the two.",
+    "rubric": "Explicit stack with correct child order, memory and readability comparison.",
+    "hints": [
+      "What data structure mimics recursion?",
+      "Which child must be pushed first?",
+      "When is recursion risky?"
+    ],
+    "solutionMd": "Use a stack, push the right child before the left so the left is processed first, and collect leaves; it avoids call stack limits at some cost in readability."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "pattern",
+    "trees"
+  ],
+  "resources": [
+    {
+      "title": "Wikipedia: Tree traversal",
+      "url": "https://en.wikipedia.org/wiki/Tree_traversal"
+    },
+    {
+      "title": "Wikipedia: Binary search tree",
+      "url": "https://en.wikipedia.org/wiki/Binary_search_tree"
+    },
+    {
+      "title": "MDN: Recursion",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/Recursion"
+    }
+  ]
+}

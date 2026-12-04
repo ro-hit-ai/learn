@@ -1,0 +1,77 @@
+{
+  "slug": "dsa-pattern-heaps",
+  "order": 1,
+  "title": "Pattern: heaps and priority queues",
+  "estMinutes": 110,
+  "objectives": [
+    "Implement a binary heap",
+    "Keep the top K",
+    "Merge sorted sources",
+    "Balance two heaps"
+  ],
+  "examples": [
+    {
+      "title": "Parent and children",
+      "language": "javascript",
+      "code": "const i = 5;\nconsole.log((i - 1) >> 1, 2 * i + 1, 2 * i + 2);   // -> 2 11 12",
+      "explanation": "The tree lives in a flat array."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement `kSmallest(nums, k)` returning the k smallest values in ascending order using a heap you write, so it stays fast for small k on large input.",
+    "starterFiles": {
+      "index.js": "function kSmallest(nums, k) {\n  // write a small heap, then use it\n}\n"
+    },
+    "tests": [
+      {
+        "name": "basic",
+        "code": "expect(kSmallest([5, 1, 9, 3, 7], 3)).toEqual([1, 3, 5]);"
+      },
+      {
+        "name": "k larger than input and zero",
+        "code": "expect(kSmallest([2, 1], 5)).toEqual([1, 2]); expect(kSmallest([2, 1], 0)).toEqual([]);"
+      },
+      {
+        "name": "duplicates and negatives",
+        "code": "expect(kSmallest([-1, 4, -1, 0], 2)).toEqual([-1, -1]);"
+      },
+      {
+        "name": "large input",
+        "code": "const a = Array.from({ length: 200000 }, (_, i) => (i * 7919) % 200003); expect(kSmallest(a, 5)).toEqual([0, 1, 2, 3, 4]);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Compare sorting, a size-k heap and quickselect for finding the k smallest.",
+    "rubric": "Complexities, memory, streaming ability, worst case.",
+    "hints": [
+      "Which handles data that arrives over time?",
+      "Which mutates the input?",
+      "What is quickselect's worst case?"
+    ],
+    "solutionMd": "Sorting is n log n and simple; a size-k max-heap is n log k with k memory and works on streams; quickselect is linear on average, quadratic at worst, and rearranges data."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "pattern",
+    "heap"
+  ],
+  "resources": [
+    {
+      "title": "Wikipedia: Binary heap",
+      "url": "https://en.wikipedia.org/wiki/Binary_heap"
+    },
+    {
+      "title": "Wikipedia: Priority queue",
+      "url": "https://en.wikipedia.org/wiki/Priority_queue"
+    },
+    {
+      "title": "cp-algorithms: Dijkstra with priority queue",
+      "url": "https://cp-algorithms.com/graph/dijkstra_sparse.html"
+    }
+  ]
+}

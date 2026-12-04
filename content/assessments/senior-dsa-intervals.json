@@ -1,0 +1,60 @@
+{
+  "slug": "senior-dsa-intervals",
+  "title": "Intervals: topic assessment",
+  "scope": "topic",
+  "ref": "senior-dsa/intervals",
+  "passMark": 70,
+  "timeLimitMin": 8,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "greedy",
+      "prompt": "To fit the most meetings, pick by...",
+      "options": [
+        "Earliest start",
+        "Earliest end",
+        "Longest",
+        "Random"
+      ],
+      "answer": 1,
+      "explanation": "Leaves room."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "overlap",
+      "prompt": "What is logged?",
+      "code": "const o = (a, b) => a[0] < b[1] && b[0] < a[1];\nconsole.log(o([1, 2], [2, 3]));",
+      "answer": "false",
+      "explanation": "Touching."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "technique",
+      "prompt": "Count rooms with?",
+      "options": [
+        "Sweep of events",
+        "Min-heap of end times",
+        "Binary tree inversion",
+        "Trie"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Both."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "sorting",
+      "prompt": "Merging intervals sorts by start or end?",
+      "answer": [
+        "start"
+      ],
+      "explanation": "Start."
+    }
+  ]
+}

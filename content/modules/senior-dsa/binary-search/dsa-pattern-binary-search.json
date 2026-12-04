@@ -1,0 +1,73 @@
+{
+  "slug": "dsa-pattern-binary-search",
+  "order": 1,
+  "title": "Pattern: binary search",
+  "estMinutes": 105,
+  "objectives": [
+    "Write a boundary search",
+    "Keep an invariant",
+    "Search on the answer",
+    "Avoid off-by-one errors"
+  ],
+  "examples": [
+    {
+      "title": "Integer square root",
+      "language": "javascript",
+      "code": "let lo = 0, hi = 101;\nwhile (lo < hi) { const m = (lo + hi) >> 1; m * m > 50 ? (hi = m) : (lo = m + 1); }\nconsole.log(lo - 1);   // -> 7",
+      "explanation": "Find the first value that is too big, then step back."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Write `firstTrue(n, ok)` returning the smallest `i` in `0..n-1` with `ok(i)` true, or `n` if none, where `ok` is false then true. Call `ok` at most about `log2(n) + 1` times.",
+    "starterFiles": {
+      "index.js": "function firstTrue(n, ok) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "finds the boundary",
+        "code": "expect(firstTrue(10, (i) => i >= 7)).toBe(7);"
+      },
+      {
+        "name": "all and none",
+        "code": "expect(firstTrue(5, () => true)).toBe(0); expect(firstTrue(5, () => false)).toBe(5); expect(firstTrue(0, () => true)).toBe(0);"
+      },
+      {
+        "name": "few calls on a huge range",
+        "code": "let calls = 0; expect(firstTrue(1e12, (i) => { calls++; return i >= 123456789012; })).toBe(123456789012); expect(calls <= 41).toBe(true);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "State the invariant of your loop and show why it ends with the right answer.",
+    "rubric": "Invariant about both bounds, progress argument, termination.",
+    "hints": [
+      "What do you know about indices below lo?",
+      "What about hi and above?",
+      "Why does the range shrink?"
+    ],
+    "solutionMd": "Everything below lo is false and everything from hi is true (or past the end). Both branches reduce hi minus lo, so they meet at the first true index."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "pattern",
+    "binary-search"
+  ],
+  "resources": [
+    {
+      "title": "Wikipedia: Binary search",
+      "url": "https://en.wikipedia.org/wiki/Binary_search"
+    },
+    {
+      "title": "cp-algorithms: Binary search",
+      "url": "https://cp-algorithms.com/num_methods/binary_search.html"
+    },
+    {
+      "title": "MDN: Math.floor",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/floor"
+    }
+  ]
+}

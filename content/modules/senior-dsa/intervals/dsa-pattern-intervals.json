@@ -1,0 +1,81 @@
+{
+  "slug": "dsa-pattern-intervals",
+  "order": 1,
+  "title": "Pattern: intervals",
+  "estMinutes": 90,
+  "objectives": [
+    "Test overlap",
+    "Sort the right way",
+    "Merge and sweep",
+    "Choose greedily"
+  ],
+  "examples": [
+    {
+      "title": "Total covered length",
+      "language": "javascript",
+      "code": "let total = 0, reach = -Infinity;\nfor (const [s, e] of [[0, 3], [2, 5], [8, 9]]) { if (e > reach) { total += e - Math.max(s, reach); reach = e; } }\nconsole.log(total);   // -> 6",
+      "explanation": "Only the part beyond what is covered is added."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Write `freeSlots(busy, from, to)` returning the gaps in `[from, to]` not covered by any busy interval `[start, end]`. Input is unsorted and may overlap.",
+    "starterFiles": {
+      "index.js": "function freeSlots(busy, from, to) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "gaps between meetings",
+        "code": "expect(freeSlots([[13, 14], [9, 10], [9, 11]], 9, 17)).toEqual([[11, 13], [14, 17]]);"
+      },
+      {
+        "name": "no meetings",
+        "code": "expect(freeSlots([], 1, 4)).toEqual([[1, 4]]);"
+      },
+      {
+        "name": "fully busy",
+        "code": "expect(freeSlots([[0, 20]], 9, 17)).toEqual([]);"
+      },
+      {
+        "name": "outside the range",
+        "code": "expect(freeSlots([[1, 2], [18, 19]], 9, 17)).toEqual([[9, 17]]);"
+      },
+      {
+        "name": "input untouched",
+        "code": "const b = [[5, 6], [1, 2]]; freeSlots(b, 0, 9); expect(b).toEqual([[5, 6], [1, 2]]);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Why is sorting by start right for merging but sorting by end right for choosing the most meetings?",
+    "rubric": "Explains both arguments clearly.",
+    "hints": [
+      "What must be adjacent to merge?",
+      "What leaves most time afterwards?",
+      "Try a long early meeting."
+    ],
+    "solutionMd": "Sorting by start makes overlapping intervals consecutive for merging; for selection, finishing earliest never hurts, while an early start may belong to a very long meeting."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "pattern",
+    "intervals"
+  ],
+  "resources": [
+    {
+      "title": "Wikipedia: Interval scheduling",
+      "url": "https://en.wikipedia.org/wiki/Interval_scheduling"
+    },
+    {
+      "title": "Wikipedia: Sweep line algorithm",
+      "url": "https://en.wikipedia.org/wiki/Sweep_line_algorithm"
+    },
+    {
+      "title": "MDN: Array sort",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort"
+    }
+  ]
+}

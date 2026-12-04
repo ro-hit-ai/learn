@@ -1,0 +1,61 @@
+{
+  "slug": "senior-dsa-trees",
+  "title": "Trees: topic assessment",
+  "scope": "topic",
+  "ref": "senior-dsa/trees",
+  "passMark": 70,
+  "timeLimitMin": 8,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "traversal",
+      "prompt": "In-order traversal of a BST yields...",
+      "options": [
+        "Random order",
+        "Sorted order",
+        "Level order",
+        "Reverse level order"
+      ],
+      "answer": 1,
+      "explanation": "Sorted."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "recursion",
+      "prompt": "What is logged?",
+      "code": "const d = (n) => (n ? 1 + Math.max(d(n.l), d(n.r)) : 0);\nconsole.log(d({ l: { l: {} } }));",
+      "answer": "3",
+      "explanation": "Three nodes deep."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "bfs",
+      "prompt": "Best with a queue?",
+      "options": [
+        "Level order",
+        "Right side view",
+        "In-order",
+        "Postorder"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "By levels."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "traversal",
+      "prompt": "Abbreviation for breadth-first search?",
+      "answer": [
+        "BFS",
+        "bfs"
+      ],
+      "explanation": "BFS."
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "slug": "dsa-pattern-two-pointers",
+  "order": 1,
+  "title": "Pattern: two pointers",
+  "estMinutes": 95,
+  "objectives": [
+    "Walk from both ends",
+    "Use read and write pointers",
+    "Justify discarding",
+    "Avoid extra memory"
+  ],
+  "examples": [
+    {
+      "title": "Reverse in place",
+      "language": "javascript",
+      "code": "const a = [1, 2, 3, 4];\nfor (let l = 0, r = a.length - 1; l < r; l++, r--) [a[l], a[r]] = [a[r], a[l]];\nconsole.log(a.join());   // -> 4,3,2,1",
+      "explanation": "No second array is needed."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Write `pairClosest(sorted, target)` returning the pair `[a, b]` of two different positions whose sum is closest to target (first found wins ties), or `null` for fewer than two items.",
+    "starterFiles": {
+      "index.js": "function pairClosest(sorted, target) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "exact match",
+        "code": "expect(pairClosest([1, 2, 4, 7, 11], 9)).toEqual([2, 7]);"
+      },
+      {
+        "name": "nearest",
+        "code": "expect(pairClosest([1, 4, 10], 12)).toEqual([1, 10]);"
+      },
+      {
+        "name": "too short",
+        "code": "expect(pairClosest([5], 5)).toBe(null); expect(pairClosest([], 0)).toBe(null);"
+      },
+      {
+        "name": "negatives",
+        "code": "expect(pairClosest([-8, -3, 2, 10], 0)).toEqual([-3, 2]);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Prove in your own words why moving the left pointer when the sum is too small never loses the answer.",
+    "rubric": "Argues the discarded element cannot be part of a better pair.",
+    "hints": [
+      "What is the largest partner available?",
+      "If even that is too small, what follows?",
+      "Which pairs are thereby ruled out?"
+    ],
+    "solutionMd": "When the sum with the largest remaining partner is below the target, every other partner gives a smaller sum, further from the target, so the left element can be discarded."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "pattern",
+    "two-pointers"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Array sort",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort"
+    },
+    {
+      "title": "Wikipedia: Dutch national flag problem",
+      "url": "https://en.wikipedia.org/wiki/Dutch_national_flag_problem"
+    },
+    {
+      "title": "USACO Guide: Two pointers",
+      "url": "https://usaco.guide/silver/two-pointers"
+    }
+  ]
+}

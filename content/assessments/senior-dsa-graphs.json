@@ -1,0 +1,63 @@
+{
+  "slug": "senior-dsa-graphs",
+  "title": "Graphs: topic assessment",
+  "scope": "topic",
+  "ref": "senior-dsa/graphs",
+  "passMark": 70,
+  "timeLimitMin": 8,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "bfs",
+      "prompt": "Fewest moves in an unweighted maze?",
+      "options": [
+        "DFS",
+        "BFS",
+        "Sorting",
+        "Union-find"
+      ],
+      "answer": 1,
+      "explanation": "Level order."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "grid",
+      "prompt": "What is logged?",
+      "code": "const g = [[1]];\nconsole.log(g[5]?.[0] ?? 'out');",
+      "answer": "out",
+      "explanation": "Optional chaining."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "graph-algos",
+      "prompt": "Detect a directed cycle?",
+      "options": [
+        "Three-colour DFS",
+        "Topological sort",
+        "Binary search",
+        "Two pointers"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Both work."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "union-find",
+      "prompt": "Structure for merging sets quickly?",
+      "answer": [
+        "union-find",
+        "union find",
+        "disjoint set",
+        "dsu"
+      ],
+      "explanation": "Union-find."
+    }
+  ]
+}

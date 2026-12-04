@@ -1,0 +1,77 @@
+{
+  "slug": "dsa-pattern-stack",
+  "order": 1,
+  "title": "Pattern: stacks and monotonic stacks",
+  "estMinutes": 100,
+  "objectives": [
+    "Match nested structure",
+    "Keep a monotonic stack",
+    "Evaluate expressions",
+    "Avoid recursion limits"
+  ],
+  "examples": [
+    {
+      "title": "Remove adjacent pairs",
+      "language": "javascript",
+      "code": "function squash(s) { const st = []; for (const c of s) st.at(-1) === c ? st.pop() : st.push(c); return st.join(''); }\nconsole.log(squash('abbaca'));   // -> ca",
+      "explanation": "Removal can expose a new pair, which the stack handles naturally."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Write `previousSmaller(nums)`: for each position, the nearest value to the **left** that is strictly smaller, else `-1`.",
+    "starterFiles": {
+      "index.js": "function previousSmaller(nums) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "basic",
+        "code": "expect(previousSmaller([4, 5, 2, 10, 8])).toEqual([-1, 4, -1, 2, 2]);"
+      },
+      {
+        "name": "equal values are not smaller",
+        "code": "expect(previousSmaller([3, 3, 3])).toEqual([-1, -1, -1]);"
+      },
+      {
+        "name": "empty",
+        "code": "expect(previousSmaller([])).toEqual([]);"
+      },
+      {
+        "name": "fast on large input",
+        "code": "const a = Array.from({ length: 200000 }, (_, i) => 200000 - i); expect(previousSmaller(a).every((x) => x === -1)).toBe(true);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Trace your solution on `[4, 5, 2, 10]`, showing the stack after each step.",
+    "rubric": "Correct stack states and why popped values are never needed again.",
+    "hints": [
+      "What is removed before pushing?",
+      "Why can a larger earlier value be forgotten?",
+      "What is on top after popping?"
+    ],
+    "solutionMd": "Stack states: [4], [4,5], [2], [2,10]. A popped value is larger and further away than the new one, so it can never be the nearest smaller for anything later."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "pattern",
+    "stack"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Array push",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/push"
+    },
+    {
+      "title": "Wikipedia: Stack",
+      "url": "https://en.wikipedia.org/wiki/Stack_(abstract_data_type)"
+    },
+    {
+      "title": "cp-algorithms: Minimum stack and queue",
+      "url": "https://cp-algorithms.com/data_structures/stack_queue_modification.html"
+    }
+  ]
+}

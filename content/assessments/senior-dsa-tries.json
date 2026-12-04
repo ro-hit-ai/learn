@@ -1,0 +1,61 @@
+{
+  "slug": "senior-dsa-tries",
+  "title": "Tries: topic assessment",
+  "scope": "topic",
+  "ref": "senior-dsa/tries",
+  "passMark": 70,
+  "timeLimitMin": 8,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "trie",
+      "prompt": "Search cost depends on...",
+      "options": [
+        "Number of words",
+        "Key length",
+        "Alphabet squared",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "One step per character."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "strings",
+      "prompt": "What is logged?",
+      "code": "console.log('team'.startsWith('te'), 'team'.startsWith('ea'));",
+      "answer": "true false",
+      "explanation": "Prefix only."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "trie",
+      "prompt": "Tries suit?",
+      "options": [
+        "Autocomplete",
+        "Prefix counts",
+        "Median of numbers",
+        "Meeting rooms"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Prefixes."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "trie",
+      "prompt": "Another name for a trie: ... tree.",
+      "answer": [
+        "prefix",
+        "prefix tree"
+      ],
+      "explanation": "Prefix tree."
+    }
+  ]
+}

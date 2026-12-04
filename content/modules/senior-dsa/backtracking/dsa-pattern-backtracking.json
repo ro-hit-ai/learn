@@ -1,0 +1,73 @@
+{
+  "slug": "dsa-pattern-backtracking",
+  "order": 1,
+  "title": "Pattern: recursion and backtracking",
+  "estMinutes": 110,
+  "objectives": [
+    "Think in choices",
+    "Undo after exploring",
+    "Prune early",
+    "Skip duplicates"
+  ],
+  "examples": [
+    {
+      "title": "Binary strings",
+      "language": "javascript",
+      "code": "const bits = (n, s = '') => (s.length === n ? [s] : [...bits(n, s + '0'), ...bits(n, s + '1')]);\nconsole.log(bits(2).join());   // -> 00,01,10,11",
+      "explanation": "Passing a new string avoids the need to undo."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Write `combinations(n, k)` returning all k-element subsets of `1..n`, each ascending, in lexicographic order.",
+    "starterFiles": {
+      "index.js": "function combinations(n, k) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "choose two of four",
+        "code": "expect(combinations(4, 2)).toEqual([[1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4]]);"
+      },
+      {
+        "name": "edges",
+        "code": "expect(combinations(3, 0)).toEqual([[]]); expect(combinations(3, 3)).toEqual([[1, 2, 3]]); expect(combinations(2, 3)).toEqual([]);"
+      },
+      {
+        "name": "count",
+        "code": "expect(combinations(15, 5).length).toBe(3003);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain the loop bound in your solution and what work it prunes.",
+    "rubric": "Shows branches that cannot reach k items are never entered.",
+    "hints": [
+      "How many more items are needed?",
+      "How many values remain?",
+      "What if there are too few?"
+    ],
+    "solutionMd": "Starting a branch at a value with fewer remaining numbers than slots can never finish, so the loop stops at n minus the needed count plus one."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "pattern",
+    "backtracking"
+  ],
+  "resources": [
+    {
+      "title": "Wikipedia: Backtracking",
+      "url": "https://en.wikipedia.org/wiki/Backtracking"
+    },
+    {
+      "title": "MDN: Recursion",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/Recursion"
+    },
+    {
+      "title": "Wikipedia: Eight queens puzzle",
+      "url": "https://en.wikipedia.org/wiki/Eight_queens_puzzle"
+    }
+  ]
+}

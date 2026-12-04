@@ -1,0 +1,61 @@
+{
+  "slug": "senior-dsa-backtracking",
+  "title": "Backtracking: topic assessment",
+  "scope": "topic",
+  "ref": "senior-dsa/backtracking",
+  "passMark": 70,
+  "timeLimitMin": 8,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "backtracking",
+      "prompt": "After exploring a choice you...",
+      "options": [
+        "Keep it",
+        "Undo it",
+        "Sort",
+        "Restart"
+      ],
+      "answer": 1,
+      "explanation": "Restore state."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "references",
+      "prompt": "What is logged?",
+      "code": "const p = [1]; const r = [p]; p.pop();\nconsole.log(r[0].length);",
+      "answer": "0",
+      "explanation": "Same array."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "counting",
+      "prompt": "True?",
+      "options": [
+        "Subsets of n are 2^n",
+        "Permutations are n!",
+        "Both are linear",
+        "Subsets are n^2"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Counts."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "pruning",
+      "prompt": "Cutting hopeless branches early is called?",
+      "answer": [
+        "pruning",
+        "prune"
+      ],
+      "explanation": "Pruning."
+    }
+  ]
+}

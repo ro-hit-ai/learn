@@ -1,0 +1,77 @@
+{
+  "slug": "dsa-pattern-sliding-window",
+  "order": 1,
+  "title": "Pattern: sliding window",
+  "estMinutes": 105,
+  "objectives": [
+    "Recognise window problems",
+    "Grow and shrink",
+    "Keep window state",
+    "Handle fixed and variable sizes"
+  ],
+  "examples": [
+    {
+      "title": "Longest run of ones",
+      "language": "javascript",
+      "code": "let run = 0, best = 0;\nfor (const x of [1, 1, 0, 1, 1, 1]) { run = x ? run + 1 : 0; best = Math.max(best, run); }\nconsole.log(best);   // -> 3",
+      "explanation": "The simplest window: reset on a violation."
+    }
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Write `longestAtMost(nums, limit)` returning the length of the longest contiguous subarray of **non-negative** numbers with sum at most `limit`.",
+    "starterFiles": {
+      "index.js": "function longestAtMost(nums, limit) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "basic",
+        "code": "expect(longestAtMost([3, 1, 2, 1, 1, 5], 5)).toBe(4);"
+      },
+      {
+        "name": "nothing fits",
+        "code": "expect(longestAtMost([9, 9], 3)).toBe(0); expect(longestAtMost([], 3)).toBe(0);"
+      },
+      {
+        "name": "zeros",
+        "code": "expect(longestAtMost([0, 0, 0], 0)).toBe(3);"
+      },
+      {
+        "name": "fast on large input",
+        "code": "expect(longestAtMost(new Array(200000).fill(1), 150000)).toBe(150000);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain why this method fails with negative numbers, with an example, and what you would use instead.",
+    "rubric": "Counterexample, broken monotonicity, prefix sums with a structure or other method.",
+    "hints": [
+      "Does adding an element always increase the sum?",
+      "When would shrinking discard a good start?",
+      "What did arrays and hashing offer?"
+    ],
+    "solutionMd": "With negatives a window that is too large can become valid by growing, so shrinking early loses answers; use prefix sums with an ordered structure or a monotonic deque."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "pattern",
+    "sliding-window"
+  ],
+  "resources": [
+    {
+      "title": "USACO Guide: Sliding window",
+      "url": "https://usaco.guide/gold/sliding-window"
+    },
+    {
+      "title": "MDN: Map",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+    },
+    {
+      "title": "Wikipedia: Streaming algorithm",
+      "url": "https://en.wikipedia.org/wiki/Streaming_algorithm"
+    }
+  ]
+}
