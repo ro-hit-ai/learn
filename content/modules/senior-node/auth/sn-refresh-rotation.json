@@ -1,0 +1,73 @@
+{
+  "slug": "sn-refresh-rotation",
+  "order": 2,
+  "title": "JWT refresh token rotation",
+  "estMinutes": 110,
+  "objectives": [
+    "Separate access and refresh tokens",
+    "Rotate on use",
+    "Detect reuse",
+    "Store tokens safely"
+  ],
+  "examples": [
+    {
+      "title": "Hashing a stored token",
+      "language": "javascript",
+      "code": "const { createHash } = require('node:crypto');\nconst h = createHash('sha256').update('token').digest('hex');\nconsole.log(h.length, h.includes('token'));   // -> 64 false",
+      "explanation": "A random high-entropy token can be stored as a fast hash, unlike a password."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Write `createTokens({ ttlMs, now })`: `issue(userId)` returns a refresh token; `refresh(token)` returns `{ userId, token }` and invalidates the old one; refreshing a used token throws with `code` `REUSED` and revokes the whole family; unknown or revoked throws `INVALID`; expired throws `EXPIRED`. `dump()` returns the stored records and must never contain raw tokens.\n\n**solution.js** (starter):\n\n```js\nexport function createTokens({ ttlMs, now = Date.now }) {\n  const store = new Map();\n  let n = 0;\n  return {\n    issue(userId) { const t = 'r' + ++n; store.set(t, userId); return t; },\n    refresh(token) { return { userId: store.get(token), token }; },\n    dump: () => [...store],\n  };\n}\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { createTokens } from './solution.js';\n\ntest('rotates tokens', () => {\n  const t = createTokens({ ttlMs: 100, now: () => 0 });\n  const a = t.issue('u');\n  const b = t.refresh(a);\n  assert.equal(b.userId, 'u');\n  assert.notEqual(b.token, a);\n  assert.equal(t.refresh(b.token).userId, 'u');\n});\n\ntest('reuse revokes the family only', () => {\n  const t = createTokens({ ttlMs: 100, now: () => 0 });\n  const a = t.issue('u');\n  const other = t.issue('u');\n  const b = t.refresh(a).token;\n  assert.throws(() => t.refresh(a), { code: 'REUSED' });\n  assert.throws(() => t.refresh(b), { code: 'INVALID' });\n  assert.equal(t.refresh(other).userId, 'u');\n});\n\ntest('expiry, unknown tokens and hashed storage', () => {\n  let time = 0;\n  const t = createTokens({ ttlMs: 10, now: () => time });\n  const a = t.issue('u');\n  assert.ok(!JSON.stringify(t.dump()).includes(a));\n  assert.ok(a.length >= 32);\n  assert.throws(() => t.refresh('nope'), { code: 'INVALID' });\n  time = 10;\n  assert.throws(() => t.refresh(a), { code: 'EXPIRED' });\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sn-refresh-rotation && cd sn-refresh-rotation && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Handle two browser tabs refreshing at the same moment without logging the user out, and state the security cost.",
+    "rubric": "Describes client single-flight or short grace window, explains risk, atomic update in database.",
+    "hints": [
+      "Can tabs coordinate?",
+      "What if the server allows a few seconds of reuse?",
+      "How is the used flag set atomically?"
+    ],
+    "solutionMd": "Coordinate refresh in the client with a lock or shared worker, or allow a brief grace period returning the same successor, which gives an attacker the same short window; update used atomically with a conditional query."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "node",
+    "auth",
+    "jwt"
+  ],
+  "resources": [
+    {
+      "title": "RFC 8725: JWT best current practices",
+      "url": "https://www.rfc-editor.org/rfc/rfc8725"
+    },
+    {
+      "title": "OAuth 2.0 Security BCP (RFC 9700)",
+      "url": "https://www.rfc-editor.org/rfc/rfc9700"
+    },
+    {
+      "title": "OWASP: JWT cheat sheet (Java)",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_for_Java_Cheat_Sheet.html"
+    }
+  ]
+}

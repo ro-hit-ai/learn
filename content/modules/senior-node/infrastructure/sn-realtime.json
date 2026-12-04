@@ -1,0 +1,72 @@
+{
+  "slug": "sn-realtime",
+  "order": 4,
+  "title": "WebSockets and Server-Sent Events",
+  "estMinutes": 115,
+  "objectives": [
+    "Choose a transport",
+    "Send events with SSE",
+    "Handle reconnects",
+    "Scale across instances"
+  ],
+  "examples": [
+    {
+      "title": "Reconnect backoff",
+      "language": "javascript",
+      "code": "const delay = (attempt) => Math.min(30000, 500 * 2 ** attempt);\nconsole.log([0, 1, 2, 8].map(delay).join());   // -> 500,1000,2000,30000",
+      "explanation": "Add randomness in real clients."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Write `createEventServer({ history = 100 })` returning `{ server, publish(data), clients() }`. `server` is a Node http server: `GET /events` opens an SSE stream (`content-type: text/event-stream`). Each publish sends `id: n` and `data: <json>` frames. A client sending `Last-Event-ID` first receives the newer events from history. Remove disconnected clients. Other paths return 404.\n\n**solution.js** (starter):\n\n```js\nimport http from 'node:http';\n\nexport function createEventServer({ history = 100 } = {}) {\n  const server = http.createServer((req, res) => { res.statusCode = 404; res.end(); });\n  return { server, publish(data) {}, clients: () => 0 };\n}\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { createEventServer } from './solution.js';\n\nconst sleep = (ms) => new Promise((r) => setTimeout(r, ms));\nasync function setup(t, options) {\n  const app = createEventServer(options);\n  await new Promise((r) => app.server.listen(0, r));\n  t.after(() => { app.server.closeAllConnections(); app.server.close(); });\n  return { app, url: 'http://127.0.0.1:' + app.server.address().port };\n}\nasync function connect(url, headers = {}) {\n  const abort = new AbortController();\n  const res = await fetch(url + '/events', { headers, signal: abort.signal });\n  const out = { text: '', res, close: () => abort.abort() };\n  (async () => { try { for await (const c of res.body) out.text += Buffer.from(c).toString(); } catch {} })();\n  return out;\n}\nconst ids = (text) => [...text.matchAll(/id: (\\d+)\\ndata: (.*)\\n/g)].map((m) => [Number(m[1]), JSON.parse(m[2])]);\n\ntest('streams published events and forgets closed clients', async (t) => {\n  const { app, url } = await setup(t);\n  assert.equal((await fetch(url + '/other')).status, 404);\n  const c = await connect(url);\n  assert.match(c.res.headers.get('content-type'), /text\\/event-stream/);\n  await sleep(30);\n  app.publish({ n: 1 });\n  await sleep(30);\n  assert.deepEqual(ids(c.text), [[1, { n: 1 }]]);\n  assert.equal(app.clients(), 1);\n  c.close();\n  await sleep(50);\n  assert.equal(app.clients(), 0);\n});\n\ntest('replays after Last-Event-ID within history', async (t) => {\n  const { app, url } = await setup(t, { history: 3 });\n  for (const n of ['a', 'b', 'c', 'd']) app.publish(n);\n  const c = await connect(url, { 'last-event-id': '2' });\n  await sleep(40);\n  assert.deepEqual(ids(c.text), [[3, 'c'], [4, 'd']]);\n  c.close();\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sn-realtime && cd sn-realtime && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Design a live notification system for 100,000 connected users.",
+    "rubric": "Transport choice, instance capacity, backbone, missed message recovery, auth, deployment reconnects.",
+    "hints": [
+      "Who needs to send upstream?",
+      "What happens during a deploy?",
+      "Where are unread notifications stored?"
+    ],
+    "solutionMd": "Use SSE or WebSockets on several instances behind a balancer, publish through a backbone to the instance holding each user, persist notifications so reconnects fetch what was missed, and stagger reconnects with jitter."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "node",
+    "realtime"
+  ],
+  "resources": [
+    {
+      "title": "MDN: Using server-sent events",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events"
+    },
+    {
+      "title": "MDN: WebSockets API",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API"
+    },
+    {
+      "title": "ws library",
+      "url": "https://github.com/websockets/ws"
+    }
+  ]
+}

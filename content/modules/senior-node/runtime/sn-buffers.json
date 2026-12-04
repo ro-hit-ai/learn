@@ -1,0 +1,72 @@
+{
+  "slug": "sn-buffers",
+  "order": 4,
+  "title": "Buffers",
+  "estMinutes": 95,
+  "objectives": [
+    "Handle binary data",
+    "Convert encodings",
+    "Understand shared memory",
+    "Parse a framed protocol"
+  ],
+  "examples": [
+    {
+      "title": "Concatenating chunks",
+      "language": "javascript",
+      "code": "const chunks = [Buffer.from([0xe2, 0x82]), Buffer.from([0xac])];\nconsole.log(Buffer.concat(chunks).toString());   // -> €",
+      "explanation": "Join the bytes first, decode afterwards."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Implement a length-prefixed protocol. `encode(text)` returns a Buffer: 4-byte big-endian byte length then UTF-8 bytes. `createDecoder(maxBytes)` returns a function taking a chunk and returning the array of complete messages; it keeps partial data and throws if a declared length exceeds `maxBytes`.\n\n**solution.js** (starter):\n\n```js\nexport function encode(text) {\n  return Buffer.from(text);\n}\n\nexport function createDecoder(maxBytes = 1024) {\n  return (chunk) => [chunk.toString()];\n}\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { encode, createDecoder } from './solution.js';\n\ntest('encodes the byte length', () => {\n  assert.deepEqual([...encode('é')], [0, 0, 0, 2, 0xc3, 0xa9]);\n});\n\ntest('decodes any chunking', () => {\n  const all = Buffer.concat([encode('hello'), encode(''), encode('€10')]);\n  const decode = createDecoder();\n  const out = [];\n  for (const byte of all) out.push(...decode(Buffer.from([byte])));\n  assert.deepEqual(out, ['hello', '', '€10']);\n  assert.deepEqual(createDecoder()(all), ['hello', '', '€10']);\n});\n\ntest('rejects oversized frames', () => {\n  assert.throws(() => createDecoder(8)(encode('x'.repeat(9))), RangeError);\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sn-buffers && cd sn-buffers && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Compare sending a file as base64 inside JSON with sending raw bytes. Cover size, memory and when each is acceptable.",
+    "rubric": "About one third overhead, full buffering, streaming advantage, small payload exceptions.",
+    "hints": [
+      "How many characters per three bytes?",
+      "Can JSON be streamed easily?",
+      "When is simplicity worth it?"
+    ],
+    "solutionMd": "Base64 uses four characters for three bytes and usually forces the whole file and string into memory. Send binary or multipart for files; base64 is fine for tiny embedded values."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "node",
+    "buffers"
+  ],
+  "resources": [
+    {
+      "title": "Node.js API: Buffer",
+      "url": "https://nodejs.org/api/buffer.html"
+    },
+    {
+      "title": "MDN: Uint8Array",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array"
+    },
+    {
+      "title": "Node.js API: StringDecoder",
+      "url": "https://nodejs.org/api/string_decoder.html"
+    }
+  ]
+}

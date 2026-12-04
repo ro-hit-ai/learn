@@ -1,0 +1,76 @@
+{
+  "slug": "sn-testing-services",
+  "order": 1,
+  "title": "Testing strategy for Node services",
+  "estMinutes": 110,
+  "objectives": [
+    "Design for testability",
+    "Test through HTTP",
+    "Choose fakes or real dependencies",
+    "Keep tests independent"
+  ],
+  "examples": [
+    {
+      "title": "Factory idea",
+      "language": "javascript",
+      "code": "const makeService = ({ clock }) => ({ stamp: () => clock() });\nconsole.log(makeService({ clock: () => 42 }).stamp());   // -> 42",
+      "explanation": "Time is injected, so the test is exact."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Export `createApp({ repo })` returning an Express app that does not listen. `GET /notes/:id` returns the note or 404. `POST /notes` with `{ text }` (non-empty string after trimming) returns 201 with the created note, else 400. Repo methods are async `find(id)` and `create(text)`. All errors use `{ error: { code, message } }` with codes `NOT_FOUND`, `VALIDATION`, and `INTERNAL` (500, no internal message) when the repo throws.\n\n**solution.js** (starter):\n\n```js\nimport express from 'express';\n\nexport function createApp({ repo }) {\n  const app = express();\n  return app;\n}\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { createApp } from './solution.js';\n\nfunction fakeRepo() {\n  const notes = new Map();\n  return {\n    find: async (id) => notes.get(id) ?? null,\n    create: async (text) => { const note = { id: String(notes.size + 1), text }; notes.set(note.id, note); return note; },\n  };\n}\nasync function serve(t, repo = fakeRepo()) {\n  const server = createApp({ repo }).listen(0);\n  await new Promise((r) => server.once('listening', r));\n  t.after(() => { server.closeAllConnections(); server.close(); });\n  const base = 'http://127.0.0.1:' + server.address().port;\n  return async (path, body) => {\n    const res = await fetch(base + path, body === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json' }, body: typeof body === 'string' ? body : JSON.stringify(body) });\n    return { status: res.status, body: await res.json().catch(() => null) };\n  };\n}\n\ntest('creates then reads', async (t) => {\n  const call = await serve(t);\n  const made = await call('/notes', { text: '  hi ' });\n  assert.deepEqual(made, { status: 201, body: { id: '1', text: 'hi' } });\n  assert.deepEqual((await call('/notes/1')).body, made.body);\n});\n\ntest('validation and missing', async (t) => {\n  const call = await serve(t);\n  for (const body of [{}, { text: '   ' }, { text: 5 }, '{bad']) {\n    const r = await call('/notes', body);\n    assert.equal(r.status, 400);\n    assert.equal(r.body.error.code, 'VALIDATION');\n  }\n  assert.equal((await call('/notes/9')).body.error.code, 'NOT_FOUND');\n});\n\ntest('hides internal failures', async (t) => {\n  const call = await serve(t, { find: async () => { throw new Error('mongodb password wrong'); }, create: async () => {} });\n  const r = await call('/notes/1');\n  assert.equal(r.status, 500);\n  assert.deepEqual(r.body, { error: { code: 'INTERNAL', message: 'Something went wrong' } });\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sn-testing-services && cd sn-testing-services && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Install the libraries",
+        "command": "npm install express@5"
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Review MERN Sprint's server tests. List what is covered, three missing cases and which need a real database.",
+    "rubric": "Specific cases, level for each, reasoning.",
+    "hints": [
+      "Which routes need authentication?",
+      "What happens with bad ids?",
+      "What if the database drops?"
+    ],
+    "solutionMd": "A good review names concrete routes, proposes cross-user access, malformed id and database-down cases, and separates those needing real MongoDB behaviour from those testable with fakes."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "node",
+    "testing"
+  ],
+  "resources": [
+    {
+      "title": "Node.js API: Test runner",
+      "url": "https://nodejs.org/api/test.html"
+    },
+    {
+      "title": "Testcontainers for Node.js",
+      "url": "https://node.testcontainers.org/"
+    },
+    {
+      "title": "Martin Fowler: Practical test pyramid",
+      "url": "https://martinfowler.com/articles/practical-test-pyramid.html"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "slug": "sn-redis-caching",
+  "order": 2,
+  "title": "Caching with Redis",
+  "estMinutes": 110,
+  "objectives": [
+    "Apply cache-aside",
+    "Set expiry",
+    "Invalidate on writes",
+    "Prevent stampedes"
+  ],
+  "examples": [
+    {
+      "title": "TTL fake",
+      "language": "javascript",
+      "code": "let time = 0;\nconst store = new Map();\nconst set = (k, v, ttl) => store.set(k, { v, until: time + ttl });\nconst get = (k) => { const e = store.get(k); return e && e.until > time ? e.v : null; };\nset('a', 1, 5); console.log(get('a')); time = 6; console.log(get('a'));\n// output:\n//   1\n//   null",
+      "explanation": "Redis expires keys for you; the idea is the same."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Write `createCache(redis)` using only `redis.get(key)`, `redis.set(key, value, 'EX', seconds)` and `redis.del(key)` (all async). `wrap(key, ttl, load)` returns the cached value or loads, stores JSON and returns it; concurrent misses share one load; `null` results are cached for 5 seconds; if Redis throws, still return loaded data. `invalidate(key)` deletes.\n\n**solution.js** (starter):\n\n```js\nexport function createCache(redis) {\n  return {\n    wrap: (key, ttl, load) => load(),\n    invalidate: async (key) => {},\n  };\n}\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { createCache } from './solution.js';\n\nfunction fake() {\n  const data = new Map();\n  return {\n    data,\n    get: async (k) => data.get(k)?.value ?? null,\n    set: async (k, value, mode, ttl) => { assert.equal(mode, 'EX'); data.set(k, { value, ttl }); },\n    del: async (k) => data.delete(k),\n  };\n}\nconst tick = () => new Promise((r) => setTimeout(r, 5));\n\ntest('loads once then serves from cache, until invalidated', async () => {\n  const redis = fake();\n  const cache = createCache(redis);\n  let loads = 0;\n  const load = async () => ({ n: ++loads });\n  assert.deepEqual(await cache.wrap('a', 60, load), { n: 1 });\n  assert.deepEqual(await cache.wrap('a', 60, load), { n: 1 });\n  assert.equal(redis.data.get('a').ttl, 60);\n  await cache.invalidate('a');\n  assert.deepEqual(await cache.wrap('a', 60, load), { n: 2 });\n});\n\ntest('shares concurrent misses and caches null briefly', async () => {\n  const redis = fake();\n  const cache = createCache(redis);\n  let loads = 0;\n  const slow = async () => { loads++; await tick(); return null; };\n  assert.deepEqual(await Promise.all([cache.wrap('x', 60, slow), cache.wrap('x', 60, slow)]), [null, null]);\n  assert.equal(await cache.wrap('x', 60, slow), null);\n  assert.equal(loads, 1);\n  assert.equal(redis.data.get('x').ttl, 5);\n});\n\ntest('survives a broken Redis and does not cache load errors', async () => {\n  const down = async () => { throw new Error('down'); };\n  const cache = createCache({ get: down, set: down, del: down });\n  assert.equal(await cache.wrap('a', 1, async () => 7), 7);\n  await cache.invalidate('a');\n  await assert.rejects(cache.wrap('b', 1, async () => { throw new Error('db'); }), /db/);\n  assert.equal(await cache.wrap('b', 1, async () => 8), 8);\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sn-redis-caching && cd sn-redis-caching && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Cache a product page. Define keys, TTLs, invalidation and what the user may see while stale.",
+    "rubric": "Keys with version and locale, TTL reasoning, invalidation events, stock or price handled carefully, metrics.",
+    "hints": [
+      "Which fields change often?",
+      "Who triggers invalidation?",
+      "How will you know it works?"
+    ],
+    "solutionMd": "Cache description long and price or stock briefly or not at all, key by product, locale and schema version, delete on update events, add jitter and track hit ratio and database load."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "node",
+    "redis",
+    "caching"
+  ],
+  "resources": [
+    {
+      "title": "Redis: SET command",
+      "url": "https://redis.io/docs/latest/commands/set/"
+    },
+    {
+      "title": "Redis: Key expiration",
+      "url": "https://redis.io/docs/latest/commands/expire/"
+    },
+    {
+      "title": "AWS: Caching patterns",
+      "url": "https://docs.aws.amazon.com/whitepapers/latest/database-caching-strategies-using-redis/caching-patterns.html"
+    }
+  ]
+}

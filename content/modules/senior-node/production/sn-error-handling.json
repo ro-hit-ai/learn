@@ -1,0 +1,72 @@
+{
+  "slug": "sn-error-handling",
+  "order": 2,
+  "title": "Error handling strategy",
+  "estMinutes": 105,
+  "objectives": [
+    "Separate operational errors from bugs",
+    "Map errors to responses",
+    "Retry safely",
+    "Handle the last-resort events"
+  ],
+  "examples": [
+    {
+      "title": "AggregateError",
+      "language": "javascript",
+      "code": "Promise.any([Promise.reject(new Error('a')), Promise.reject(new Error('b'))])\n  .catch((e) => console.log(e.constructor.name, e.errors.map((x) => x.message).join()));\n// output:\n//   AggregateError a,b",
+      "explanation": "All reasons are kept together."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Export `AppError(status, code, message)`; `toResponse(error)` returning `{ status, body: { error: { code, message } } }` where unknown errors become 500 `INTERNAL` with message `Something went wrong`; and `retry(fn, { attempts, baseMs, shouldRetry, sleep })` using delays `baseMs`, `2*baseMs`, `4*baseMs`... via `sleep`, throwing the last error.\n\n**solution.js** (starter):\n\n```js\nexport class AppError extends Error {}\n\nexport function toResponse(error) {\n  return { status: 500, body: { error: { code: 'INTERNAL', message: error.message } } };\n}\n\nexport async function retry(fn, { attempts = 3, baseMs = 100, shouldRetry = () => true, sleep } = {}) {\n  return fn();\n}\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { AppError, toResponse, retry } from './solution.js';\n\ntest('maps known and unknown errors', () => {\n  assert.deepEqual(toResponse(new AppError(404, 'NOT_FOUND', 'No note')), { status: 404, body: { error: { code: 'NOT_FOUND', message: 'No note' } } });\n  assert.deepEqual(toResponse(new Error('password=hunter2')), { status: 500, body: { error: { code: 'INTERNAL', message: 'Something went wrong' } } });\n});\n\ntest('retries with exponential backoff', async () => {\n  const waits = [];\n  let calls = 0;\n  const result = await retry(async () => { if (++calls < 3) throw new Error('flaky'); return 'ok'; }, { attempts: 5, baseMs: 10, sleep: async (ms) => waits.push(ms) });\n  assert.equal(result, 'ok');\n  assert.deepEqual(waits, [10, 20]);\n});\n\ntest('stops on attempts or a permanent error', async () => {\n  let calls = 0;\n  await assert.rejects(retry(async () => { calls++; throw new Error('down'); }, { attempts: 3, sleep: async () => {} }), /down/);\n  assert.equal(calls, 3);\n  calls = 0;\n  await assert.rejects(retry(async () => { calls++; throw new AppError(400, 'BAD', 'bad'); }, { shouldRetry: (e) => e.status >= 500, sleep: async () => {} }), /bad/);\n  assert.equal(calls, 1);\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sn-error-handling && cd sn-error-handling && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Write the error policy for a service that calls a payment provider: timeouts, retries, user messages and what gets logged.",
+    "rubric": "Deadline, idempotency key, safe retry classes, unknown outcome handling, no sensitive logs.",
+    "hints": [
+      "What if the request timed out but succeeded?",
+      "Which statuses are retryable?",
+      "What may the user see?"
+    ],
+    "solutionMd": "Set a timeout, send an idempotency key, retry network errors and selected server errors with backoff, treat unknown outcomes as pending and reconcile, show a calm message and log identifiers without card data."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "node",
+    "errors"
+  ],
+  "resources": [
+    {
+      "title": "Node.js API: Errors",
+      "url": "https://nodejs.org/api/errors.html"
+    },
+    {
+      "title": "Express: Error handling",
+      "url": "https://expressjs.com/en/guide/error-handling.html"
+    },
+    {
+      "title": "Node.js API: uncaughtException",
+      "url": "https://nodejs.org/api/process.html#warning-using-uncaughtexception-correctly"
+    }
+  ]
+}

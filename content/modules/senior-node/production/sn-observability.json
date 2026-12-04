@@ -1,0 +1,72 @@
+{
+  "slug": "sn-observability",
+  "order": 3,
+  "title": "Logging and observability",
+  "estMinutes": 105,
+  "objectives": [
+    "Log structured events",
+    "Correlate by request",
+    "Protect sensitive data",
+    "Know metrics and traces"
+  ],
+  "examples": [
+    {
+      "title": "Timing with performance.now",
+      "language": "javascript",
+      "code": "const { performance } = require('node:perf_hooks');\nconst t = performance.now();\nsetTimeout(() => console.log(performance.now() - t >= 9), 10);\n// output:\n//   true",
+      "explanation": "It is a monotonic clock, suited to durations."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build `createLogger({ write, level = 'info' })` with methods `debug`, `info`, `error` taking `(message, fields)`. `write` receives one JSON string with `level`, `msg` and fields; levels below the threshold are skipped; keys `password`, `token`, `authorization` (any case, any depth) become `[redacted]`. Export `withContext(context, fn)` so every log inside, even after awaits, includes the context fields.\n\n**solution.js** (starter):\n\n```js\nexport function withContext(context, fn) {\n  return fn();\n}\n\nexport function createLogger({ write, level = 'info' }) {\n  const log = (lvl) => (message, fields = {}) => write(JSON.stringify({ level: lvl, msg: message, ...fields }));\n  return { debug: log('debug'), info: log('info'), error: log('error') };\n}\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { createLogger, withContext } from './solution.js';\n\nconst capture = (level) => { const lines = []; return { lines, log: createLogger({ write: (s) => lines.push(JSON.parse(s)), level }) }; };\n\ntest('filters levels and redacts deeply', () => {\n  const { lines, log } = capture('info');\n  log.debug('hidden');\n  log.info('login', { Password: 'a', headers: { authorization: 'b' }, user: 'u' });\n  assert.deepEqual(lines, [{ Password: '[redacted]', headers: { authorization: '[redacted]' }, user: 'u', level: 'info', msg: 'login' }]);\n});\n\ntest('context follows async work and stays separate', async () => {\n  const { lines, log } = capture('info');\n  const run = (id, ms) => withContext({ requestId: id }, async () => { await new Promise((r) => setTimeout(r, ms)); log.info('done'); });\n  await Promise.all([run('a', 20), run('b', 5)]);\n  log.info('outside');\n  assert.deepEqual(lines.map((l) => l.requestId), ['b', 'a', undefined]);\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sn-observability && cd sn-observability && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Choose five metrics and three alerts for your API. Give thresholds and what the on-call person does.",
+    "rubric": "Golden signals, percentile based, actionable alerts, runbook step.",
+    "hints": [
+      "What do users notice first?",
+      "What fills up?",
+      "What action follows each alert?"
+    ],
+    "solutionMd": "Track request rate, error ratio, p95 and p99 latency, event loop delay and database pool saturation; alert on sustained error ratio, latency and saturation, each linked to a first diagnostic step."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "node",
+    "observability"
+  ],
+  "resources": [
+    {
+      "title": "Node.js API: AsyncLocalStorage",
+      "url": "https://nodejs.org/api/async_context.html"
+    },
+    {
+      "title": "OpenTelemetry: JavaScript",
+      "url": "https://opentelemetry.io/docs/languages/js/"
+    },
+    {
+      "title": "OWASP: Logging cheat sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+    }
+  ]
+}

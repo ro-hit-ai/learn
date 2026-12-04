@@ -1,0 +1,72 @@
+{
+  "slug": "sn-sessions",
+  "order": 1,
+  "title": "Sessions in production",
+  "estMinutes": 105,
+  "objectives": [
+    "Design server sessions",
+    "Set cookie attributes",
+    "Rotate and expire",
+    "Defend against CSRF"
+  ],
+  "examples": [
+    {
+      "title": "Parsing at the first equals",
+      "language": "javascript",
+      "code": "const parse = (h) => Object.fromEntries(h.split('; ').map((p) => { const i = p.indexOf('='); return [p.slice(0, i), p.slice(i + 1)]; }));\nconsole.log(parse('sid=xyz=; a=1').sid);   // -> xyz=",
+      "explanation": "The value keeps its trailing character."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Write `createSessions({ idleMs, absoluteMs, now })` with `create(userId)` returning a random id, `get(id)` returning `{ userId }` or `null` (use refreshes the idle timer but never the absolute limit), `rotate(id)` returning a new id with the same user and original absolute deadline, `destroy(id)`, `destroyAll(userId)`. Export `cookie(id)` returning a Set-Cookie value with name `sid`, `Path=/`, `HttpOnly`, `Secure`, `SameSite=Lax`.\n\n**solution.js** (starter):\n\n```js\nexport function createSessions({ idleMs, absoluteMs, now = Date.now }) {\n  const map = new Map();\n  let n = 0;\n  return {\n    create(userId) { const id = String(++n); map.set(id, userId); return id; },\n    get: (id) => (map.has(id) ? { userId: map.get(id) } : null),\n    rotate: (id) => id,\n    destroy: (id) => map.delete(id),\n    destroyAll: (userId) => {},\n  };\n}\n\nexport function cookie(id) {\n  return `sid=${id}`;\n}\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { createSessions, cookie } from './solution.js';\n\nconst setup = () => { const clock = { t: 0 }; return { clock, s: createSessions({ idleMs: 10, absoluteMs: 25, now: () => clock.t }) }; };\n\ntest('ids are random and unguessable', () => {\n  const { s } = setup();\n  const a = s.create('u'), b = s.create('u');\n  assert.notEqual(a, b);\n  assert.ok(a.length >= 32);\n});\n\ntest('idle and absolute expiry', () => {\n  const { s, clock } = setup();\n  const id = s.create('u');\n  clock.t = 9; assert.deepEqual(s.get(id), { userId: 'u' });\n  clock.t = 18; assert.ok(s.get(id));\n  clock.t = 26; assert.equal(s.get(id), null);\n  const other = s.create('u');\n  clock.t = 40; assert.equal(s.get(other), null);\n});\n\ntest('rotation and logout', () => {\n  const { s, clock } = setup();\n  const old = s.create('u');\n  clock.t = 5;\n  const next = s.rotate(old);\n  assert.equal(s.get(old), null);\n  assert.ok(s.get(next));\n  clock.t = 14; assert.ok(s.get(next));\n  clock.t = 23; assert.ok(s.get(next));\n  clock.t = 25; assert.equal(s.get(next), null);\n  const a = s.create('x'), b = s.create('x'), c = s.create('y');\n  s.destroyAll('x');\n  assert.deepEqual([s.get(a), s.get(b), s.get(c)], [null, null, { userId: 'y' }]);\n  s.destroy(c); assert.equal(s.get(c), null);\n});\n\ntest('cookie flags', () => {\n  for (const part of ['sid=abc', 'Path=/', 'HttpOnly', 'Secure', 'SameSite=Lax']) assert.ok(cookie('abc').includes(part), part);\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sn-sessions && cd sn-sessions && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "MERN Sprint uses a JWT in a cookie. Compare it with server sessions and say what you would change for production.",
+    "rubric": "Revocation, expiry, storage cost, cookie flags, CSRF, concrete recommendation.",
+    "hints": [
+      "How do you log a stolen token out?",
+      "What state would sessions add?",
+      "Which flags are already set?"
+    ],
+    "solutionMd": "A JWT cookie is simple and stateless but hard to revoke before expiry; options are short expiry plus refresh rotation, a token version on the user, or server sessions. Verify cookie flags and CSRF posture either way."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "node",
+    "auth"
+  ],
+  "resources": [
+    {
+      "title": "OWASP: Session management cheat sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+    },
+    {
+      "title": "MDN: Using HTTP cookies",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies"
+    },
+    {
+      "title": "Express: session middleware",
+      "url": "https://expressjs.com/en/resources/middleware/session.html"
+    }
+  ]
+}

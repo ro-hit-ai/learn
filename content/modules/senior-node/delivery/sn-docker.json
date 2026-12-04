@@ -1,0 +1,76 @@
+{
+  "slug": "sn-docker",
+  "order": 2,
+  "title": "Docker",
+  "estMinutes": 105,
+  "objectives": [
+    "Write a lean image",
+    "Cache layers well",
+    "Run as non-root",
+    "Handle signals and config"
+  ],
+  "examples": [
+    {
+      "title": "Reading configuration",
+      "language": "javascript",
+      "code": "const port = Number(process.env.APP_PORT_EXAMPLE ?? 3000);\nconsole.log(port);   // -> 3000",
+      "explanation": "The container gets its settings from the environment."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Fill in two exported strings, `dockerfile` and `dockerignore`, for a Node API started from `src/index.js`: at least two stages, pinned `node:24` base (not `latest`), dependencies installed with `npm ci --omit=dev` before the source is copied, `NODE_ENV=production`, a non-root `USER`, and an exec-form `CMD`. The ignore file excludes `node_modules`, `.env` and `.git`. No secrets in the Dockerfile.\n\n**solution.js** (starter):\n\n```js\nexport const dockerfile = `FROM node:latest\nCOPY . .\nRUN npm install\nCMD npm start\n`;\n\nexport const dockerignore = ``;\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { dockerfile, dockerignore } from './solution.js';\n\nconst lines = () => dockerfile.split('\\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));\n\ntest('pinned multi-stage build', () => {\n  const from = lines().filter((l) => l.startsWith('FROM '));\n  assert.ok(from.length >= 2);\n  for (const f of from) assert.match(f, /^FROM node:24/);\n});\n\ntest('dependencies are cached before source', () => {\n  const l = lines();\n  const pkg = l.findIndex((x) => /^COPY .*package.*json/.test(x));\n  const ci = l.findIndex((x) => /^RUN npm ci --omit=dev/.test(x));\n  const src = l.findIndex((x) => /^COPY \\. \\./.test(x));\n  assert.ok(pkg >= 0 && ci > pkg && src > ci);\n});\n\ntest('safe runtime', () => {\n  const l = lines();\n  assert.ok(l.some((x) => /^ENV NODE_ENV[= ]production/.test(x)));\n  const users = l.filter((x) => x.startsWith('USER '));\n  assert.ok(users.length && !/root|^USER 0/.test(users.at(-1)));\n  assert.deepEqual(JSON.parse(l.findLast((x) => x.startsWith('CMD ')).slice(4)), ['node', 'src/index.js']);\n  assert.ok(!/(SECRET|PASSWORD|TOKEN|KEY)\\s*=/i.test(dockerfile));\n});\n\ntest('ignore file', () => {\n  const entries = dockerignore.split('\\n').map((x) => x.trim().replace(/\\/$/, ''));\n  for (const e of ['node_modules', '.env', '.git']) assert.ok(entries.includes(e), e);\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sn-docker && cd sn-docker && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "If you have Docker, build and run your image (not verified here)",
+        "command": "docker build -t lab ."
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Write a compose design for the API and MongoDB: networking, volumes, health checks, startup order and secrets.",
+    "rubric": "Service names as hosts, named volume, health-based dependency, no secrets in the file, retry on connect.",
+    "hints": [
+      "What address does the API use for the database?",
+      "Where does data live after a restart?",
+      "Is \"started\" the same as \"ready\"?"
+    ],
+    "solutionMd": "Services on a shared network reach each other by name, MongoDB data uses a named volume, a health check gates dependency, the API still retries connections and secrets come from an ignored env file or secret store."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "node",
+    "docker"
+  ],
+  "resources": [
+    {
+      "title": "Docker: Build best practices",
+      "url": "https://docs.docker.com/build/building/best-practices/"
+    },
+    {
+      "title": "Docker: Multi-stage builds",
+      "url": "https://docs.docker.com/build/building/multi-stage/"
+    },
+    {
+      "title": "Node.js Docker image: best practices",
+      "url": "https://github.com/nodejs/docker-node/blob/main/docs/BestPractices.md"
+    }
+  ]
+}

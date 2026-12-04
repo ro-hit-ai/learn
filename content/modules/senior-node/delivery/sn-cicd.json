@@ -1,0 +1,72 @@
+{
+  "slug": "sn-cicd",
+  "order": 3,
+  "title": "CI/CD pipelines",
+  "estMinutes": 105,
+  "objectives": [
+    "Order pipeline stages",
+    "Fail fast",
+    "Protect secrets",
+    "Deploy and roll back safely"
+  ],
+  "examples": [
+    {
+      "title": "Parallel stages",
+      "language": "javascript",
+      "code": "const run = (name, ms) => new Promise((r) => setTimeout(() => { console.log(name); r(); }, ms));\nPromise.all([run('lint', 5), run('test', 20)]).then(() => console.log('build'));\n// output:\n//   lint\n//   test\n//   build",
+      "explanation": "Independent jobs run together and the dependent one waits for both."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Write `runPipeline(jobs)` where each job is `{ needs: [], run: async () => {} }` keyed by name. Run every job as soon as all its needs succeed (independent jobs in parallel). A job whose need failed or was skipped is `skipped`. Resolve `{ name: 'success' | 'failure' | 'skipped' }`. Reject for unknown needs or cycles before running anything.\n\n**solution.js** (starter):\n\n```js\nexport async function runPipeline(jobs) {\n  const result = {};\n  for (const [name, job] of Object.entries(jobs)) {\n    await job.run();\n    result[name] = 'success';\n  }\n  return result;\n}\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { runPipeline } from './solution.js';\n\nconst sleep = (ms) => new Promise((r) => setTimeout(r, ms));\nconst job = (log, name, ms, needs = [], fail = false) => ({ needs, run: async () => { log.push('start ' + name); await sleep(ms); log.push('end ' + name); if (fail) throw new Error(name); } });\n\ntest('runs in dependency order, in parallel', async () => {\n  const log = [];\n  const r = await runPipeline({ build: job(log, 'build', 1, ['lint', 'test']), lint: job(log, 'lint', 10), test: job(log, 'test', 20) });\n  assert.deepEqual(r, { build: 'success', lint: 'success', test: 'success' });\n  assert.deepEqual(log.slice(0, 2).sort(), ['start lint', 'start test']);\n  assert.ok(log.indexOf('start build') > log.indexOf('end test'));\n});\n\ntest('failure skips dependants only', async () => {\n  const log = [];\n  const r = await runPipeline({ a: job(log, 'a', 1, [], true), b: job(log, 'b', 1, ['a']), c: job(log, 'c', 1, ['b']), d: job(log, 'd', 1) });\n  assert.deepEqual(r, { a: 'failure', b: 'skipped', c: 'skipped', d: 'success' });\n  assert.ok(!log.includes('start b'));\n});\n\ntest('rejects bad graphs before running', async () => {\n  const log = [];\n  await assert.rejects(runPipeline({ x: job(log, 'x', 1), a: job(log, 'a', 1, ['b']), b: job(log, 'b', 1, ['a']) }), /cycle/);\n  await assert.rejects(runPipeline({ a: job(log, 'a', 1, ['nope']) }), /unknown/);\n  assert.deepEqual(log, []);\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sn-cicd && cd sn-cicd && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Design a pipeline for MERN Sprint from pull request to production, including secrets, migrations and rollback.",
+    "rubric": "Stages, artifact promotion, protected environments, compatible migrations, rollback trigger and steps.",
+    "hints": [
+      "What runs on a pull request from a stranger?",
+      "What is built only once?",
+      "What tells you to roll back?"
+    ],
+    "solutionMd": "Run lint, tests and build on pull requests without secrets, build an image on merge, deploy to staging with smoke tests, require approval for production, roll back to the previous image on error-rate alerts and keep content seeding and schema changes backward compatible."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "node",
+    "ci"
+  ],
+  "resources": [
+    {
+      "title": "GitHub Actions: Quickstart",
+      "url": "https://docs.github.com/en/actions/get-started/quickstart"
+    },
+    {
+      "title": "GitHub Actions: Building and testing Node.js",
+      "url": "https://docs.github.com/en/actions/tutorials/build-and-test-code/nodejs"
+    },
+    {
+      "title": "Martin Fowler: Continuous integration",
+      "url": "https://martinfowler.com/articles/continuousIntegration.html"
+    }
+  ]
+}

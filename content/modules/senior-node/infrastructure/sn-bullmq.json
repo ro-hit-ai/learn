@@ -1,0 +1,76 @@
+{
+  "slug": "sn-bullmq",
+  "order": 1,
+  "title": "Job queues with BullMQ",
+  "estMinutes": 110,
+  "objectives": [
+    "Move slow work to jobs",
+    "Configure retries",
+    "Make jobs idempotent",
+    "Operate a queue"
+  ],
+  "examples": [
+    {
+      "title": "A tiny queue",
+      "language": "javascript",
+      "code": "const q = [];\nconst add = (j) => q.push(j);\nadd(1); add(2);\nwhile (q.length) console.log('processing', q.shift());\n// output:\n//   processing 1\n//   processing 2",
+      "explanation": "Real queues add persistence, locks and retries on top of this."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build `createQueue(handler, { concurrency, attempts, baseMs, sleep })` with `add(data)` returning a promise of the handler's result, `failed` (array of `{ data, error }`) and `idle()` resolving when nothing is queued or running. Respect concurrency; retry with delays `baseMs`, `2*baseMs`... using `sleep`; after the last attempt reject and record the failure.\n\n**solution.js** (starter):\n\n```js\nexport function createQueue(handler, { concurrency = 1, attempts = 1, baseMs = 100, sleep } = {}) {\n  const failed = [];\n  return { add: (data) => handler(data), failed, idle: async () => {} };\n}\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { createQueue } from './solution.js';\n\nconst sleep = (ms) => new Promise((r) => setTimeout(r, ms));\n\ntest('limits concurrency', async () => {\n  let now = 0, peak = 0;\n  const q = createQueue(async (x) => { peak = Math.max(peak, ++now); await sleep(10); now--; return x * 2; }, { concurrency: 2 });\n  assert.deepEqual(await Promise.all([1, 2, 3, 4, 5].map((n) => q.add(n))), [2, 4, 6, 8, 10]);\n  assert.equal(peak, 2);\n});\n\ntest('retries with backoff then records failure', async () => {\n  const waits = [];\n  let calls = 0;\n  const q = createQueue(async (d) => { calls++; if (d === 'bad') throw new Error('no'); if (calls < 3) throw new Error('flaky'); return 'ok'; }, { attempts: 3, baseMs: 5, sleep: async (ms) => waits.push(ms) });\n  assert.equal(await q.add('x'), 'ok');\n  assert.deepEqual(waits, [5, 10]);\n  await assert.rejects(q.add('bad'), /no/);\n  assert.equal(q.failed.length, 1);\n  assert.equal(q.failed[0].data, 'bad');\n});\n\ntest('idle waits for everything', async () => {\n  let done = 0;\n  const q = createQueue(async () => { await sleep(15); done++; }, { concurrency: 3 });\n  q.add(1); q.add(2); q.add(3); q.add(4);\n  await q.idle();\n  assert.equal(done, 4);\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sn-bullmq && cd sn-bullmq && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Optional, only if you have Redis: rebuild the lab with BullMQ and compare (not verified here)",
+        "command": "npm install bullmq"
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Design order confirmation emails with a queue, including duplicates, provider outages and deployment.",
+    "rubric": "Id payload, idempotency record, backoff, failed handling, graceful worker shutdown, monitoring.",
+    "hints": [
+      "What if the job runs twice?",
+      "What if the provider is down for an hour?",
+      "What happens to active jobs on deploy?"
+    ],
+    "solutionMd": "Queue the order id, check and record a sent marker with a unique constraint, retry with exponential backoff, alert on failed jobs, close workers on SIGTERM so active jobs finish."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "node",
+    "queues"
+  ],
+  "resources": [
+    {
+      "title": "BullMQ documentation",
+      "url": "https://docs.bullmq.io/"
+    },
+    {
+      "title": "BullMQ: Retrying failing jobs",
+      "url": "https://docs.bullmq.io/guide/retrying-failing-jobs"
+    },
+    {
+      "title": "BullMQ: Idempotent jobs",
+      "url": "https://docs.bullmq.io/patterns/idempotent-jobs"
+    }
+  ]
+}

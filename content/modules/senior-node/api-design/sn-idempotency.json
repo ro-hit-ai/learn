@@ -1,0 +1,72 @@
+{
+  "slug": "sn-idempotency",
+  "order": 2,
+  "title": "Idempotency",
+  "estMinutes": 105,
+  "objectives": [
+    "Know idempotent methods",
+    "Use idempotency keys",
+    "Handle concurrent repeats",
+    "Reject mismatched reuse"
+  ],
+  "examples": [
+    {
+      "title": "Claim before work",
+      "language": "javascript",
+      "code": "const m = new Map();\nfunction once(key, work) { if (!m.has(key)) m.set(key, work()); return m.get(key); }\nlet n = 0;\nconsole.log(once('a', () => ++n), once('a', () => ++n));   // -> 1 1",
+      "explanation": "Storing the promise or result immediately closes the gap."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Write `idempotent(handler)` returning `(key, body)` which resolves to `{ status, body }`. The same key and equal body runs `handler(body)` once; concurrent and later repeats get the same result. The same key with a different body (compare regardless of property order) resolves `{ status: 422 }` without running. If the handler throws, forget the key and reject so a retry can run. A missing key just runs the handler.\n\n**solution.js** (starter):\n\n```js\nexport function idempotent(handler) {\n  return (key, body) => handler(body);\n}\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { idempotent } from './solution.js';\n\nconst sleep = (ms) => new Promise((r) => setTimeout(r, ms));\n\ntest('concurrent and later repeats run once', async () => {\n  let runs = 0;\n  const pay = idempotent(async (b) => { await sleep(10); return { status: 201, body: { n: ++runs, ...b } }; });\n  const [a, b] = await Promise.all([pay('k', { amt: 1, cur: 'INR' }), pay('k', { cur: 'INR', amt: 1 })]);\n  assert.deepEqual(a, b);\n  assert.deepEqual(await pay('k', { amt: 1, cur: 'INR' }), a);\n  assert.equal(runs, 1);\n});\n\ntest('different body is refused', async () => {\n  let runs = 0;\n  const pay = idempotent(async () => ({ status: 201, body: ++runs }));\n  await pay('k', { amt: 1 });\n  assert.equal((await pay('k', { amt: 2 })).status, 422);\n  assert.equal(runs, 1);\n});\n\ntest('failures may be retried; no key means no memory', async () => {\n  let runs = 0;\n  const pay = idempotent(async () => { if (++runs === 1) throw new Error('down'); return { status: 200 }; });\n  await assert.rejects(pay('k', {}), /down/);\n  assert.equal((await pay('k', {})).status, 200);\n  await pay(undefined, {}); await pay(undefined, {});\n  assert.equal(runs, 4);\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sn-idempotency && cd sn-idempotency && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Move this design to MongoDB for several instances. Define the collection, indexes, states and expiry.",
+    "rubric": "Unique compound index, pending and done states, TTL index, stale pending handling, stored response.",
+    "hints": [
+      "What makes the claim atomic?",
+      "What if the process dies while pending?",
+      "How are old keys removed?"
+    ],
+    "solutionMd": "A keys collection unique on user and key, inserted as pending before work, updated with response, a TTL index on creation time, and a lock timeout allowing takeover of stale pending entries, ideally in a transaction with the effect."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "node",
+    "api"
+  ],
+  "resources": [
+    {
+      "title": "Stripe: Idempotent requests",
+      "url": "https://docs.stripe.com/api/idempotent_requests"
+    },
+    {
+      "title": "MDN: Idempotent",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/Idempotent"
+    },
+    {
+      "title": "IETF draft: Idempotency-Key header",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/"
+    }
+  ]
+}

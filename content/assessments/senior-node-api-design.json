@@ -1,0 +1,90 @@
+{
+  "slug": "senior-node-api-design",
+  "title": "API design: topic assessment",
+  "scope": "topic",
+  "ref": "senior-node/api-design",
+  "passMark": 70,
+  "timeLimitMin": 10,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "versioning",
+      "prompt": "Which is breaking?",
+      "options": [
+        "New optional field",
+        "Renaming a response field",
+        "New endpoint",
+        "Faster response"
+      ],
+      "answer": 1,
+      "explanation": "Clients read the old name."
+    },
+    {
+      "id": "q2",
+      "type": "multi",
+      "tag": "idempotency",
+      "prompt": "Idempotent by HTTP definition?",
+      "options": [
+        "GET",
+        "POST",
+        "PUT",
+        "PATCH always"
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explanation": "GET and PUT."
+    },
+    {
+      "id": "q3",
+      "type": "predict-output",
+      "tag": "pagination",
+      "prompt": "What is logged?",
+      "code": "console.log(Math.min(100, Number('1000')));",
+      "answer": "100",
+      "explanation": "Clamped."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "pagination",
+      "prompt": "Pagination that continues after the last seen key is called ... or keyset.",
+      "answer": [
+        "cursor",
+        "cursor-based",
+        "cursor based"
+      ],
+      "explanation": "Cursor pagination."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "openapi",
+      "prompt": "$ref is used to...",
+      "options": [
+        "Run code",
+        "Reuse a definition",
+        "Encrypt",
+        "Cache"
+      ],
+      "answer": 1,
+      "explanation": "Reference."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "idempotency",
+      "prompt": "The key claim must be...",
+      "options": [
+        "Atomic",
+        "Client side only",
+        "Random per retry",
+        "Optional on the server"
+      ],
+      "answer": 0,
+      "explanation": "Otherwise duplicates race."
+    }
+  ]
+}

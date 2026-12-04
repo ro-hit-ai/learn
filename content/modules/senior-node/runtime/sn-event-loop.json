@@ -1,0 +1,72 @@
+{
+  "slug": "sn-event-loop",
+  "order": 1,
+  "title": "Event loop phases",
+  "estMinutes": 110,
+  "objectives": [
+    "Name the phases",
+    "Predict callback order",
+    "Avoid blocking",
+    "Yield during long work"
+  ],
+  "examples": [
+    {
+      "title": "Measuring loop delay",
+      "language": "javascript",
+      "code": "const { monitorEventLoopDelay } = require('node:perf_hooks');\nconst h = monitorEventLoopDelay({ resolution: 10 });\nh.enable();\nsetTimeout(() => {\n  const end = Date.now() + 60;\n  while (Date.now() < end) {}\n  setTimeout(() => { h.disable(); console.log(h.max / 1e6 > 30); }, 30);\n}, 30);\n// output:\n//   true",
+      "explanation": "The histogram records the stall caused by the busy loop."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Write `mapYielding(items, fn, chunkSize)`: it resolves to the mapped array, processing `chunkSize` items at a time and giving timers and I/O a turn between chunks.\n\n**solution.js** (starter):\n\n```js\nexport async function mapYielding(items, fn, chunkSize = 100) {\n  return items.map(fn);\n}\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { mapYielding } from './solution.js';\n\nconst busy = (ms) => { const end = Date.now() + ms; while (Date.now() < end) {} };\n\ntest('maps in order', async () => {\n  assert.deepEqual(await mapYielding([1, 2, 3, 4, 5], (x) => x * 2, 2), [2, 4, 6, 8, 10]);\n  assert.deepEqual(await mapYielding([], (x) => x, 2), []);\n});\n\ntest('lets a timer run before finishing', async () => {\n  let fired = false;\n  let processedWhenFired = -1;\n  let done = 0;\n  setTimeout(() => { fired = true; processedWhenFired = done; }, 1);\n  await mapYielding(Array.from({ length: 40 }, (_, i) => i), (x) => { busy(2); done += 1; return x; }, 5);\n  assert.equal(fired, true);\n  assert.ok(processedWhenFired < 40, 'timer ran only after all the work');\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sn-event-loop && cd sn-event-loop && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "A report endpoint parses a 200 MB JSON file and the whole API freezes. Explain why and give three fixes with their trade-offs.",
+    "rubric": "Identifies synchronous parse on the main thread; offers streaming parse, worker thread, background job or smaller data; trade-offs.",
+    "hints": [
+      "Which call is synchronous?",
+      "Can the data arrive in pieces?",
+      "Does the user need the answer immediately?"
+    ],
+    "solutionMd": "JSON.parse blocks the only JavaScript thread. Options: stream newline-delimited records, parse in a worker (copy cost, memory), or move to a job that precomputes the report and serve the stored result."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "node",
+    "event-loop"
+  ],
+  "resources": [
+    {
+      "title": "Node.js: The event loop",
+      "url": "https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick"
+    },
+    {
+      "title": "Node.js: Don't block the event loop",
+      "url": "https://nodejs.org/en/learn/asynchronous-work/dont-block-the-event-loop"
+    },
+    {
+      "title": "libuv: Design overview",
+      "url": "https://docs.libuv.org/en/v1.x/design.html"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "slug": "sn-openapi",
+  "order": 4,
+  "title": "OpenAPI",
+  "estMinutes": 95,
+  "objectives": [
+    "Describe an API",
+    "Validate against the contract",
+    "Generate docs and clients",
+    "Detect breaking changes"
+  ],
+  "examples": [
+    {
+      "title": "Required check",
+      "language": "javascript",
+      "code": "const schema = { required: ['id', 'text'] };\nconst missing = (o) => schema.required.filter((k) => !(k in o));\nconsole.log(missing({ id: 1 }).join());   // -> text",
+      "explanation": "Presence and type are separate checks."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Write `check(spec, method, path, status, body)` returning an array of error strings. Match `path` against templates such as `/notes/{id}`. Unknown path or method: `['unknown operation']`; undocumented status: `['undocumented status']`. Validate `body` against `responses[status].schema` supporting `type` (object, array, string, number, integer, boolean), `required`, `properties`, `items` and local `$ref`. Errors look like `body.id: expected integer` or `body.text: missing`.\n\n**solution.js** (starter):\n\n```js\nexport function check(spec, method, path, status, body) {\n  return [];\n}\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { check } from './solution.js';\n\nconst spec = {\n  paths: {\n    '/notes/{id}': { get: { responses: { 200: { schema: { $ref: '#/components/schemas/Note' } } } } },\n    '/notes': { get: { responses: { 200: { schema: { type: 'array', items: { $ref: '#/components/schemas/Note' } } } } } },\n  },\n  components: { schemas: { Note: { type: 'object', required: ['id', 'text'], properties: { id: { type: 'integer' }, text: { type: 'string' } } } } },\n};\n\ntest('accepts a matching response', () => {\n  assert.deepEqual(check(spec, 'GET', '/notes/7', 200, { id: 7, text: 'a' }), []);\n});\n\ntest('reports paths of errors', () => {\n  assert.deepEqual(check(spec, 'GET', '/notes/7', 200, { id: 1.5 }), ['body.text: missing', 'body.id: expected integer']);\n  assert.deepEqual(check(spec, 'GET', '/notes', 200, [{ id: 1, text: 'a' }, null]), ['body[1]: expected object']);\n});\n\ntest('reports unknown operations and statuses', () => {\n  assert.deepEqual(check(spec, 'POST', '/notes', 200, {}), ['unknown operation']);\n  assert.deepEqual(check(spec, 'GET', '/notes/1/x', 200, {}), ['unknown operation']);\n  assert.deepEqual(check(spec, 'GET', '/notes', 500, {}), ['undocumented status']);\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sn-openapi && cd sn-openapi && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Write an OpenAPI description for one MERN Sprint endpoint including its errors.",
+    "rubric": "Valid structure, parameters, success and error schemas, authentication noted.",
+    "hints": [
+      "What error shape does the project use?",
+      "Which statuses can happen?",
+      "Which schema can be reused?"
+    ],
+    "solutionMd": "Define the path with parameters, 200 and the 401 and 404 responses referencing one Error schema with error.code and error.message, and a cookie security scheme."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "node",
+    "api",
+    "openapi"
+  ],
+  "resources": [
+    {
+      "title": "OpenAPI Specification",
+      "url": "https://spec.openapis.org/oas/latest.html"
+    },
+    {
+      "title": "OpenAPI: Learn",
+      "url": "https://learn.openapis.org/"
+    },
+    {
+      "title": "Swagger: Basic structure",
+      "url": "https://swagger.io/docs/specification/v3_0/basic-structure/"
+    }
+  ]
+}

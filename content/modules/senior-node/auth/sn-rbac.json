@@ -1,0 +1,73 @@
+{
+  "slug": "sn-rbac",
+  "order": 4,
+  "title": "Role-based access control",
+  "estMinutes": 100,
+  "objectives": [
+    "Model roles and permissions",
+    "Check on the server",
+    "Combine with ownership",
+    "Deny by default"
+  ],
+  "examples": [
+    {
+      "title": "Status choice",
+      "language": "javascript",
+      "code": "const status = (user, allowed) => (!user ? 401 : allowed ? 200 : 403);\nconsole.log(status(null, false), status({}, false), status({}, true));   // -> 401 403 200",
+      "explanation": "Authentication is checked before permission."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Roles: `viewer` may `note:read:own`; `editor` also `note:update:own`; `admin` may `note:read:any`, `note:update:any`, `note:delete:any`. Write `can(user, action, note)` where action is `read`, `update` or `delete`, user is `{ id, roles }` and note `{ ownerId }`. Write `authorize(action, loadNote)` Express-style middleware: no `req.user` gives 401; missing note or not allowed to read it gives 404; readable but action forbidden gives 403; otherwise set `req.note` and call `next()`. Errors respond with `res.status(n).json({ error: { code, message } })`.\n\n**solution.js** (starter):\n\n```js\nexport function can(user, action, note) {\n  return Boolean(user);\n}\n\nexport function authorize(action, loadNote) {\n  return async (req, res, next) => next();\n}\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { can, authorize } from './solution.js';\n\nconst note = { ownerId: 'a' };\nconst u = (id, ...roles) => ({ id, roles });\n\ntest('policy table', () => {\n  assert.equal(can(u('a', 'viewer'), 'read', note), true);\n  assert.equal(can(u('a', 'viewer'), 'update', note), false);\n  assert.equal(can(u('a', 'editor'), 'update', note), true);\n  assert.equal(can(u('b', 'editor'), 'update', note), false);\n  assert.equal(can(u('b', 'admin'), 'delete', note), true);\n  assert.equal(can(u('a', 'editor'), 'delete', note), false);\n  assert.equal(can(u('a'), 'read', note), false);\n  assert.equal(can(u('a', 'toString'), 'read', note), false);\n});\n\nasync function run(user, action, found = note) {\n  const req = { user, params: { id: '1' } };\n  const out = { next: false };\n  const res = { status(s) { out.status = s; return this; }, json(b) { out.body = b; } };\n  await authorize(action, async () => found)(req, res, () => { out.next = true; });\n  return { ...out, req };\n}\n\ntest('middleware statuses', async () => {\n  assert.equal((await run(undefined, 'read')).status, 401);\n  assert.equal((await run(u('b', 'editor'), 'read')).status, 404);\n  assert.equal((await run(u('a', 'editor'), 'read', null)).status, 404);\n  const forbidden = await run(u('a', 'viewer'), 'update');\n  assert.equal(forbidden.status, 403);\n  assert.equal(forbidden.body.error.code, 'FORBIDDEN');\n  const ok = await run(u('a', 'editor'), 'update');\n  assert.equal(ok.next, true);\n  assert.equal(ok.req.note, note);\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sn-rbac && cd sn-rbac && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Add teams to the model: members see team notes, team leads can delete them. Describe data, checks and list queries.",
+    "rubric": "Membership model, scoped roles, query filtering, tests across teams.",
+    "hints": [
+      "Is a role global or per team?",
+      "How is the list filtered?",
+      "What happens when someone leaves?"
+    ],
+    "solutionMd": "Store memberships with a role per team, evaluate permissions against the note's team, filter lists by the user's team ids in the query and read membership at request time so removal applies at once."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "node",
+    "auth",
+    "authorisation"
+  ],
+  "resources": [
+    {
+      "title": "OWASP: Authorization cheat sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+    },
+    {
+      "title": "NIST: Role based access control",
+      "url": "https://csrc.nist.gov/projects/role-based-access-control"
+    },
+    {
+      "title": "Express: Using middleware",
+      "url": "https://expressjs.com/en/guide/using-middleware.html"
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "slug": "senior-node-security",
+  "title": "Node security: topic assessment",
+  "scope": "topic",
+  "ref": "senior-node/security",
+  "passMark": 70,
+  "timeLimitMin": 10,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "owasp",
+      "prompt": "Changing an id to read another user's data exploits...",
+      "options": [
+        "XSS",
+        "Broken object level authorisation",
+        "CSRF",
+        "Slow queries"
+      ],
+      "answer": 1,
+      "explanation": "Missing ownership check."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "validation",
+      "prompt": "What is logged?",
+      "code": "console.log(Boolean('0'));",
+      "answer": "true",
+      "explanation": "Non-empty string."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "passwords",
+      "prompt": "Suitable for password storage?",
+      "options": [
+        "argon2id",
+        "MD5",
+        "scrypt",
+        "Base64"
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explanation": "Slow salted functions."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "rate-limiting",
+      "prompt": "HTTP status for too many requests? (number)",
+      "answer": [
+        "429"
+      ],
+      "explanation": "429."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "rate-limiting",
+      "prompt": "Allows bursts while bounding the average?",
+      "options": [
+        "Fixed window",
+        "Token bucket",
+        "Random drop",
+        "Queue forever"
+      ],
+      "answer": 1,
+      "explanation": "Token bucket."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "secrets",
+      "prompt": "A secret was committed. First action?",
+      "options": [
+        "Delete the file",
+        "Revoke it",
+        "Make the repo private",
+        "Rename it"
+      ],
+      "answer": 1,
+      "explanation": "Assume it is known."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "slug": "senior-node-infrastructure",
+  "title": "Infrastructure features: topic assessment",
+  "scope": "topic",
+  "ref": "senior-node/infrastructure",
+  "passMark": 70,
+  "timeLimitMin": 12,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "queues",
+      "prompt": "Queue jobs should be designed to be...",
+      "options": [
+        "Run exactly once",
+        "Idempotent",
+        "Synchronous",
+        "Stateful in memory"
+      ],
+      "answer": 1,
+      "explanation": "They may repeat."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "caching",
+      "prompt": "What is logged?",
+      "code": "console.log(typeof JSON.parse(JSON.stringify({ d: new Date(0) })).d);",
+      "answer": "string",
+      "explanation": "Dates become strings."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "uploads",
+      "prompt": "Good upload practices?",
+      "options": [
+        "Generate names",
+        "Trust the mimetype",
+        "Limit size while streaming",
+        "Buffer everything"
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explanation": "Rename and limit."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "realtime",
+      "prompt": "Header an SSE client sends to resume?",
+      "answer": [
+        "Last-Event-ID",
+        "last-event-id"
+      ],
+      "explanation": "Last-Event-ID."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "caching",
+      "prompt": "After updating a row in cache-aside you usually...",
+      "options": [
+        "Delete the cache key",
+        "Restart Redis",
+        "Do nothing forever",
+        "Drop the table"
+      ],
+      "answer": 0,
+      "explanation": "Invalidate."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "realtime",
+      "prompt": "Two-way low latency messaging suits...",
+      "options": [
+        "SSE",
+        "WebSocket",
+        "Cron",
+        "Static files"
+      ],
+      "answer": 1,
+      "explanation": "Full duplex."
+    }
+  ]
+}

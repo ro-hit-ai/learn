@@ -1,0 +1,72 @@
+{
+  "slug": "sn-parallelism",
+  "order": 5,
+  "title": "worker_threads, cluster and child_process",
+  "estMinutes": 115,
+  "objectives": [
+    "Choose the right tool",
+    "Run CPU work off the main thread",
+    "Scale across cores",
+    "Spawn programs safely"
+  ],
+  "examples": [
+    {
+      "title": "Transferring a buffer",
+      "language": "javascript",
+      "code": "const { MessageChannel } = require('node:worker_threads');\nconst { port1, port2 } = new MessageChannel();\nconst memory = new ArrayBuffer(8);\nport2.once('message', (m) => { console.log(m.byteLength, memory.byteLength); port1.close(); });\nport1.postMessage(memory, [memory]);\n// output:\n//   8 0",
+      "explanation": "Ownership moves; the sender's buffer becomes empty."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Export `countPrimes(limit)` returning a promise of how many primes are below `limit`, computed in a worker thread so the main loop stays responsive. Reject if the worker fails; reject immediately with a `TypeError` for a non-integer limit.\n\n**solution.js** (starter):\n\n```js\nexport async function countPrimes(limit) {\n  let count = 0;\n  for (let n = 2; n < limit; n++) {\n    let prime = true;\n    for (let d = 2; d * d <= n; d++) if (n % d === 0) { prime = false; break; }\n    if (prime) count++;\n  }\n  return count;\n}\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { countPrimes } from './solution.js';\n\ntest('counts primes', async () => {\n  assert.equal(await countPrimes(100), 25);\n  await assert.rejects(countPrimes('100'), TypeError);\n});\n\ntest('keeps the main loop responsive', async () => {\n  let ticks = 0;\n  const timer = setInterval(() => { ticks += 1; }, 5);\n  const result = await countPrimes(3_000_000);\n  clearInterval(timer);\n  assert.equal(result, 216816);\n  assert.ok(ticks >= 3, 'only ' + ticks + ' ticks while computing');\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sn-parallelism && cd sn-parallelism && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Design a worker pool: queueing, pool size, crashed workers and shutdown.",
+    "rubric": "Fixed size, task queue, replacement on crash, rejection of in-flight task, drain on shutdown, bounded queue.",
+    "hints": [
+      "What happens when all workers are busy?",
+      "Who tells the caller about a crash?",
+      "Can the queue grow forever?"
+    ],
+    "solutionMd": "Keep N workers and a bounded queue; assign on free; on error reject that task and replace the worker; reject new tasks when the queue is full; on shutdown stop accepting, finish or time out, then terminate."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "node",
+    "workers"
+  ],
+  "resources": [
+    {
+      "title": "Node.js API: Worker threads",
+      "url": "https://nodejs.org/api/worker_threads.html"
+    },
+    {
+      "title": "Node.js API: Cluster",
+      "url": "https://nodejs.org/api/cluster.html"
+    },
+    {
+      "title": "Node.js API: Child process",
+      "url": "https://nodejs.org/api/child_process.html"
+    }
+  ]
+}

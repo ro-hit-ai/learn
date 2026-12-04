@@ -1,0 +1,73 @@
+{
+  "slug": "sn-oauth",
+  "order": 3,
+  "title": "OAuth 2.0 and OpenID Connect",
+  "estMinutes": 115,
+  "objectives": [
+    "Name the roles",
+    "Run the code flow with PKCE",
+    "Validate state and tokens",
+    "Separate authorisation from identity"
+  ],
+  "examples": [
+    {
+      "title": "Reading the callback",
+      "language": "javascript",
+      "code": "const back = new URL('https://app.example/cb?code=abc&state=s1');\nconsole.log(back.searchParams.get('code'), back.searchParams.get('state'));   // -> abc s1",
+      "explanation": "Compare the state before using the code."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Write `challengeFor(verifier)` (S256, base64url). `startLogin({ authorizeUrl, clientId, redirectUri })` returns `{ url, state, verifier }` with parameters `response_type=code`, `client_id`, `redirect_uri`, `scope=openid`, `state`, `code_challenge`, `code_challenge_method=S256`. `finishLogin(callbackUrl, saved, exchange)` throws on `error` parameter (`DENIED`), wrong or missing state (`BAD_STATE`) or missing code (`NO_CODE`); otherwise returns `await exchange({ code, verifier })`.\n\n**solution.js** (starter):\n\n```js\nexport function challengeFor(verifier) {\n  return verifier;\n}\n\nexport function startLogin({ authorizeUrl, clientId, redirectUri }) {\n  return { url: authorizeUrl, state: '1', verifier: '1' };\n}\n\nexport async function finishLogin(callbackUrl, saved, exchange) {\n  return exchange({ code: new URL(callbackUrl).searchParams.get('code'), verifier: saved.verifier });\n}\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { challengeFor, startLogin, finishLogin } from './solution.js';\n\nconst options = { authorizeUrl: 'https://id.example/authorize', clientId: 'app', redirectUri: 'https://app.example/cb' };\n\ntest('S256 challenge', () => {\n  assert.equal(challengeFor('abc'), 'ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0');\n});\n\ntest('builds the authorisation request', () => {\n  const a = startLogin(options), b = startLogin(options);\n  assert.notEqual(a.state, b.state);\n  assert.ok(a.verifier.length >= 43);\n  const q = new URL(a.url).searchParams;\n  assert.equal(q.get('response_type'), 'code');\n  assert.equal(q.get('client_id'), 'app');\n  assert.equal(q.get('redirect_uri'), options.redirectUri);\n  assert.equal(q.get('scope'), 'openid');\n  assert.equal(q.get('state'), a.state);\n  assert.equal(q.get('code_challenge'), challengeFor(a.verifier));\n  assert.equal(q.get('code_challenge_method'), 'S256');\n  assert.ok(!a.url.includes(a.verifier));\n});\n\ntest('validates the callback before exchanging', async () => {\n  const saved = { state: 's', verifier: 'v' };\n  let calls = 0;\n  const exchange = async (x) => { calls++; return x; };\n  const cb = (q) => 'https://app.example/cb?' + q;\n  await assert.rejects(finishLogin(cb('code=c&state=other'), saved, exchange), { code: 'BAD_STATE' });\n  await assert.rejects(finishLogin(cb('code=c'), saved, exchange), { code: 'BAD_STATE' });\n  await assert.rejects(finishLogin(cb('error=access_denied&state=s'), saved, exchange), { code: 'DENIED' });\n  await assert.rejects(finishLogin(cb('state=s'), saved, exchange), { code: 'NO_CODE' });\n  assert.equal(calls, 0);\n  assert.deepEqual(await finishLogin(cb('code=c&state=s'), saved, exchange), { code: 'c', verifier: 'v' });\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sn-oauth && cd sn-oauth && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Add \"Sign in with a provider\" to an app with existing email accounts. Describe account linking and its risks.",
+    "rubric": "Identity keyed by issuer and subject, verified email handling, explicit linking while signed in, unlink and recovery.",
+    "hints": [
+      "When is an email trustworthy?",
+      "Who may link accounts?",
+      "What if the provider account is lost?"
+    ],
+    "solutionMd": "Store issuer and subject, link only after the user proves control of the existing account, never merge on unverified email, allow unlinking only if another sign-in method remains."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "node",
+    "auth",
+    "oauth"
+  ],
+  "resources": [
+    {
+      "title": "OAuth 2.0",
+      "url": "https://oauth.net/2/"
+    },
+    {
+      "title": "RFC 7636: PKCE",
+      "url": "https://www.rfc-editor.org/rfc/rfc7636"
+    },
+    {
+      "title": "OpenID Connect Core",
+      "url": "https://openid.net/specs/openid-connect-core-1_0.html"
+    }
+  ]
+}

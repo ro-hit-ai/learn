@@ -1,0 +1,72 @@
+{
+  "slug": "sn-file-uploads",
+  "order": 3,
+  "title": "File uploads at scale",
+  "estMinutes": 105,
+  "objectives": [
+    "Stream uploads",
+    "Enforce limits",
+    "Store safely",
+    "Use direct-to-storage uploads"
+  ],
+  "examples": [
+    {
+      "title": "Counting transform",
+      "language": "javascript",
+      "code": "const { Readable, Transform, Writable } = require('node:stream');\nconst { pipeline } = require('node:stream/promises');\nlet size = 0;\nconst count = new Transform({ transform(c, e, done) { size += c.length; done(null, c); } });\npipeline(Readable.from([Buffer.alloc(3), Buffer.alloc(4)]), count, new Writable({ write(c, e, d) { d(); } })).then(() => console.log(size));\n// output:\n//   7",
+      "explanation": "Size is measured from real bytes."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Write `saveUpload(readable, dir, { maxBytes })`: stream into a new randomly named file in `dir`, resolve `{ path, size, sha256 }`. If the data exceeds `maxBytes` reject with an error whose `code` is `TOO_LARGE`; after any failure leave no file behind.\n\n**solution.js** (starter):\n\n```js\nimport { writeFile } from 'node:fs/promises';\nimport path from 'node:path';\n\nexport async function saveUpload(readable, dir, { maxBytes }) {\n  const chunks = [];\n  for await (const c of readable) chunks.push(c);\n  const data = Buffer.concat(chunks);\n  const file = path.join(dir, 'upload.bin');\n  await writeFile(file, data);\n  return { path: file, size: data.length, sha256: '' };\n}\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';\nimport { Readable } from 'node:stream';\nimport { createHash } from 'node:crypto';\nimport os from 'node:os';\nimport path from 'node:path';\nimport { saveUpload } from './solution.js';\n\nconst source = (parts) => Readable.from(parts.map((p) => Buffer.from(p)), { objectMode: false });\nasync function withDir(fn) {\n  const dir = await mkdtemp(path.join(os.tmpdir(), 'up-'));\n  try { await fn(dir); } finally { await rm(dir, { recursive: true, force: true }); }\n}\n\ntest('stores bytes with size and hash under unique names', () => withDir(async (dir) => {\n  const a = await saveUpload(source(['hello ', 'world']), dir, { maxBytes: 100 });\n  const b = await saveUpload(source(['x']), dir, { maxBytes: 100 });\n  assert.equal(await readFile(a.path, 'utf8'), 'hello world');\n  assert.equal(a.size, 11);\n  assert.equal(a.sha256, createHash('sha256').update('hello world').digest('hex'));\n  assert.notEqual(a.path, b.path);\n}));\n\ntest('rejects oversize and leaves nothing', () => withDir(async (dir) => {\n  await assert.rejects(saveUpload(source(['12345', '67890']), dir, { maxBytes: 7 }), { code: 'TOO_LARGE' });\n  assert.deepEqual(await readdir(dir), []);\n}));\n\ntest('cleans up when the source fails', () => withDir(async (dir) => {\n  const broken = Readable.from((async function* () { yield Buffer.from('a'); throw new Error('network'); })(), { objectMode: false });\n  await assert.rejects(saveUpload(broken, dir, { maxBytes: 100 }), /network/);\n  assert.deepEqual(await readdir(dir), []);\n}));\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sn-file-uploads && cd sn-file-uploads && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Design avatar uploads using signed URLs: every request, check and failure.",
+    "rubric": "Request URL with constraints, direct upload, verification, processing, ownership, cleanup.",
+    "hints": [
+      "What can the client lie about?",
+      "When does the avatar become visible?",
+      "What removes abandoned objects?"
+    ],
+    "solutionMd": "Client requests a signed URL limited by key, type and size; uploads to a quarantine prefix; server verifies content, resizes and promotes it, links it to the user, and a lifecycle rule deletes unconfirmed objects."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "node",
+    "uploads"
+  ],
+  "resources": [
+    {
+      "title": "OWASP: File upload cheat sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html"
+    },
+    {
+      "title": "Express: multer middleware",
+      "url": "https://expressjs.com/en/resources/middleware/multer.html"
+    },
+    {
+      "title": "AWS: Uploading with presigned URLs",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/PresignedUrlUploadObject.html"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "slug": "sn-pagination",
+  "order": 3,
+  "title": "Pagination strategies",
+  "estMinutes": 100,
+  "objectives": [
+    "Compare offset and cursor",
+    "Order stably",
+    "Encode cursors",
+    "Index for the query"
+  ],
+  "examples": [
+    {
+      "title": "Limit clamp",
+      "language": "javascript",
+      "code": "const limit = (raw) => Math.min(100, Math.max(1, Math.trunc(Number(raw)) || 20));\nconsole.log(limit('5'), limit('999'), limit('abc'), limit('-3'));   // -> 5 100 20 1",
+      "explanation": "Never pass client numbers straight to the database."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Write `paginate(rows, { limit, cursor })` over `{ id, createdAt }` rows (numbers), newest first with higher id first on ties. Return `{ items, nextCursor }` (null at the end). Clamp limit to 1..100 (default 20). A malformed cursor throws an error with `code` `BAD_CURSOR`. Do not mutate the input.\n\n**solution.js** (starter):\n\n```js\nexport function paginate(rows, { limit = 20, cursor } = {}) {\n  const start = Number(cursor ?? 0);\n  return { items: rows.slice(start, start + limit), nextCursor: String(start + limit) };\n}\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { paginate } from './solution.js';\n\nconst rows = [[1, 10], [2, 20], [3, 20], [4, 20], [5, 30]].map(([id, createdAt]) => ({ id, createdAt }));\nconst walk = (data, limit) => { const ids = []; let cursor; do { const p = paginate(data, { limit, cursor }); ids.push(...p.items.map((r) => r.id)); cursor = p.nextCursor; } while (cursor); return ids; };\n\ntest('visits every row once in order, including ties', () => {\n  const copy = JSON.stringify(rows);\n  assert.deepEqual(walk(rows, 2), [5, 4, 3, 2, 1]);\n  assert.deepEqual(walk(rows, 5), [5, 4, 3, 2, 1]);\n  assert.equal(paginate(rows, { limit: 5 }).nextCursor, null);\n  assert.equal(JSON.stringify(rows), copy);\n});\n\ntest('stays stable when new rows arrive', () => {\n  const first = paginate(rows, { limit: 2 });\n  const next = paginate([{ id: 9, createdAt: 99 }, ...rows], { limit: 2, cursor: first.nextCursor });\n  assert.deepEqual(next.items.map((r) => r.id), [3, 2]);\n});\n\ntest('clamps limit and rejects bad cursors', () => {\n  assert.equal(paginate(rows, { limit: -4 }).items.length, 1);\n  assert.equal(paginate(rows, {}).items.length, 5);\n  assert.throws(() => paginate(rows, { cursor: 'nonsense' }), { code: 'BAD_CURSOR' });\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sn-pagination && cd sn-pagination && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Write the MongoDB query and index for this cursor pagination, filtered by user.",
+    "rubric": "Filter by user, $or condition, matching sort, compound index in right order, limit plus one.",
+    "hints": [
+      "Which field is matched exactly?",
+      "What is the sort?",
+      "How detect a next page?"
+    ],
+    "solutionMd": "Index { userId: 1, createdAt: -1, _id: -1 }; query userId with $or of createdAt less than the cursor, or equal and _id less; sort createdAt -1, _id -1; limit n plus one."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "node",
+    "api",
+    "database"
+  ],
+  "resources": [
+    {
+      "title": "MongoDB: cursor.skip",
+      "url": "https://www.mongodb.com/docs/manual/reference/method/cursor.skip/"
+    },
+    {
+      "title": "Use The Index, Luke: no offset",
+      "url": "https://use-the-index-luke.com/no-offset"
+    },
+    {
+      "title": "Stripe: Pagination",
+      "url": "https://docs.stripe.com/api/pagination"
+    }
+  ]
+}

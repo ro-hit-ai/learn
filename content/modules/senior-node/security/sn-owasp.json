@@ -1,0 +1,72 @@
+{
+  "slug": "sn-owasp",
+  "order": 1,
+  "title": "OWASP risks for Node APIs",
+  "estMinutes": 115,
+  "objectives": [
+    "Recognise the main risks",
+    "Prevent broken object access",
+    "Block injection",
+    "Avoid unsafe merging"
+  ],
+  "examples": [
+    {
+      "title": "Safe lookup",
+      "language": "javascript",
+      "code": "const table = Object.create(null);\ntable.a = 1;\nconsole.log('toString' in table, 'toString' in {});   // -> false true",
+      "explanation": "A null-prototype object has no inherited keys to confuse with data."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Secure three functions. `getOrder(db, userId, orderId)` returns the order only if it belongs to the user, otherwise `null`, without the `internalNote` field. `parseLogin(body)` returns `{ email, password }` only when both are strings, else `null`. `safeMerge(target, source)` deep merges plain objects, ignoring `__proto__`, `constructor` and `prototype`.\n\n**solution.js** (starter):\n\n```js\nexport function getOrder(db, userId, orderId) {\n  return db.orders.find((o) => o.id === orderId) ?? null;\n}\n\nexport function parseLogin(body) {\n  return { email: body.email, password: body.password };\n}\n\nexport function safeMerge(target, source) {\n  for (const key in source) {\n    if (source[key] && typeof source[key] === 'object') safeMerge((target[key] ??= {}), source[key]);\n    else target[key] = source[key];\n  }\n  return target;\n}\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { getOrder, parseLogin, safeMerge } from './solution.js';\n\nconst db = { orders: [{ id: 1, userId: 'a', total: 5, internalNote: 'x' }] };\n\ntest('orders are scoped to their owner', () => {\n  assert.deepEqual(getOrder(db, 'a', 1), { id: 1, userId: 'a', total: 5 });\n  assert.equal(getOrder(db, 'b', 1), null);\n});\n\ntest('login rejects operator objects', () => {\n  assert.equal(parseLogin({ email: 'a@b.co', password: { $ne: null } }), null);\n  assert.equal(parseLogin(undefined), null);\n  assert.deepEqual(parseLogin({ email: 'a', password: 'b', role: 'admin' }), { email: 'a', password: 'b' });\n});\n\ntest('merge cannot pollute prototypes', () => {\n  safeMerge({}, JSON.parse('{\"__proto__\":{\"polluted\":1},\"constructor\":{\"prototype\":{\"polluted2\":1}}}'));\n  assert.equal({}.polluted, undefined);\n  assert.equal({}.polluted2, undefined);\n  assert.deepEqual(safeMerge({ a: { x: 1 } }, { a: { y: 2 }, list: [1] }), { a: { x: 1, y: 2 }, list: [1] });\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sn-owasp && cd sn-owasp && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Threat-model one feature of your own app: list assets, attackers, three attacks and the control for each.",
+    "rubric": "Specific feature, realistic attacks, matching controls and a test for each.",
+    "hints": [
+      "Whose data can it reach?",
+      "What can a logged-in stranger change?",
+      "What happens at high volume?"
+    ],
+    "solutionMd": "For example notes: ownership checks against id swapping, strict schemas against mass assignment, size and rate limits against abuse, each with a test using a second user."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "node",
+    "security"
+  ],
+  "resources": [
+    {
+      "title": "OWASP API Security Top 10",
+      "url": "https://owasp.org/API-Security/"
+    },
+    {
+      "title": "OWASP Top Ten",
+      "url": "https://owasp.org/www-project-top-ten/"
+    },
+    {
+      "title": "OWASP: Node.js security cheat sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Nodejs_Security_Cheat_Sheet.html"
+    }
+  ]
+}

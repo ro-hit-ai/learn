@@ -1,0 +1,72 @@
+{
+  "slug": "sn-graceful-shutdown",
+  "order": 1,
+  "title": "Graceful shutdown",
+  "estMinutes": 100,
+  "objectives": [
+    "Handle termination signals",
+    "Stop accepting and finish work",
+    "Close resources in order",
+    "Bound the wait"
+  ],
+  "examples": [
+    {
+      "title": "beforeExit and exit",
+      "language": "javascript",
+      "code": "let once = true;\nprocess.on('beforeExit', () => { if (once) { once = false; setTimeout(() => console.log('extra work'), 1); } });\nprocess.on('exit', () => console.log('bye'));\n// output:\n//   extra work\n//   bye",
+      "explanation": "`beforeExit` fires when the loop empties and can schedule more work; it does not fire for signals."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Write `createShutdown(server, { timeout, cleanup })` returning an async function. It closes the server (including idle keep-alive connections), waits for in-flight requests, then awaits `cleanup()` and resolves `true`. If requests exceed `timeout` ms it destroys all connections, still runs cleanup and resolves `false`. Calling it twice returns the same promise.\n\n**solution.js** (starter):\n\n```js\nexport function createShutdown(server, { timeout = 5000, cleanup = async () => {} } = {}) {\n  return async () => {\n    server.close();\n    await cleanup();\n    return true;\n  };\n}\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport http from 'node:http';\nimport { createShutdown } from './solution.js';\n\nfunction start(delay) {\n  const server = http.createServer((req, res) => setTimeout(() => res.end('done'), delay));\n  return new Promise((r) => server.listen(0, () => r({ server, url: 'http://127.0.0.1:' + server.address().port })));\n}\nconst sleep = (ms) => new Promise((r) => setTimeout(r, ms));\n\ntest('finishes in-flight requests before cleanup', async () => {\n  const { server, url } = await start(80);\n  const order = [];\n  const shutdown = createShutdown(server, { timeout: 2000, cleanup: async () => order.push('cleanup') });\n  const pending = fetch(url).then((r) => r.text()).then((t) => order.push(t));\n  await sleep(20);\n  const first = shutdown();\n  assert.equal(shutdown(), first);\n  assert.equal(await first, true);\n  await pending;\n  assert.deepEqual([...order].sort(), ['cleanup', 'done']);\n  assert.equal(server.listening, false);\n});\n\ntest('does not clean up while a request is running', async () => {\n  const { server, url } = await start(150);\n  let cleaned = false;\n  const pending = fetch(url).then((r) => r.text());\n  await sleep(20);\n  const done = createShutdown(server, { timeout: 2000, cleanup: async () => { cleaned = true; } })();\n  await sleep(40);\n  assert.equal(cleaned, false);\n  await done;\n  assert.equal(await pending, 'done');\n});\n\ntest('forces after the deadline', async () => {\n  const { server, url } = await start(10000);\n  let cleaned = false;\n  const pending = fetch(url).then(() => 'answered', () => 'cut');\n  await sleep(20);\n  const started = Date.now();\n  const ok = await createShutdown(server, { timeout: 100, cleanup: async () => { cleaned = true; } })();\n  assert.equal(ok, false);\n  assert.equal(cleaned, true);\n  assert.equal(await pending, 'cut');\n  assert.ok(Date.now() - started < 2000);\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sn-graceful-shutdown && cd sn-graceful-shutdown && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Describe a zero-downtime deployment of an API with background workers, including what each process does on SIGTERM.",
+    "rubric": "Rolling update, readiness, draining, job handling, grace period longer than timeout, database migration compatibility.",
+    "hints": [
+      "When does traffic stop arriving?",
+      "What if a job is half done?",
+      "Can old and new code share the database?"
+    ],
+    "solutionMd": "Roll instances one at a time; on SIGTERM fail readiness, drain requests, stop job intake and finish or requeue, close resources, exit within the grace period; keep migrations backward compatible."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "node",
+    "production"
+  ],
+  "resources": [
+    {
+      "title": "Node.js API: server.close",
+      "url": "https://nodejs.org/api/http.html#serverclosecallback"
+    },
+    {
+      "title": "Node.js API: Signal events",
+      "url": "https://nodejs.org/api/process.html#signal-events"
+    },
+    {
+      "title": "Express: Health checks and graceful shutdown",
+      "url": "https://expressjs.com/en/advanced/healthcheck-graceful-shutdown.html"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "slug": "sn-streams",
+  "order": 3,
+  "title": "Streams and backpressure",
+  "estMinutes": 120,
+  "objectives": [
+    "Use the four stream types",
+    "Respect backpressure",
+    "Compose with pipeline",
+    "Handle errors"
+  ],
+  "examples": [
+    {
+      "title": "Error propagation",
+      "language": "javascript",
+      "code": "const { Readable, Writable } = require('node:stream');\nconst { pipeline } = require('node:stream/promises');\nconst broken = new Writable({ write(c, e, done) { done(new Error('disk full')); } });\npipeline(Readable.from(['x']), broken).catch((e) => console.log(e.message));\n// output:\n//   disk full",
+      "explanation": "One catch covers every stage."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Write `lineSplitter()`, a Transform that accepts text or buffers and outputs one string per line (object mode out), handling lines and UTF-8 characters split across chunks. Also write `writeAll(writable, chunks)` that writes every chunk while respecting backpressure and then ends the stream.\n\n**solution.js** (starter):\n\n```js\nimport { Transform } from 'node:stream';\n\nexport function lineSplitter() {\n  return new Transform({\n    readableObjectMode: true,\n    transform(chunk, _enc, done) {\n      for (const line of chunk.toString().split('\\n')) this.push(line);\n      done();\n    },\n  });\n}\n\nexport async function writeAll(writable, chunks) {\n  for (const c of chunks) writable.write(c);\n  writable.end();\n}\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { Readable, Writable } from 'node:stream';\nimport { lineSplitter, writeAll } from './solution.js';\n\nasync function split(chunks) {\n  const out = [];\n  for await (const line of Readable.from(chunks, { objectMode: false }).pipe(lineSplitter())) out.push(line);\n  return out;\n}\n\ntest('joins lines across chunks', async () => {\n  assert.deepEqual(await split([Buffer.from('al'), Buffer.from('pha\\nbe'), Buffer.from('ta\\ngamma')]), ['alpha', 'beta', 'gamma']);\n});\n\ntest('keeps split characters intact', async () => {\n  const bytes = Buffer.from('café\\nok\\n');\n  assert.deepEqual(await split([bytes.subarray(0, 4), bytes.subarray(4)]), ['café', 'ok']);\n});\n\ntest('respects backpressure and finishes', async () => {\n  let max = 0;\n  let got = '';\n  const sink = new Writable({ highWaterMark: 4, write(c, _e, done) { max = Math.max(max, this.writableLength); got += c; setTimeout(done, 1); } });\n  await writeAll(sink, Array.from({ length: 30 }, () => 'abcd'));\n  assert.equal(got.length, 120);\n  assert.equal(sink.writableFinished, true);\n  assert.ok(max <= 8, 'buffered ' + max + ' bytes');\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sn-streams && cd sn-streams && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Design an endpoint that exports a million database rows as CSV. Describe the pipeline, backpressure, errors and client disconnects.",
+    "rubric": "Cursor to transform to response with pipeline, headers, escaping, abort on disconnect, partial output issue.",
+    "hints": [
+      "Where do rows come from, one at a time?",
+      "What happens if the client leaves?",
+      "Can you change the status after sending?"
+    ],
+    "solutionMd": "Stream a database cursor through a CSV transform into the response with pipeline, which destroys the cursor on disconnect; set headers first, escape fields, and note that a mid-stream failure can only abort the connection, so consider a background export for very large jobs."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "node",
+    "streams"
+  ],
+  "resources": [
+    {
+      "title": "Node.js: Backpressuring in streams",
+      "url": "https://nodejs.org/en/learn/modules/backpressuring-in-streams"
+    },
+    {
+      "title": "Node.js API: Stream",
+      "url": "https://nodejs.org/api/stream.html"
+    },
+    {
+      "title": "Node.js: How to use streams",
+      "url": "https://nodejs.org/en/learn/modules/how-to-use-streams"
+    }
+  ]
+}

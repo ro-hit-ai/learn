@@ -1,0 +1,72 @@
+{
+  "slug": "sn-memory",
+  "order": 6,
+  "title": "Memory leaks and profiling",
+  "estMinutes": 110,
+  "objectives": [
+    "Recognise leak patterns",
+    "Read memory figures",
+    "Take snapshots",
+    "Bound caches and listeners"
+  ],
+  "examples": [
+    {
+      "title": "LRU with a Map",
+      "language": "javascript",
+      "code": "const m = new Map([['a', 1], ['b', 2]]);\nconst v = m.get('a'); m.delete('a'); m.set('a', v);\nconsole.log(m.keys().next().value);   // -> b",
+      "explanation": "Re-inserting on use keeps the least recently used key first."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Fix two leaks. `createCache(max)` returns `{ get, set, size }` evicting the least recently used entry beyond `max`. `waitFor(emitter, event, ms)` resolves with the event argument or rejects after `ms`, and in both cases leaves no listener or timer behind.\n\n**solution.js** (starter):\n\n```js\nexport function createCache(max) {\n  const map = new Map();\n  return { get: (k) => map.get(k), set: (k, v) => map.set(k, v), size: () => map.size };\n}\n\nexport function waitFor(emitter, event, ms) {\n  return new Promise((resolve, reject) => {\n    emitter.on(event, resolve);\n    setTimeout(() => reject(new Error('timeout')), ms);\n  });\n}\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { EventEmitter } from 'node:events';\nimport { createCache, waitFor } from './solution.js';\n\ntest('evicts the least recently used', () => {\n  const c = createCache(2);\n  c.set('a', 1); c.set('b', 2); c.get('a'); c.set('c', 3);\n  assert.equal(c.size(), 2);\n  assert.equal(c.get('b'), undefined);\n  assert.equal(c.get('a'), 1);\n});\n\ntest('cleans up after success', async () => {\n  const bus = new EventEmitter();\n  const timers = () => process.getActiveResourcesInfo().filter((r) => r === 'Timeout').length;\n  const before = timers();\n  const p = waitFor(bus, 'x', 60000);\n  bus.emit('x', 5);\n  assert.equal(await p, 5);\n  assert.equal(bus.listenerCount('x'), 0);\n  assert.ok(timers() <= before, 'timer left running');\n});\n\ntest('cleans up after timeout', async () => {\n  const bus = new EventEmitter();\n  await assert.rejects(waitFor(bus, 'x', 10), /timeout/);\n  assert.equal(bus.listenerCount('x'), 0);\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sn-memory && cd sn-memory && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Your API's memory climbs for two days until it restarts. Write your investigation plan step by step.",
+    "rubric": "Metrics, reproduction, snapshots comparison, hypotheses, safe production handling, verification.",
+    "hints": [
+      "Is the growth in heap, external or RSS?",
+      "What changed two days ago?",
+      "How will you prove the fix?"
+    ],
+    "solutionMd": "Plot memory parts, correlate with traffic and releases, reproduce with load in staging, compare snapshots, follow retainers, fix, then confirm a flat trend under the same load; use restarts only as a temporary guard."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "node",
+    "memory"
+  ],
+  "resources": [
+    {
+      "title": "Node.js: Memory diagnostics",
+      "url": "https://nodejs.org/en/learn/diagnostics/memory"
+    },
+    {
+      "title": "Node.js: Using heap snapshots",
+      "url": "https://nodejs.org/en/learn/diagnostics/memory/using-heap-snapshot"
+    },
+    {
+      "title": "Node.js: Profiling applications",
+      "url": "https://nodejs.org/en/learn/getting-started/profiling"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "slug": "sn-versioning",
+  "order": 1,
+  "title": "API versioning",
+  "estMinutes": 95,
+  "objectives": [
+    "Spot breaking changes",
+    "Choose a scheme",
+    "Deprecate politely",
+    "Evolve without versions"
+  ],
+  "examples": [
+    {
+      "title": "Header negotiation",
+      "language": "javascript",
+      "code": "const version = (headers) => Number(headers['api-version'] ?? 1);\nconsole.log(version({}), version({ 'api-version': '2' }));   // -> 1 2",
+      "explanation": "Decide and document the default."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Write `resolve(req)` for `{ url, headers }`: version comes from a `/v<n>/` path prefix, else the `api-version` header, else 1; return `{ version, path }` with the prefix removed. Write `present(user, version)`: v1 `{ id, name }`, v2 `{ id, firstName, lastName }` from a stored `{ id, firstName, lastName }`. Export `respond(req, user)` returning `{ status, headers, body }`: unsupported versions give 400 with `error.code` `UNSUPPORTED_VERSION`; v1 responses include a `Deprecation` header holding the deprecation date as `@<unix seconds>` (RFC 9745 format), using `@1767225600`.\n\n**solution.js** (starter):\n\n```js\nexport function resolve(req) {\n  return { version: 1, path: req.url };\n}\n\nexport function present(user, version) {\n  return user;\n}\n\nexport function respond(req, user) {\n  return { status: 200, headers: {}, body: user };\n}\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { resolve, respond } from './solution.js';\n\nconst user = { id: 1, firstName: 'Asha', lastName: 'Rao', passwordHash: 'x' };\n\ntest('resolves path before header', () => {\n  assert.deepEqual(resolve({ url: '/v2/users', headers: { 'api-version': '1' } }), { version: 2, path: '/users' });\n  assert.deepEqual(resolve({ url: '/users', headers: { 'api-version': '2' } }), { version: 2, path: '/users' });\n  assert.deepEqual(resolve({ url: '/users', headers: {} }), { version: 1, path: '/users' });\n});\n\ntest('presents each contract without leaking fields', () => {\n  const one = respond({ url: '/v1/me', headers: {} }, user);\n  assert.deepEqual(one.body, { id: 1, name: 'Asha Rao' });\n  assert.equal(one.headers.Deprecation, '@1767225600');\n  const two = respond({ url: '/v2/me', headers: {} }, user);\n  assert.deepEqual(two.body, { id: 1, firstName: 'Asha', lastName: 'Rao' });\n  assert.equal(two.headers.Deprecation, undefined);\n});\n\ntest('rejects unknown versions', () => {\n  const r = respond({ url: '/v9/me', headers: {} }, user);\n  assert.equal(r.status, 400);\n  assert.equal(r.body.error.code, 'UNSUPPORTED_VERSION');\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sn-versioning && cd sn-versioning && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Plan the rename of a response field used by mobile apps that update slowly.",
+    "rubric": "Add new alongside old, usage measurement, deprecation window, removal criteria.",
+    "hints": [
+      "Can both fields exist?",
+      "How do you know who reads the old one?",
+      "How long do old apps live?"
+    ],
+    "solutionMd": "Add the new field and keep the old, document and signal deprecation, measure client versions, enforce a minimum app version if needed and remove only when usage is negligible."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "node",
+    "api"
+  ],
+  "resources": [
+    {
+      "title": "Stripe: API versioning",
+      "url": "https://docs.stripe.com/api/versioning"
+    },
+    {
+      "title": "RFC 9745: The Deprecation header",
+      "url": "https://www.rfc-editor.org/rfc/rfc9745"
+    },
+    {
+      "title": "Microsoft: API versioning guidance",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design"
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "slug": "senior-node-production",
+  "title": "Production readiness: topic assessment",
+  "scope": "topic",
+  "ref": "senior-node/production",
+  "passMark": 70,
+  "timeLimitMin": 10,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "shutdown",
+      "prompt": "First step on SIGTERM?",
+      "options": [
+        "process.exit",
+        "Stop receiving new work",
+        "Close the database",
+        "Delete logs"
+      ],
+      "answer": 1,
+      "explanation": "Stop intake first."
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "tag": "errors",
+      "prompt": "After an uncaught exception you should...",
+      "options": [
+        "Ignore it",
+        "Log and exit",
+        "Retry forever",
+        "Hide it"
+      ],
+      "answer": 1,
+      "explanation": "State is unknown."
+    },
+    {
+      "id": "q3",
+      "type": "predict-output",
+      "tag": "errors",
+      "prompt": "What is logged?",
+      "code": "const e = new Error('b', { cause: new Error('a') });\nconsole.log(e.message + e.cause.message);",
+      "answer": "ba",
+      "explanation": "cause keeps the original."
+    },
+    {
+      "id": "q4",
+      "type": "multi",
+      "tag": "logging",
+      "prompt": "Which should never be logged?",
+      "options": [
+        "Passwords",
+        "Request id",
+        "Access tokens",
+        "Status code"
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explanation": "Secrets."
+    },
+    {
+      "id": "q5",
+      "type": "short",
+      "tag": "logging",
+      "prompt": "Class that keeps context across async calls?",
+      "answer": [
+        "AsyncLocalStorage",
+        "asynclocalstorage"
+      ],
+      "explanation": "AsyncLocalStorage."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "metrics",
+      "prompt": "Best view of slow users?",
+      "options": [
+        "Average",
+        "p99",
+        "Minimum",
+        "Count"
+      ],
+      "answer": 1,
+      "explanation": "Tail percentile."
+    }
+  ]
+}

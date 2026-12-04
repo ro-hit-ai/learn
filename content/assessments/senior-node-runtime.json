@@ -1,0 +1,89 @@
+{
+  "slug": "senior-node-runtime",
+  "title": "Node runtime internals: topic assessment",
+  "scope": "topic",
+  "ref": "senior-node/runtime",
+  "passMark": 70,
+  "timeLimitMin": 12,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "event-loop",
+      "prompt": "Where do setImmediate callbacks run?",
+      "options": [
+        "Timers",
+        "Poll",
+        "Check",
+        "Close"
+      ],
+      "answer": 2,
+      "explanation": "Check phase."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "nexttick",
+      "prompt": "What is logged (CommonJS)?",
+      "code": "Promise.resolve().then(() => console.log('p'));\nprocess.nextTick(() => console.log('t'));",
+      "answer": "t\np",
+      "explanation": "nextTick queue first."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "streams",
+      "prompt": "Which are true?",
+      "options": [
+        "write returning false asks you to wait for drain",
+        "pipe forwards all errors",
+        "pipeline destroys streams on error",
+        "highWaterMark is a hard limit"
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explanation": "pipeline handles errors; the mark is a threshold."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "buffers",
+      "prompt": "How many bytes is 'é' in UTF-8? (number)",
+      "answer": [
+        "2",
+        "two"
+      ],
+      "explanation": "Two bytes."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "workers",
+      "prompt": "Best for CPU-heavy JavaScript?",
+      "options": [
+        "setTimeout",
+        "worker_threads",
+        "More promises",
+        "Streams"
+      ],
+      "answer": 1,
+      "explanation": "Runs on another thread."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "memory",
+      "prompt": "A typical leak is...",
+      "options": [
+        "A local variable",
+        "An unbounded global map",
+        "A const",
+        "A short promise"
+      ],
+      "answer": 1,
+      "explanation": "Always reachable and growing."
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+{
+  "slug": "senior-node-module-test",
+  "title": "Advanced Node.js: module test",
+  "scope": "module",
+  "ref": "senior-node",
+  "passMark": 75,
+  "timeLimitMin": 25,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "event-loop",
+      "prompt": "What blocks all requests?",
+      "options": [
+        "An awaited query",
+        "A long synchronous loop",
+        "A timer",
+        "A stream"
+      ],
+      "answer": 1,
+      "explanation": "One JavaScript thread."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "event-loop",
+      "prompt": "What is logged?",
+      "code": "setImmediate(() => console.log('i'));\nprocess.nextTick(() => console.log('n'));\nconsole.log('s');",
+      "answer": "s\nn\ni",
+      "explanation": "Sync, nextTick, check phase."
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "tag": "streams",
+      "prompt": "write() returned false. You should...",
+      "options": [
+        "Write faster",
+        "Wait for drain",
+        "Destroy the process",
+        "Ignore it"
+      ],
+      "answer": 1,
+      "explanation": "Backpressure."
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "tag": "shutdown",
+      "prompt": "Containers are stopped first with...",
+      "options": [
+        "SIGKILL",
+        "SIGTERM",
+        "SIGHUP only",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "SIGTERM then SIGKILL."
+    },
+    {
+      "id": "q5",
+      "type": "multi",
+      "tag": "security",
+      "prompt": "Which reduce risk?",
+      "options": [
+        "Ownership checks",
+        "String-built commands",
+        "Schema validation",
+        "Verbose errors"
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explanation": "Authorise and validate."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "queues",
+      "prompt": "A worker crashes mid-job. Expect...",
+      "options": [
+        "Silent loss always",
+        "The job may run again",
+        "Duplicate impossible",
+        "Redis stops"
+      ],
+      "answer": 1,
+      "explanation": "At least once."
+    },
+    {
+      "id": "q7",
+      "type": "short",
+      "tag": "api",
+      "prompt": "Header-based key that makes POST safe to retry: ...-Key",
+      "answer": [
+        "Idempotency",
+        "idempotency",
+        "Idempotency-Key"
+      ],
+      "explanation": "Idempotency-Key."
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "tag": "auth",
+      "prompt": "Refresh tokens should be stored as...",
+      "options": [
+        "Plain text",
+        "Hashes",
+        "Comments",
+        "URLs"
+      ],
+      "answer": 1,
+      "explanation": "Hashes limit leaks."
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "tag": "oauth",
+      "prompt": "The ID token is for...",
+      "options": [
+        "Calling third-party APIs",
+        "Telling the client who signed in",
+        "Refreshing",
+        "Caching"
+      ],
+      "answer": 1,
+      "explanation": "OpenID Connect identity."
+    },
+    {
+      "id": "q10",
+      "type": "mcq",
+      "tag": "docker",
+      "prompt": "Why copy package files before source?",
+      "options": [
+        "Security",
+        "Layer caching",
+        "Smaller JSON",
+        "Required by Node"
+      ],
+      "answer": 1,
+      "explanation": "Reuse the install layer."
+    }
+  ]
+}

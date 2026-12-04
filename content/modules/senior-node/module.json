@@ -1,0 +1,17 @@
+{
+  "slug": "senior-node",
+  "title": "Senior · Advanced Node.js",
+  "order": 12,
+  "track": "senior",
+  "summary": "Senior Track. Runtime internals, production readiness, security, infrastructure features, API design, authentication and delivery.",
+  "estimatedHours": 48,
+  "topics": [
+    { "slug": "runtime", "title": "Runtime internals", "order": 1, "summary": "CORE. Event loop, scheduling, streams, buffers, parallelism and memory." },
+    { "slug": "production", "title": "Production readiness", "order": 2, "summary": "CORE. Shutdown, errors and observability." },
+    { "slug": "security", "title": "Security", "order": 3, "summary": "CORE. API risks, rate limiting, validation and secrets." },
+    { "slug": "infrastructure", "title": "Infrastructure features", "order": 4, "summary": "CORE. Queues, caching, uploads and realtime." },
+    { "slug": "api-design", "title": "API design", "order": 5, "summary": "CORE. Versioning, idempotency, pagination and OpenAPI." },
+    { "slug": "auth", "title": "Authentication and authorisation", "order": 6, "summary": "CORE. Sessions, token rotation, OAuth and access control." },
+    { "slug": "delivery", "title": "Delivery", "order": 7, "summary": "CORE. Testing, containers and pipelines." }
+  ]
+}

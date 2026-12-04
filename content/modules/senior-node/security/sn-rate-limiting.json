@@ -1,0 +1,72 @@
+{
+  "slug": "sn-rate-limiting",
+  "order": 2,
+  "title": "Rate limiting",
+  "estMinutes": 100,
+  "objectives": [
+    "Compare algorithms",
+    "Choose keys",
+    "Respond correctly",
+    "Share limits across instances"
+  ],
+  "examples": [
+    {
+      "title": "Headers on rejection",
+      "language": "javascript",
+      "code": "const rejection = (retryMs) => ({ status: 429, headers: { 'Retry-After': Math.ceil(retryMs / 1000) } });\nconsole.log(rejection(1200).headers['Retry-After']);   // -> 2",
+      "explanation": "Retry-After is expressed in whole seconds."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Write `createLimiter({ capacity, perSecond, now })` returning `take(key)` which gives `{ allowed, retryAfterMs }` using a token bucket per key (new keys start full). Also export `middleware(limiter)` for Node's `(req, res, next)`: use `req.ip`; on refusal set status 429, header `Retry-After` in whole seconds and end the response.\n\n**solution.js** (starter):\n\n```js\nexport function createLimiter({ capacity, perSecond, now = Date.now }) {\n  return { take: (key) => ({ allowed: true, retryAfterMs: 0 }) };\n}\n\nexport function middleware(limiter) {\n  return (req, res, next) => next();\n}\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { createLimiter, middleware } from './solution.js';\n\ntest('allows a burst then refills', () => {\n  let t = 0;\n  const l = createLimiter({ capacity: 3, perSecond: 2, now: () => t });\n  assert.deepEqual([1, 2, 3, 4].map(() => l.take('a').allowed), [true, true, true, false]);\n  assert.equal(l.take('a').retryAfterMs, 500);\n  assert.equal(l.take('b').allowed, true);\n  t = 500;\n  assert.equal(l.take('a').allowed, true);\n  assert.equal(l.take('a').allowed, false);\n  t = 100000;\n  assert.deepEqual([1, 2, 3, 4].map(() => l.take('a').allowed), [true, true, true, false]);\n});\n\ntest('middleware answers 429', () => {\n  const l = createLimiter({ capacity: 1, perSecond: 0.5, now: () => 0 });\n  const run = () => {\n    const res = { headers: {}, setHeader(k, v) { this.headers[k] = v; }, end() { this.ended = true; } };\n    let passed = false;\n    middleware(l)({ ip: '1' }, res, () => { passed = true; });\n    return { res, passed };\n  };\n  assert.equal(run().passed, true);\n  const { res, passed } = run();\n  assert.equal(passed, false);\n  assert.equal(res.statusCode, 429);\n  assert.equal(res.headers['Retry-After'], 2);\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sn-rate-limiting && cd sn-rate-limiting && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Design limits for login, search and a public API with paid tiers. State keys, numbers, storage and behaviour on store failure.",
+    "rubric": "Different policies, combined keys for login, tier lookup, atomic shared store, failure decision.",
+    "hints": [
+      "How would an attacker spread attempts?",
+      "What does a paying client expect to see?",
+      "Which route is dangerous to leave open?"
+    ],
+    "solutionMd": "Login limited by account and address with growing delays and fail closed or local fallback; search by user with token bucket; public API by key and tier with headers showing remaining quota, using atomic scripts in a shared store."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "node",
+    "security"
+  ],
+  "resources": [
+    {
+      "title": "MDN: 429 Too Many Requests",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429"
+    },
+    {
+      "title": "Express: Security best practices",
+      "url": "https://expressjs.com/en/advanced/best-practice-security.html"
+    },
+    {
+      "title": "Express: Behind proxies",
+      "url": "https://expressjs.com/en/guide/behind-proxies.html"
+    }
+  ]
+}

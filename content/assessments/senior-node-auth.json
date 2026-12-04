@@ -1,0 +1,89 @@
+{
+  "slug": "senior-node-auth",
+  "title": "Authentication and authorisation: topic assessment",
+  "scope": "topic",
+  "ref": "senior-node/auth",
+  "passMark": 70,
+  "timeLimitMin": 12,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "sessions",
+      "prompt": "At login you should...",
+      "options": [
+        "Keep the old session id",
+        "Issue a new session id",
+        "Put the password in the cookie",
+        "Disable HttpOnly"
+      ],
+      "answer": 1,
+      "explanation": "Prevents fixation."
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "tag": "jwt",
+      "prompt": "Reuse of a rotated refresh token should...",
+      "options": [
+        "Be accepted",
+        "Revoke the family",
+        "Extend it",
+        "Be ignored"
+      ],
+      "answer": 1,
+      "explanation": "Sign of theft."
+    },
+    {
+      "id": "q3",
+      "type": "predict-output",
+      "tag": "jwt",
+      "prompt": "What is logged?",
+      "code": "console.log(Buffer.from(Buffer.from('hi').toString('base64url'), 'base64url').toString());",
+      "answer": "hi",
+      "explanation": "Encoding is reversible."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "oauth",
+      "prompt": "Four-letter extension protecting the code flow?",
+      "answer": [
+        "PKCE",
+        "pkce"
+      ],
+      "explanation": "PKCE."
+    },
+    {
+      "id": "q5",
+      "type": "multi",
+      "tag": "rbac",
+      "prompt": "Good authorisation practice?",
+      "options": [
+        "Deny by default",
+        "Trust hidden buttons",
+        "Check ownership",
+        "Accept roles from the client"
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explanation": "Server-side checks."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "rbac",
+      "prompt": "Signed in but not allowed gives...",
+      "options": [
+        "401",
+        "403",
+        "201",
+        "301"
+      ],
+      "answer": 1,
+      "explanation": "Forbidden."
+    }
+  ]
+}

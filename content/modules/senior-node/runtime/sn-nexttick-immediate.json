@@ -1,0 +1,72 @@
+{
+  "slug": "sn-nexttick-immediate",
+  "order": 2,
+  "title": "process.nextTick vs setImmediate",
+  "estMinutes": 90,
+  "objectives": [
+    "Order the queues",
+    "Emit events safely",
+    "Avoid starvation",
+    "Prefer clear tools"
+  ],
+  "examples": [
+    {
+      "title": "Starvation, bounded",
+      "language": "javascript",
+      "code": "let count = 0;\nsetImmediate(() => console.log('immediate after', count));\n(function spin() { if (++count < 1000) process.nextTick(spin); })();\n// output:\n//   immediate after 1000",
+      "explanation": "All thousand ticks run before the loop can reach the immediate."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Create class `Task` extending `EventEmitter`. `new Task(value)` must emit `ready` with the value so that listeners attached right after construction receive it, before any `setImmediate` queued afterwards. Also export `lookup(cache, key, callback)` that always calls back asynchronously with `(null, value)`, or `(error)` when the key is missing.\n\n**solution.js** (starter):\n\n```js\nimport { EventEmitter } from 'node:events';\n\nexport class Task extends EventEmitter {\n  constructor(value) {\n    super();\n    this.emit('ready', value);\n  }\n}\n\nexport function lookup(cache, key, callback) {\n  callback(null, cache.get(key));\n}\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { Task, lookup } from './solution.js';\n\ntest('ready reaches late listeners, before immediates', async () => {\n  const order = [];\n  await new Promise((resolve) => {\n    const task = new Task(7);\n    setImmediate(() => { order.push('immediate'); resolve(); });\n    task.on('ready', (v) => order.push('ready ' + v));\n  });\n  assert.deepEqual(order, ['ready 7', 'immediate']);\n});\n\ntest('lookup is always asynchronous', async () => {\n  let called = false;\n  const done = new Promise((resolve) => lookup(new Map([['a', 1]]), 'a', (e, v) => { called = true; resolve([e, v]); }));\n  assert.equal(called, false);\n  assert.deepEqual(await done, [null, 1]);\n});\n\ntest('missing key reports an error', async () => {\n  const error = await new Promise((resolve) => lookup(new Map(), 'z', (e) => resolve(e)));\n  assert.match(error.message, /missing z/);\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sn-nexttick-immediate && cd sn-nexttick-immediate && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Find an API in your own code that is sometimes synchronous. Show the bug it can cause and rewrite it.",
+    "rubric": "Concrete example, ordering bug explained, consistent async fix.",
+    "hints": [
+      "Look for early returns with callbacks.",
+      "What runs after the call line?",
+      "Would an async function solve it?"
+    ],
+    "solutionMd": "A cached branch calling the callback directly runs before the caller's next line, unlike the uncached branch. Defer the cached branch, or make the function async so both paths resolve later."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "node",
+    "event-loop"
+  ],
+  "resources": [
+    {
+      "title": "Node.js: Understanding process.nextTick",
+      "url": "https://nodejs.org/en/learn/asynchronous-work/understanding-processnexttick"
+    },
+    {
+      "title": "Node.js: Understanding setImmediate",
+      "url": "https://nodejs.org/en/learn/asynchronous-work/understanding-setimmediate"
+    },
+    {
+      "title": "Node.js API: Events",
+      "url": "https://nodejs.org/api/events.html"
+    }
+  ]
+}
