@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-validate-bst",
+  "order": 10,
+  "title": "Validate a binary search tree",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "const TreeNode = (val, left = null, right = null) => ({ val, left, right });\nconst buildTree = (a) => { if (!a.length || a[0] === null) return null; const root = TreeNode(a[0]); const q = [root]; let i = 1; for (let h = 0; h < q.length && i < a.length; h++) for (const side of ['left', 'right']) { if (i < a.length && a[i] !== null) { q[h][side] = TreeNode(a[i]); q.push(q[h][side]); } i++; } return root; };\n\nfunction isValidBST(root) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(isValidBST(buildTree([2, 1, 3]))).toEqual(true);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(isValidBST(buildTree([5, 1, 4, null, null, 3, 6]))).toEqual(false);"
+      },
+      {
+        "name": "violation deeper than a child",
+        "code": "expect(isValidBST(buildTree([5, 4, 6, null, null, 3, 7]))).toBe(false);"
+      },
+      {
+        "name": "duplicates are not allowed",
+        "code": "expect(isValidBST(buildTree([2, 2]))).toBe(false);"
+      },
+      {
+        "name": "empty and extreme values",
+        "code": "expect(isValidBST(null)).toBe(true); expect(isValidBST(buildTree([Number.MAX_SAFE_INTEGER]))).toBe(true);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Comparing a node with its children is not enough.",
+      "Every node has an allowed range.",
+      "Narrow the range as you go down."
+    ],
+    "solutionMd": "### Idea\n\nPass lower and upper bounds down the tree.\n\n### Solution\n\n```js\nfunction isValidBST(root, low = -Infinity, high = Infinity) {\n  if (!root) return true;\n  if (root.val <= low || root.val >= high) return false;\n  return isValidBST(root.left, low, root.val) && isValidBST(root.right, root.val, high);\n}\n```\n\n### Complexity\n\nTime O(n), space O(h)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "trees"
+  ],
+  "resources": []
+}

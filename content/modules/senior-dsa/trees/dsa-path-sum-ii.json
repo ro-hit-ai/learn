@@ -1,0 +1,64 @@
+{
+  "slug": "dsa-path-sum-ii",
+  "order": 15,
+  "title": "Path sum: all root-to-leaf paths",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "const TreeNode = (val, left = null, right = null) => ({ val, left, right });\nconst buildTree = (a) => { if (!a.length || a[0] === null) return null; const root = TreeNode(a[0]); const q = [root]; let i = 1; for (let h = 0; h < q.length && i < a.length; h++) for (const side of ['left', 'right']) { if (i < a.length && a[i] !== null) { q[h][side] = TreeNode(a[i]); q.push(q[h][side]); } i++; } return root; };\n\nfunction pathSum(root, target) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(pathSum(buildTree([5, 4, 8, 11, null, 13, 4, 7, 2, null, null, 5, 1]), 22)).toEqual([[5, 4, 11, 2], [5, 8, 4, 5]]);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(pathSum(buildTree([1, 2, 3]), 5)).toEqual([]);"
+      },
+      {
+        "name": "must end at a leaf",
+        "code": "expect(pathSum(buildTree([1, 2]), 1)).toEqual([]);"
+      },
+      {
+        "name": "negative values",
+        "code": "expect(pathSum(buildTree([-2, null, -3]), -5)).toEqual([[-2, -3]]);"
+      },
+      {
+        "name": "empty tree with zero target",
+        "code": "expect(pathSum(null, 0)).toEqual([]);"
+      },
+      {
+        "name": "many paths",
+        "code": "expect(pathSum(buildTree(new Array(1023).fill(1)), 10).length).toBe(512);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Explore depth first with the path so far.",
+      "Check the sum only at leaves.",
+      "Undo your push when you return."
+    ],
+    "solutionMd": "### Idea\n\nBacktracking over root-to-leaf paths, copying each successful one.\n\n### Solution\n\n```js\nfunction pathSum(root, target) {\n  const out = [];\n  const path = [];\n  const go = (n, left) => {\n    if (!n) return;\n    path.push(n.val);\n    if (!n.left && !n.right && left === n.val) out.push([...path]);\n    go(n.left, left - n.val);\n    go(n.right, left - n.val);\n    path.pop();\n  };\n  go(root, target);\n  return out;\n}\n```\n\n### Complexity\n\nTime O(n·h) including copies, space O(h) beyond the output."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "trees"
+  ],
+  "resources": []
+}

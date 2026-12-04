@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-count-good-nodes",
+  "order": 14,
+  "title": "Count good nodes",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "const TreeNode = (val, left = null, right = null) => ({ val, left, right });\nconst buildTree = (a) => { if (!a.length || a[0] === null) return null; const root = TreeNode(a[0]); const q = [root]; let i = 1; for (let h = 0; h < q.length && i < a.length; h++) for (const side of ['left', 'right']) { if (i < a.length && a[i] !== null) { q[h][side] = TreeNode(a[i]); q.push(q[h][side]); } i++; } return root; };\n\nfunction goodNodes(root) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(goodNodes(buildTree([3, 1, 4, 3, null, 1, 5]))).toEqual(4);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(goodNodes(buildTree([3, 3, null, 4, 2]))).toEqual(3);"
+      },
+      {
+        "name": "empty and single",
+        "code": "expect(goodNodes(null)).toBe(0); expect(goodNodes(buildTree([-7]))).toBe(1);"
+      },
+      {
+        "name": "all negative",
+        "code": "expect(goodNodes(buildTree([-3, -4, -2]))).toBe(2);"
+      },
+      {
+        "name": "large equal tree",
+        "code": "expect(goodNodes(buildTree(new Array(65535).fill(2)))).toBe(65535);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "What do you need to know about the path above?",
+      "Only its maximum.",
+      "Pass it down as an argument."
+    ],
+    "solutionMd": "### Idea\n\nDepth-first search carrying the path maximum.\n\n### Solution\n\n```js\nfunction goodNodes(root) {\n  const count = (n, max) => {\n    if (!n) return 0;\n    const best = Math.max(max, n.val);\n    return (n.val >= max ? 1 : 0) + count(n.left, best) + count(n.right, best);\n  };\n  return count(root, -Infinity);\n}\n```\n\n### Complexity\n\nTime O(n), space O(h)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "trees"
+  ],
+  "resources": []
+}

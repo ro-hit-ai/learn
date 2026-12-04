@@ -1,0 +1,64 @@
+{
+  "slug": "dsa-diameter-tree",
+  "order": 5,
+  "title": "Diameter of a binary tree",
+  "estMinutes": 20,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "const TreeNode = (val, left = null, right = null) => ({ val, left, right });\nconst buildTree = (a) => { if (!a.length || a[0] === null) return null; const root = TreeNode(a[0]); const q = [root]; let i = 1; for (let h = 0; h < q.length && i < a.length; h++) for (const side of ['left', 'right']) { if (i < a.length && a[i] !== null) { q[h][side] = TreeNode(a[i]); q.push(q[h][side]); } i++; } return root; };\n\nfunction diameter(root) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(diameter(buildTree([1, 2, 3, 4, 5]))).toEqual(3);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(diameter(buildTree([1, 2]))).toEqual(1);"
+      },
+      {
+        "name": "empty and single",
+        "code": "expect(diameter(null)).toBe(0); expect(diameter(buildTree([1]))).toBe(0);"
+      },
+      {
+        "name": "longest path avoids the root",
+        "code": "expect(diameter(buildTree([1, 2, null, 3, 4, 5, null, null, 6]))).toBe(4);"
+      },
+      {
+        "name": "state resets between calls",
+        "code": "diameter(buildTree([1, 2, 3, 4, 5])); expect(diameter(buildTree([1, 2]))).toBe(1);"
+      },
+      {
+        "name": "large tree",
+        "code": "expect(diameter(buildTree(new Array(65535).fill(1)))).toBe(30);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "The longest path turns at some node.",
+      "Its length there is left height plus right height.",
+      "Compute heights once and update a best value on the way."
+    ],
+    "solutionMd": "### Idea\n\nOne postorder pass returns heights while recording the best turning point.\n\n### Solution\n\n```js\nfunction diameter(root) {\n  let best = 0;\n  const height = (n) => {\n    if (!n) return 0;\n    const l = height(n.left);\n    const r = height(n.right);\n    best = Math.max(best, l + r);\n    return 1 + Math.max(l, r);\n  };\n  height(root);\n  return best;\n}\n```\n\n### Complexity\n\nTime O(n), space O(h)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "easy",
+    "trees"
+  ],
+  "resources": []
+}

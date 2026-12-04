@@ -1,0 +1,64 @@
+{
+  "slug": "dsa-serialize-tree",
+  "order": 18,
+  "title": "Serialize and deserialize a binary tree",
+  "estMinutes": 50,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "const TreeNode = (val, left = null, right = null) => ({ val, left, right });\nconst buildTree = (a) => { if (!a.length || a[0] === null) return null; const root = TreeNode(a[0]); const q = [root]; let i = 1; for (let h = 0; h < q.length && i < a.length; h++) for (const side of ['left', 'right']) { if (i < a.length && a[i] !== null) { q[h][side] = TreeNode(a[i]); q.push(q[h][side]); } i++; } return root; };\nconst toList = (root) => { const out = []; const q = [root]; for (let h = 0; h < q.length; h++) { const n = q[h]; if (!n) { out.push(null); continue; } out.push(n.val); q.push(n.left, n.right); } while (out.length && out.at(-1) === null) out.pop(); return out; };\nconst round = (a) => toList(deserialize(serialize(buildTree(a))));\n\nfunction serialize(root) {\n  // your code here\n}\n\nfunction deserialize(text) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(round([1, 2, 3, null, null, 4, 5])).toEqual([1, 2, 3, null, null, 4, 5]);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(round([])).toEqual([]);"
+      },
+      {
+        "name": "produces a string",
+        "code": "expect(typeof serialize(buildTree([1]))).toBe('string');"
+      },
+      {
+        "name": "repeats, zeros and negatives",
+        "code": "const a = [0, -1, -1, null, 0, 12]; expect(round(a)).toEqual(a);"
+      },
+      {
+        "name": "shape is preserved",
+        "code": "expect(round([1, 2])).toEqual([1, 2]); expect(round([1, null, 2])).toEqual([1, null, 2]);"
+      },
+      {
+        "name": "deep tree without recursion limits",
+        "code": "let t = null; for (let i = 0; i < 50000; i++) t = TreeNode(i, t); let c = deserialize(serialize(t)), n = 0; for (; c; c = c.left) n++; expect(n).toBe(50000);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Values alone do not describe shape.",
+      "Record missing children explicitly.",
+      "A level-order walk with markers reads back the same way."
+    ],
+    "solutionMd": "### Idea\n\nBreadth-first serialisation with a marker for null; decoding consumes tokens in the same order.\n\n### Solution\n\n```js\nfunction serialize(root) {\n  const out = [];\n  const queue = [root];\n  for (let h = 0; h < queue.length; h++) {\n    const n = queue[h];\n    out.push(n ? n.val : '#');\n    if (n) queue.push(n.left, n.right);\n  }\n  return out.join(',');\n}\n\nfunction deserialize(text) {\n  const parts = text.split(',');\n  const make = (s) => (s === '#' ? null : TreeNode(Number(s)));\n  const root = make(parts[0]);\n  const queue = root ? [root] : [];\n  let i = 1;\n  for (let h = 0; h < queue.length; h++) {\n    for (const side of ['left', 'right']) {\n      const child = make(parts[i++]);\n      queue[h][side] = child;\n      if (child) queue.push(child);\n    }\n  }\n  return root;\n}\n```\n\n### Complexity\n\nTime O(n), space O(n)."
+  },
+  "tags": [
+    "senior",
+    "stretch",
+    "dsa",
+    "problem",
+    "hard",
+    "trees"
+  ],
+  "resources": []
+}

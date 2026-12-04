@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-same-tree",
+  "order": 4,
+  "title": "Same tree",
+  "estMinutes": 20,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "const TreeNode = (val, left = null, right = null) => ({ val, left, right });\nconst buildTree = (a) => { if (!a.length || a[0] === null) return null; const root = TreeNode(a[0]); const q = [root]; let i = 1; for (let h = 0; h < q.length && i < a.length; h++) for (const side of ['left', 'right']) { if (i < a.length && a[i] !== null) { q[h][side] = TreeNode(a[i]); q.push(q[h][side]); } i++; } return root; };\n\nfunction isSameTree(p, q) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(isSameTree(buildTree([1, 2, 3]), buildTree([1, 2, 3]))).toEqual(true);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(isSameTree(buildTree([1, 2]), buildTree([1, null, 2]))).toEqual(false);"
+      },
+      {
+        "name": "both empty and one empty",
+        "code": "expect(isSameTree(null, null)).toBe(true); expect(isSameTree(buildTree([0]), null)).toBe(false);"
+      },
+      {
+        "name": "value differs deep down",
+        "code": "expect(isSameTree(buildTree([1, 2, 3, 4]), buildTree([1, 2, 3, 5]))).toBe(false);"
+      },
+      {
+        "name": "large equal trees",
+        "code": "const a = new Array(50000).fill(2); expect(isSameTree(buildTree(a), buildTree(a))).toBe(true);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Walk both trees together.",
+      "What if exactly one side is missing?",
+      "Both value and both subtrees must match."
+    ],
+    "solutionMd": "### Idea\n\nParallel recursion over both trees.\n\n### Solution\n\n```js\nfunction isSameTree(p, q) {\n  if (!p || !q) return p === q;\n  return p.val === q.val && isSameTree(p.left, q.left) && isSameTree(p.right, q.right);\n}\n```\n\n### Complexity\n\nTime O(n), space O(h)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "easy",
+    "trees"
+  ],
+  "resources": []
+}

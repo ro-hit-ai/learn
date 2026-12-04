@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-balanced-tree",
+  "order": 6,
+  "title": "Balanced binary tree",
+  "estMinutes": 20,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "const TreeNode = (val, left = null, right = null) => ({ val, left, right });\nconst buildTree = (a) => { if (!a.length || a[0] === null) return null; const root = TreeNode(a[0]); const q = [root]; let i = 1; for (let h = 0; h < q.length && i < a.length; h++) for (const side of ['left', 'right']) { if (i < a.length && a[i] !== null) { q[h][side] = TreeNode(a[i]); q.push(q[h][side]); } i++; } return root; };\n\nfunction isBalanced(root) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(isBalanced(buildTree([3, 9, 20, null, null, 15, 7]))).toEqual(true);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(isBalanced(buildTree([1, 2, 2, 3, 3, null, null, 4, 4]))).toEqual(false);"
+      },
+      {
+        "name": "empty",
+        "code": "expect(isBalanced(null)).toBe(true);"
+      },
+      {
+        "name": "balanced at the root only",
+        "code": "expect(isBalanced(buildTree([1, 2, 3, 4, null, null, 5, 6, null, null, 7]))).toBe(false);"
+      },
+      {
+        "name": "large balanced tree",
+        "code": "expect(isBalanced(buildTree(new Array(65535).fill(1)))).toBe(true);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Checking the root alone is not enough.",
+      "Compute height and balance in the same pass.",
+      "Return a sentinel such as -1 once something is unbalanced."
+    ],
+    "solutionMd": "### Idea\n\nPostorder height computation that propagates failure early.\n\n### Solution\n\n```js\nfunction isBalanced(root) {\n  const height = (n) => {\n    if (!n) return 0;\n    const l = height(n.left);\n    if (l < 0) return -1;\n    const r = height(n.right);\n    if (r < 0 || Math.abs(l - r) > 1) return -1;\n    return 1 + Math.max(l, r);\n  };\n  return height(root) >= 0;\n}\n```\n\n### Complexity\n\nTime O(n), space O(h)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "easy",
+    "trees"
+  ],
+  "resources": []
+}

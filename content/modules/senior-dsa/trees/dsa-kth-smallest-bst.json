@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-kth-smallest-bst",
+  "order": 11,
+  "title": "Kth smallest in a BST",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "const TreeNode = (val, left = null, right = null) => ({ val, left, right });\nconst buildTree = (a) => { if (!a.length || a[0] === null) return null; const root = TreeNode(a[0]); const q = [root]; let i = 1; for (let h = 0; h < q.length && i < a.length; h++) for (const side of ['left', 'right']) { if (i < a.length && a[i] !== null) { q[h][side] = TreeNode(a[i]); q.push(q[h][side]); } i++; } return root; };\nconst bst = (lo, hi) => { if (lo > hi) return null; const m = (lo + hi) >> 1; return TreeNode(m, bst(lo, m - 1), bst(m + 1, hi)); };\n\nfunction kthSmallest(root, k) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(kthSmallest(buildTree([3, 1, 4, null, 2]), 1)).toEqual(1);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(kthSmallest(buildTree([5, 3, 6, 2, 4, null, null, 1]), 3)).toEqual(3);"
+      },
+      {
+        "name": "largest",
+        "code": "expect(kthSmallest(bst(1, 7), 7)).toBe(7);"
+      },
+      {
+        "name": "deep degenerate tree",
+        "code": "let t = null; for (let i = 100000; i >= 1; i--) t = TreeNode(i, null, t); expect(kthSmallest(t, 99999)).toBe(99999);"
+      },
+      {
+        "name": "every k",
+        "code": "const t = bst(1, 31); for (let k = 1; k <= 31; k++) expect(kthSmallest(t, k)).toBe(k);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Which traversal visits a BST in order?",
+      "Count nodes as you visit them.",
+      "An explicit stack lets you stop at once and avoids deep recursion."
+    ],
+    "solutionMd": "### Idea\n\nIterative in-order traversal, returning at the k-th visit.\n\n### Solution\n\n```js\nfunction kthSmallest(root, k) {\n  const stack = [];\n  let node = root;\n  while (node || stack.length) {\n    while (node) {\n      stack.push(node);\n      node = node.left;\n    }\n    node = stack.pop();\n    if (--k === 0) return node.val;\n    node = node.right;\n  }\n}\n```\n\n### Complexity\n\nTime O(h + k), space O(h)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "trees"
+  ],
+  "resources": []
+}

@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-bst-iterator",
+  "order": 16,
+  "title": "Binary search tree iterator",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "const TreeNode = (val, left = null, right = null) => ({ val, left, right });\nconst buildTree = (a) => { if (!a.length || a[0] === null) return null; const root = TreeNode(a[0]); const q = [root]; let i = 1; for (let h = 0; h < q.length && i < a.length; h++) for (const side of ['left', 'right']) { if (i < a.length && a[i] !== null) { q[h][side] = TreeNode(a[i]); q.push(q[h][side]); } i++; } return root; };\nconst bst = (lo, hi) => { if (lo > hi) return null; const m = (lo + hi) >> 1; return TreeNode(m, bst(lo, m - 1), bst(m + 1, hi)); };\nconst drain = (it) => { const out = []; while (it.hasNext()) out.push(it.next()); return out; };\n\nclass BSTIterator {\n  constructor(root) {\n    // your code here\n  }\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(drain(new BSTIterator(buildTree([7, 3, 15, null, null, 9, 20])))).toEqual([3, 7, 9, 15, 20]);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(drain(new BSTIterator(null))).toEqual([]);"
+      },
+      {
+        "name": "sorted output",
+        "code": "expect(drain(new BSTIterator(bst(1, 15)))).toEqual(Array.from({ length: 15 }, (_, i) => i + 1));"
+      },
+      {
+        "name": "constructor reads only the left spine",
+        "code": "let reads = 0; const watch = (n) => (n ? new Proxy({ val: n.val, left: watch(n.left), right: watch(n.right) }, { get: (t, k) => { if (k === 'val') reads++; return t[k]; } }) : null); const it = new BSTIterator(watch(bst(1, 1023))); expect(reads <= 20).toBe(true); expect(it.next()).toBe(1);"
+      },
+      {
+        "name": "large tree",
+        "code": "expect(drain(new BSTIterator(bst(1, 100000))).length).toBe(100000);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "This is in-order traversal, paused between values.",
+      "What must you remember to resume?",
+      "A stack of the nodes along the left spine."
+    ],
+    "solutionMd": "### Idea\n\nKeep the stack of an iterative in-order traversal and advance it one value per call.\n\n### Solution\n\n```js\nclass BSTIterator {\n  constructor(root) {\n    this.stack = [];\n    this.pushLeft(root);\n  }\n  pushLeft(node) {\n    for (; node; node = node.left) this.stack.push(node);\n  }\n  hasNext() {\n    return this.stack.length > 0;\n  }\n  next() {\n    const node = this.stack.pop();\n    this.pushLeft(node.right);\n    return node.val;\n  }\n}\n```\n\n### Complexity\n\nnext is amortised O(1), space O(h)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "trees"
+  ],
+  "resources": []
+}

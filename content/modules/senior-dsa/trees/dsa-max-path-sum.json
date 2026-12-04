@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-max-path-sum",
+  "order": 17,
+  "title": "Binary tree maximum path sum",
+  "estMinutes": 50,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "const TreeNode = (val, left = null, right = null) => ({ val, left, right });\nconst buildTree = (a) => { if (!a.length || a[0] === null) return null; const root = TreeNode(a[0]); const q = [root]; let i = 1; for (let h = 0; h < q.length && i < a.length; h++) for (const side of ['left', 'right']) { if (i < a.length && a[i] !== null) { q[h][side] = TreeNode(a[i]); q.push(q[h][side]); } i++; } return root; };\n\nfunction maxPathSum(root) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(maxPathSum(buildTree([1, 2, 3]))).toEqual(6);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(maxPathSum(buildTree([-10, 9, 20, null, null, 15, 7]))).toEqual(42);"
+      },
+      {
+        "name": "all negative",
+        "code": "expect(maxPathSum(buildTree([-3, -2, -5]))).toBe(-2);"
+      },
+      {
+        "name": "negative child ignored",
+        "code": "expect(maxPathSum(buildTree([2, -1]))).toBe(2);"
+      },
+      {
+        "name": "large tree",
+        "code": "expect(maxPathSum(buildTree(new Array(65535).fill(1)))).toBe(31);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Every path has a highest node where it turns.",
+      "What can a child contribute to its parent: both sides or one?",
+      "Drop negative contributions, and track the best turning sum separately."
+    ],
+    "solutionMd": "### Idea\n\nEach node returns the best downward arm; the best path turning at that node uses both positive arms.\n\n### Solution\n\n```js\nfunction maxPathSum(root) {\n  let best = -Infinity;\n  const arm = (n) => {\n    if (!n) return 0;\n    const l = Math.max(0, arm(n.left));\n    const r = Math.max(0, arm(n.right));\n    best = Math.max(best, n.val + l + r);\n    return n.val + Math.max(l, r);\n  };\n  arm(root);\n  return best;\n}\n```\n\n### Complexity\n\nTime O(n), space O(h)."
+  },
+  "tags": [
+    "senior",
+    "stretch",
+    "dsa",
+    "problem",
+    "hard",
+    "trees"
+  ],
+  "resources": []
+}

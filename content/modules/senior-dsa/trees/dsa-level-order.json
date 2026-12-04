@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-level-order",
+  "order": 8,
+  "title": "Level order traversal",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "const TreeNode = (val, left = null, right = null) => ({ val, left, right });\nconst buildTree = (a) => { if (!a.length || a[0] === null) return null; const root = TreeNode(a[0]); const q = [root]; let i = 1; for (let h = 0; h < q.length && i < a.length; h++) for (const side of ['left', 'right']) { if (i < a.length && a[i] !== null) { q[h][side] = TreeNode(a[i]); q.push(q[h][side]); } i++; } return root; };\n\nfunction levelOrder(root) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(levelOrder(buildTree([3, 9, 20, null, null, 15, 7]))).toEqual([[3], [9, 20], [15, 7]]);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(levelOrder(buildTree([]))).toEqual([]);"
+      },
+      {
+        "name": "single",
+        "code": "expect(levelOrder(buildTree([1]))).toEqual([[1]]);"
+      },
+      {
+        "name": "zero values are kept",
+        "code": "expect(levelOrder(buildTree([0, 0, 0]))).toEqual([[0], [0, 0]]);"
+      },
+      {
+        "name": "large tree",
+        "code": "const r = levelOrder(buildTree(new Array(65535).fill(1))); expect(r.length).toBe(16); expect(r[15].length).toBe(32768);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Breadth first, not depth first.",
+      "Process one whole level at a time.",
+      "Collect the children to form the next level."
+    ],
+    "solutionMd": "### Idea\n\nBreadth-first search that keeps each level as its own list.\n\n### Solution\n\n```js\nfunction levelOrder(root) {\n  const out = [];\n  let level = root ? [root] : [];\n  while (level.length) {\n    out.push(level.map((n) => n.val));\n    level = level.flatMap((n) => [n.left, n.right].filter(Boolean));\n  }\n  return out;\n}\n```\n\n### Complexity\n\nTime O(n), space O(width)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "trees"
+  ],
+  "resources": []
+}

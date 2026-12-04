@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-lowest-common-ancestor",
+  "order": 12,
+  "title": "Lowest common ancestor",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "const TreeNode = (val, left = null, right = null) => ({ val, left, right });\nconst buildTree = (a) => { if (!a.length || a[0] === null) return null; const root = TreeNode(a[0]); const q = [root]; let i = 1; for (let h = 0; h < q.length && i < a.length; h++) for (const side of ['left', 'right']) { if (i < a.length && a[i] !== null) { q[h][side] = TreeNode(a[i]); q.push(q[h][side]); } i++; } return root; };\nconst find = (n, v) => (!n ? null : n.val === v ? n : find(n.left, v) ?? find(n.right, v));\nconst lcaOf = (values, a, b) => { const t = buildTree(values); return lowestCommonAncestor(t, find(t, a), find(t, b))?.val; };\nconst sample = [3, 5, 1, 6, 2, 0, 8, null, null, 7, 4];\n\nfunction lowestCommonAncestor(root, p, q) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(lcaOf(sample, 5, 1)).toEqual(3);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(lcaOf(sample, 5, 4)).toEqual(5);"
+      },
+      {
+        "name": "deep in one subtree",
+        "code": "expect(lcaOf(sample, 7, 4)).toBe(2); expect(lcaOf(sample, 6, 4)).toBe(5);"
+      },
+      {
+        "name": "across the root",
+        "code": "expect(lcaOf(sample, 4, 8)).toBe(3);"
+      },
+      {
+        "name": "compares nodes, not values",
+        "code": "const a = TreeNode(1), b = TreeNode(1); const t = TreeNode(1, a, b); expect(lowestCommonAncestor(t, a, b) === t).toBe(true);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "What should a subtree report upward?",
+      "Whether it found p or q.",
+      "If both sides report something, you are at the answer."
+    ],
+    "solutionMd": "### Idea\n\nReturn found targets upward; the first node receiving one from each side is the ancestor.\n\n### Solution\n\n```js\nfunction lowestCommonAncestor(root, p, q) {\n  if (!root || root === p || root === q) return root;\n  const left = lowestCommonAncestor(root.left, p, q);\n  const right = lowestCommonAncestor(root.right, p, q);\n  if (left && right) return root;\n  return left ?? right;\n}\n```\n\n### Complexity\n\nTime O(n), space O(h)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "trees"
+  ],
+  "resources": []
+}

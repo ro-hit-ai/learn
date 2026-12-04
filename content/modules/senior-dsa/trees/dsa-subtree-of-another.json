@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-subtree-of-another",
+  "order": 7,
+  "title": "Subtree of another tree",
+  "estMinutes": 20,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "const TreeNode = (val, left = null, right = null) => ({ val, left, right });\nconst buildTree = (a) => { if (!a.length || a[0] === null) return null; const root = TreeNode(a[0]); const q = [root]; let i = 1; for (let h = 0; h < q.length && i < a.length; h++) for (const side of ['left', 'right']) { if (i < a.length && a[i] !== null) { q[h][side] = TreeNode(a[i]); q.push(q[h][side]); } i++; } return root; };\n\nfunction isSubtree(root, sub) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(isSubtree(buildTree([3, 4, 5, 1, 2]), buildTree([4, 1, 2]))).toEqual(true);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(isSubtree(buildTree([3, 4, 5, 1, 2, null, null, null, null, 0]), buildTree([4, 1, 2]))).toEqual(false);"
+      },
+      {
+        "name": "empty cases",
+        "code": "expect(isSubtree(null, null)).toBe(true); expect(isSubtree(null, buildTree([1]))).toBe(false); expect(isSubtree(buildTree([1]), null)).toBe(true);"
+      },
+      {
+        "name": "digits must not run together",
+        "code": "expect(isSubtree(buildTree([12]), buildTree([2]))).toBe(false);"
+      },
+      {
+        "name": "leaf match",
+        "code": "expect(isSubtree(buildTree([1, 2, 3]), buildTree([3]))).toBe(true);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "You already know how to compare two trees.",
+      "Try that comparison at every node.",
+      "The match must include everything below."
+    ],
+    "solutionMd": "### Idea\n\nAt each node of the big tree run the same-tree check.\n\n### Solution\n\n```js\nfunction isSubtree(root, sub) {\n  const same = (a, b) => {\n    if (!a || !b) return a === b;\n    return a.val === b.val && same(a.left, b.left) && same(a.right, b.right);\n  };\n  if (!sub) return true;\n  if (!root) return false;\n  return same(root, sub) || isSubtree(root.left, sub) || isSubtree(root.right, sub);\n}\n```\n\n### Complexity\n\nTime O(n·m) in the worst case, space O(h). Serialising with markers and string matching can reach O(n + m)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "easy",
+    "trees"
+  ],
+  "resources": []
+}

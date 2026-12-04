@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-build-from-traversals",
+  "order": 13,
+  "title": "Build a tree from traversals",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "const TreeNode = (val, left = null, right = null) => ({ val, left, right });\nconst toList = (root) => { const out = []; const q = [root]; for (let h = 0; h < q.length; h++) { const n = q[h]; if (!n) { out.push(null); continue; } out.push(n.val); q.push(n.left, n.right); } while (out.length && out.at(-1) === null) out.pop(); return out; };\nconst perfect = (lo, hi) => { if (lo > hi) return null; const m = (lo + hi) >> 1; return TreeNode(m, perfect(lo, m - 1), perfect(m + 1, hi)); };\nconst walk = (n, order, out = []) => { if (!n) return out; if (order === 'pre') out.push(n.val); walk(n.left, order, out); if (order === 'in') out.push(n.val); walk(n.right, order, out); return out; };\n\nfunction buildFromTraversals(preorder, inorder) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(toList(buildFromTraversals([3, 9, 20, 15, 7], [9, 3, 15, 20, 7]))).toEqual([3, 9, 20, null, null, 15, 7]);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(toList(buildFromTraversals([1, 2], [2, 1]))).toEqual([1, 2]);"
+      },
+      {
+        "name": "empty",
+        "code": "expect(buildFromTraversals([], [])).toBe(null);"
+      },
+      {
+        "name": "right chain",
+        "code": "expect(toList(buildFromTraversals([1, 2, 3], [1, 2, 3]))).toEqual([1, null, 2, null, 3]);"
+      },
+      {
+        "name": "large tree needs an index map",
+        "code": "const t = perfect(1, 65535); const pre = walk(t, 'pre'); const ino = walk(t, 'in'); const r = buildFromTraversals(pre, ino); expect(r.val).toBe(32768); expect(walk(r, 'in').length).toBe(65535);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Which value in preorder is the root?",
+      "Where it sits in inorder splits left from right.",
+      "Map values to inorder positions and consume preorder in sequence."
+    ],
+    "solutionMd": "### Idea\n\nTake roots from preorder in order and use inorder positions to bound each subtree.\n\n### Solution\n\n```js\nfunction buildFromTraversals(preorder, inorder) {\n  const at = new Map(inorder.map((v, i) => [v, i]));\n  let next = 0;\n  const build = (lo, hi) => {\n    if (lo > hi) return null;\n    const val = preorder[next++];\n    const mid = at.get(val);\n    const left = build(lo, mid - 1);\n    const right = build(mid + 1, hi);\n    return TreeNode(val, left, right);\n  };\n  return build(0, inorder.length - 1);\n}\n```\n\n### Complexity\n\nTime O(n), space O(n)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "trees"
+  ],
+  "resources": []
+}
