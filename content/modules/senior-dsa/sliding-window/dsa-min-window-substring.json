@@ -1,0 +1,64 @@
+{
+  "slug": "dsa-min-window-substring",
+  "order": 10,
+  "title": "Minimum window substring",
+  "estMinutes": 50,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function minWindow(s, t) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(minWindow('ADOBECODEBANC', 'ABC')).toEqual('BANC');"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(minWindow('a', 'a')).toEqual('a');"
+      },
+      {
+        "name": "example 3",
+        "code": "expect(minWindow('a', 'aa')).toEqual('');"
+      },
+      {
+        "name": "leftmost shortest",
+        "code": "expect(minWindow('abcab', 'ab')).toBe('ab');"
+      },
+      {
+        "name": "empty t",
+        "code": "expect(minWindow('abc', '')).toBe('');"
+      },
+      {
+        "name": "large input needs linear time",
+        "code": "expect(minWindow('a'.repeat(100000) + 'b', 'ab')).toBe('ab');"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Grow until the window covers t, then shrink.",
+      "Track how many characters are still missing instead of comparing maps.",
+      "Counts may go negative for surplus characters."
+    ],
+    "solutionMd": "### Idea\n\nA variable window with a need table; shrink while fully covered, recording the best.\n\n### Solution\n\n```js\nfunction minWindow(s, t) {\n  const need = new Map();\n  for (const c of t) need.set(c, (need.get(c) ?? 0) + 1);\n  let missing = t.length;\n  let left = 0;\n  let start = 0;\n  let length = Infinity;\n  for (let right = 0; right < s.length; right++) {\n    const c = s[right];\n    if (need.has(c)) {\n      if (need.get(c) > 0) missing--;\n      need.set(c, need.get(c) - 1);\n    }\n    while (missing === 0 && t.length > 0) {\n      if (right - left + 1 < length) {\n        length = right - left + 1;\n        start = left;\n      }\n      const d = s[left++];\n      if (need.has(d)) {\n        need.set(d, need.get(d) + 1);\n        if (need.get(d) > 0) missing++;\n      }\n    }\n  }\n  return length === Infinity ? '' : s.slice(start, start + length);\n}\n```\n\n### Complexity\n\nTime O(n + m), space O(k)."
+  },
+  "tags": [
+    "senior",
+    "stretch",
+    "dsa",
+    "problem",
+    "hard",
+    "sliding-window"
+  ],
+  "resources": []
+}

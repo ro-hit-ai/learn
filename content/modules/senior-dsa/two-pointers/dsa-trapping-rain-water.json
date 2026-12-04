@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-trapping-rain-water",
+  "order": 11,
+  "title": "Trapping rain water",
+  "estMinutes": 50,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function trap(heights) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(trap([0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1])).toEqual(6);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(trap([4, 2, 0, 3, 2, 5])).toEqual(9);"
+      },
+      {
+        "name": "empty and flat",
+        "code": "expect(trap([])).toBe(0); expect(trap([2, 2, 2])).toBe(0);"
+      },
+      {
+        "name": "monotonic slopes hold nothing",
+        "code": "expect(trap([1, 2, 3])).toBe(0); expect(trap([3, 2, 1])).toBe(0);"
+      },
+      {
+        "name": "large basin needs linear time",
+        "code": "const a = new Array(100000).fill(0); a[0] = 1; a[99999] = 1; expect(trap(a)).toBe(99998);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Water above a bar depends on the tallest bar on each side.",
+      "Only the smaller of those two maxima matters.",
+      "Move the pointer on the lower side, tracking that side's maximum."
+    ],
+    "solutionMd": "### Idea\n\nWhen the left bar is lower than the right, the left maximum is the binding wall for the left position, so its water is known.\n\n### Solution\n\n```js\nfunction trap(heights) {\n  let l = 0;\n  let r = heights.length - 1;\n  let leftMax = 0;\n  let rightMax = 0;\n  let water = 0;\n  while (l < r) {\n    if (heights[l] < heights[r]) {\n      leftMax = Math.max(leftMax, heights[l]);\n      water += leftMax - heights[l++];\n    } else {\n      rightMax = Math.max(rightMax, heights[r]);\n      water += rightMax - heights[r--];\n    }\n  }\n  return water;\n}\n```\n\n### Complexity\n\nTime O(n), space O(1)."
+  },
+  "tags": [
+    "senior",
+    "stretch",
+    "dsa",
+    "problem",
+    "hard",
+    "two-pointers"
+  ],
+  "resources": []
+}

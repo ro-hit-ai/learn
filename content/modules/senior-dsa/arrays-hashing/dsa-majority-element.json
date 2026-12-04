@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-majority-element",
+  "order": 5,
+  "title": "Majority element",
+  "estMinutes": 20,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function majorityElement(nums) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(majorityElement([3, 2, 3])).toEqual(3);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(majorityElement([2, 2, 1, 1, 1, 2, 2])).toEqual(2);"
+      },
+      {
+        "name": "single",
+        "code": "expect(majorityElement([9])).toBe(9);"
+      },
+      {
+        "name": "majority at the end",
+        "code": "expect(majorityElement([1, 2, 3, 3, 3, 3, 3])).toBe(3);"
+      },
+      {
+        "name": "large input",
+        "code": "expect(majorityElement(Array.from({ length: 200001 }, (_, i) => (i % 2 ? i : -7)))).toBe(-7);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Counting with a map works; can you avoid it?",
+      "What if you cancel each pair of different values?",
+      "Keep one candidate and a counter."
+    ],
+    "solutionMd": "### Idea\n\nBoyer-Moore voting: pairs of different values cancel out, and the majority value cannot be cancelled completely.\n\n### Solution\n\n```js\nfunction majorityElement(nums) {\n  let candidate;\n  let balance = 0;\n  for (const n of nums) {\n    if (balance === 0) candidate = n;\n    balance += n === candidate ? 1 : -1;\n  }\n  return candidate;\n}\n```\n\n### Complexity\n\nTime O(n), space O(1)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "easy",
+    "arrays-hashing"
+  ],
+  "resources": []
+}

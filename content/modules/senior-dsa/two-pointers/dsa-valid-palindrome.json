@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-valid-palindrome",
+  "order": 2,
+  "title": "Valid palindrome",
+  "estMinutes": 20,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function isPalindrome(s) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(isPalindrome('A man, a plan, a canal: Panama')).toEqual(true);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(isPalindrome('race a car')).toEqual(false);"
+      },
+      {
+        "name": "nothing to compare",
+        "code": "expect(isPalindrome(' ,! ')).toBe(true);"
+      },
+      {
+        "name": "digits count",
+        "code": "expect(isPalindrome('0P')).toBe(false);"
+      },
+      {
+        "name": "large input",
+        "code": "expect(isPalindrome('a'.repeat(200000) + 'b')).toBe(false);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Compare from both ends.",
+      "Skip characters that do not count.",
+      "Lower-case only at comparison time."
+    ],
+    "solutionMd": "### Idea\n\nTwo pointers move inward, skipping irrelevant characters, with no cleaned copy needed.\n\n### Solution\n\n```js\nfunction isPalindrome(s) {\n  const ok = (c) => /[a-z0-9]/i.test(c);\n  for (let l = 0, r = s.length - 1; l < r; ) {\n    if (!ok(s[l])) l++;\n    else if (!ok(s[r])) r--;\n    else if (s[l++].toLowerCase() !== s[r--].toLowerCase()) return false;\n  }\n  return true;\n}\n```\n\n### Complexity\n\nTime O(n), space O(1)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "easy",
+    "two-pointers"
+  ],
+  "resources": []
+}

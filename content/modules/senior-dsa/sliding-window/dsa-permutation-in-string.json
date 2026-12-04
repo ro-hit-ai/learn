@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-permutation-in-string",
+  "order": 6,
+  "title": "Permutation in string",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function checkInclusion(s1, s2) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(checkInclusion('ab', 'eidbaooo')).toEqual(true);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(checkInclusion('ab', 'eidboaoo')).toEqual(false);"
+      },
+      {
+        "name": "longer pattern than text",
+        "code": "expect(checkInclusion('abc', 'ab')).toBe(false);"
+      },
+      {
+        "name": "repeated letters",
+        "code": "expect(checkInclusion('aab', 'cbaa')).toBe(true); expect(checkInclusion('aab', 'abbb')).toBe(false);"
+      },
+      {
+        "name": "large input",
+        "code": "expect(checkInclusion('a'.repeat(20000) + 'b', 'a'.repeat(100000) + 'b')).toBe(true);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Every candidate window has length s1.length.",
+      "Compare letter counts rather than sorting each window.",
+      "Maintain how many required characters are still missing."
+    ],
+    "solutionMd": "### Idea\n\nA fixed-size window with a \"still needed\" table; each slide updates two entries and a missing counter.\n\n### Solution\n\n```js\nfunction checkInclusion(s1, s2) {\n  const need = new Map();\n  for (const c of s1) need.set(c, (need.get(c) ?? 0) + 1);\n  let missing = s1.length;\n  for (let r = 0; r < s2.length; r++) {\n    const inChar = s2[r];\n    if (need.has(inChar)) {\n      if (need.get(inChar) > 0) missing--;\n      need.set(inChar, need.get(inChar) - 1);\n    }\n    const outChar = s2[r - s1.length];\n    if (need.has(outChar)) {\n      if (need.get(outChar) >= 0) missing++;\n      need.set(outChar, need.get(outChar) + 1);\n    }\n    if (missing === 0) return true;\n  }\n  return false;\n}\n```\n\n### Complexity\n\nTime O(n + m), space O(k)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "sliding-window"
+  ],
+  "resources": []
+}

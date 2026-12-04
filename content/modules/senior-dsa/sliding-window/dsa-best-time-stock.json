@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-best-time-stock",
+  "order": 2,
+  "title": "Best time to buy and sell stock",
+  "estMinutes": 20,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function maxProfit(prices) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(maxProfit([7, 1, 5, 3, 6, 4])).toEqual(5);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(maxProfit([7, 6, 4, 3, 1])).toEqual(0);"
+      },
+      {
+        "name": "empty and single",
+        "code": "expect(maxProfit([])).toBe(0); expect(maxProfit([3])).toBe(0);"
+      },
+      {
+        "name": "low after high",
+        "code": "expect(maxProfit([2, 9, 1, 3])).toBe(7);"
+      },
+      {
+        "name": "large input needs linear time",
+        "code": "expect(maxProfit(Array.from({ length: 100000 }, (_, i) => i))).toBe(99999);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "For each selling day, what is the ideal buying day?",
+      "The cheapest day so far.",
+      "Track it as you go."
+    ],
+    "solutionMd": "### Idea\n\nKeep the minimum seen and the best difference against it.\n\n### Solution\n\n```js\nfunction maxProfit(prices) {\n  let cheapest = Infinity;\n  let best = 0;\n  for (const p of prices) {\n    cheapest = Math.min(cheapest, p);\n    best = Math.max(best, p - cheapest);\n  }\n  return best;\n}\n```\n\n### Complexity\n\nTime O(n), space O(1)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "easy",
+    "sliding-window"
+  ],
+  "resources": []
+}

@@ -1,0 +1,64 @@
+{
+  "slug": "dsa-longest-unique-substring",
+  "order": 4,
+  "title": "Longest substring without repeating characters",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function lengthOfLongestSubstring(s) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(lengthOfLongestSubstring('abcabcbb')).toEqual(3);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(lengthOfLongestSubstring('pwwkew')).toEqual(3);"
+      },
+      {
+        "name": "example 3",
+        "code": "expect(lengthOfLongestSubstring('')).toEqual(0);"
+      },
+      {
+        "name": "old repeat outside the window",
+        "code": "expect(lengthOfLongestSubstring('abba')).toBe(2);"
+      },
+      {
+        "name": "spaces count",
+        "code": "expect(lengthOfLongestSubstring(' a ')).toBe(2);"
+      },
+      {
+        "name": "large input",
+        "code": "expect(lengthOfLongestSubstring('abcdefghij'.repeat(20000))).toBe(10);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Grow a window and keep it free of repeats.",
+      "Remember where each character was last seen.",
+      "Jump the left edge past that position, but never backwards."
+    ],
+    "solutionMd": "### Idea\n\nSlide the right edge; when a repeat lies inside the window, move the left edge just after it.\n\n### Solution\n\n```js\nfunction lengthOfLongestSubstring(s) {\n  const last = new Map();\n  let left = 0;\n  let best = 0;\n  for (let right = 0; right < s.length; right++) {\n    const seen = last.get(s[right]);\n    if (seen !== undefined && seen >= left) left = seen + 1;\n    last.set(s[right], right);\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}\n```\n\n### Complexity\n\nTime O(n), space O(k) for the alphabet."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "sliding-window"
+  ],
+  "resources": []
+}

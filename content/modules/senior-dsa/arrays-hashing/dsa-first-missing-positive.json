@@ -1,0 +1,64 @@
+{
+  "slug": "dsa-first-missing-positive",
+  "order": 18,
+  "title": "First missing positive",
+  "estMinutes": 50,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function firstMissingPositive(nums) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(firstMissingPositive([1, 2, 0])).toEqual(3);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(firstMissingPositive([3, 4, -1, 1])).toEqual(2);"
+      },
+      {
+        "name": "example 3",
+        "code": "expect(firstMissingPositive([7, 8, 9])).toEqual(1);"
+      },
+      {
+        "name": "empty",
+        "code": "expect(firstMissingPositive([])).toBe(1);"
+      },
+      {
+        "name": "duplicates do not loop forever",
+        "code": "expect(firstMissingPositive([1, 1])).toBe(2);"
+      },
+      {
+        "name": "large reversed input",
+        "code": "expect(firstMissingPositive(Array.from({ length: 100000 }, (_, i) => 100000 - i))).toBe(100001);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "The answer lies between 1 and n + 1.",
+      "Can the array itself record which of 1..n exist?",
+      "Swap each value v into position v - 1."
+    ],
+    "solutionMd": "### Idea\n\nCyclic placement: put every in-range value at its own index, then the first mismatch is the answer. Each swap fixes one value for good, so swaps total at most n.\n\n### Solution\n\n```js\nfunction firstMissingPositive(nums) {\n  const n = nums.length;\n  for (let i = 0; i < n; i++) {\n    while (nums[i] >= 1 && nums[i] <= n && nums[nums[i] - 1] !== nums[i]) {\n      const j = nums[i] - 1;\n      [nums[i], nums[j]] = [nums[j], nums[i]];\n    }\n  }\n  for (let i = 0; i < n; i++) if (nums[i] !== i + 1) return i + 1;\n  return n + 1;\n}\n```\n\n### Complexity\n\nTime O(n), space O(1)."
+  },
+  "tags": [
+    "senior",
+    "stretch",
+    "dsa",
+    "problem",
+    "hard",
+    "arrays-hashing"
+  ],
+  "resources": []
+}

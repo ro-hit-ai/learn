@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-valid-anagram",
+  "order": 4,
+  "title": "Valid anagram",
+  "estMinutes": 20,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function isAnagram(s, t) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(isAnagram('listen', 'silent')).toEqual(true);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(isAnagram('rat', 'car')).toEqual(false);"
+      },
+      {
+        "name": "counts matter",
+        "code": "expect(isAnagram('aab', 'abb')).toBe(false);"
+      },
+      {
+        "name": "empty strings",
+        "code": "expect(isAnagram('', '')).toBe(true);"
+      },
+      {
+        "name": "large input",
+        "code": "expect(isAnagram('ab'.repeat(100000), 'ba'.repeat(100000))).toBe(true);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Can strings of different length match?",
+      "Count the characters of one.",
+      "Subtract with the other and watch for going below zero."
+    ],
+    "solutionMd": "### Idea\n\nCount characters of the first string, then consume the counts with the second.\n\n### Solution\n\n```js\nfunction isAnagram(s, t) {\n  if (s.length !== t.length) return false;\n  const left = new Map();\n  for (const c of s) left.set(c, (left.get(c) ?? 0) + 1);\n  for (const c of t) {\n    if (!left.get(c)) return false;\n    left.set(c, left.get(c) - 1);\n  }\n  return true;\n}\n```\n\n### Complexity\n\nTime O(n), space O(k) for k distinct characters."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "easy",
+    "arrays-hashing"
+  ],
+  "resources": []
+}

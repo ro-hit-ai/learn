@@ -1,0 +1,64 @@
+{
+  "slug": "dsa-boats-to-carry",
+  "order": 10,
+  "title": "Boats to carry people",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function numRescueBoats(people, limit) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(numRescueBoats([1, 2], 3)).toEqual(1);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(numRescueBoats([3, 2, 2, 1], 3)).toEqual(3);"
+      },
+      {
+        "name": "example 3",
+        "code": "expect(numRescueBoats([3, 5, 3, 4], 5)).toEqual(4);"
+      },
+      {
+        "name": "nobody",
+        "code": "expect(numRescueBoats([], 5)).toBe(0);"
+      },
+      {
+        "name": "pairs fit exactly",
+        "code": "expect(numRescueBoats([1, 4, 2, 3], 5)).toBe(2);"
+      },
+      {
+        "name": "large input",
+        "code": "expect(numRescueBoats(new Array(100001).fill(1), 2)).toBe(50001);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Who is hardest to place?",
+      "Can the heaviest share with the lightest?",
+      "If not, the heaviest goes alone."
+    ],
+    "solutionMd": "### Idea\n\nGreedy after sorting: the heaviest person takes a boat, adding the lightest if they fit.\n\n### Solution\n\n```js\nfunction numRescueBoats(people, limit) {\n  const w = [...people].sort((a, b) => a - b);\n  let light = 0;\n  let boats = 0;\n  for (let heavy = w.length - 1; heavy >= light; heavy--) {\n    if (light < heavy && w[light] + w[heavy] <= limit) light++;\n    boats++;\n  }\n  return boats;\n}\n```\n\n### Complexity\n\nTime O(n log n), space O(n)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "two-pointers"
+  ],
+  "resources": []
+}

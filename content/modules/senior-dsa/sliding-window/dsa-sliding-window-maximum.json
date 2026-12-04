@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-sliding-window-maximum",
+  "order": 11,
+  "title": "Sliding window maximum",
+  "estMinutes": 50,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function maxSlidingWindow(nums, k) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(maxSlidingWindow([1, 3, -1, -3, 5, 3, 6, 7], 3)).toEqual([3, 3, 5, 5, 6, 7]);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(maxSlidingWindow([1], 1)).toEqual([1]);"
+      },
+      {
+        "name": "decreasing",
+        "code": "expect(maxSlidingWindow([5, 4, 3, 2], 2)).toEqual([5, 4, 3]);"
+      },
+      {
+        "name": "window is everything",
+        "code": "expect(maxSlidingWindow([2, 9, 4], 3)).toEqual([9]);"
+      },
+      {
+        "name": "large window needs the deque",
+        "code": "const a = Array.from({ length: 100000 }, (_, i) => 100000 - i); const r = maxSlidingWindow(a, 50000); expect(r.length).toBe(50001); expect(r[0]).toBe(100000);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Which elements can still become a maximum?",
+      "A smaller element before a larger one never will.",
+      "Keep indices in a deque with decreasing values and drop expired ones from the front."
+    ],
+    "solutionMd": "### Idea\n\nA monotonic deque: the front is the current maximum; dominated indices are removed from the back. A head pointer avoids costly shifts.\n\n### Solution\n\n```js\nfunction maxSlidingWindow(nums, k) {\n  const queue = [];\n  let head = 0;\n  const out = [];\n  for (let i = 0; i < nums.length; i++) {\n    while (queue.length > head && nums[queue.at(-1)] <= nums[i]) queue.pop();\n    queue.push(i);\n    if (queue[head] <= i - k) head++;\n    if (i >= k - 1) out.push(nums[queue[head]]);\n  }\n  return out;\n}\n```\n\n### Complexity\n\nTime O(n), space O(k) active entries."
+  },
+  "tags": [
+    "senior",
+    "stretch",
+    "dsa",
+    "problem",
+    "hard",
+    "sliding-window"
+  ],
+  "resources": []
+}

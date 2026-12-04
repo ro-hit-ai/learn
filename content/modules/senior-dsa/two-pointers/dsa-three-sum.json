@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-three-sum",
+  "order": 7,
+  "title": "Three sum",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function threeSum(nums) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "const norm = (ts) => ts.map((t) => [...t].sort((a, b) => a - b).join(',')).sort(); expect(norm(threeSum([-1, 0, 1, 2, -1, -4]))).toEqual(norm([[-1, -1, 2], [-1, 0, 1]]));"
+      },
+      {
+        "name": "example 2",
+        "code": "const norm = (ts) => ts.map((t) => [...t].sort((a, b) => a - b).join(',')).sort(); expect(norm(threeSum([0, 0, 0, 0]))).toEqual(norm([[0, 0, 0]]));"
+      },
+      {
+        "name": "none",
+        "code": "expect(threeSum([1, 2, 3])).toEqual([]);"
+      },
+      {
+        "name": "too short",
+        "code": "expect(threeSum([0, 0])).toEqual([]);"
+      },
+      {
+        "name": "many repeats stay fast",
+        "code": "expect(threeSum(new Array(50000).fill(0)).length).toBe(1);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Fix one element, then it is a two sum.",
+      "Sort so that two pointers work.",
+      "Skip equal values for the fixed element and after each hit."
+    ],
+    "solutionMd": "### Idea\n\nSort, anchor each distinct first value, and sweep the remainder with two pointers.\n\n### Solution\n\n```js\nfunction threeSum(nums) {\n  const a = [...nums].sort((x, y) => x - y);\n  const out = [];\n  for (let i = 0; i < a.length - 2 && a[i] <= 0; i++) {\n    if (i > 0 && a[i] === a[i - 1]) continue;\n    let l = i + 1;\n    let r = a.length - 1;\n    while (l < r) {\n      const sum = a[i] + a[l] + a[r];\n      if (sum < 0) l++;\n      else if (sum > 0) r--;\n      else {\n        out.push([a[i], a[l], a[r]]);\n        while (a[l] === a[l + 1]) l++;\n        l++;\n        r--;\n      }\n    }\n  }\n  return out;\n}\n```\n\n### Complexity\n\nTime O(n²), space O(n) for the sorted copy."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "two-pointers"
+  ],
+  "resources": []
+}

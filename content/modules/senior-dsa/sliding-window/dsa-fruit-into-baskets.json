@@ -1,0 +1,64 @@
+{
+  "slug": "dsa-fruit-into-baskets",
+  "order": 8,
+  "title": "Fruit into baskets",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function totalFruit(fruits) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(totalFruit([1, 2, 1])).toEqual(3);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(totalFruit([0, 1, 2, 2])).toEqual(3);"
+      },
+      {
+        "name": "example 3",
+        "code": "expect(totalFruit([1, 2, 3, 2, 2])).toEqual(4);"
+      },
+      {
+        "name": "empty",
+        "code": "expect(totalFruit([])).toBe(0);"
+      },
+      {
+        "name": "one type",
+        "code": "expect(totalFruit([4, 4, 4])).toBe(3);"
+      },
+      {
+        "name": "large input",
+        "code": "expect(totalFruit(Array.from({ length: 150000 }, (_, i) => i % 3))).toBe(2);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Rephrase it as a window condition.",
+      "Count types in the window.",
+      "Remove a type from the map when its count reaches zero."
+    ],
+    "solutionMd": "### Idea\n\nLongest window with at most two distinct values, using a count map.\n\n### Solution\n\n```js\nfunction totalFruit(fruits) {\n  const count = new Map();\n  let left = 0;\n  let best = 0;\n  for (let right = 0; right < fruits.length; right++) {\n    count.set(fruits[right], (count.get(fruits[right]) ?? 0) + 1);\n    while (count.size > 2) {\n      const f = fruits[left++];\n      count.set(f, count.get(f) - 1);\n      if (count.get(f) === 0) count.delete(f);\n    }\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}\n```\n\n### Complexity\n\nTime O(n), space O(1)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "sliding-window"
+  ],
+  "resources": []
+}

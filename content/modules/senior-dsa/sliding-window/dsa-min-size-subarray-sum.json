@@ -1,0 +1,64 @@
+{
+  "slug": "dsa-min-size-subarray-sum",
+  "order": 7,
+  "title": "Minimum size subarray sum",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function minSubArrayLen(target, nums) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(minSubArrayLen(7, [2, 3, 1, 2, 4, 3])).toEqual(2);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(minSubArrayLen(4, [1, 4, 4])).toEqual(1);"
+      },
+      {
+        "name": "example 3",
+        "code": "expect(minSubArrayLen(11, [1, 1, 1, 1])).toEqual(0);"
+      },
+      {
+        "name": "whole array needed",
+        "code": "expect(minSubArrayLen(6, [1, 2, 3])).toBe(3);"
+      },
+      {
+        "name": "empty",
+        "code": "expect(minSubArrayLen(1, [])).toBe(0);"
+      },
+      {
+        "name": "large input needs linear time",
+        "code": "expect(minSubArrayLen(50000, new Array(100000).fill(1))).toBe(50000);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Grow until the sum is big enough.",
+      "Then shrink while it stays big enough.",
+      "Record the length before removing."
+    ],
+    "solutionMd": "### Idea\n\nPositive values make the sum monotonic in window size, so shrinking greedily is safe.\n\n### Solution\n\n```js\nfunction minSubArrayLen(target, nums) {\n  let left = 0;\n  let sum = 0;\n  let best = Infinity;\n  for (let right = 0; right < nums.length; right++) {\n    sum += nums[right];\n    while (sum >= target) {\n      best = Math.min(best, right - left + 1);\n      sum -= nums[left++];\n    }\n  }\n  return best === Infinity ? 0 : best;\n}\n```\n\n### Complexity\n\nTime O(n), space O(1)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "sliding-window"
+  ],
+  "resources": []
+}

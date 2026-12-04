@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-remove-duplicates-sorted",
+  "order": 4,
+  "title": "Remove duplicates from sorted array",
+  "estMinutes": 20,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function removeDuplicates(nums) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect((() => { const a = [1, 1, 2]; const k = removeDuplicates(a); return a.slice(0, k); })()).toEqual([1, 2]);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(removeDuplicates([0, 0, 1, 1, 1, 2, 2, 3, 3, 4])).toEqual(5);"
+      },
+      {
+        "name": "empty",
+        "code": "expect(removeDuplicates([])).toBe(0);"
+      },
+      {
+        "name": "all equal",
+        "code": "expect(removeDuplicates([5, 5, 5])).toBe(1);"
+      },
+      {
+        "name": "large input",
+        "code": "const a = Array.from({ length: 200000 }, (_, i) => Math.floor(i / 2)); expect(removeDuplicates(a)).toBe(100000);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Duplicates are next to each other.",
+      "Keep a write position.",
+      "Compare with the last value written."
+    ],
+    "solutionMd": "### Idea\n\nA read pointer scans; a write pointer keeps one copy of each value.\n\n### Solution\n\n```js\nfunction removeDuplicates(nums) {\n  let k = 0;\n  for (const n of nums) if (k === 0 || nums[k - 1] !== n) nums[k++] = n;\n  return k;\n}\n```\n\n### Complexity\n\nTime O(n), space O(1)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "easy",
+    "two-pointers"
+  ],
+  "resources": []
+}

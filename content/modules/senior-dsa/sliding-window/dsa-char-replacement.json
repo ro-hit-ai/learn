@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-char-replacement",
+  "order": 5,
+  "title": "Longest repeating character replacement",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function characterReplacement(s, k) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(characterReplacement('ABAB', 2)).toEqual(4);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(characterReplacement('AABABBA', 1)).toEqual(4);"
+      },
+      {
+        "name": "no changes allowed",
+        "code": "expect(characterReplacement('AAABB', 0)).toBe(3);"
+      },
+      {
+        "name": "empty",
+        "code": "expect(characterReplacement('', 3)).toBe(0);"
+      },
+      {
+        "name": "large input",
+        "code": "expect(characterReplacement('AB'.repeat(100000), 2)).toBe(5);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "In a window, which characters would you change?",
+      "Everything except the most frequent one.",
+      "The window is valid while length minus top count is at most k."
+    ],
+    "solutionMd": "### Idea\n\nKeep letter counts in the window and shrink when more than k letters would need changing. The top count never needs to decrease, since only a larger one can improve the answer.\n\n### Solution\n\n```js\nfunction characterReplacement(s, k) {\n  const count = {};\n  let left = 0;\n  let top = 0;\n  let best = 0;\n  for (let right = 0; right < s.length; right++) {\n    count[s[right]] = (count[s[right]] ?? 0) + 1;\n    top = Math.max(top, count[s[right]]);\n    while (right - left + 1 - top > k) count[s[left++]]--;\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}\n```\n\n### Complexity\n\nTime O(n), space O(1) for 26 letters."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "sliding-window"
+  ],
+  "resources": []
+}

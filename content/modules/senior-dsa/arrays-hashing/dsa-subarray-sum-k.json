@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-subarray-sum-k",
+  "order": 12,
+  "title": "Subarray sum equals K",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function subarraySum(nums, k) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(subarraySum([1, 1, 1], 2)).toEqual(2);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(subarraySum([1, 2, 3], 3)).toEqual(2);"
+      },
+      {
+        "name": "negatives",
+        "code": "expect(subarraySum([1, -1, 0], 0)).toBe(3);"
+      },
+      {
+        "name": "empty",
+        "code": "expect(subarraySum([], 0)).toBe(0);"
+      },
+      {
+        "name": "large input needs linear time",
+        "code": "expect(subarraySum(new Array(100000).fill(0), 0)).toBe(5000050000);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "A subarray sum is the difference of two prefix sums.",
+      "For the current prefix, which earlier prefix do you need?",
+      "Count earlier prefixes in a Map, starting with {0: 1}."
+    ],
+    "solutionMd": "### Idea\n\nEach earlier prefix equal to current minus k marks one qualifying subarray ending here.\n\n### Solution\n\n```js\nfunction subarraySum(nums, k) {\n  const seen = new Map([[0, 1]]);\n  let sum = 0;\n  let total = 0;\n  for (const n of nums) {\n    sum += n;\n    total += seen.get(sum - k) ?? 0;\n    seen.set(sum, (seen.get(sum) ?? 0) + 1);\n  }\n  return total;\n}\n```\n\n### Complexity\n\nTime O(n), space O(n)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "arrays-hashing"
+  ],
+  "resources": []
+}

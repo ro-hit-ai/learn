@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-missing-number",
+  "order": 7,
+  "title": "Missing number",
+  "estMinutes": 20,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function missingNumber(nums) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(missingNumber([3, 0, 1])).toEqual(2);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(missingNumber([0, 1])).toEqual(2);"
+      },
+      {
+        "name": "zero missing",
+        "code": "expect(missingNumber([1])).toBe(0);"
+      },
+      {
+        "name": "empty",
+        "code": "expect(missingNumber([])).toBe(0);"
+      },
+      {
+        "name": "large input",
+        "code": "const a = Array.from({ length: 200000 }, (_, i) => (i < 777 ? i : i + 1)); expect(missingNumber(a)).toBe(777);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "What should the numbers 0..n add up to?",
+      "Compare with what you actually have.",
+      "Add and subtract as you go to avoid a huge total."
+    ],
+    "solutionMd": "### Idea\n\nThe difference between the expected and actual sums is the missing value.\n\n### Solution\n\n```js\nfunction missingNumber(nums) {\n  let missing = nums.length;\n  for (let i = 0; i < nums.length; i++) missing += i - nums[i];\n  return missing;\n}\n```\n\n### Complexity\n\nTime O(n), space O(1)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "easy",
+    "arrays-hashing"
+  ],
+  "resources": []
+}

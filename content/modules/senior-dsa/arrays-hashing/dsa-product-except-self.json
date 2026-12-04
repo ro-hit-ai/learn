@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-product-except-self",
+  "order": 10,
+  "title": "Product of array except self",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function productExceptSelf(nums) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(productExceptSelf([1, 2, 3, 4])).toEqual([24, 12, 8, 6]);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(productExceptSelf([0, 4, 5])).toEqual([20, 0, 0]);"
+      },
+      {
+        "name": "two zeros",
+        "code": "expect(productExceptSelf([0, 0, 2])).toEqual([0, 0, 0]);"
+      },
+      {
+        "name": "negatives",
+        "code": "expect(productExceptSelf([-1, 2, -3])).toEqual([-6, 3, -2]);"
+      },
+      {
+        "name": "large input needs linear time",
+        "code": "expect(productExceptSelf(new Array(100000).fill(1)).at(-1)).toBe(1);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "The answer is (product of the left side) times (product of the right side).",
+      "Compute the left products in one pass.",
+      "Reuse the output array and keep a running right product."
+    ],
+    "solutionMd": "### Idea\n\nTwo sweeps: prefix products left to right, then multiply by suffix products right to left.\n\n### Solution\n\n```js\nfunction productExceptSelf(nums) {\n  const out = new Array(nums.length).fill(1);\n  let prefix = 1;\n  for (let i = 0; i < nums.length; i++) {\n    out[i] = prefix;\n    prefix *= nums[i];\n  }\n  let suffix = 1;\n  for (let i = nums.length - 1; i >= 0; i--) {\n    out[i] = out[i] * suffix + 0;\n    suffix *= nums[i];\n  }\n  return out;\n}\n```\n\n### Complexity\n\nTime O(n), space O(1) beyond the output."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "arrays-hashing"
+  ],
+  "resources": []
+}

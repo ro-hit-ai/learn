@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-move-zeroes",
+  "order": 6,
+  "title": "Move zeroes",
+  "estMinutes": 20,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function moveZeroes(nums) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(moveZeroes([0, 1, 0, 3, 12])).toEqual([1, 3, 12, 0, 0]);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(moveZeroes([0])).toEqual([0]);"
+      },
+      {
+        "name": "same array returned",
+        "code": "const a = [0, 5]; expect(moveZeroes(a)).toBe(a); expect(a).toEqual([5, 0]);"
+      },
+      {
+        "name": "no zeros",
+        "code": "expect(moveZeroes([1, 2])).toEqual([1, 2]);"
+      },
+      {
+        "name": "large input",
+        "code": "const a = Array.from({ length: 200000 }, (_, i) => (i % 2 ? 1 : 0)); expect(moveZeroes(a).indexOf(0)).toBe(100000);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Where should the next non-zero value go?",
+      "Keep a write position.",
+      "Fill the rest with zeros afterwards."
+    ],
+    "solutionMd": "### Idea\n\nCompact non-zero values towards the front with a write pointer, then fill the tail.\n\n### Solution\n\n```js\nfunction moveZeroes(nums) {\n  let write = 0;\n  for (const n of nums) if (n !== 0) nums[write++] = n;\n  nums.fill(0, write);\n  return nums;\n}\n```\n\n### Complexity\n\nTime O(n), space O(1)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "easy",
+    "arrays-hashing"
+  ],
+  "resources": []
+}

@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-contains-duplicate",
+  "order": 3,
+  "title": "Contains duplicate",
+  "estMinutes": 20,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function containsDuplicate(nums) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(containsDuplicate([1, 2, 3, 1])).toEqual(true);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(containsDuplicate([1, 2, 3])).toEqual(false);"
+      },
+      {
+        "name": "empty",
+        "code": "expect(containsDuplicate([])).toBe(false);"
+      },
+      {
+        "name": "number and string differ",
+        "code": "expect(containsDuplicate([1, '1'])).toBe(false);"
+      },
+      {
+        "name": "large input",
+        "code": "const a = Array.from({ length: 200000 }, (_, i) => i); expect(containsDuplicate(a)).toBe(false); a.push(0); expect(containsDuplicate(a)).toBe(true);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Which structure keeps each value only once?",
+      "Compare sizes.",
+      "Or stop early the first time a value is already there."
+    ],
+    "solutionMd": "### Idea\n\nA set drops repeats, so a smaller set means a duplicate. An explicit loop can stop at the first repeat.\n\n### Solution\n\n```js\nfunction containsDuplicate(nums) {\n  return new Set(nums).size !== nums.length;\n}\n```\n\n### Complexity\n\nTime O(n), space O(n). Sorting instead gives O(n log n) time."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "easy",
+    "arrays-hashing"
+  ],
+  "resources": []
+}

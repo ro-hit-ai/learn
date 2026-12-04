@@ -1,0 +1,56 @@
+{
+  "slug": "dsa-encode-decode-strings",
+  "order": 13,
+  "title": "Encode and decode strings",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function encode(list) {\n  // your code here\n}\n\nfunction decode(text) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "round trip",
+        "code": "const a = ['hello', 'world']; expect(typeof encode(a)).toBe('string'); expect(decode(encode(a))).toEqual(a);"
+      },
+      {
+        "name": "separators inside strings",
+        "code": "const a = ['3#x', '#', ',', '12', 'a|b']; expect(decode(encode(a))).toEqual(a);"
+      },
+      {
+        "name": "empty list and empty strings differ",
+        "code": "expect(decode(encode([]))).toEqual([]); expect(decode(encode(['']))).toEqual(['']); expect(decode(encode(['', '']))).toEqual(['', '']);"
+      },
+      {
+        "name": "large input",
+        "code": "const a = new Array(20000).fill('ab#1'); expect(decode(encode(a)).length).toBe(20000);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Any separator character could appear in the data.",
+      "What could the decoder know before reading a string?",
+      "Prefix each string with its length and a marker."
+    ],
+    "solutionMd": "### Idea\n\nLength prefixing: the decoder reads digits up to the marker, then takes exactly that many characters, whatever they are.\n\n### Solution\n\n```js\nfunction encode(list) {\n  return list.map((s) => `${s.length}#${s}`).join('');\n}\n\nfunction decode(text) {\n  const out = [];\n  let i = 0;\n  while (i < text.length) {\n    const hash = text.indexOf('#', i);\n    const length = Number(text.slice(i, hash));\n    out.push(text.slice(hash + 1, hash + 1 + length));\n    i = hash + 1 + length;\n  }\n  return out;\n}\n```\n\n### Complexity\n\nTime O(total length), space O(total length)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "arrays-hashing"
+  ],
+  "resources": []
+}

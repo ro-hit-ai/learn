@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-set-matrix-zeroes",
+  "order": 17,
+  "title": "Set matrix zeroes",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function setZeroes(matrix) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(setZeroes([[1, 1, 1], [1, 0, 1], [1, 1, 1]])).toEqual([[1, 0, 1], [0, 0, 0], [1, 0, 1]]);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(setZeroes([[0, 1, 2], [3, 4, 5]])).toEqual([[0, 0, 0], [0, 4, 5]]);"
+      },
+      {
+        "name": "same matrix",
+        "code": "const m = [[1, 0]]; expect(setZeroes(m)).toBe(m); expect(m).toEqual([[0, 0]]);"
+      },
+      {
+        "name": "no zero",
+        "code": "expect(setZeroes([[1, 2]])).toEqual([[1, 2]]);"
+      },
+      {
+        "name": "zeros do not cascade",
+        "code": "expect(setZeroes([[1, 1], [1, 0]])).toEqual([[1, 0], [0, 0]]);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Why is zeroing while scanning a problem?",
+      "Record first, write second.",
+      "For constant space, use the first row and column as the record."
+    ],
+    "solutionMd": "### Idea\n\nFirst collect which rows and columns contain zero, then write. The constant-space version stores those marks in the first row and column with two extra flags.\n\n### Solution\n\n```js\nfunction setZeroes(matrix) {\n  const rows = new Set();\n  const cols = new Set();\n  matrix.forEach((row, r) => row.forEach((v, c) => {\n    if (v === 0) {\n      rows.add(r);\n      cols.add(c);\n    }\n  }));\n  matrix.forEach((row, r) => row.forEach((_, c) => {\n    if (rows.has(r) || cols.has(c)) row[c] = 0;\n  }));\n  return matrix;\n}\n```\n\n### Complexity\n\nTime O(rows × columns), space O(rows + columns) as written."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "arrays-hashing"
+  ],
+  "resources": []
+}

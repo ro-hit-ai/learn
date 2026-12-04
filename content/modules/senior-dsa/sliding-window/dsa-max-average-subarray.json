@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-max-average-subarray",
+  "order": 3,
+  "title": "Maximum average subarray",
+  "estMinutes": 20,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function findMaxAverage(nums, k) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(findMaxAverage([1, 12, -5, -6, 50, 3], 4)).toEqual(12.75);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(findMaxAverage([5], 1)).toEqual(5);"
+      },
+      {
+        "name": "all negative",
+        "code": "expect(findMaxAverage([-3, -1, -2], 2)).toBe(-1.5);"
+      },
+      {
+        "name": "k equals length",
+        "code": "expect(findMaxAverage([2, 4], 2)).toBe(3);"
+      },
+      {
+        "name": "large window needs a rolling sum",
+        "code": "expect(findMaxAverage(new Array(100000).fill(3), 50000)).toBe(3);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Compare sums; divide once at the end.",
+      "What changes when the window slides by one?",
+      "Add the new element and subtract the one leaving."
+    ],
+    "solutionMd": "### Idea\n\nA fixed window with a rolling sum.\n\n### Solution\n\n```js\nfunction findMaxAverage(nums, k) {\n  let sum = 0;\n  for (let i = 0; i < k; i++) sum += nums[i];\n  let best = sum;\n  for (let i = k; i < nums.length; i++) {\n    sum += nums[i] - nums[i - k];\n    best = Math.max(best, sum);\n  }\n  return best / k;\n}\n```\n\n### Complexity\n\nTime O(n), space O(1)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "easy",
+    "sliding-window"
+  ],
+  "resources": []
+}

@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-sort-colors",
+  "order": 9,
+  "title": "Sort colors",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function sortColors(nums) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(sortColors([2, 0, 2, 1, 1, 0])).toEqual([0, 0, 1, 1, 2, 2]);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(sortColors([2, 0, 1])).toEqual([0, 1, 2]);"
+      },
+      {
+        "name": "in place",
+        "code": "const a = [1, 0]; expect(sortColors(a)).toBe(a); expect(a).toEqual([0, 1]);"
+      },
+      {
+        "name": "empty and uniform",
+        "code": "expect(sortColors([])).toEqual([]); expect(sortColors([2, 2])).toEqual([2, 2]);"
+      },
+      {
+        "name": "large input",
+        "code": "const a = Array.from({ length: 150000 }, (_, i) => i % 3); expect(sortColors(a)[50000]).toBe(1);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Think of three regions: zeros, ones, twos.",
+      "Keep a boundary for each end plus a scanning index.",
+      "After swapping with the high end, inspect the new value before advancing."
+    ],
+    "solutionMd": "### Idea\n\nDutch national flag partitioning with three pointers.\n\n### Solution\n\n```js\nfunction sortColors(nums) {\n  let low = 0;\n  let mid = 0;\n  let high = nums.length - 1;\n  while (mid <= high) {\n    if (nums[mid] === 0) {\n      [nums[low], nums[mid]] = [nums[mid], nums[low]];\n      low++;\n      mid++;\n    } else if (nums[mid] === 2) {\n      [nums[mid], nums[high]] = [nums[high], nums[mid]];\n      high--;\n    } else mid++;\n  }\n  return nums;\n}\n```\n\n### Complexity\n\nTime O(n), space O(1)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "two-pointers"
+  ],
+  "resources": []
+}

@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-top-k-frequent",
+  "order": 9,
+  "title": "Top K frequent values",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function topKFrequent(nums, k) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "const norm = (a) => [...a].sort((x, y) => x - y); expect(norm(topKFrequent([1, 1, 1, 2, 2, 3], 2))).toEqual(norm([1, 2]));"
+      },
+      {
+        "name": "example 2",
+        "code": "const norm = (a) => [...a].sort((x, y) => x - y); expect(norm(topKFrequent([7], 1))).toEqual(norm([7]));"
+      },
+      {
+        "name": "negative values",
+        "code": "expect(topKFrequent([-1, -1, 5], 1)).toEqual([-1]);"
+      },
+      {
+        "name": "all distinct with k equal to length",
+        "code": "expect(topKFrequent([4, 5], 2).length).toBe(2);"
+      },
+      {
+        "name": "large input",
+        "code": "const a = Array.from({ length: 200000 }, (_, i) => (i < 100000 ? 42 : i)); expect(topKFrequent(a, 1)).toEqual([42]);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Count first.",
+      "How large can a frequency be?",
+      "Make one bucket per possible frequency and read from the top."
+    ],
+    "solutionMd": "### Idea\n\nFrequencies are bounded by the array length, so bucket values by count and walk buckets from high to low.\n\n### Solution\n\n```js\nfunction topKFrequent(nums, k) {\n  const count = new Map();\n  for (const n of nums) count.set(n, (count.get(n) ?? 0) + 1);\n  const buckets = Array.from({ length: nums.length + 1 }, () => []);\n  for (const [value, c] of count) buckets[c].push(value);\n  const out = [];\n  for (let c = nums.length; c > 0 && out.length < k; c--) out.push(...buckets[c]);\n  return out.slice(0, k);\n}\n```\n\n### Complexity\n\nTime O(n), space O(n)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "arrays-hashing"
+  ],
+  "resources": []
+}

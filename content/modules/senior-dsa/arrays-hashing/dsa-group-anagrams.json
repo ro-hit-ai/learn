@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-group-anagrams",
+  "order": 8,
+  "title": "Group anagrams",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function groupAnagrams(words) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "const norm = (groups) => groups.map((g) => [...g].sort().join(',')).sort(); expect(norm(groupAnagrams(['eat', 'tea', 'tan', 'ate', 'nat', 'bat']))).toEqual(norm([['eat', 'tea', 'ate'], ['tan', 'nat'], ['bat']]));"
+      },
+      {
+        "name": "example 2",
+        "code": "const norm = (groups) => groups.map((g) => [...g].sort().join(',')).sort(); expect(norm(groupAnagrams(['']))).toEqual(norm([['']]));"
+      },
+      {
+        "name": "no words",
+        "code": "expect(groupAnagrams([])).toEqual([]);"
+      },
+      {
+        "name": "names of built-ins are ordinary words",
+        "code": "expect(groupAnagrams(['constructor']).length).toBe(1);"
+      },
+      {
+        "name": "many words",
+        "code": "const w = Array.from({ length: 20000 }, (_, i) => (i % 2 ? 'abc' : 'cba')); expect(groupAnagrams(w).length).toBe(1);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "What do anagrams have in common?",
+      "Build a key that is identical for all of them.",
+      "Sorted letters work as a Map key."
+    ],
+    "solutionMd": "### Idea\n\nUse a canonical form of each word as the key of a Map of lists.\n\n### Solution\n\n```js\nfunction groupAnagrams(words) {\n  const groups = new Map();\n  for (const w of words) {\n    const key = [...w].sort().join('');\n    if (!groups.has(key)) groups.set(key, []);\n    groups.get(key).push(w);\n  }\n  return [...groups.values()];\n}\n```\n\n### Complexity\n\nTime O(n · k log k) for n words of length k, space O(n · k)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "arrays-hashing"
+  ],
+  "resources": []
+}

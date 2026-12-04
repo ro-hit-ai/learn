@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-rotate-array",
+  "order": 15,
+  "title": "Rotate array",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function rotate(nums, k) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(rotate([1, 2, 3, 4, 5, 6, 7], 3)).toEqual([5, 6, 7, 1, 2, 3, 4]);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(rotate([-1, -100], 3)).toEqual([-100, -1]);"
+      },
+      {
+        "name": "in place",
+        "code": "const a = [1, 2, 3]; expect(rotate(a, 1)).toBe(a); expect(a).toEqual([3, 1, 2]);"
+      },
+      {
+        "name": "empty and zero steps",
+        "code": "expect(rotate([], 4)).toEqual([]); expect(rotate([1, 2], 0)).toEqual([1, 2]);"
+      },
+      {
+        "name": "large k needs linear time",
+        "code": "const a = Array.from({ length: 100000 }, (_, i) => i); expect(rotate(a, 1000000007)[7]).toBe(0);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Rotating by the length changes nothing.",
+      "What happens if you reverse the whole array?",
+      "Then reverse the first k and the rest separately."
+    ],
+    "solutionMd": "### Idea\n\nReversing everything puts the tail in front but backwards; reversing each part restores their order.\n\n### Solution\n\n```js\nfunction rotate(nums, k) {\n  const n = nums.length;\n  if (!n) return nums;\n  const flip = (l, r) => {\n    for (; l < r; l++, r--) [nums[l], nums[r]] = [nums[r], nums[l]];\n  };\n  k %= n;\n  flip(0, n - 1);\n  flip(0, k - 1);\n  flip(k, n - 1);\n  return nums;\n}\n```\n\n### Complexity\n\nTime O(n), space O(1)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "arrays-hashing"
+  ],
+  "resources": []
+}

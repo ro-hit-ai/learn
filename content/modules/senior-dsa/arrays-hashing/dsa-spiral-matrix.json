@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-spiral-matrix",
+  "order": 16,
+  "title": "Spiral matrix",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function spiralOrder(matrix) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(spiralOrder([[1, 2, 3], [4, 5, 6], [7, 8, 9]])).toEqual([1, 2, 3, 6, 9, 8, 7, 4, 5]);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(spiralOrder([[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]])).toEqual([1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]);"
+      },
+      {
+        "name": "single row",
+        "code": "expect(spiralOrder([[1, 2, 3]])).toEqual([1, 2, 3]);"
+      },
+      {
+        "name": "single column",
+        "code": "expect(spiralOrder([[1], [2], [3]])).toEqual([1, 2, 3]);"
+      },
+      {
+        "name": "empty",
+        "code": "expect(spiralOrder([])).toEqual([]);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Peel the matrix layer by layer.",
+      "Keep four boundaries.",
+      "Guard the bottom and left edges when only one row or column remains."
+    ],
+    "solutionMd": "### Idea\n\nWalk the outer ring, then shrink the boundaries, taking care not to repeat a lone row or column.\n\n### Solution\n\n```js\nfunction spiralOrder(matrix) {\n  const out = [];\n  let top = 0;\n  let bottom = matrix.length - 1;\n  let left = 0;\n  let right = (matrix[0]?.length ?? 0) - 1;\n  while (top <= bottom && left <= right) {\n    for (let c = left; c <= right; c++) out.push(matrix[top][c]);\n    for (let r = top + 1; r <= bottom; r++) out.push(matrix[r][right]);\n    if (top < bottom && left < right) {\n      for (let c = right - 1; c >= left; c--) out.push(matrix[bottom][c]);\n      for (let r = bottom - 1; r > top; r--) out.push(matrix[r][left]);\n    }\n    top++;\n    bottom--;\n    left++;\n    right--;\n  }\n  return out;\n}\n```\n\n### Complexity\n\nTime O(rows × columns), space O(1) beyond the output."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "arrays-hashing"
+  ],
+  "resources": []
+}

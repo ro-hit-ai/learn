@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-two-sum",
+  "order": 2,
+  "title": "Two sum",
+  "estMinutes": 20,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function twoSum(nums, target) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(twoSum([2, 7, 11, 15], 9)).toEqual([0, 1]);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(twoSum([3, 3], 6)).toEqual([0, 1]);"
+      },
+      {
+        "name": "no pair",
+        "code": "expect(twoSum([1, 2], 7)).toBe(null);"
+      },
+      {
+        "name": "does not reuse one element",
+        "code": "expect(twoSum([3, 2, 4], 6)).toEqual([1, 2]);"
+      },
+      {
+        "name": "large input needs linear time",
+        "code": "const a = Array.from({ length: 100000 }, (_, i) => i); expect(twoSum(a, 199997)).toEqual([99998, 99999]);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "For each number, what exact other number do you need?",
+      "How could you find out instantly whether you have seen it?",
+      "Map each value to its index, checking before you insert."
+    ],
+    "solutionMd": "### Idea\n\nWalk once, remembering where each value was seen. Before storing the current value, look for its complement.\n\n### Solution\n\n```js\nfunction twoSum(nums, target) {\n  const at = new Map();\n  for (let j = 0; j < nums.length; j++) {\n    const i = at.get(target - nums[j]);\n    if (i !== undefined) return [i, j];\n    at.set(nums[j], j);\n  }\n  return null;\n}\n```\n\n### Complexity\n\nTime O(n), space O(n)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "easy",
+    "arrays-hashing"
+  ],
+  "resources": []
+}
