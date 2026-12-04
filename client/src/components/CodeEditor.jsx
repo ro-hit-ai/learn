@@ -3,6 +3,7 @@ import Editor from '@monaco-editor/react';
 import { useTheme } from '../context/ThemeContext.jsx';
 import { Loading } from './PageState.jsx';
 import { monacoSepia, monacoThemeName } from '../lib/editorThemes.js';
+import { EDITOR_SIZE, useStoredNumber } from '../lib/storedNumber.js';
 
 const languageOf = (path) =>
   /\.(jsx?|mjs)$/.test(path) ? 'javascript' : /\.tsx?$/.test(path) ? 'typescript'
@@ -12,6 +13,7 @@ const languageOf = (path) =>
 // files: { path: code }. onRun is bound to Ctrl/Cmd+Enter inside the editor.
 export default function CodeEditor({ files, activePath, onSelect, onChange, onRun, height = '100%' }) {
   const { theme } = useTheme();
+  const [fontSize] = useStoredNumber(EDITOR_SIZE.key, EDITOR_SIZE);
   const onRunRef = useRef(onRun);
   useEffect(() => {
     onRunRef.current = onRun;
@@ -44,7 +46,7 @@ export default function CodeEditor({ files, activePath, onSelect, onChange, onRu
           onMount={(editor, monaco) => {
             editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => onRunRef.current?.());
           }}
-          options={{ minimap: { enabled: false }, fontSize: 14, fontFamily: "'Cascadia Code', 'JetBrains Mono', Consolas, monospace", scrollBeyondLastLine: false, tabSize: 2, automaticLayout: true }}
+          options={{ minimap: { enabled: false }, fontSize, fontFamily: "'Cascadia Code', 'JetBrains Mono', Consolas, monospace", scrollBeyondLastLine: false, tabSize: 2, automaticLayout: true }}
         />
       </div>
     </div>

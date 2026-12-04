@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar.jsx';
 import AppHeader from './AppHeader.jsx';
+import Splitter from './Splitter.jsx';
+import { SIDEBAR, useStoredNumber } from '../lib/storedNumber.js';
 import { CurriculumProvider, useCurriculum } from '../context/CurriculumContext.jsx';
 import { loadTrack, saveTrack, scrollToTrack, trackOfPath } from '../lib/track.js';
 
@@ -27,15 +29,29 @@ function Shell() {
     setTrack(next);
     scrollToTrack(next);
   };
+  const [sidebarWidth, setSidebarWidth] = useStoredNumber(SIDEBAR.key, SIDEBAR);
+  const { pathname } = useLocation();
+  const inLesson = pathname.startsWith('/lessons/');
+  // Focus mode belongs to the lesson workspace: it hides the outline and the header.
+  const [focusWanted, setFocus] = useState(false);
+  const focus = inLesson && focusWanted;
   return (
     <div className="min-h-screen lg:flex">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-control focus:bg-surface focus:px-3 focus:py-2">
         Skip to content
       </a>
       {/* Desktop sidebar */}
-      <aside className="hidden w-72 shrink-0 border-r border-line bg-surface lg:block">
-        <div className="sticky top-0 h-screen"><Sidebar /></div>
-      </aside>
+      {!focus && (
+        <>
+          <aside style={{ width: sidebarWidth }} className="hidden shrink-0 border-r border-line bg-surface lg:block">
+            <div className="sticky top-0 h-screen"><Sidebar /></div>
+          </aside>
+          {inLesson && (
+            <Splitter label="Resize outline" value={sidebarWidth} range={SIDEBAR} step={16}
+              fromPointer={(x) => x} onChange={setSidebarWidth} className="sticky top-0 -mr-3 hidden h-screen self-start lg:z-20 lg:flex" />
+          )}
+        </>
+      )}
 
       {/* Mobile drawer */}
       {open && (
@@ -48,9 +64,9 @@ function Shell() {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <AppHeader track={track} onTrackChange={chooseTrack} onOpenMenu={() => setOpen(true)} />
-        <main id="main" tabIndex={-1} className="min-w-0 flex-1 p-4 focus:outline-none lg:p-8">
-          <Outlet />
+        {!focus && <AppHeader track={track} onTrackChange={chooseTrack} onOpenMenu={() => setOpen(true)} />}
+        <main id="main" tabIndex={-1} className={`min-w-0 flex-1 p-4 focus:outline-none ${focus ? '' : 'lg:p-8'}`}>
+          <Outlet context={{ focus, setFocus }} />
         </main>
       </div>
     </div>

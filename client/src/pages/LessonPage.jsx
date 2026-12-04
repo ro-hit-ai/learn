@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useOutletContext, useParams } from 'react-router-dom';
 import { endpoints } from '../api/client.js';
 import { useApi } from '../hooks/useApi.js';
 import { useDebouncedCallback } from '../hooks/useDebouncedCallback.js';
@@ -16,9 +16,17 @@ import LocalLab from '../components/LocalLab.jsx';
 import AssignmentPanel from '../components/AssignmentPanel.jsx';
 import Icon from '../components/Icon.jsx';
 import { saveLastLesson } from '../lib/moduleProgress.js';
+import Splitter from '../components/Splitter.jsx';
+import TabList, { panelId, tabId } from '../components/TabList.jsx';
+import FontSizeControl from '../components/FontSizeControl.jsx';
+import { useWideScreen } from '../hooks/useMediaQuery.js';
+import { EDITOR_SIZE, READING, THEORY_SIZE, useStoredNumber } from '../lib/storedNumber.js';
 
 const TABS = ['theory', 'examples', 'resources', 'assignment', 'notes'];
 const AUTOSAVE_MS = 2000;
+const SAVE_TEXT = { saving: 'Saving...', error: 'Not saved', saved: 'All changes saved' };
+// Escape leaves Focus mode, except where Escape already means something.
+const KEEPS_ESCAPE = '.monaco-editor, .cm-editor, input, textarea, [role=dialog]';
 
 export default function LessonPage() {
   const { slug } = useParams();
@@ -60,6 +68,13 @@ function LessonView({ data, setData }) {
   const [hintsShown, setHintsShown] = useState(0);
   const [notes, setNotes] = useState(progress.notes);
   const [saveState, setSaveState] = useState('saved');
+  const { focus, setFocus } = useOutletContext();
+  const wide = useWideScreen();
+  const [readingWidth, setReadingWidth] = useStoredNumber(READING.key, READING);
+  const [theorySize, setTheorySize] = useStoredNumber(THEORY_SIZE.key, THEORY_SIZE);
+  const [editorSize, setEditorSize] = useStoredNumber(EDITOR_SIZE.key, EDITOR_SIZE);
+  const panes = useRef(null);
+  const hasEditor = practice.mode !== 'local-lab';
 
   // When this lesson's status changes, refresh the sidebar's ticks and percentages.
   const { refresh: refreshCurriculum } = useCurriculum();
@@ -135,6 +150,15 @@ function LessonView({ data, setData }) {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  useEffect(() => {
+    if (!focus) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape' && !e.defaultPrevented && !e.target.closest?.(KEEPS_ESCAPE)) setFocus(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [focus, setFocus]);
+
   function reset() {
     if (!window.confirm('Reset the code to the starter files? Your changes will be lost.')) return;
     setFiles(starter);
@@ -159,7 +183,8 @@ function LessonView({ data, setData }) {
   }
 
   return (
-    <div className="mx-auto flex max-w-[1600px] flex-col gap-4 lg:h-[calc(100vh-var(--spacing-header)-4rem)]">
+    <div style={{ '--reading-size': `${theorySize}px`, '--editor-size': `${editorSize}px` }}
+      className={`mx-auto flex flex-col gap-4 ${focus ? 'lg:h-[calc(100vh-2rem)]' : 'max-w-[1600px] lg:h-[calc(100vh-var(--spacing-header)-4rem)]'}`}>
       {/* Header */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <div className="flex-1">
@@ -174,22 +199,22 @@ function LessonView({ data, setData }) {
           <Check done={progress.assignmentSubmitted} label="Assignment" />
           <StatusBadge status={progress.status} />
           {progress.testedOut && <span className="text-xs muted">Tested out</span>}
+          <button type="button" className="btn-secondary" aria-pressed={focus} onClick={() => setFocus(!focus)}
+            title={focus ? 'Show the outline and header again (Esc)' : 'Hide the outline and header'}>
+            {focus ? 'Exit focus' : 'Focus mode'}
+          </button>
         </div>
       </div>
 
-      <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-2">
-        {/* Left: reading panel */}
-        <section className="card flex min-h-0 flex-col">
-          <div className="flex gap-1 overflow-x-auto border-b border-slate-200 px-3 pt-2 dark:border-slate-800" role="tablist">
-            {TABS.map((t) => (
-              <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-                className={`border-b-2 px-3 py-2 text-sm font-medium capitalize ${tab === t
-                  ? 'border-indigo-600 text-indigo-700 dark:text-indigo-300' : 'border-transparent muted hover:text-slate-900 dark:hover:text-white'}`}>
-                {t}
-              </button>
-            ))}
+      <div ref={panes} className="flex min-h-0 flex-1 flex-col gap-4 lg:flex-row lg:gap-0">
+        {/* Reading pane */}
+        <section aria-label="Lesson" style={wide ? { width: `${readingWidth}%` } : undefined} className="card flex min-h-0 min-w-0 flex-col lg:shrink-0">
+          <div className="flex items-end gap-2 border-b border-slate-200 px-3 pt-2 dark:border-slate-800">
+            <TabList label="Lesson sections" idBase="lesson" tabs={TABS} value={tab} onChange={setTab} className="min-w-0 flex-1" />
+            <div className="pb-1"><FontSizeControl label="Text" value={theorySize} range={THEORY_SIZE} onChange={setTheorySize} /></div>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto p-5">
+          <div id={panelId('lesson', tab)} role="tabpanel" aria-labelledby={tabId('lesson', tab)} tabIndex={0}
+            className="min-h-0 flex-1 overflow-y-auto p-5 focus-visible:-outline-offset-2">
             {tab === 'theory' && (
               <div className="space-y-6">
                 {lesson.objectives?.length > 0 && (
@@ -245,21 +270,32 @@ function LessonView({ data, setData }) {
               />
             )}
             {tab === 'notes' && (
-              <div className="space-y-2">
+              <div className="flex h-full flex-col gap-2">
                 <p className="text-sm muted">Explain-back: what did you learn, and what confused you? Saved automatically.</p>
-                <textarea className="input min-h-80 font-mono" value={notes}
+                <textarea className="input min-h-80 flex-1 resize-none font-mono" aria-label="Lesson notes" value={notes}
                   onChange={(e) => { setNotes(e.target.value); setSaveState('saving'); saveNotes(e.target.value); }}
                   placeholder={'What I learned:\n\nWhat confused me:\n\nErrors I hit (and the fix):'} />
-                <p className="text-xs muted">{saveState === 'saving' ? 'Saving...' : saveState === 'error' ? 'Not saved' : 'Saved'}</p>
               </div>
             )}
           </div>
         </section>
 
-        {/* Right: practice panel */}
-        <section className="flex min-h-[600px] flex-col gap-3 lg:min-h-0 lg:overflow-y-auto">
-          {practice.mode !== 'local-lab' && (
-            <details className="card px-4 py-2 text-sm" open>
+        {wide && (
+          <Splitter label="Resize lesson and practice" value={readingWidth} range={READING} step={2}
+            fromPointer={(x) => {
+              const box = panes.current.getBoundingClientRect();
+              return ((x - box.left) / box.width) * 100;
+            }}
+            onChange={setReadingWidth} className="mx-0.5" />
+        )}
+
+        {/* Practice pane */}
+        <section aria-label="Practice" className="sized-editor flex min-h-[600px] min-w-0 flex-1 flex-col gap-3 lg:min-h-0 lg:overflow-y-auto">
+          {hasEditor && (
+            <div className="flex justify-end"><FontSizeControl label="Code" value={editorSize} range={EDITOR_SIZE} onChange={setEditorSize} /></div>
+          )}
+          {hasEditor && (
+            <details className="card max-h-32 shrink-0 overflow-y-auto px-4 py-2 text-sm" open>
               <summary className="cursor-pointer font-semibold">Practice</summary>
               <MarkdownView compact className="mt-2">{practice.prompt}</MarkdownView>
             </details>
@@ -269,7 +305,7 @@ function LessonView({ data, setData }) {
               <SandpackPlayground key={editorKey} files={sandpackFiles} tests={practice.tests} onChange={onFilesChange} runSignal={runSignal} />
             )}
             {practice.mode === 'js-worker' && (
-              <div className="grid h-full min-h-0 grid-rows-[minmax(280px,1fr)_200px] gap-3">
+              <div className="grid h-full min-h-0 grid-rows-[minmax(180px,1fr)_170px] gap-3">
                 <CodeEditor key={editorKey} files={files} activePath={activePath} onSelect={setActivePath}
                   onChange={(path, code) => onFilesChange({ ...files, [path]: code })} onRun={run} />
                 <JsRunner output={output} running={running} />
@@ -289,14 +325,17 @@ function LessonView({ data, setData }) {
         <button className="btn-secondary" onClick={() => saveProgress({ theoryRead: !progress.theoryRead })}>
           <Icon name="check" /> {progress.theoryRead ? 'Theory read' : 'Mark theory read'}
         </button>
-        {practice.mode !== 'local-lab' && (
+        {hasEditor && (
           <>
-            <button className="btn-primary" onClick={run} title="Ctrl+Enter"><Icon name="play" /> Run <kbd className="hidden text-xs opacity-70 sm:inline">Ctrl+Enter</kbd></button>
+            <button className="btn-primary" onClick={run} title="Ctrl+Enter"><Icon name="play" /> Run <kbd className="hidden text-xs opacity-70 2xl:inline">Ctrl+Enter</kbd></button>
             <button className="btn-secondary" onClick={reset}><Icon name="reset" /> Reset code</button>
-            <span className="text-xs muted">{saveState === 'saving' ? 'Saving...' : saveState === 'error' ? 'Not saved' : 'All changes saved'}</span>
           </>
         )}
         <button className="btn-secondary" onClick={showHint}><Icon name="bulb" /> Show hint</button>
+        <span role="status" className={`flex items-center gap-1 text-xs ${saveState === 'error' ? 'font-semibold text-red-700 dark:text-red-300' : 'muted'}`}>
+          {saveState === 'saved' && <Icon name="check" className="h-3.5 w-3.5" />}
+          {SAVE_TEXT[saveState]}
+        </span>
         <div className="ml-auto flex gap-2">
           {prev && <Link className="btn-ghost" to={`/lessons/${prev.slug}`}><Icon name="chevronLeft" /> Previous</Link>}
           {next ? (

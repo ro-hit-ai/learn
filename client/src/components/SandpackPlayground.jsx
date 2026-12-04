@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   SandpackCodeEditor, SandpackConsole, SandpackLayout, SandpackPreview, SandpackProvider, SandpackTests, useSandpack,
 } from '@codesandbox/sandpack-react';
+import TabList, { panelId, tabId } from './TabList.jsx';
 import { buildTestFiles } from '../lib/sandpackTests.js';
 import { sandpackTheme } from '../lib/editorThemes.js';
 import { useTheme } from '../context/ThemeContext.jsx';
@@ -34,24 +35,33 @@ export default function SandpackPlayground({ files, tests, onChange, runSignal }
   // The test files are hidden: they are not in `paths`, so they are never shown or saved.
   const allFiles = useMemo(() => ({ ...files, ...buildTestFiles(tests) }), [files, tests]);
   const hasTests = tests?.length > 0;
+  const idBase = useId();
+  const [tab, setTab] = useState('preview');
+  const outputs = {
+    preview: <SandpackPreview showOpenInCodeSandbox={false} style={{ height: '100%' }} />,
+    console: <SandpackConsole style={{ height: '100%' }} />,
+    ...(hasTests && { tests: <SandpackTests verbose style={{ height: '100%' }} /> }),
+  };
   return (
     <SandpackProvider template="react" files={allFiles} theme={sandpackTheme(theme)}
       options={{ visibleFiles: paths, activeFile: paths[0], recompileDelay: 500 }}>
       <Bridge paths={paths} onChange={onChange} runSignal={runSignal} />
       <div className="flex h-full min-h-0 flex-col gap-2">
-        <SandpackLayout style={{ flex: 1, minHeight: 0 }}>
-          <SandpackCodeEditor showTabs showLineNumbers style={{ height: '100%', minHeight: 280 }} />
-          <SandpackPreview showOpenInCodeSandbox={false} style={{ height: '100%', minHeight: 280 }} />
+        <SandpackLayout style={{ flex: '3 1 0', minHeight: 180 }}>
+          <SandpackCodeEditor showTabs showLineNumbers style={{ height: '100%' }} />
         </SandpackLayout>
-        <div className={`grid gap-2 ${hasTests ? 'h-56 grid-cols-2' : 'h-32'}`}>
-          <div className="min-h-0 overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800">
-            <SandpackConsole style={{ height: '100%' }} />
+        <div className="flex min-h-[190px] flex-[2_1_0] flex-col overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800">
+          <TabList label="Output" idBase={idBase} tabs={Object.keys(outputs)} value={tab} onChange={setTab}
+            className="border-b border-slate-200 px-2 dark:border-slate-800" />
+          {/* Every panel stays mounted so the preview, console and tests keep running; only one is visible. */}
+          <div className="relative min-h-0 flex-1">
+            {Object.entries(outputs).map(([name, content]) => (
+              <div key={name} id={panelId(idBase, name)} role="tabpanel" aria-labelledby={tabId(idBase, name)}
+                className={`absolute inset-0 overflow-auto ${tab === name ? '' : 'invisible'}`}>
+                {content}
+              </div>
+            ))}
           </div>
-          {hasTests && (
-            <div className="min-h-0 overflow-auto rounded-lg border border-slate-200 dark:border-slate-800" aria-label="Tests">
-              <SandpackTests verbose style={{ height: '100%' }} />
-            </div>
-          )}
         </div>
       </div>
     </SandpackProvider>

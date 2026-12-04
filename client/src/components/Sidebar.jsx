@@ -31,7 +31,7 @@ export default function Sidebar({ onNavigate }) {
         <NavLink to="/notes" className={link}><Icon name="note" /> Notes</NavLink>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto pb-2">
+      <div className="relative min-h-0 flex-1 overflow-y-auto pb-2">
         <h2 data-track-heading="core" className="mb-1 px-2 text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300">Core modules</h2>
         {modules ? (
           <CurriculumTree modules={modules} pathname={pathname} />

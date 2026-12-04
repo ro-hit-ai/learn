@@ -129,7 +129,7 @@
 /* Long-form reading: lesson text, questions and solutions. */
 .prose.reading {
   max-width: 70ch;
-  font-size: 1.09375rem; /* 17.5px */
+  font-size: var(--reading-size, 1.09375rem); /* 17.5px unless changed on the lesson page */
   line-height: 1.7;
 }
 .prose.reading pre {
@@ -153,6 +153,21 @@
   --tw-prose-code: #2b2419;
   --tw-prose-th-borders: #cbb892;
   --tw-prose-td-borders: #ddcfb0;
+}
+
+/* The lesson page's code size control, for the Sandpack editor (Monaco takes it as an option). */
+.sized-editor .cm-editor .cm-content,
+.sized-editor .cm-editor .cm-gutters {
+  font-size: var(--editor-size, 14px) !important;
+}
+
+/* While a pane is being dragged, the preview iframe must not take the pointer. */
+.resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+.resizing iframe {
+  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
