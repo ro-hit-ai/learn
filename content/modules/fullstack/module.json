@@ -3,7 +3,7 @@
   "title": "Full Stack, Quality and Deploy",
   "order": 5,
   "summary": "Connect React to your API, security, testing, deployment and the capstone.",
-  "estimatedHours": 30,
+  "estimatedHours": 37,
   "projectBrief": {
     "title": "Capstone: full-stack app of your choice",
     "description": "For example an expense tracker or a job tracker. It must have auth, CRUD, search, and be deployed with a README and a 5-minute walkthrough video.",
@@ -48,6 +48,12 @@
       "title": "Stretch: TypeScript and WebSockets",
       "order": 5,
       "summary": "Optional extras beyond the 30-day core."
+    },
+    {
+      "slug": "typescript",
+      "title": "TypeScript for React and Node",
+      "order": 6,
+      "summary": "Types and interfaces, React props and hooks, Express handlers, generics."
     }
   ]
 }

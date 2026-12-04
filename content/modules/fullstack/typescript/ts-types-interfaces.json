@@ -1,0 +1,79 @@
+{
+  "slug": "ts-types-interfaces",
+  "order": 1,
+  "title": "TypeScript: types and interfaces",
+  "estMinutes": 100,
+  "objectives": [
+    "Annotate values and functions",
+    "Describe object shapes",
+    "Model states with unions",
+    "Narrow safely"
+  ],
+  "examples": [
+    {
+      "title": "Exhaustive switch",
+      "language": "typescript",
+      "code": "type Shape = { kind: 'circle'; r: number } | { kind: 'square'; side: number };\nfunction area(s: Shape): number {\n  switch (s.kind) {\n    case 'circle': return Math.round(Math.PI * s.r * s.r);\n    case 'square': return s.side * s.side;\n  }\n}\nconsole.log(area({ kind: 'square', side: 3 }));   // -> 9",
+      "explanation": "Add a third shape and the function stops type-checking until you handle it."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Create a folder, then `tsconfig.json` with the content below, then `index.ts` with the starter. **Your goal: `npx tsc --noEmit` prints nothing.** Do not delete the `@ts-expect-error` lines: each one must still be a real error once your types are right.\n\n```json\n{ \"compilerOptions\": { \"target\": \"es2022\", \"module\": \"nodenext\", \"strict\": true, \"noEmit\": true, \"types\": [\"node\"], \"allowImportingTsExtensions\": true, \"verbatimModuleSyntax\": true, \"erasableSyntaxOnly\": true } }\n```\n\n```ts\n// index.ts\n// Replace every `any` with a precise type.\ntype Priority = any;\ninterface Todo {\n  id: any;\n  title: any;\n  priority: any;\n  done: any;\n}\n\nfunction addTodo(list: any, title: any, priority: any): any {\n  return [...list, { id: list.length + 1, title, priority, done: false }];\n}\n\nconst list = addTodo([], 'Learn types', 'high');\nconsole.log(list);\n\n// @ts-expect-error priority must be 'low' or 'high'\naddTodo(list, 'x', 'urgent');\n// @ts-expect-error title must be a string\naddTodo(list, 42, 'low');\n```",
+    "steps": [
+      {
+        "text": "Create the project",
+        "command": "mkdir ts-basics && cd ts-basics && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Install the compiler and Node types",
+        "command": "npm install -D typescript @types/node"
+      },
+      {
+        "text": "Create tsconfig.json and index.ts from the prompt"
+      },
+      {
+        "text": "Type-check and read each error from the top",
+        "command": "npx tsc --noEmit"
+      },
+      {
+        "text": "Fix the types until the check is silent",
+        "command": "npx tsc --noEmit"
+      },
+      {
+        "text": "Run the file directly with Node",
+        "command": "node index.ts"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your final types and one compiler error you fixed. Explain what `@ts-expect-error` proved.",
+    "rubric": "No `any` left, a union for priority, a real error message, and an explanation that the marked lines must fail.",
+    "hints": [
+      "Which two strings are allowed for priority?",
+      "What type is a list of todos?",
+      "If a marked line is reported as unused, your type is too loose."
+    ],
+    "solutionMd": "```ts\ntype Priority = 'low' | 'high';\ninterface Todo {\n  id: number;\n  title: string;\n  priority: Priority;\n  done: boolean;\n}\n\nfunction addTodo(list: Todo[], title: string, priority: Priority): Todo[] {\n  return [...list, { id: list.length + 1, title, priority, done: false }];\n}\n\nconst list = addTodo([], 'Learn types', 'high');\nconsole.log(list);\n\n// @ts-expect-error priority must be 'low' or 'high'\naddTodo(list, 'x', 'urgent');\n// @ts-expect-error title must be a string\naddTodo(list, 42, 'low');\n```\n\nThe expect-error lines act as tests of the types: with `any` they are not errors, so the compiler complains until the types are strict enough."
+  },
+  "tags": [
+    "typescript",
+    "types",
+    "interfaces"
+  ],
+  "resources": [
+    {
+      "title": "TypeScript Handbook: Everyday types",
+      "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html"
+    },
+    {
+      "title": "TypeScript Handbook: Narrowing",
+      "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html"
+    },
+    {
+      "title": "Node.js: Running TypeScript",
+      "url": "https://nodejs.org/en/learn/typescript/run-natively"
+    }
+  ]
+}

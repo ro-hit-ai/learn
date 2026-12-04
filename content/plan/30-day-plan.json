@@ -318,13 +318,17 @@
     "goals": [
       "Review the week",
       "React assessment",
-      "Project: React app consuming a public API"
+      "Project: React app consuming a public API",
+      "Add TypeScript types to React code"
     ],
     "lessonSlugs": [
-      "testing-react"
+      "testing-react",
+      "ts-types-interfaces",
+      "ts-react-props-hooks"
     ],
     "practiceTasks": [
-      "Add a Vitest/RTL test"
+      "Add a Vitest/RTL test",
+      "Make both TypeScript labs type-check with no errors"
     ],
     "checklist": [
       "Took the React assessments",
@@ -469,13 +473,17 @@
     "goals": [
       "Review the week",
       "Backend assessment",
-      "Project: REST API with auth and tests"
+      "Project: REST API with auth and tests",
+      "Type Express handlers and write generics"
     ],
     "lessonSlugs": [
-      "testing-express-api"
+      "testing-express-api",
+      "ts-express-handlers",
+      "ts-generics-intro"
     ],
     "practiceTasks": [
-      "Write 10 API tests"
+      "Write 10 API tests",
+      "Make both TypeScript labs type-check with no errors"
     ],
     "checklist": [
       "Took the backend assessments",

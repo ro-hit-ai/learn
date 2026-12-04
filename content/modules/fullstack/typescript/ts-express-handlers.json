@@ -1,0 +1,84 @@
+{
+  "slug": "ts-express-handlers",
+  "order": 3,
+  "title": "TypeScript: typing Express handlers",
+  "estMinutes": 110,
+  "objectives": [
+    "Type request and response",
+    "Describe params, query and body",
+    "Validate outside data",
+    "Run a typed server"
+  ],
+  "examples": [
+    {
+      "title": "Type guard",
+      "language": "typescript",
+      "code": "type User = { email: string };\nfunction isUser(v: unknown): v is User {\n  return typeof v === 'object' && v !== null && 'email' in v && typeof v.email === 'string';\n}\nconst input: unknown = JSON.parse('{\"email\":\"a@b.co\"}');\nconsole.log(isUser(input) ? input.email : 'invalid');   // -> a@b.co",
+      "explanation": "Inside the true branch the compiler knows `input` is a User."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Create a project, add the `tsconfig.json` from the types lesson, then `server.ts` with the starter. **Goal: the type check is silent and the curl calls behave.** Keep the `@ts-expect-error` line.\n\n```ts\n// server.ts\nimport express, { type RequestHandler } from 'express';\n\ntype Note = { id: number; text: string };\ntype ApiError = { error: { code: string; message: string } };\n\nconst notes: Note[] = [];\n\n// TODO: write a type guard, then type this handler without `any`.\nfunction isNewNote(value: unknown): any {\n  return typeof value === 'object' && value !== null;\n}\n\nconst create: RequestHandler<any, any, any> = (req, res) => {\n  if (!isNewNote(req.body)) {\n    res.status(400).json({ error: { code: 'VALIDATION', message: 'text is required' } });\n    return;\n  }\n  const note = { id: notes.length + 1, text: req.body.text };\n  notes.push(note);\n  res.status(201).json(note);\n};\n\nconst app = express();\napp.use(express.json());\napp.post('/notes', create);\napp.listen(3000);\n\n// Type checks only: this function is never called.\nexport function checkGuard(probe: unknown) {\n  if (isNewNote(probe)) {\n    probe.text.trim(); // must compile: the guard has to narrow the type\n    // @ts-expect-error text is a string, so it has no toFixed\n    probe.text.toFixed();\n  }\n}\n```",
+    "steps": [
+      {
+        "text": "Create the project",
+        "command": "mkdir ts-api && cd ts-api && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Install Express and the types",
+        "command": "npm install express && npm install -D typescript @types/express @types/node"
+      },
+      {
+        "text": "Create tsconfig.json and server.ts, then type-check",
+        "command": "npx tsc --noEmit"
+      },
+      {
+        "text": "Type the handlers and add the runtime check",
+        "command": "npx tsc --noEmit"
+      },
+      {
+        "text": "Run the server",
+        "command": "node --watch server.ts"
+      },
+      {
+        "text": "Create a note",
+        "command": "curl -i -X POST http://localhost:3000/notes -H \"Content-Type: application/json\" -d \"{\\\"text\\\":\\\"hello\\\"}\""
+      },
+      {
+        "text": "Send bad input and expect 400",
+        "command": "curl -i -X POST http://localhost:3000/notes -H \"Content-Type: application/json\" -d \"{\\\"text\\\":5}\""
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your guard and the two curl responses. Explain why a typed body alone would not have returned 400.",
+    "rubric": "A real type predicate, 201 and 400 responses, and an explanation that types are erased.",
+    "hints": [
+      "What return type makes a function a guard?",
+      "Check both that the key exists and that it is a string.",
+      "What exists at runtime when a request arrives?"
+    ],
+    "solutionMd": "```ts\nimport express, { type RequestHandler } from 'express';\n\ntype Note = { id: number; text: string };\ntype NewNote = { text: string };\ntype ApiError = { error: { code: string; message: string } };\n\nconst notes: Note[] = [];\n\nfunction isNewNote(value: unknown): value is NewNote {\n  return typeof value === 'object' && value !== null && 'text' in value && typeof value.text === 'string';\n}\n\nconst create: RequestHandler<{}, Note | ApiError, unknown> = (req, res) => {\n  if (!isNewNote(req.body)) {\n    res.status(400).json({ error: { code: 'VALIDATION', message: 'text is required' } });\n    return;\n  }\n  const note = { id: notes.length + 1, text: req.body.text };\n  notes.push(note);\n  res.status(201).json(note);\n};\n\nconst app = express();\napp.use(express.json());\napp.post('/notes', create);\napp.listen(3000);\n\n// Type checks only: this function is never called.\nexport function checkGuard(probe: unknown) {\n  if (isNewNote(probe)) {\n    probe.text.trim(); // must compile: the guard has to narrow the type\n    // @ts-expect-error text is a string, so it has no toFixed\n    probe.text.toFixed();\n  }\n}\n```\n\nThe guard performs the runtime check and informs the compiler. A type annotation alone disappears before the server runs, so it could not reject anything."
+  },
+  "tags": [
+    "typescript",
+    "express",
+    "node"
+  ],
+  "resources": [
+    {
+      "title": "TypeScript Handbook: Generics",
+      "url": "https://www.typescriptlang.org/docs/handbook/2/generics.html"
+    },
+    {
+      "title": "Express: Routing",
+      "url": "https://expressjs.com/en/guide/routing.html"
+    },
+    {
+      "title": "Node.js: Running TypeScript",
+      "url": "https://nodejs.org/en/learn/typescript/run-natively"
+    }
+  ]
+}

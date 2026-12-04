@@ -1,0 +1,111 @@
+{
+  "slug": "fullstack-typescript",
+  "title": "TypeScript for React and Node: topic assessment",
+  "scope": "topic",
+  "ref": "fullstack/typescript",
+  "passMark": 70,
+  "timeLimitMin": 10,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "types",
+      "prompt": "Which type forces a check before use?",
+      "options": [
+        "any",
+        "unknown",
+        "never",
+        "void"
+      ],
+      "answer": 1,
+      "explanation": "unknown must be narrowed."
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "tag": "react",
+      "prompt": "Type for a children prop that accepts anything renderable?",
+      "options": [
+        "JSX",
+        "React.ReactNode",
+        "string",
+        "object"
+      ],
+      "answer": 1,
+      "explanation": "ReactNode covers elements, text and lists."
+    },
+    {
+      "id": "q3",
+      "type": "predict-output",
+      "tag": "narrowing",
+      "prompt": "What is logged?",
+      "code": "const f = (v: string | number): string => (typeof v === 'string' ? v + v : String(v * 2));\nconsole.log(f('4') + ',' + f(4));",
+      "answer": "44,8",
+      "explanation": "Strings concatenate; numbers double."
+    },
+    {
+      "id": "q4",
+      "type": "predict-output",
+      "tag": "generics",
+      "prompt": "What is logged?",
+      "code": "const last = <T>(a: T[]): T | undefined => a[a.length - 1];\nconsole.log(last<number>([]) ?? 'none');",
+      "answer": "none",
+      "explanation": "An empty array has no last item."
+    },
+    {
+      "id": "q5",
+      "type": "multi",
+      "tag": "express",
+      "prompt": "Which are true?",
+      "options": [
+        "Params are strings",
+        "Typing req.body validates it",
+        "Node strips types without checking",
+        "tsc runs your server"
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explanation": "Validation and checking are separate steps."
+    },
+    {
+      "id": "q6",
+      "type": "multi",
+      "tag": "utility",
+      "prompt": "Which are built-in utility types?",
+      "options": [
+        "Partial",
+        "Omit",
+        "Validate",
+        "Fetch"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Partial and Omit."
+    },
+    {
+      "id": "q7",
+      "type": "short",
+      "tag": "generics",
+      "prompt": "Which keyword gives the union of a type's property names?",
+      "answer": [
+        "keyof"
+      ],
+      "explanation": "keyof."
+    },
+    {
+      "id": "q8",
+      "type": "short",
+      "tag": "react",
+      "prompt": "What type does useState([]) infer for the items without a type argument?",
+      "answer": [
+        "never",
+        "never[]"
+      ],
+      "explanation": "never[]."
+    }
+  ]
+}

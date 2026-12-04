@@ -1,0 +1,71 @@
+{
+  "slug": "ts-generics-intro",
+  "order": 4,
+  "title": "TypeScript: generics introduction",
+  "estMinutes": 100,
+  "objectives": [
+    "Write generic functions",
+    "Constrain type parameters",
+    "Use generic types",
+    "Meet utility types"
+  ],
+  "examples": [
+    {
+      "title": "Generic stack",
+      "language": "typescript",
+      "code": "class Stack<T> {\n  private items: T[] = [];\n  push(item: T): void { this.items.push(item); }\n  pop(): T | undefined { return this.items.pop(); }\n}\nconst s = new Stack<string>();\ns.push('a');\nconsole.log(s.pop());   // -> a",
+      "explanation": "One class, safe for any element type chosen by the caller."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "In your `ts-basics` folder, save the starter as `generics.ts` and add it to the check. **Goal: the type check is silent.** Keep the `@ts-expect-error` lines.\n\n```ts\n// generics.ts\n// Make groupBy generic: no `any`.\nfunction groupBy(items: any[], key: any): any {\n  const out: any = {};\n  for (const item of items) (out[String(item[key])] ??= []).push(item);\n  return out;\n}\n\nconst users = [\n  { name: 'Asha', city: 'Pune' },\n  { name: 'Ravi', city: 'Goa' },\n];\n\nconst byCity = groupBy(users, 'city');\nconsole.log(byCity.Pune?.[0]?.name);\n\n// @ts-expect-error 'email' is not a key of a user\ngroupBy(users, 'email');\n// @ts-expect-error name is a string, not a number\nconst n: number | undefined = byCity.Goa?.[0]?.name;\n```",
+    "steps": [
+      {
+        "text": "Go back to the types lab folder",
+        "command": "cd ts-basics"
+      },
+      {
+        "text": "Create generics.ts from the starter and type-check",
+        "command": "npx tsc --noEmit"
+      },
+      {
+        "text": "Make groupBy generic until the check is silent",
+        "command": "npx tsc --noEmit"
+      },
+      {
+        "text": "Run it",
+        "command": "node generics.ts"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your signature and explain what each type parameter links.",
+    "rubric": "Two linked parameters or equivalent, no any, and a clear explanation.",
+    "hints": [
+      "Which type describes one item?",
+      "Which keys may be passed?",
+      "What does the result hold?"
+    ],
+    "solutionMd": "```ts\nfunction groupBy<T, K extends keyof T>(items: T[], key: K): Record<string, T[] | undefined> {\n  const out: Record<string, T[] | undefined> = {};\n  for (const item of items) (out[String(item[key])] ??= []).push(item);\n  return out;\n}\n\nconst users = [\n  { name: 'Asha', city: 'Pune' },\n  { name: 'Ravi', city: 'Goa' },\n];\n\nconst byCity = groupBy(users, 'city');\nconsole.log(byCity.Pune?.[0]?.name);\n\n// @ts-expect-error 'email' is not a key of a user\ngroupBy(users, 'email');\n// @ts-expect-error name is a string, not a number\nconst n: number | undefined = byCity.Goa?.[0]?.name;\n```\n\nT is the item type, shared by the input and the grouped output; K is restricted to T's keys, so a wrong key is rejected."
+  },
+  "tags": [
+    "typescript",
+    "generics"
+  ],
+  "resources": [
+    {
+      "title": "TypeScript Handbook: Generics",
+      "url": "https://www.typescriptlang.org/docs/handbook/2/generics.html"
+    },
+    {
+      "title": "TypeScript Handbook: Utility types",
+      "url": "https://www.typescriptlang.org/docs/handbook/utility-types.html"
+    },
+    {
+      "title": "TypeScript Handbook: keyof",
+      "url": "https://www.typescriptlang.org/docs/handbook/2/keyof-types.html"
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "slug": "ts-react-props-hooks",
+  "order": 2,
+  "title": "TypeScript: React props and hooks",
+  "estMinutes": 110,
+  "objectives": [
+    "Type component props",
+    "Type children and callbacks",
+    "Type useState, useRef and useReducer",
+    "Type events"
+  ],
+  "examples": [
+    {
+      "title": "Generic list component",
+      "language": "tsx",
+      "code": "import type { ReactNode } from 'react';\n\ntype ListProps<T> = { items: T[]; render: (item: T) => ReactNode };\n\nfunction List<T>({ items, render }: ListProps<T>) {\n  return <ul>{items.map((item, i) => <li key={i}>{render(item)}</li>)}</ul>;\n}\n\nexport const names = <List items={[{ name: 'Asha' }]} render={(u) => u.name} />;",
+      "explanation": "The type of `u` is worked out from `items`, so a misspelt field is an error."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Create a React TypeScript app, then replace `src/App.tsx` with the starter. **Goal: the type check prints nothing.** Keep the `@ts-expect-error` line.\n\n```tsx\n// App.tsx\nimport { useState } from 'react';\n\ntype Task = { id: number; title: string };\n\nfunction TaskList({ tasks, onRemove }: any) {\n  return (\n    <ul>\n      {tasks.map((t: any) => (\n        <li key={t.id}>\n          {t.title} <button onClick={() => onRemove(t.id)}>Remove</button>\n        </li>\n      ))}\n    </ul>\n  );\n}\n\nexport default function App() {\n  const [tasks, setTasks] = useState([]);\n  const [title, setTitle] = useState('');\n\n  function add(e: any) {\n    e.preventDefault();\n    setTasks([...tasks, { id: Date.now(), title }]);\n    setTitle('');\n  }\n\n  return (\n    <main>\n      <form onSubmit={add}>\n        <input value={title} onChange={(e) => setTitle(e.target.value)} aria-label=\"Task\" />\n        <button>Add</button>\n      </form>\n      <TaskList tasks={tasks} onRemove={(id: number) => setTasks(tasks.filter((t: Task) => t.id !== id))} />\n      {/* @ts-expect-error onRemove is required */}\n      <TaskList tasks={tasks} />\n    </main>\n  );\n}\n```",
+    "steps": [
+      {
+        "text": "Create the app",
+        "command": "npm create vite@latest ts-react-lab -- --template react-ts"
+      },
+      {
+        "text": "Install",
+        "command": "cd ts-react-lab && npm install"
+      },
+      {
+        "text": "Replace src/App.tsx with the starter and type-check",
+        "command": "npx tsc --noEmit -p tsconfig.app.json"
+      },
+      {
+        "text": "Type the props, state and event until the check is silent",
+        "command": "npx tsc --noEmit -p tsconfig.app.json"
+      },
+      {
+        "text": "Build and run it",
+        "command": "npm run build"
+      },
+      {
+        "text": "Start the dev server and add two tasks",
+        "command": "npm run dev"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your props type and explain the error `useState([])` caused.",
+    "rubric": "Props typed, state typed as an array of tasks, event typed, and mention of the never array.",
+    "hints": [
+      "What does an empty array tell the compiler about its items?",
+      "What does TaskList need from its parent?",
+      "Which element fires the submit event?"
+    ],
+    "solutionMd": "```tsx\nimport { useState, type FormEvent } from 'react';\n\ntype Task = { id: number; title: string };\ntype TaskListProps = { tasks: Task[]; onRemove: (id: number) => void };\n\nfunction TaskList({ tasks, onRemove }: TaskListProps) {\n  return (\n    <ul>\n      {tasks.map((t) => (\n        <li key={t.id}>\n          {t.title} <button onClick={() => onRemove(t.id)}>Remove</button>\n        </li>\n      ))}\n    </ul>\n  );\n}\n\nexport default function App() {\n  const [tasks, setTasks] = useState<Task[]>([]);\n  const [title, setTitle] = useState('');\n\n  function add(e: FormEvent<HTMLFormElement>) {\n    e.preventDefault();\n    setTasks([...tasks, { id: Date.now(), title }]);\n    setTitle('');\n  }\n\n  return (\n    <main>\n      <form onSubmit={add}>\n        <input value={title} onChange={(e) => setTitle(e.target.value)} aria-label=\"Task\" />\n        <button>Add</button>\n      </form>\n      <TaskList tasks={tasks} onRemove={(id) => setTasks(tasks.filter((t) => t.id !== id))} />\n      {/* @ts-expect-error onRemove is required */}\n      <TaskList tasks={tasks} />\n    </main>\n  );\n}\n```\n\nWithout a type argument the state is `never[]`, so nothing can be added. Typing the state and the props removes every `any`."
+  },
+  "tags": [
+    "typescript",
+    "react",
+    "hooks"
+  ],
+  "resources": [
+    {
+      "title": "react.dev: Using TypeScript",
+      "url": "https://react.dev/learn/typescript"
+    },
+    {
+      "title": "TypeScript Handbook: Object types",
+      "url": "https://www.typescriptlang.org/docs/handbook/2/objects.html"
+    },
+    {
+      "title": "Vite: TypeScript",
+      "url": "https://vite.dev/guide/features.html#typescript"
+    }
+  ]
+}
