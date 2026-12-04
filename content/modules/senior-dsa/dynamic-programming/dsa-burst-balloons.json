@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-burst-balloons",
+  "order": 16,
+  "title": "Burst balloons",
+  "estMinutes": 50,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function maxCoins(nums) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(maxCoins([3, 1, 5, 8])).toEqual(167);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(maxCoins([1, 5])).toEqual(10);"
+      },
+      {
+        "name": "empty and single",
+        "code": "expect(maxCoins([])).toBe(0); expect(maxCoins([7])).toBe(7);"
+      },
+      {
+        "name": "zeros",
+        "code": "expect(maxCoins([0, 0])).toBe(0);"
+      },
+      {
+        "name": "many balloons need interval DP",
+        "code": "expect(maxCoins(new Array(100).fill(1))).toBe(100);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Choosing the first balloon to burst entangles both sides.",
+      "Choose the last one in a range instead.",
+      "Then its neighbours are the range boundaries."
+    ],
+    "solutionMd": "### Idea\n\nInterval DP: for each open range, try every balloon as the last burst; the two sub-ranges become independent.\n\n### Solution\n\n```js\nfunction maxCoins(nums) {\n  const a = [1, ...nums, 1];\n  const n = a.length;\n  const dp = Array.from({ length: n }, () => new Array(n).fill(0));\n  for (let gap = 2; gap < n; gap++) {\n    for (let l = 0; l + gap < n; l++) {\n      const r = l + gap;\n      for (let k = l + 1; k < r; k++) {\n        dp[l][r] = Math.max(dp[l][r], dp[l][k] + a[l] * a[k] * a[r] + dp[k][r]);\n      }\n    }\n  }\n  return dp[0][n - 1];\n}\n```\n\n### Complexity\n\nTime O(n³), space O(n²)."
+  },
+  "tags": [
+    "senior",
+    "stretch",
+    "dsa",
+    "problem",
+    "hard",
+    "dynamic-programming"
+  ],
+  "resources": []
+}

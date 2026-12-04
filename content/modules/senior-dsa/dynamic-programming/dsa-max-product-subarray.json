@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-max-product-subarray",
+  "order": 14,
+  "title": "Maximum product subarray",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function maxProduct(nums) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(maxProduct([2, 3, -2, 4])).toEqual(6);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(maxProduct([-2, 0, -1])).toEqual(0);"
+      },
+      {
+        "name": "two negatives help",
+        "code": "expect(maxProduct([-2, 3, -4])).toBe(24);"
+      },
+      {
+        "name": "single negative",
+        "code": "expect(maxProduct([-3])).toBe(-3);"
+      },
+      {
+        "name": "large input needs linear time",
+        "code": "expect(maxProduct(new Array(100000).fill(1))).toBe(1);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "A very negative product can become very positive.",
+      "Track both the largest and smallest ending here.",
+      "Each new value either extends them or starts again."
+    ],
+    "solutionMd": "### Idea\n\nLike Kadane, but carry maximum and minimum products.\n\n### Solution\n\n```js\nfunction maxProduct(nums) {\n  let hi = nums[0];\n  let lo = nums[0];\n  let best = nums[0];\n  for (let i = 1; i < nums.length; i++) {\n    const n = nums[i];\n    const options = [n, hi * n, lo * n];\n    hi = Math.max(...options);\n    lo = Math.min(...options);\n    best = Math.max(best, hi);\n  }\n  return best + 0;\n}\n```\n\n### Complexity\n\nTime O(n), space O(1)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "dynamic-programming"
+  ],
+  "resources": []
+}

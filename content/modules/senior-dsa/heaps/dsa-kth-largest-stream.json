@@ -1,0 +1,52 @@
+{
+  "slug": "dsa-kth-largest-stream",
+  "order": 2,
+  "title": "Kth largest element in a stream",
+  "estMinutes": 20,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "class KthLargest {\n  constructor(k, nums) {\n    // write a small heap, then use it\n  }\n}\n"
+    },
+    "tests": [
+      {
+        "name": "sample sequence",
+        "code": "const s = new KthLargest(3, [4, 5, 8, 2]); expect([s.add(3), s.add(5), s.add(10), s.add(9), s.add(4)]).toEqual([4, 5, 5, 8, 8]);"
+      },
+      {
+        "name": "starts below k",
+        "code": "const s = new KthLargest(1, []); expect(s.add(-3)).toBe(-3); expect(s.add(-2)).toBe(-2);"
+      },
+      {
+        "name": "long stream",
+        "code": "const s = new KthLargest(10, []); let r; for (let i = 0; i < 100000; i++) r = s.add(i); expect(r).toBe(99990);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Only the k largest values matter.",
+      "Which of those is the answer?",
+      "Keep a min-heap of size k."
+    ],
+    "solutionMd": "### Idea\n\nA min-heap holding the k largest values has the k-th largest at its root.\n\n### Solution\n\n```js\nclass Heap {\n  a = [];\n  constructor(cmp = (x, y) => x - y) { this.cmp = cmp; }\n  get size() { return this.a.length; }\n  peek() { return this.a[0]; }\n  push(v) {\n    const a = this.a;\n    a.push(v);\n    for (let i = a.length - 1; i > 0; ) {\n      const p = (i - 1) >> 1;\n      if (this.cmp(a[i], a[p]) >= 0) break;\n      [a[i], a[p]] = [a[p], a[i]];\n      i = p;\n    }\n  }\n  pop() {\n    const a = this.a;\n    const top = a[0];\n    const last = a.pop();\n    if (a.length) {\n      a[0] = last;\n      for (let i = 0; ; ) {\n        let m = i;\n        for (const c of [2 * i + 1, 2 * i + 2]) if (c < a.length && this.cmp(a[c], a[m]) < 0) m = c;\n        if (m === i) break;\n        [a[i], a[m]] = [a[m], a[i]];\n        i = m;\n      }\n    }\n    return top;\n  }\n}\n\nclass KthLargest {\n  constructor(k, nums) {\n    this.k = k;\n    this.heap = new Heap();\n    nums.forEach((n) => this.insert(n));\n  }\n  insert(n) {\n    this.heap.push(n);\n    if (this.heap.size > this.k) this.heap.pop();\n  }\n  add(n) {\n    this.insert(n);\n    return this.heap.peek();\n  }\n}\n```\n\n### Complexity\n\nadd is O(log k), space O(k)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "easy",
+    "heaps"
+  ],
+  "resources": []
+}

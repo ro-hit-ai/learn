@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-maximum-subarray",
+  "order": 8,
+  "title": "Maximum subarray",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function maxSubArray(nums) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(maxSubArray([-2, 1, -3, 4, -1, 2, 1, -5, 4])).toEqual(6);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(maxSubArray([5, 4, -1, 7, 8])).toEqual(23);"
+      },
+      {
+        "name": "all negative",
+        "code": "expect(maxSubArray([-3, -1, -2])).toBe(-1);"
+      },
+      {
+        "name": "single",
+        "code": "expect(maxSubArray([4])).toBe(4);"
+      },
+      {
+        "name": "large input needs linear time",
+        "code": "expect(maxSubArray(new Array(100000).fill(1))).toBe(100000);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "What is the best sum ending exactly here?",
+      "Either extend the previous run or start afresh.",
+      "Track the maximum over all positions."
+    ],
+    "solutionMd": "### Idea\n\nKadane's algorithm.\n\n### Solution\n\n```js\nfunction maxSubArray(nums) {\n  let here = nums[0];\n  let best = nums[0];\n  for (let i = 1; i < nums.length; i++) {\n    here = Math.max(nums[i], here + nums[i]);\n    best = Math.max(best, here);\n  }\n  return best;\n}\n```\n\n### Complexity\n\nTime O(n), space O(1)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "dynamic-programming"
+  ],
+  "resources": []
+}

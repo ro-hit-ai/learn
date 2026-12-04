@@ -1,0 +1,52 @@
+{
+  "slug": "dsa-implement-trie",
+  "order": 2,
+  "title": "Implement a trie",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "class Trie {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "word versus prefix",
+        "code": "const t = new Trie(); t.insert('apple'); expect(t.search('apple')).toBe(true); expect(t.search('app')).toBe(false); expect(t.startsWith('app')).toBe(true); t.insert('app'); expect(t.search('app')).toBe(true);"
+      },
+      {
+        "name": "misses",
+        "code": "const t = new Trie(); expect(t.search('a')).toBe(false); expect(t.startsWith('constructor')).toBe(false);"
+      },
+      {
+        "name": "many words",
+        "code": "const t = new Trie(); for (let i = 0; i < 20000; i++) t.insert('w' + i); expect(t.search('w19999')).toBe(true); expect(t.search('w20000')).toBe(false);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "One node per character along a path.",
+      "Mark where words end.",
+      "Both lookups share the same walk."
+    ],
+    "solutionMd": "### Idea\n\nNested maps with an end marker whose key cannot be a single character.\n\n### Solution\n\n```js\nclass Trie {\n  root = new Map();\n  insert(word) {\n    let node = this.root;\n    for (const c of word) {\n      if (!node.has(c)) node.set(c, new Map());\n      node = node.get(c);\n    }\n    node.set('end', true);\n  }\n  walk(text) {\n    let node = this.root;\n    for (const c of text) {\n      node = node.get(c);\n      if (!node) return null;\n    }\n    return node;\n  }\n  search(word) {\n    return this.walk(word)?.has('end') ?? false;\n  }\n  startsWith(prefix) {\n    return this.walk(prefix) !== null;\n  }\n}\n```\n\n### Complexity\n\nEach operation O(length), space O(total characters)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "tries"
+  ],
+  "resources": []
+}

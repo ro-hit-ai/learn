@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-house-robber",
+  "order": 4,
+  "title": "House robber",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function rob(nums) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(rob([1, 2, 3, 1])).toEqual(4);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(rob([2, 7, 9, 3, 1])).toEqual(12);"
+      },
+      {
+        "name": "empty",
+        "code": "expect(rob([])).toBe(0);"
+      },
+      {
+        "name": "skip two in a row",
+        "code": "expect(rob([9, 1, 1, 9])).toBe(18);"
+      },
+      {
+        "name": "long street",
+        "code": "expect(rob(new Array(100000).fill(1))).toBe(50000);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "At each house: take it or not.",
+      "Taking it forbids the previous one.",
+      "Track the best for both cases."
+    ],
+    "solutionMd": "### Idea\n\nTwo running values: best ending with a take, best ending with a skip.\n\n### Solution\n\n```js\nfunction rob(nums) {\n  let take = 0;\n  let skip = 0;\n  for (const n of nums) [take, skip] = [skip + n, Math.max(skip, take)];\n  return Math.max(take, skip);\n}\n```\n\n### Complexity\n\nTime O(n), space O(1)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "dynamic-programming"
+  ],
+  "resources": []
+}

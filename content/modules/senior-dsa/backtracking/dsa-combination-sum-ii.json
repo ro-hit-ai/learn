@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-combination-sum-ii",
+  "order": 6,
+  "title": "Combination sum II",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function combinationSum2(candidates, target) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "const norm = (r) => r.map((x) => [...x].sort((a, b) => a - b).join(',')).sort(); expect(norm(combinationSum2([10, 1, 2, 7, 6, 1, 5], 8))).toEqual(norm([[1, 1, 6], [1, 2, 5], [1, 7], [2, 6]]));"
+      },
+      {
+        "name": "example 2",
+        "code": "const norm = (r) => r.map((x) => [...x].sort((a, b) => a - b).join(',')).sort(); expect(norm(combinationSum2([2, 5, 2, 1, 2], 5))).toEqual(norm([[1, 2, 2], [5]]));"
+      },
+      {
+        "name": "no solution",
+        "code": "expect(combinationSum2([3, 5], 4)).toEqual([]);"
+      },
+      {
+        "name": "many equal values stay fast",
+        "code": "expect(combinationSum2(new Array(60).fill(1), 30).length).toBe(1);"
+      },
+      {
+        "name": "input untouched",
+        "code": "const a = [2, 1]; combinationSum2(a, 3); expect(a).toEqual([2, 1]);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Each position can be used once: move forward.",
+      "Equal values cause repeated combinations.",
+      "Sort and skip equals at the same level."
+    ],
+    "solutionMd": "### Idea\n\nCombination search with index advancing and level-wise duplicate skipping.\n\n### Solution\n\n```js\nfunction combinationSum2(candidates, target) {\n  const a = [...candidates].sort((x, y) => x - y);\n  const out = [];\n  const path = [];\n  const go = (start, left) => {\n    if (left === 0) {\n      out.push([...path]);\n      return;\n    }\n    for (let i = start; i < a.length && a[i] <= left; i++) {\n      if (i > start && a[i] === a[i - 1]) continue;\n      path.push(a[i]);\n      go(i + 1, left - a[i]);\n      path.pop();\n    }\n  };\n  go(0, target);\n  return out;\n}\n```\n\n### Complexity\n\nO(2^n · n) worst case, space O(n) beyond the output."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "backtracking"
+  ],
+  "resources": []
+}

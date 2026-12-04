@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-word-break",
+  "order": 11,
+  "title": "Word break",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function wordBreak(s, words) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(wordBreak('applepenapple', ['apple', 'pen'])).toEqual(true);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(wordBreak('catsandog', ['cats', 'dog', 'sand', 'and', 'cat'])).toEqual(false);"
+      },
+      {
+        "name": "empty string",
+        "code": "expect(wordBreak('', ['a'])).toBe(true);"
+      },
+      {
+        "name": "greedy longest word fails",
+        "code": "expect(wordBreak('aaaaaaa', ['aaaa', 'aaa'])).toBe(true);"
+      },
+      {
+        "name": "hard case for plain recursion",
+        "code": "expect(wordBreak('a'.repeat(150) + 'b', ['a', 'aa', 'aaa', 'aaaa', 'aaaaa'])).toBe(false);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Which prefixes can be broken?",
+      "A prefix works if an earlier working prefix is followed by a word.",
+      "Limit the look-back to the longest word."
+    ],
+    "solutionMd": "### Idea\n\nBoolean DP over prefix lengths.\n\n### Solution\n\n```js\nfunction wordBreak(s, words) {\n  const set = new Set(words);\n  const longest = words.reduce((m, w) => Math.max(m, w.length), 0);\n  const ok = [true];\n  for (let end = 1; end <= s.length; end++) {\n    for (let start = end - 1; start >= Math.max(0, end - longest); start--) {\n      if (ok[start] && set.has(s.slice(start, end))) {\n        ok[end] = true;\n        break;\n      }\n    }\n  }\n  return Boolean(ok[s.length]);\n}\n```\n\n### Complexity\n\nTime O(n · L²) for longest word L, space O(n)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "dynamic-programming"
+  ],
+  "resources": []
+}

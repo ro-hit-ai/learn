@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-smallest-range-k-lists",
+  "order": 10,
+  "title": "Smallest range covering K lists",
+  "estMinutes": 50,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function smallestRange(lists) {\n  // write a small heap, then use it\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(smallestRange([[4, 10, 15, 24, 26], [0, 9, 12, 20], [5, 18, 22, 30]])).toEqual([20, 24]);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(smallestRange([[1, 2, 3], [1, 2, 3]])).toEqual([1, 1]);"
+      },
+      {
+        "name": "single list",
+        "code": "expect(smallestRange([[7, 8]])).toEqual([7, 7]);"
+      },
+      {
+        "name": "negatives",
+        "code": "expect(smallestRange([[-10, -1], [0, 5]])).toEqual([-1, 0]);"
+      },
+      {
+        "name": "many lists",
+        "code": "const lists = Array.from({ length: 3000 }, (_, i) => [i, i + 10000, i + 20000]); expect(smallestRange(lists)).toEqual([0, 2999]);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Pick one current element from each list.",
+      "The range is from their minimum to their maximum.",
+      "Advance only the minimum, using a heap, and track the maximum."
+    ],
+    "solutionMd": "### Idea\n\nMaintain one pointer per list in a min-heap; moving the smallest forward is the only way to shrink the range.\n\n### Solution\n\n```js\nclass Heap {\n  a = [];\n  constructor(cmp = (x, y) => x - y) { this.cmp = cmp; }\n  get size() { return this.a.length; }\n  peek() { return this.a[0]; }\n  push(v) {\n    const a = this.a;\n    a.push(v);\n    for (let i = a.length - 1; i > 0; ) {\n      const p = (i - 1) >> 1;\n      if (this.cmp(a[i], a[p]) >= 0) break;\n      [a[i], a[p]] = [a[p], a[i]];\n      i = p;\n    }\n  }\n  pop() {\n    const a = this.a;\n    const top = a[0];\n    const last = a.pop();\n    if (a.length) {\n      a[0] = last;\n      for (let i = 0; ; ) {\n        let m = i;\n        for (const c of [2 * i + 1, 2 * i + 2]) if (c < a.length && this.cmp(a[c], a[m]) < 0) m = c;\n        if (m === i) break;\n        [a[i], a[m]] = [a[m], a[i]];\n        i = m;\n      }\n    }\n    return top;\n  }\n}\n\nfunction smallestRange(lists) {\n  const heap = new Heap((a, b) => a[0] - b[0]);\n  let max = -Infinity;\n  lists.forEach((list, i) => {\n    heap.push([list[0], i, 0]);\n    max = Math.max(max, list[0]);\n  });\n  let best = [-Infinity, Infinity];\n  while (true) {\n    const [min, i, j] = heap.pop();\n    if (max - min < best[1] - best[0]) best = [min, max];\n    if (j + 1 === lists[i].length) return best;\n    const next = lists[i][j + 1];\n    heap.push([next, i, j + 1]);\n    max = Math.max(max, next);\n  }\n}\n```\n\n### Complexity\n\nTime O(N log k), space O(k)."
+  },
+  "tags": [
+    "senior",
+    "stretch",
+    "dsa",
+    "problem",
+    "hard",
+    "heaps"
+  ],
+  "resources": []
+}

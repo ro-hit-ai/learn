@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-subsets",
+  "order": 2,
+  "title": "Subsets",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function subsets(nums) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "const norm = (r) => r.map((x) => [...x].sort((a, b) => a - b).join(',')).sort(); expect(norm(subsets([1, 2, 3]))).toEqual(norm([[], [1], [2], [3], [1, 2], [1, 3], [2, 3], [1, 2, 3]]));"
+      },
+      {
+        "name": "example 2",
+        "code": "const norm = (r) => r.map((x) => [...x].sort((a, b) => a - b).join(',')).sort(); expect(norm(subsets([]))).toEqual(norm([[]]));"
+      },
+      {
+        "name": "count",
+        "code": "expect(subsets([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]).length).toBe(1024);"
+      },
+      {
+        "name": "copies are independent",
+        "code": "const r = subsets([1, 2]); expect(new Set(r.map((x) => x.join())).size).toBe(4);"
+      },
+      {
+        "name": "input untouched",
+        "code": "const a = [3, 1]; subsets(a); expect(a).toEqual([3, 1]);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Each element is either in or out.",
+      "Recurse on both choices.",
+      "Copy the path when you reach the end."
+    ],
+    "solutionMd": "### Idea\n\nBinary decision per element.\n\n### Solution\n\n```js\nfunction subsets(nums) {\n  const out = [];\n  const path = [];\n  const go = (i) => {\n    if (i === nums.length) {\n      out.push([...path]);\n      return;\n    }\n    go(i + 1);\n    path.push(nums[i]);\n    go(i + 1);\n    path.pop();\n  };\n  go(0);\n  return out;\n}\n```\n\n### Complexity\n\nTime O(n · 2^n), space O(n) beyond the output."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "backtracking"
+  ],
+  "resources": []
+}

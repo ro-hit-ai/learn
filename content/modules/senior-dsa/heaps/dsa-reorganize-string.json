@@ -1,0 +1,64 @@
+{
+  "slug": "dsa-reorganize-string",
+  "order": 7,
+  "title": "Reorganize string",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "const check = (s) => { const r = reorganizeString(s); return [...r].sort().join('') === [...s].sort().join('') && [...r].every((c, i) => i === 0 || c !== r[i - 1]); };\n\nfunction reorganizeString(s) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(check('aab')).toEqual(true);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(reorganizeString('aaab')).toEqual('');"
+      },
+      {
+        "name": "exactly half plus one fits",
+        "code": "expect(check('aaabc')).toBe(true);"
+      },
+      {
+        "name": "tricky ordering",
+        "code": "expect(check('abbccc')).toBe(true); expect(check('vvvlo')).toBe(true);"
+      },
+      {
+        "name": "single and empty",
+        "code": "expect(check('z')).toBe(true); expect(reorganizeString('')).toBe('');"
+      },
+      {
+        "name": "large input",
+        "code": "expect(check('ab'.repeat(50000))).toBe(true);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "When is it impossible?",
+      "When one letter exceeds half, rounded up.",
+      "Place the most frequent letter at even positions first, then fill the rest."
+    ],
+    "solutionMd": "### Idea\n\nFill alternate positions in order of frequency; the feasibility bound guarantees no clash. A max-heap that holds back the last used letter is the other method.\n\n### Solution\n\n```js\nfunction reorganizeString(s) {\n  const count = new Map();\n  for (const c of s) count.set(c, (count.get(c) ?? 0) + 1);\n  const sorted = [...count].sort((a, b) => b[1] - a[1]);\n  if (sorted.length && sorted[0][1] > Math.ceil(s.length / 2)) return '';\n  const out = new Array(s.length);\n  let i = 0;\n  for (const [c, k] of sorted) {\n    for (let j = 0; j < k; j++) {\n      out[i] = c;\n      i += 2;\n      if (i >= s.length) i = 1;\n    }\n  }\n  return out.join('');\n}\n```\n\n### Complexity\n\nTime O(n + k log k), space O(n)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "heaps"
+  ],
+  "resources": []
+}

@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-house-robber-circle",
+  "order": 5,
+  "title": "House robber in a circle",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function robCircle(nums) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(robCircle([2, 3, 2])).toEqual(3);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(robCircle([1, 2, 3, 1])).toEqual(4);"
+      },
+      {
+        "name": "single and pair",
+        "code": "expect(robCircle([7])).toBe(7); expect(robCircle([2, 9])).toBe(9);"
+      },
+      {
+        "name": "empty",
+        "code": "expect(robCircle([])).toBe(0);"
+      },
+      {
+        "name": "long circle",
+        "code": "expect(robCircle(new Array(100001).fill(1))).toBe(50000);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "The first and last cannot both be chosen.",
+      "So solve two straight streets.",
+      "One without the first, one without the last."
+    ],
+    "solutionMd": "### Idea\n\nReduce the circle to two linear problems and take the better.\n\n### Solution\n\n```js\nfunction robCircle(nums) {\n  if (nums.length === 1) return nums[0];\n  const line = (from, to) => {\n    let take = 0;\n    let skip = 0;\n    for (let i = from; i < to; i++) [take, skip] = [skip + nums[i], Math.max(skip, take)];\n    return Math.max(take, skip);\n  };\n  return Math.max(line(0, nums.length - 1), line(1, nums.length));\n}\n```\n\n### Complexity\n\nTime O(n), space O(1)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "dynamic-programming"
+  ],
+  "resources": []
+}

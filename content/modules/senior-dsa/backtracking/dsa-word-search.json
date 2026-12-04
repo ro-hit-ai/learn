@@ -1,0 +1,68 @@
+{
+  "slug": "dsa-word-search",
+  "order": 9,
+  "title": "Word search",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "const g = (...rows) => rows.map((r) => r.split(''));\nconst board = g('ABCE', 'SFCS', 'ADEE');\n\nfunction exist(board, word) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(exist(board, 'ABCCED')).toEqual(true);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(exist(board, 'SEE')).toEqual(true);"
+      },
+      {
+        "name": "example 3",
+        "code": "expect(exist(board, 'ABCB')).toEqual(false);"
+      },
+      {
+        "name": "board is restored",
+        "code": "const b = g('AB', 'CD'); exist(b, 'ABDC'); expect(b).toEqual(g('AB', 'CD'));"
+      },
+      {
+        "name": "cell not reused",
+        "code": "expect(exist(g('A'), 'AA')).toBe(false);"
+      },
+      {
+        "name": "single letter",
+        "code": "expect(exist(g('A'), 'A')).toBe(true);"
+      },
+      {
+        "name": "snake path",
+        "code": "expect(exist(g('ABC', 'FED', 'GHI'), 'ABCDEFGHI')).toBe(true);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Try every cell as a start.",
+      "Mark cells on the current path.",
+      "Restore the mark when you back up."
+    ],
+    "solutionMd": "### Idea\n\nDepth-first search with temporary marking.\n\n### Solution\n\n```js\nfunction exist(board, word) {\n  const go = (r, c, i) => {\n    if (i === word.length) return true;\n    if (board[r]?.[c] !== word[i]) return false;\n    board[r][c] = '#';\n    const found = go(r + 1, c, i + 1) || go(r - 1, c, i + 1) || go(r, c + 1, i + 1) || go(r, c - 1, i + 1);\n    board[r][c] = word[i];\n    return found;\n  };\n  return board.some((row, r) => row.some((_, c) => go(r, c, 0)));\n}\n```\n\n### Complexity\n\nO(cells · 3^L) for word length L, space O(L)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "backtracking"
+  ],
+  "resources": []
+}

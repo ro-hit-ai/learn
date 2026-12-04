@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-subsets-duplicates",
+  "order": 3,
+  "title": "Subsets with duplicates",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function subsetsWithDup(nums) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "const norm = (r) => r.map((x) => [...x].sort((a, b) => a - b).join(',')).sort(); expect(norm(subsetsWithDup([1, 2, 2]))).toEqual(norm([[], [1], [1, 2], [1, 2, 2], [2], [2, 2]]));"
+      },
+      {
+        "name": "example 2",
+        "code": "const norm = (r) => r.map((x) => [...x].sort((a, b) => a - b).join(',')).sort(); expect(norm(subsetsWithDup([0]))).toEqual(norm([[], [0]]));"
+      },
+      {
+        "name": "all equal",
+        "code": "expect(subsetsWithDup(new Array(15).fill(4)).length).toBe(16);"
+      },
+      {
+        "name": "unsorted input",
+        "code": "expect(subsetsWithDup([2, 1, 2]).length).toBe(6);"
+      },
+      {
+        "name": "input untouched",
+        "code": "const a = [2, 1]; subsetsWithDup(a); expect(a).toEqual([2, 1]);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Sort so equal values are adjacent.",
+      "At one depth, choosing either copy gives the same result.",
+      "Skip a value equal to the previous one when it is not the first at this level."
+    ],
+    "solutionMd": "### Idea\n\nSorted backtracking that skips repeated choices within a level.\n\n### Solution\n\n```js\nfunction subsetsWithDup(nums) {\n  const a = [...nums].sort((x, y) => x - y);\n  const out = [];\n  const path = [];\n  const go = (start) => {\n    out.push([...path]);\n    for (let i = start; i < a.length; i++) {\n      if (i > start && a[i] === a[i - 1]) continue;\n      path.push(a[i]);\n      go(i + 1);\n      path.pop();\n    }\n  };\n  go(0);\n  return out;\n}\n```\n\n### Complexity\n\nTime O(n · 2^n) in the worst case, space O(n) beyond the output."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "backtracking"
+  ],
+  "resources": []
+}

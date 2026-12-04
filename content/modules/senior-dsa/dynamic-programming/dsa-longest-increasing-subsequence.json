@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-longest-increasing-subsequence",
+  "order": 7,
+  "title": "Longest increasing subsequence",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function lengthOfLIS(nums) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(lengthOfLIS([10, 9, 2, 5, 3, 7, 101, 18])).toEqual(4);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(lengthOfLIS([7, 7, 7])).toEqual(1);"
+      },
+      {
+        "name": "empty",
+        "code": "expect(lengthOfLIS([])).toBe(0);"
+      },
+      {
+        "name": "decreasing",
+        "code": "expect(lengthOfLIS([3, 2, 1])).toBe(1);"
+      },
+      {
+        "name": "large input needs n log n",
+        "code": "expect(lengthOfLIS(Array.from({ length: 200000 }, (_, i) => i))).toBe(200000);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "An O(n²) table is a good first step.",
+      "For each length, which ending value is best to keep?",
+      "The smallest; that list stays sorted, so binary search it."
+    ],
+    "solutionMd": "### Idea\n\nMaintain the smallest possible tail for each length and replace by lower bound.\n\n### Solution\n\n```js\nfunction lengthOfLIS(nums) {\n  const tails = [];\n  for (const n of nums) {\n    let lo = 0;\n    let hi = tails.length;\n    while (lo < hi) {\n      const mid = (lo + hi) >> 1;\n      if (tails[mid] >= n) hi = mid;\n      else lo = mid + 1;\n    }\n    tails[lo] = n;\n  }\n  return tails.length;\n}\n```\n\n### Complexity\n\nTime O(n log n), space O(n)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "dynamic-programming"
+  ],
+  "resources": []
+}

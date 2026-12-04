@@ -1,0 +1,52 @@
+{
+  "slug": "dsa-word-dictionary",
+  "order": 3,
+  "title": "Add and search words",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "class WordDictionary {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "wildcards",
+        "code": "const d = new WordDictionary(); d.addWord('bad'); d.addWord('dad'); d.addWord('mad'); expect(d.search('pad')).toBe(false); expect(d.search('bad')).toBe(true); expect(d.search('.ad')).toBe(true); expect(d.search('b..')).toBe(true);"
+      },
+      {
+        "name": "length must match",
+        "code": "const d = new WordDictionary(); d.addWord('ab'); expect(d.search('.')).toBe(false); expect(d.search('...')).toBe(false); expect(d.search('..')).toBe(true);"
+      },
+      {
+        "name": "many searches",
+        "code": "const d = new WordDictionary(); for (let i = 0; i < 20000; i++) d.addWord('x' + i); let hits = 0; for (let i = 0; i < 20000; i++) if (d.search('x' + i)) hits++; expect(hits).toBe(20000);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Without wildcards it is an ordinary trie.",
+      "What should a dot do?",
+      "Try every child at that position."
+    ],
+    "solutionMd": "### Idea\n\nTrie search that branches only on wildcards.\n\n### Solution\n\n```js\nclass WordDictionary {\n  root = { next: new Map(), end: false };\n  addWord(word) {\n    let node = this.root;\n    for (const c of word) {\n      if (!node.next.has(c)) node.next.set(c, { next: new Map(), end: false });\n      node = node.next.get(c);\n    }\n    node.end = true;\n  }\n  search(pattern) {\n    const go = (node, i) => {\n      if (i === pattern.length) return node.end;\n      if (pattern[i] !== '.') {\n        const child = node.next.get(pattern[i]);\n        return child ? go(child, i + 1) : false;\n      }\n      return [...node.next.values()].some((child) => go(child, i + 1));\n    };\n    return go(this.root, 0);\n  }\n}\n```\n\n### Complexity\n\nadd O(L); search O(L) without dots, up to the size of the trie with many dots."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "tries"
+  ],
+  "resources": []
+}

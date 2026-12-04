@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-sudoku-solver",
+  "order": 12,
+  "title": "Sudoku solver",
+  "estMinutes": 50,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "const full = () => Array.from({ length: 9 }, (_, r) => Array.from({ length: 9 }, (_, c) => String(((r * 3 + Math.floor(r / 3) + c) % 9) + 1)));\nconst classic = () => ['53..7....', '6..195...', '.98....6.', '8...6...3', '4..8.3..1', '7...2...6', '.6....28.', '...419..5', '....8..79'].map((r) => r.split(''));\nconst check = (puzzle) => { const given = puzzle.map((r) => [...r]); const s = solveSudoku(puzzle); const ok = (cells) => cells.slice().sort().join('') === '123456789'; return s.every((r, i) => ok(r) && ok(s.map((x) => x[i])) && ok([0, 1, 2, 3, 4, 5, 6, 7, 8].map((k) => s[3 * Math.floor(i / 3) + Math.floor(k / 3)][3 * (i % 3) + (k % 3)]))) && given.every((r, a) => r.every((v, b) => v === '.' || s[a][b] === v)); };\n\nfunction solveSudoku(board) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(check(classic())).toEqual(true);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(solveSudoku(classic())[0].join('')).toEqual('534678912');"
+      },
+      {
+        "name": "one blank",
+        "code": "const p = full(); p[4][4] = '.'; expect(check(p)).toBe(true);"
+      },
+      {
+        "name": "whole rows missing",
+        "code": "const p = full(); p[0].fill('.'); p[5].fill('.'); expect(check(p)).toBe(true);"
+      },
+      {
+        "name": "fills the given board in place",
+        "code": "const p = classic(); expect(solveSudoku(p)).toBe(p); expect(p.flat().includes('.')).toBe(false);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Pick an empty cell and try each legal digit.",
+      "Undo and try the next when you hit a dead end.",
+      "Choosing the cell with fewest options cuts the search enormously."
+    ],
+    "solutionMd": "### Idea\n\nBacktracking with used-digit bitmasks per row, column and box, always branching on the most constrained cell.\n\n### Solution\n\n```js\nfunction solveSudoku(board) {\n  const rows = new Array(9).fill(0);\n  const cols = new Array(9).fill(0);\n  const boxes = new Array(9).fill(0);\n  const empty = [];\n  const box = (r, c) => 3 * Math.floor(r / 3) + Math.floor(c / 3);\n  const toggle = (r, c, d) => {\n    rows[r] ^= 1 << d;\n    cols[c] ^= 1 << d;\n    boxes[box(r, c)] ^= 1 << d;\n  };\n  for (let r = 0; r < 9; r++) {\n    for (let c = 0; c < 9; c++) {\n      if (board[r][c] === '.') empty.push([r, c]);\n      else toggle(r, c, Number(board[r][c]));\n    }\n  }\n  const go = (k) => {\n    if (k === empty.length) return true;\n    let best = k;\n    let options = null;\n    for (let i = k; i < empty.length; i++) {\n      const [r, c] = empty[i];\n      const used = rows[r] | cols[c] | boxes[box(r, c)];\n      const free = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((d) => !(used & (1 << d)));\n      if (!options || free.length < options.length) {\n        best = i;\n        options = free;\n      }\n    }\n    [empty[k], empty[best]] = [empty[best], empty[k]];\n    const [r, c] = empty[k];\n    for (const d of options) {\n      toggle(r, c, d);\n      board[r][c] = String(d);\n      if (go(k + 1)) return true;\n      toggle(r, c, d);\n      board[r][c] = '.';\n    }\n    [empty[k], empty[best]] = [empty[best], empty[k]];\n    return false;\n  };\n  go(0);\n  return board;\n}\n```\n\n### Complexity\n\nExponential in the worst case; very fast in practice with the heuristic. Space O(81)."
+  },
+  "tags": [
+    "senior",
+    "stretch",
+    "dsa",
+    "problem",
+    "hard",
+    "backtracking"
+  ],
+  "resources": []
+}

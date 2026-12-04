@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-edit-distance",
+  "order": 15,
+  "title": "Edit distance",
+  "estMinutes": 50,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function minDistance(a, b) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(minDistance('horse', 'ros')).toEqual(3);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(minDistance('intention', 'execution')).toEqual(5);"
+      },
+      {
+        "name": "empty sides",
+        "code": "expect(minDistance('', 'abc')).toBe(3); expect(minDistance('ab', '')).toBe(2);"
+      },
+      {
+        "name": "equal",
+        "code": "expect(minDistance('same', 'same')).toBe(0);"
+      },
+      {
+        "name": "long strings need a table",
+        "code": "expect(minDistance('a'.repeat(1000), 'b'.repeat(1000))).toBe(1000);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Look at the last characters of two prefixes.",
+      "If equal, no cost. Otherwise three possible operations.",
+      "The first row and column count pure insertions or deletions."
+    ],
+    "solutionMd": "### Idea\n\nDP over prefix pairs choosing the cheapest of substitute, delete and insert.\n\n### Solution\n\n```js\nfunction minDistance(a, b) {\n  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);\n  for (let i = 1; i <= a.length; i++) {\n    const next = [i];\n    for (let j = 1; j <= b.length; j++) {\n      next[j] = a[i - 1] === b[j - 1] ? prev[j - 1] : 1 + Math.min(prev[j - 1], prev[j], next[j - 1]);\n    }\n    prev = next;\n  }\n  return prev[b.length];\n}\n```\n\n### Complexity\n\nTime O(m·n), space O(n)."
+  },
+  "tags": [
+    "senior",
+    "stretch",
+    "dsa",
+    "problem",
+    "hard",
+    "dynamic-programming"
+  ],
+  "resources": []
+}

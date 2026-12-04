@@ -1,0 +1,64 @@
+{
+  "slug": "dsa-meeting-rooms-needed",
+  "order": 8,
+  "title": "Meeting rooms needed",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function minMeetingRooms(meetings) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(minMeetingRooms([[0, 30], [5, 10], [15, 20]])).toEqual(2);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(minMeetingRooms([[7, 10], [2, 4]])).toEqual(1);"
+      },
+      {
+        "name": "touching meetings share a room",
+        "code": "expect(minMeetingRooms([[1, 2], [2, 3]])).toBe(1);"
+      },
+      {
+        "name": "all at once",
+        "code": "expect(minMeetingRooms([[1, 5], [1, 5], [1, 5]])).toBe(3);"
+      },
+      {
+        "name": "empty",
+        "code": "expect(minMeetingRooms([])).toBe(0);"
+      },
+      {
+        "name": "large input",
+        "code": "expect(minMeetingRooms(Array.from({ length: 100000 }, (_, i) => [i, i + 10]))).toBe(10);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Process meetings by start time.",
+      "Which busy room frees up first?",
+      "A min-heap of end times; its largest size is the answer."
+    ],
+    "solutionMd": "### Idea\n\nKeep the end times of ongoing meetings in a min-heap and release those that finished before each new start.\n\n### Solution\n\n```js\nclass Heap {\n  a = [];\n  constructor(cmp = (x, y) => x - y) { this.cmp = cmp; }\n  get size() { return this.a.length; }\n  peek() { return this.a[0]; }\n  push(v) {\n    const a = this.a;\n    a.push(v);\n    for (let i = a.length - 1; i > 0; ) {\n      const p = (i - 1) >> 1;\n      if (this.cmp(a[i], a[p]) >= 0) break;\n      [a[i], a[p]] = [a[p], a[i]];\n      i = p;\n    }\n  }\n  pop() {\n    const a = this.a;\n    const top = a[0];\n    const last = a.pop();\n    if (a.length) {\n      a[0] = last;\n      for (let i = 0; ; ) {\n        let m = i;\n        for (const c of [2 * i + 1, 2 * i + 2]) if (c < a.length && this.cmp(a[c], a[m]) < 0) m = c;\n        if (m === i) break;\n        [a[i], a[m]] = [a[m], a[i]];\n        i = m;\n      }\n    }\n    return top;\n  }\n}\n\nfunction minMeetingRooms(meetings) {\n  const ends = new Heap();\n  let most = 0;\n  for (const [start, end] of [...meetings].sort((a, b) => a[0] - b[0])) {\n    while (ends.size && ends.peek() <= start) ends.pop();\n    ends.push(end);\n    most = Math.max(most, ends.size);\n  }\n  return most;\n}\n```\n\n### Complexity\n\nTime O(n log n), space O(n)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "heaps"
+  ],
+  "resources": []
+}

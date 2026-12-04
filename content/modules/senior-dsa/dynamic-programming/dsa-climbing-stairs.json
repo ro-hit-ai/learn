@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-climbing-stairs",
+  "order": 2,
+  "title": "Climbing stairs",
+  "estMinutes": 20,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function climbStairs(n) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(climbStairs(2)).toEqual(2);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(climbStairs(3)).toEqual(3);"
+      },
+      {
+        "name": "one step",
+        "code": "expect(climbStairs(1)).toBe(1);"
+      },
+      {
+        "name": "ten",
+        "code": "expect(climbStairs(10)).toBe(89);"
+      },
+      {
+        "name": "large n needs reuse of results",
+        "code": "expect(climbStairs(70)).toBe(308061521170129);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "What was your last move?",
+      "You came from n - 1 or n - 2.",
+      "Keep only the last two counts."
+    ],
+    "solutionMd": "### Idea\n\nWays(n) is the sum of the two previous counts.\n\n### Solution\n\n```js\nfunction climbStairs(n) {\n  let before = 1;\n  let ways = 1;\n  for (let i = 2; i <= n; i++) [before, ways] = [ways, before + ways];\n  return ways;\n}\n```\n\n### Complexity\n\nTime O(n), space O(1)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "easy",
+    "dynamic-programming"
+  ],
+  "resources": []
+}

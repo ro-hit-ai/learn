@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-longest-common-subsequence",
+  "order": 10,
+  "title": "Longest common subsequence",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function longestCommonSubsequence(a, b) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(longestCommonSubsequence('abcde', 'ace')).toEqual(3);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(longestCommonSubsequence('abc', 'def')).toEqual(0);"
+      },
+      {
+        "name": "empty",
+        "code": "expect(longestCommonSubsequence('', 'a')).toBe(0);"
+      },
+      {
+        "name": "identical",
+        "code": "expect(longestCommonSubsequence('abc', 'abc')).toBe(3);"
+      },
+      {
+        "name": "longer strings need a table",
+        "code": "expect(longestCommonSubsequence('ab'.repeat(500), 'ba'.repeat(500))).toBe(999);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Compare prefixes of the two strings.",
+      "If the last characters match, extend the diagonal.",
+      "Otherwise drop one character from either side."
+    ],
+    "solutionMd": "### Idea\n\nTwo-dimensional DP over prefixes, kept in two rows.\n\n### Solution\n\n```js\nfunction longestCommonSubsequence(a, b) {\n  let prev = new Array(b.length + 1).fill(0);\n  for (const ch of a) {\n    const next = [0];\n    for (let j = 1; j <= b.length; j++) {\n      next[j] = ch === b[j - 1] ? prev[j - 1] + 1 : Math.max(prev[j], next[j - 1]);\n    }\n    prev = next;\n  }\n  return prev[b.length];\n}\n```\n\n### Complexity\n\nTime O(m·n), space O(n)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "dynamic-programming"
+  ],
+  "resources": []
+}

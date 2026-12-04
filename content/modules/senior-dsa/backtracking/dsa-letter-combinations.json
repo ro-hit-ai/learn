@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-letter-combinations",
+  "order": 8,
+  "title": "Letter combinations of a phone number",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function letterCombinations(digits) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "const norm = (r) => [...r].sort(); expect(norm(letterCombinations('23'))).toEqual(norm(['ad', 'ae', 'af', 'bd', 'be', 'bf', 'cd', 'ce', 'cf']));"
+      },
+      {
+        "name": "example 2",
+        "code": "const norm = (r) => [...r].sort(); expect(norm(letterCombinations(''))).toEqual(norm([]));"
+      },
+      {
+        "name": "single digit",
+        "code": "expect(letterCombinations('7').length).toBe(4);"
+      },
+      {
+        "name": "repeated digit",
+        "code": "expect(letterCombinations('22').length).toBe(9);"
+      },
+      {
+        "name": "longer input",
+        "code": "expect(letterCombinations('79797979').length).toBe(65536);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Each digit multiplies the possibilities.",
+      "Extend every partial string with each letter.",
+      "Handle the empty input separately."
+    ],
+    "solutionMd": "### Idea\n\nBuild combinations digit by digit.\n\n### Solution\n\n```js\nfunction letterCombinations(digits) {\n  const keys = { 2: 'abc', 3: 'def', 4: 'ghi', 5: 'jkl', 6: 'mno', 7: 'pqrs', 8: 'tuv', 9: 'wxyz' };\n  if (!digits) return [];\n  let out = [''];\n  for (const d of digits) out = out.flatMap((prefix) => [...keys[d]].map((c) => prefix + c));\n  return out;\n}\n```\n\n### Complexity\n\nTime and space O(4^n · n)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "backtracking"
+  ],
+  "resources": []
+}

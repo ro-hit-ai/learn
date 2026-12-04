@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-word-search-ii",
+  "order": 7,
+  "title": "Word search II",
+  "estMinutes": 50,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "const g = (...rows) => rows.map((r) => r.split(''));\n\nfunction findWords(board, words) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "const norm = (r) => [...r].sort(); expect(norm(findWords(g('oaan', 'etae', 'ihkr', 'iflv'), ['oath', 'pea', 'eat', 'rain']))).toEqual(norm(['oath', 'eat']));"
+      },
+      {
+        "name": "example 2",
+        "code": "const norm = (r) => [...r].sort(); expect(norm(findWords(g('ab', 'cd'), ['abcb']))).toEqual(norm([]));"
+      },
+      {
+        "name": "found only once",
+        "code": "expect(findWords(g('aa'), ['a', 'a', 'aa']).sort()).toEqual(['a', 'aa']);"
+      },
+      {
+        "name": "board restored",
+        "code": "const b = g('ab'); findWords(b, ['ab']); expect(b).toEqual(g('ab'));"
+      },
+      {
+        "name": "many words need a trie",
+        "code": "const w = Array.from({ length: 20000 }, (_, i) => 'zz' + i.toString(36)); w.push('abab'); expect(findWords(g('abababab', 'babababa', 'abababab', 'babababa'), w)).toEqual(['abab']);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Searching word by word repeats the same walks.",
+      "Put all words in one trie and walk grid and trie together.",
+      "Remove found words and empty branches to prune."
+    ],
+    "solutionMd": "### Idea\n\nOne depth-first search per cell guided by a trie of all words, pruning exhausted branches.\n\n### Solution\n\n```js\nfunction findWords(board, words) {\n  const root = { next: new Map(), word: null };\n  for (const w of words) {\n    let node = root;\n    for (const c of w) {\n      if (!node.next.has(c)) node.next.set(c, { next: new Map(), word: null });\n      node = node.next.get(c);\n    }\n    node.word = w;\n  }\n  const out = [];\n  const go = (r, c, parent) => {\n    const ch = board[r]?.[c];\n    const node = parent.next.get(ch);\n    if (!node) return;\n    if (node.word !== null) {\n      out.push(node.word);\n      node.word = null;\n    }\n    board[r][c] = '#';\n    go(r + 1, c, node);\n    go(r - 1, c, node);\n    go(r, c + 1, node);\n    go(r, c - 1, node);\n    board[r][c] = ch;\n    if (!node.next.size && node.word === null) parent.next.delete(ch);\n  };\n  board.forEach((row, r) => row.forEach((_, c) => go(r, c, root)));\n  return out;\n}\n```\n\n### Complexity\n\nO(cells · 3^L) in the worst case, space O(total word characters)."
+  },
+  "tags": [
+    "senior",
+    "stretch",
+    "dsa",
+    "problem",
+    "hard",
+    "tries"
+  ],
+  "resources": []
+}

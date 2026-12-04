@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-replace-words",
+  "order": 4,
+  "title": "Replace words with their roots",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function replaceWords(roots, sentence) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(replaceWords(['cat', 'bat', 'rat'], 'the cattle was rattled by the battery')).toEqual('the cat was rat by the bat');"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(replaceWords(['a', 'aa'], 'aadsfasf absbs')).toEqual('a a');"
+      },
+      {
+        "name": "no match",
+        "code": "expect(replaceWords(['z'], 'abc def')).toBe('abc def');"
+      },
+      {
+        "name": "root longer than word",
+        "code": "expect(replaceWords(['abcd'], 'abc')).toBe('abc');"
+      },
+      {
+        "name": "many roots",
+        "code": "const roots = Array.from({ length: 20000 }, (_, i) => 'r' + i + 'q'); const text = new Array(20000).fill('r19999qzz').join(' '); expect(replaceWords(roots, text).startsWith('r19999q r19999q')).toBe(true);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Checking every root for every word is slow.",
+      "Walk each word through a trie of roots.",
+      "Stop at the first end marker."
+    ],
+    "solutionMd": "### Idea\n\nA trie of roots; the first terminal node met is the shortest matching root.\n\n### Solution\n\n```js\nfunction replaceWords(roots, sentence) {\n  const trie = new Map();\n  for (const root of roots) {\n    let node = trie;\n    for (const c of root) {\n      if (!node.has(c)) node.set(c, new Map());\n      node = node.get(c);\n    }\n    node.set('end', root);\n  }\n  return sentence\n    .split(' ')\n    .map((word) => {\n      let node = trie;\n      for (const c of word) {\n        node = node.get(c);\n        if (!node) break;\n        if (node.has('end')) return node.get('end');\n      }\n      return word;\n    })\n    .join(' ');\n}\n```\n\n### Complexity\n\nTime O(total characters), space O(root characters)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "tries"
+  ],
+  "resources": []
+}

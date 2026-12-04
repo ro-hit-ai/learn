@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-generate-parentheses",
+  "order": 7,
+  "title": "Generate parentheses",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function generateParenthesis(n) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "const norm = (r) => [...r].sort(); expect(norm(generateParenthesis(3))).toEqual(norm(['((()))', '(()())', '(())()', '()(())', '()()()']));"
+      },
+      {
+        "name": "example 2",
+        "code": "const norm = (r) => [...r].sort(); expect(norm(generateParenthesis(1))).toEqual(norm(['()']));"
+      },
+      {
+        "name": "zero pairs",
+        "code": "expect(generateParenthesis(0)).toEqual(['']);"
+      },
+      {
+        "name": "count grows as Catalan numbers",
+        "code": "expect(generateParenthesis(8).length).toBe(1430);"
+      },
+      {
+        "name": "larger size needs pruning",
+        "code": "expect(generateParenthesis(11).length).toBe(58786);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "When may you add an opening bracket?",
+      "When may you add a closing one?",
+      "Never let closers exceed openers."
+    ],
+    "solutionMd": "### Idea\n\nBuild the string while enforcing the two rules, so only valid strings are ever created.\n\n### Solution\n\n```js\nfunction generateParenthesis(n) {\n  const out = [];\n  const go = (s, open, closed) => {\n    if (s.length === 2 * n) {\n      out.push(s);\n      return;\n    }\n    if (open < n) go(s + '(', open + 1, closed);\n    if (closed < open) go(s + ')', open, closed + 1);\n  };\n  go('', 0, 0);\n  return out;\n}\n```\n\n### Complexity\n\nProportional to the Catalan number times n."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "backtracking"
+  ],
+  "resources": []
+}

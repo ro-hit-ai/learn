@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-search-suggestions",
+  "order": 5,
+  "title": "Search suggestions",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function suggestedProducts(products, searchWord) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(suggestedProducts(['mobile', 'mouse', 'moneypot', 'monitor', 'mousepad'], 'mouse')).toEqual([['mobile', 'moneypot', 'monitor'], ['mobile', 'moneypot', 'monitor'], ['mouse', 'mousepad'], ['mouse', 'mousepad'], ['mouse', 'mousepad']]);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(suggestedProducts(['havana'], 'tat')).toEqual([[], [], []]);"
+      },
+      {
+        "name": "input untouched",
+        "code": "const p = ['b', 'a']; suggestedProducts(p, 'a'); expect(p).toEqual(['b', 'a']);"
+      },
+      {
+        "name": "no products",
+        "code": "expect(suggestedProducts([], 'ab')).toEqual([[], []]);"
+      },
+      {
+        "name": "many products",
+        "code": "const p = Array.from({ length: 50000 }, (_, i) => 'item' + String(i).padStart(5, '0')); expect(suggestedProducts(p, 'item0001')[7]).toEqual(['item00010', 'item00011', 'item00012']);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Sorted products with a common prefix are adjacent.",
+      "Find where the prefix would be inserted.",
+      "Take up to three from there that still match; a trie with stored suggestions also works."
+    ],
+    "solutionMd": "### Idea\n\nSort once and binary search each growing prefix.\n\n### Solution\n\n```js\nfunction suggestedProducts(products, searchWord) {\n  const sorted = [...products].sort();\n  const out = [];\n  let from = 0;\n  for (let i = 1; i <= searchWord.length; i++) {\n    const prefix = searchWord.slice(0, i);\n    let lo = from;\n    let hi = sorted.length;\n    while (lo < hi) {\n      const mid = (lo + hi) >> 1;\n      if (sorted[mid] < prefix) lo = mid + 1;\n      else hi = mid;\n    }\n    from = lo;\n    out.push(sorted.slice(lo, lo + 3).filter((p) => p.startsWith(prefix)));\n  }\n  return out;\n}\n```\n\n### Complexity\n\nTime O(n log n) sorting by comparisons, plus O(L log n) searches; space O(n)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "tries"
+  ],
+  "resources": []
+}

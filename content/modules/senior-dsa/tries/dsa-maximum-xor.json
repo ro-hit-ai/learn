@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-maximum-xor",
+  "order": 6,
+  "title": "Maximum XOR of two numbers",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function findMaximumXOR(nums) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(findMaximumXOR([3, 10, 5, 25, 2, 8])).toEqual(28);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(findMaximumXOR([0])).toEqual(0);"
+      },
+      {
+        "name": "two values",
+        "code": "expect(findMaximumXOR([1, 2])).toBe(3);"
+      },
+      {
+        "name": "large bit",
+        "code": "expect(findMaximumXOR([2147483647, 0])).toBe(2147483647);"
+      },
+      {
+        "name": "many numbers need a binary trie",
+        "code": "expect(findMaximumXOR(Array.from({ length: 16384 }, (_, i) => i))).toBe(16383);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "XOR is largest when high bits differ.",
+      "Store numbers as bit paths, highest bit first.",
+      "For each number, walk preferring the opposite bit."
+    ],
+    "solutionMd": "### Idea\n\nA binary trie answers \"which stored number differs most\" greedily from the top bit.\n\n### Solution\n\n```js\nfunction findMaximumXOR(nums) {\n  const root = [];\n  let best = 0;\n  for (const n of nums) {\n    let node = root;\n    for (let b = 30; b >= 0; b--) {\n      const bit = (n >> b) & 1;\n      node = node[bit] ??= [];\n    }\n    let other = root;\n    let value = 0;\n    for (let b = 30; b >= 0; b--) {\n      const want = ((n >> b) & 1) ^ 1;\n      if (other[want]) {\n        value |= 1 << b;\n        other = other[want];\n      } else other = other[want ^ 1];\n    }\n    best = Math.max(best, value);\n  }\n  return best;\n}\n```\n\n### Complexity\n\nTime O(31 · n), space O(31 · n)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "tries"
+  ],
+  "resources": []
+}

@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-n-queens",
+  "order": 11,
+  "title": "N-Queens",
+  "estMinutes": 50,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function solveNQueens(n) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "const norm = (r) => r.map((b) => b.join('/')).sort(); expect(norm(solveNQueens(4))).toEqual(norm([['.Q..', '...Q', 'Q...', '..Q.'], ['..Q.', 'Q...', '...Q', '.Q..']]));"
+      },
+      {
+        "name": "example 2",
+        "code": "const norm = (r) => r.map((b) => b.join('/')).sort(); expect(norm(solveNQueens(1))).toEqual(norm([['Q']]));"
+      },
+      {
+        "name": "no solutions",
+        "code": "expect(solveNQueens(2)).toEqual([]); expect(solveNQueens(3)).toEqual([]);"
+      },
+      {
+        "name": "six queens",
+        "code": "expect(solveNQueens(6).length).toBe(4);"
+      },
+      {
+        "name": "eight queens",
+        "code": "expect(solveNQueens(8).length).toBe(92);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Exactly one queen per row.",
+      "Which cells share a diagonal?",
+      "r - c is constant on one diagonal, r + c on the other."
+    ],
+    "solutionMd": "### Idea\n\nPlace row by row, keeping sets of occupied columns and both diagonals for constant-time checks.\n\n### Solution\n\n```js\nfunction solveNQueens(n) {\n  const out = [];\n  const queens = [];\n  const cols = new Set();\n  const down = new Set();\n  const up = new Set();\n  const go = (r) => {\n    if (r === n) {\n      out.push(queens.map((c) => '.'.repeat(c) + 'Q' + '.'.repeat(n - c - 1)));\n      return;\n    }\n    for (let c = 0; c < n; c++) {\n      if (cols.has(c) || down.has(r - c) || up.has(r + c)) continue;\n      cols.add(c);\n      down.add(r - c);\n      up.add(r + c);\n      queens.push(c);\n      go(r + 1);\n      queens.pop();\n      cols.delete(c);\n      down.delete(r - c);\n      up.delete(r + c);\n    }\n  };\n  go(0);\n  return out;\n}\n```\n\n### Complexity\n\nRoughly O(n!), space O(n) beyond the output."
+  },
+  "tags": [
+    "senior",
+    "stretch",
+    "dsa",
+    "problem",
+    "hard",
+    "backtracking"
+  ],
+  "resources": []
+}

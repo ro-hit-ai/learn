@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-unique-paths",
+  "order": 9,
+  "title": "Unique paths",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function uniquePaths(m, n) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(uniquePaths(3, 7)).toEqual(28);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(uniquePaths(3, 2)).toEqual(3);"
+      },
+      {
+        "name": "single row or column",
+        "code": "expect(uniquePaths(1, 9)).toBe(1); expect(uniquePaths(9, 1)).toBe(1);"
+      },
+      {
+        "name": "symmetric",
+        "code": "expect(uniquePaths(10, 4)).toBe(uniquePaths(4, 10));"
+      },
+      {
+        "name": "large grid needs reuse",
+        "code": "expect(uniquePaths(23, 23)).toBe(2104098963720);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Where can you arrive from?",
+      "Add the counts from above and the left.",
+      "One row of memory is enough."
+    ],
+    "solutionMd": "### Idea\n\nGrid DP with a rolling row.\n\n### Solution\n\n```js\nfunction uniquePaths(m, n) {\n  const row = new Array(n).fill(1);\n  for (let r = 1; r < m; r++) for (let c = 1; c < n; c++) row[c] += row[c - 1];\n  return row[n - 1];\n}\n```\n\n### Complexity\n\nTime O(m·n), space O(n)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "dynamic-programming"
+  ],
+  "resources": []
+}

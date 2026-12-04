@@ -1,0 +1,64 @@
+{
+  "slug": "dsa-decode-ways",
+  "order": 13,
+  "title": "Decode ways",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function numDecodings(s) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(numDecodings('12')).toEqual(2);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(numDecodings('226')).toEqual(3);"
+      },
+      {
+        "name": "example 3",
+        "code": "expect(numDecodings('06')).toEqual(0);"
+      },
+      {
+        "name": "zeros",
+        "code": "expect(numDecodings('10')).toBe(1); expect(numDecodings('100')).toBe(0); expect(numDecodings('0')).toBe(0);"
+      },
+      {
+        "name": "above twenty six",
+        "code": "expect(numDecodings('27')).toBe(1);"
+      },
+      {
+        "name": "long input needs reuse",
+        "code": "expect(numDecodings('1'.repeat(70))).toBe(308061521170129);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "The last letter used one or two digits.",
+      "When is a single digit valid? A pair?",
+      "Pairs must be between 10 and 26."
+    ],
+    "solutionMd": "### Idea\n\nFibonacci-like DP with validity conditions.\n\n### Solution\n\n```js\nfunction numDecodings(s) {\n  if (!s) return 0;\n  let before = 0;\n  let ways = 1;\n  for (let i = 0; i < s.length; i++) {\n    let next = s[i] !== '0' ? ways : 0;\n    const two = Number(s.slice(i - 1, i + 1));\n    if (i > 0 && two >= 10 && two <= 26) next += before;\n    [before, ways] = [ways, next];\n  }\n  return ways;\n}\n```\n\n### Complexity\n\nTime O(n), space O(1)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "dynamic-programming"
+  ],
+  "resources": []
+}

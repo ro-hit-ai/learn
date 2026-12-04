@@ -1,0 +1,64 @@
+{
+  "slug": "dsa-task-scheduler",
+  "order": 6,
+  "title": "Task scheduler",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function leastInterval(tasks, n) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(leastInterval(['A', 'A', 'A', 'B', 'B', 'B'], 2)).toEqual(8);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(leastInterval(['A', 'C', 'A', 'B', 'D', 'B'], 1)).toEqual(6);"
+      },
+      {
+        "name": "no cooldown",
+        "code": "expect(leastInterval(['A', 'A', 'B'], 0)).toBe(3);"
+      },
+      {
+        "name": "one task type",
+        "code": "expect(leastInterval(['A', 'A'], 3)).toBe(5);"
+      },
+      {
+        "name": "empty",
+        "code": "expect(leastInterval([], 2)).toBe(0);"
+      },
+      {
+        "name": "large input",
+        "code": "expect(leastInterval(new Array(100000).fill('A'), 1)).toBe(199999);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "The most frequent task dictates the shape.",
+      "Picture blocks of length n + 1.",
+      "Count how many letters share the top frequency, and never go below the task count."
+    ],
+    "solutionMd": "### Idea\n\nLay the most frequent letter in frames of size n + 1; others fill the gaps. A heap simulation also works.\n\n### Solution\n\n```js\nfunction leastInterval(tasks, n) {\n  const count = new Map();\n  for (const t of tasks) count.set(t, (count.get(t) ?? 0) + 1);\n  let top = 0;\n  let ties = 0;\n  for (const c of count.values()) {\n    if (c > top) {\n      top = c;\n      ties = 1;\n    } else if (c === top) ties++;\n  }\n  return Math.max(tasks.length, (top - 1) * (n + 1) + ties);\n}\n```\n\n### Complexity\n\nTime O(n), space O(1) for letters."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "heaps"
+  ],
+  "resources": []
+}

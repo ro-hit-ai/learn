@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-palindrome-partitioning",
+  "order": 10,
+  "title": "Palindrome partitioning",
+  "estMinutes": 35,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function partition(s) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "const norm = (r) => r.map((x) => x.join('|')).sort(); expect(norm(partition('aab'))).toEqual(norm([['a', 'a', 'b'], ['aa', 'b']]));"
+      },
+      {
+        "name": "example 2",
+        "code": "const norm = (r) => r.map((x) => x.join('|')).sort(); expect(norm(partition('a'))).toEqual(norm([['a']]));"
+      },
+      {
+        "name": "empty",
+        "code": "expect(partition('')).toEqual([[]]);"
+      },
+      {
+        "name": "all same letter",
+        "code": "expect(partition('aaaa').length).toBe(8);"
+      },
+      {
+        "name": "no long palindromes",
+        "code": "expect(partition('abcdefgh').length).toBe(1);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Choose where the first piece ends.",
+      "Only continue if that piece is a palindrome.",
+      "Recurse on the rest."
+    ],
+    "solutionMd": "### Idea\n\nBacktrack over cut positions, pruning non-palindromic prefixes.\n\n### Solution\n\n```js\nfunction partition(s) {\n  const out = [];\n  const path = [];\n  const isPal = (l, r) => {\n    while (l < r) if (s[l++] !== s[r--]) return false;\n    return true;\n  };\n  const go = (start) => {\n    if (start === s.length) {\n      out.push([...path]);\n      return;\n    }\n    for (let end = start; end < s.length; end++) {\n      if (!isPal(start, end)) continue;\n      path.push(s.slice(start, end + 1));\n      go(end + 1);\n      path.pop();\n    }\n  };\n  go(0);\n  return out;\n}\n```\n\n### Complexity\n\nO(n · 2^n), space O(n) beyond the output."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "medium",
+    "backtracking"
+  ],
+  "resources": []
+}

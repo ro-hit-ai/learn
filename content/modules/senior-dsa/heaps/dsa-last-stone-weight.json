@@ -1,0 +1,64 @@
+{
+  "slug": "dsa-last-stone-weight",
+  "order": 3,
+  "title": "Last stone weight",
+  "estMinutes": 20,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function lastStoneWeight(stones) {\n  // write a small heap, then use it\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(lastStoneWeight([2, 7, 4, 1, 8, 1])).toEqual(1);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(lastStoneWeight([3])).toEqual(3);"
+      },
+      {
+        "name": "equal pair vanishes",
+        "code": "expect(lastStoneWeight([5, 5])).toBe(0);"
+      },
+      {
+        "name": "empty",
+        "code": "expect(lastStoneWeight([])).toBe(0);"
+      },
+      {
+        "name": "input untouched",
+        "code": "const a = [3, 1]; lastStoneWeight(a); expect(a).toEqual([3, 1]);"
+      },
+      {
+        "name": "many stones",
+        "code": "expect(lastStoneWeight(new Array(100001).fill(7))).toBe(7);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "You always need the two largest.",
+      "New stones go back into the pool.",
+      "A max-heap does both efficiently."
+    ],
+    "solutionMd": "### Idea\n\nSimulate with a max-heap.\n\n### Solution\n\n```js\nclass Heap {\n  a = [];\n  constructor(cmp = (x, y) => x - y) { this.cmp = cmp; }\n  get size() { return this.a.length; }\n  peek() { return this.a[0]; }\n  push(v) {\n    const a = this.a;\n    a.push(v);\n    for (let i = a.length - 1; i > 0; ) {\n      const p = (i - 1) >> 1;\n      if (this.cmp(a[i], a[p]) >= 0) break;\n      [a[i], a[p]] = [a[p], a[i]];\n      i = p;\n    }\n  }\n  pop() {\n    const a = this.a;\n    const top = a[0];\n    const last = a.pop();\n    if (a.length) {\n      a[0] = last;\n      for (let i = 0; ; ) {\n        let m = i;\n        for (const c of [2 * i + 1, 2 * i + 2]) if (c < a.length && this.cmp(a[c], a[m]) < 0) m = c;\n        if (m === i) break;\n        [a[i], a[m]] = [a[m], a[i]];\n        i = m;\n      }\n    }\n    return top;\n  }\n}\n\nfunction lastStoneWeight(stones) {\n  const heap = new Heap((a, b) => b - a);\n  stones.forEach((s) => heap.push(s));\n  while (heap.size > 1) {\n    const diff = heap.pop() - heap.pop();\n    if (diff > 0) heap.push(diff);\n  }\n  return heap.peek() ?? 0;\n}\n```\n\n### Complexity\n\nTime O(n log n), space O(n)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "easy",
+    "heaps"
+  ],
+  "resources": []
+}

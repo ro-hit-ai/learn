@@ -1,0 +1,52 @@
+{
+  "slug": "dsa-median-data-stream",
+  "order": 9,
+  "title": "Median from a data stream",
+  "estMinutes": 50,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "class MedianFinder {\n  // write a small heap, then use it\n}\n"
+    },
+    "tests": [
+      {
+        "name": "odd and even counts",
+        "code": "const m = new MedianFinder(); m.addNum(1); expect(m.findMedian()).toBe(1); m.addNum(2); expect(m.findMedian()).toBe(1.5); m.addNum(3); expect(m.findMedian()).toBe(2);"
+      },
+      {
+        "name": "unordered negatives",
+        "code": "const m = new MedianFinder(); [5, -2, 9, -2].forEach((x) => m.addNum(x)); expect(m.findMedian()).toBe(1.5);"
+      },
+      {
+        "name": "long stream",
+        "code": "const m = new MedianFinder(); for (let i = 100000; i > 0; i--) m.addNum(i); expect(m.findMedian()).toBe(50000.5);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Split the numbers into a lower and an upper half.",
+      "You need the top of each half quickly.",
+      "A max-heap below, a min-heap above, sizes within one."
+    ],
+    "solutionMd": "### Idea\n\nRoute each value through the lower heap into the upper, then rebalance, so the halves stay ordered.\n\n### Solution\n\n```js\nclass Heap {\n  a = [];\n  constructor(cmp = (x, y) => x - y) { this.cmp = cmp; }\n  get size() { return this.a.length; }\n  peek() { return this.a[0]; }\n  push(v) {\n    const a = this.a;\n    a.push(v);\n    for (let i = a.length - 1; i > 0; ) {\n      const p = (i - 1) >> 1;\n      if (this.cmp(a[i], a[p]) >= 0) break;\n      [a[i], a[p]] = [a[p], a[i]];\n      i = p;\n    }\n  }\n  pop() {\n    const a = this.a;\n    const top = a[0];\n    const last = a.pop();\n    if (a.length) {\n      a[0] = last;\n      for (let i = 0; ; ) {\n        let m = i;\n        for (const c of [2 * i + 1, 2 * i + 2]) if (c < a.length && this.cmp(a[c], a[m]) < 0) m = c;\n        if (m === i) break;\n        [a[i], a[m]] = [a[m], a[i]];\n        i = m;\n      }\n    }\n    return top;\n  }\n}\n\nclass MedianFinder {\n  low = new Heap((a, b) => b - a);\n  high = new Heap();\n  addNum(x) {\n    this.low.push(x);\n    this.high.push(this.low.pop());\n    if (this.high.size > this.low.size) this.low.push(this.high.pop());\n  }\n  findMedian() {\n    if (this.low.size > this.high.size) return this.low.peek();\n    return (this.low.peek() + this.high.peek()) / 2;\n  }\n}\n```\n\n### Complexity\n\naddNum O(log n), findMedian O(1), space O(n)."
+  },
+  "tags": [
+    "senior",
+    "stretch",
+    "dsa",
+    "problem",
+    "hard",
+    "heaps"
+  ],
+  "resources": []
+}

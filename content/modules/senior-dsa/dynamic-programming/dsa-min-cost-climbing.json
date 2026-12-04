@@ -1,0 +1,60 @@
+{
+  "slug": "dsa-min-cost-climbing",
+  "order": 3,
+  "title": "Minimum cost climbing stairs",
+  "estMinutes": 20,
+  "objectives": [
+    "Solve it with passing tests",
+    "State time and space complexity"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Implement the solution described on the Theory tab, then run the tests.",
+    "starterFiles": {
+      "index.js": "function minCostClimbingStairs(cost) {\n  // your code here\n}\n"
+    },
+    "tests": [
+      {
+        "name": "example 1",
+        "code": "expect(minCostClimbingStairs([10, 15, 20])).toEqual(15);"
+      },
+      {
+        "name": "example 2",
+        "code": "expect(minCostClimbingStairs([1, 100, 1, 1, 1, 100, 1, 1, 100, 1])).toEqual(6);"
+      },
+      {
+        "name": "two steps",
+        "code": "expect(minCostClimbingStairs([5, 3])).toBe(3);"
+      },
+      {
+        "name": "free steps",
+        "code": "expect(minCostClimbingStairs([0, 0, 0])).toBe(0);"
+      },
+      {
+        "name": "long staircase",
+        "code": "expect(minCostClimbingStairs(new Array(100000).fill(2))).toBe(100000);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain your approach in your own words and give its time and space complexity.",
+    "rubric": "Names the key idea, why it is correct, and both complexities.",
+    "hints": [
+      "Define the cheapest cost to stand on step i.",
+      "You arrive from one or two below.",
+      "The target is one past the end."
+    ],
+    "solutionMd": "### Idea\n\nCheapest arrival at each position from the two before it.\n\n### Solution\n\n```js\nfunction minCostClimbingStairs(cost) {\n  let a = 0;\n  let b = 0;\n  for (let i = 2; i <= cost.length; i++) [a, b] = [b, Math.min(b + cost[i - 1], a + cost[i - 2])];\n  return b;\n}\n```\n\n### Complexity\n\nTime O(n), space O(1)."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "dsa",
+    "problem",
+    "easy",
+    "dynamic-programming"
+  ],
+  "resources": []
+}
