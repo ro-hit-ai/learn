@@ -22,7 +22,13 @@
     "prompt": "Virtualise the list of 1000 rows. The scroll container has `data-testid=\"scroller\"`, is 200px high, rows are 20px. Render only visible rows (at most 14) with text `Row n`, based on the container's `scrollTop`.",
     "starterFiles": {
       "/App.js": "export default function App() {\n  return (\n    <div data-testid=\"scroller\" style={{ height: 200, overflow: 'auto' }}>\n      {Array.from({ length: 1000 }, (_, i) => <div key={i} style={{ height: 20 }}>Row {i}</div>)}\n    </div>\n  );\n}\n"
-    }
+    },
+    "tests": [
+      {
+        "name": "Only the visible rows are rendered, and scrolling shows later rows",
+        "code": "await render(App);\nconst scroller = all('[data-testid=\"scroller\"]')[0];\nconst rows = () => all('[data-testid=\"scroller\"] *').filter((el) => el.children.length === 0 && /^Row \\d+$/.test(el.textContent.trim())).map((el) => el.textContent.trim());\nexpect(rows().length > 0 && rows().length <= 14).toBe(true);\nexpect(rows()).toContain('Row 0');\nObject.defineProperty(scroller, 'scrollTop', { configurable: true, writable: true, value: 2000 });\nscroller.dispatchEvent(new Event('scroll', { bubbles: true }));\nawait waitFor(() => expect(rows()).toContain('Row 100'));\nexpect(rows()).toContain('Row 109');\nexpect(rows().length <= 14).toBe(true);\nexpect(rows().includes('Row 0')).toBe(false);"
+      }
+    ]
   },
   "assignment": {
     "type": "written",

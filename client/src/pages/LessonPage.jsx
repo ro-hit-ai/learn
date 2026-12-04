@@ -262,7 +262,7 @@ function LessonView({ data, setData }) {
           )}
           <div className="min-h-0 flex-1">
             {practice.mode === 'sandpack' && (
-              <SandpackPlayground key={editorKey} files={sandpackFiles} onChange={onFilesChange} runSignal={runSignal} />
+              <SandpackPlayground key={editorKey} files={sandpackFiles} tests={practice.tests} onChange={onFilesChange} runSignal={runSignal} />
             )}
             {practice.mode === 'js-worker' && (
               <div className="grid h-full min-h-0 grid-rows-[minmax(280px,1fr)_200px] gap-3">

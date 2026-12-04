@@ -22,7 +22,13 @@
     "prompt": "Make `SearchBox` expose `focus()` and `clear()` through a ref. The `Reset` button must clear the input (labelled `query`) and focus it. Use `useImperativeHandle`.",
     "starterFiles": {
       "/App.js": "import { useRef } from 'react';\n\nfunction SearchBox() {\n  return <input aria-label=\"query\" />;\n}\n\nexport default function App() {\n  const box = useRef(null);\n  return (\n    <div>\n      <SearchBox />\n      <button onClick={() => { /* TODO */ }}>Reset</button>\n    </div>\n  );\n}\n"
-    }
+    },
+    "tests": [
+      {
+        "name": "Reset clears the input and focuses it",
+        "code": "await render(App);\nconst input = field('query');\ninput.value = 'hello';\nawait click(button('Reset'));\nexpect(field('query').value).toBe('');\nexpect(document.activeElement).toBe(field('query'));"
+      }
+    ]
   },
   "assignment": {
     "type": "written",

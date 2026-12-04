@@ -22,7 +22,13 @@
     "prompt": "Add an error boundary around `Fragile` so the heading survives. The fallback must have `role=\"alert\"` and a `Try again` button that re-renders the child. After pressing `Fix` and then `Try again`, `All good` must appear. Keep the `Fix` button outside the boundary.",
     "starterFiles": {
       "/App.js": "import { useState } from 'react';\n\nlet broken = true;\n\nfunction Fragile() {\n  if (broken) throw new Error('boom');\n  return <p>All good</p>;\n}\n\nexport default function App() {\n  return (\n    <div>\n      <h1>Dashboard</h1>\n      <button onClick={() => { broken = false; }}>Fix</button>\n      <p>TODO: wrap Fragile in a boundary and render it here</p>\n    </div>\n  );\n}\n"
-    }
+    },
+    "tests": [
+      {
+        "name": "The boundary catches the error, keeps the heading and recovers on Try again",
+        "code": "await render(App);\nconst alert = await waitFor(() => { const a = all('[role=\"alert\"]')[0]; if (!a) throw new Error('No fallback with role=\"alert\"'); return a; });\nexpect(all('h1').map((h) => h.textContent)).toContain('Dashboard');\nexpect(alert.textContent.length > 0).toBe(true);\nawait click(button('Fix'));\nawait click(button('Try again'));\nawait waitFor(() => expect(text()).toContain('All good'));\nexpect(all('[role=\"alert\"]').length).toBe(0);"
+      }
+    ]
   },
   "assignment": {
     "type": "written",

@@ -22,7 +22,13 @@
     "prompt": "Add a deferred value so the list is driven by it, and show the text `Stale` while the list lags. Keep the input labelled `search` and show matches as list items.",
     "starterFiles": {
       "/App.js": "import { useState } from 'react';\n\nconst fruits = ['apple', 'banana', 'cherry', 'apricot'];\n\nexport default function App() {\n  const [query, setQuery] = useState('');\n  return (\n    <div>\n      <input aria-label=\"search\" value={query} onChange={(e) => setQuery(e.target.value)} />\n      <ul />\n    </div>\n  );\n}\n"
-    }
+    },
+    "tests": [
+      {
+        "name": "The list filters by the search text and shows Stale while it lags",
+        "code": "await render(App);\nconst items = () => all('li').map((li) => li.textContent.trim());\nconst appeared = watchText();\nawait type(field('search'), 'ap');\nawait waitFor(() => expect(items()).toEqual(['apple', 'apricot']));\nexpect(appeared('Stale')).toBe(true);\nexpect(text().includes('Stale')).toBe(false);"
+      }
+    ]
   },
   "assignment": {
     "type": "written",

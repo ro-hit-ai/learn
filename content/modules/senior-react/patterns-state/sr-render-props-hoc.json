@@ -22,7 +22,13 @@
     "prompt": "Replace the duplicated toggle logic with a `Toggler` component that takes a function child: `{(on, toggle) => ...}`. Keep buttons `Details` and `Help`, which show `Details text` and `Help text`.",
     "starterFiles": {
       "/App.js": "export default function App() {\n  return <p>TODO: build Toggler and use it twice</p>;\n}\n"
-    }
+    },
+    "tests": [
+      {
+        "name": "The two toggles work independently",
+        "code": "await render(App);\nexpect(text().includes('Details text')).toBe(false);\nexpect(text().includes('Help text')).toBe(false);\nawait click(button('Details'));\nexpect(text()).toContain('Details text');\nexpect(text().includes('Help text')).toBe(false);\nawait click(button('Help'));\nexpect(text()).toContain('Help text');\nawait click(button('Details'));\nexpect(text().includes('Details text')).toBe(false);\nexpect(text()).toContain('Help text');"
+      }
+    ]
   },
   "assignment": {
     "type": "written",

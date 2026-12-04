@@ -22,7 +22,13 @@
     "prompt": "Model the boundary. `App` holds fake server data `{id, title, body, internalNote}`. Render the title and body as static markup, and pass only `id` and `title` to a `LikeButton`. The button reads `Like <title>` and becomes `Liked <title>`. The internal note must not appear in the page.",
     "starterFiles": {
       "/App.js": "const record = { id: 7, title: 'Caching', body: 'Notes on caching', internalNote: 'do not show' };\n\nexport default function App() {\n  return <pre>{JSON.stringify(record)}</pre>;\n}\n"
-    }
+    },
+    "tests": [
+      {
+        "name": "Title and body render, the internal note does not, and the button likes",
+        "code": "await render(App);\nexpect(text()).toContain('Caching');\nexpect(text()).toContain('Notes on caching');\nexpect(text().includes('do not show')).toBe(false);\nawait click(button('Like Caching'));\nbutton('Liked Caching');"
+      }
+    ]
   },
   "assignment": {
     "type": "written",

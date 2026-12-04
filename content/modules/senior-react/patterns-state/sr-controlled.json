@@ -22,7 +22,13 @@
     "prompt": "Implement `Counter` supporting `value` + `onChange` and `defaultValue`. It renders a button showing the number which adds one. In `App`, keep the three counters: the first uncontrolled starting at 5, the second controlled by state, the third controlled and fixed at 100.",
     "starterFiles": {
       "/App.js": "function Counter({ value, defaultValue = 0, onChange }) {\n  return <button>?</button>;\n}\n\nexport default function App() {\n  return (\n    <div>\n      <Counter defaultValue={5} />\n      <Counter value={0} onChange={() => {}} />\n      <Counter value={100} />\n    </div>\n  );\n}\n"
-    }
+    },
+    "tests": [
+      {
+        "name": "Uncontrolled, controlled and fixed counters each behave correctly",
+        "code": "await render(App);\nconst values = () => all('button').map((b) => b.textContent.trim());\nexpect(values()).toEqual(['5', '0', '100']);\nawait click(all('button')[0]);\nexpect(values()).toEqual(['6', '0', '100']);\nawait click(all('button')[1]);\nexpect(values()).toEqual(['6', '1', '100']);\nawait click(all('button')[2]);\nexpect(values()).toEqual(['6', '1', '100']);"
+      }
+    ]
   },
   "assignment": {
     "type": "written",

@@ -22,7 +22,13 @@
     "prompt": "The button should add **three** each click but adds one. Fix it using updater functions. Keep the button text `Add 3` and show `Total: n`.",
     "starterFiles": {
       "/App.js": "import { useState } from 'react';\n\nexport default function App() {\n  const [total, setTotal] = useState(0);\n  function addThree() {\n    setTotal(total + 1);\n    setTotal(total + 1);\n    setTotal(total + 1);\n  }\n  return (<div><p>Total: {total}</p><button onClick={addThree}>Add 3</button></div>);\n}\n"
-    }
+    },
+    "tests": [
+      {
+        "name": "Each click adds three",
+        "code": "await render(App);\nawait click(button('Add 3'));\nexpect(text()).toContain('Total: 3');\nawait click(button('Add 3'));\nexpect(text()).toContain('Total: 6');"
+      }
+    ]
   },
   "assignment": {
     "type": "written",

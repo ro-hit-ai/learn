@@ -22,7 +22,13 @@
     "prompt": "`List` is memoised but still re-renders on every click (it counts in `window.__listRenders`). Make its props stable. Keep `memo`, the `Count` button and the list.",
     "starterFiles": {
       "/App.js": "import { memo, useState } from 'react';\n\nconst List = memo(function List({ items, onPick }) {\n  window.__listRenders = (window.__listRenders || 0) + 1;\n  return <ul>{items.map((x) => <li key={x} onClick={() => onPick(x)}>{x}</li>)}</ul>;\n});\n\nexport default function App() {\n  const [count, setCount] = useState(0);\n  const items = ['a', 'b'];\n  const pick = (x) => console.log(x);\n  return (<div><button onClick={() => setCount(count + 1)}>Count {count}</button><List items={items} onPick={pick} /></div>);\n}\n"
-    }
+    },
+    "tests": [
+      {
+        "name": "List does not re-render when Count is clicked",
+        "code": "window.__listRenders = 0;\nawait render(App);\nconst before = window.__listRenders;\nawait click(button('Count 0'));\nawait click(button('Count 1'));\nbutton('Count 2');\nexpect(all('li').map((li) => li.textContent)).toEqual(['a', 'b']);\nexpect(before > 0).toBe(true);\nexpect(window.__listRenders).toBe(before);"
+      }
+    ]
   },
   "assignment": {
     "type": "written",

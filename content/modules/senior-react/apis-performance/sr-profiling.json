@@ -22,7 +22,13 @@
     "prompt": "Typing in `search` re-renders `Report` every time (it calls `window.__reportRenders`). Restructure without `memo` so that typing does not re-render `Report`. Keep both components.",
     "starterFiles": {
       "/App.js": "import { useState } from 'react';\n\nfunction Report() {\n  window.__reportRenders = (window.__reportRenders || 0) + 1;\n  return <p>Report</p>;\n}\n\nexport default function App() {\n  const [query, setQuery] = useState('');\n  return (\n    <div>\n      <input aria-label=\"search\" value={query} onChange={(e) => setQuery(e.target.value)} />\n      <Report />\n    </div>\n  );\n}\n"
-    }
+    },
+    "tests": [
+      {
+        "name": "Typing in search does not re-render Report",
+        "code": "window.__reportRenders = 0;\nawait render(App);\nconst before = window.__reportRenders;\nexpect(before > 0).toBe(true);\nexpect(text()).toContain('Report');\nawait type(field('search'), 'ab');\nawait type(field('search'), 'abc');\nexpect(field('search').value).toBe('abc');\nexpect(window.__reportRenders).toBe(before);"
+      }
+    ]
   },
   "assignment": {
     "type": "written",

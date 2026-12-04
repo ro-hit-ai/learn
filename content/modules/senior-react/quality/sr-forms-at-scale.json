@@ -22,7 +22,17 @@
     "prompt": "Build a signup form with labelled inputs `Email` and `Password` and a button `Create`. On submit show `Enter a valid email` (no `@`) and `Use at least 8 characters`; invalid inputs get `aria-invalid=\"true\"`. When valid, call `await window.save({email, password})`; while waiting the button is disabled; then show `Account created`.",
     "starterFiles": {
       "/App.js": "export default function App() {\n  return (\n    <form>\n      <label>Email <input name=\"email\" /></label>\n      <label>Password <input name=\"password\" type=\"password\" /></label>\n      <button>Create</button>\n    </form>\n  );\n}\n"
-    }
+    },
+    "tests": [
+      {
+        "name": "Invalid input shows both errors and marks the fields",
+        "code": "let calls = 0;\nwindow.save = async () => { calls += 1; };\nawait render(App);\nawait type(field('Email'), 'nope');\nawait type(field('Password'), 'short');\nawait click(button('Create'));\nawait waitFor(() => { expect(text()).toContain('Enter a valid email'); expect(text()).toContain('Use at least 8 characters'); });\nexpect(field('Email').getAttribute('aria-invalid')).toBe('true');\nexpect(field('Password').getAttribute('aria-invalid')).toBe('true');\nexpect(calls).toBe(0);"
+      },
+      {
+        "name": "Valid input is saved once, with the button disabled while waiting",
+        "code": "const sent = [];\nlet finish;\nwindow.save = (data) => { sent.push(data); return new Promise((r) => { finish = r; }); };\nawait render(App);\nawait type(field('Email'), 'a@b.co');\nawait type(field('Password'), 'long-enough');\nconst create = button('Create');\nawait click(create);\nawait waitFor(() => expect(create.disabled).toBe(true));\nexpect(sent).toEqual([{ email: 'a@b.co', password: 'long-enough' }]);\nfinish();\nawait waitFor(() => expect(text()).toContain('Account created'));"
+      }
+    ]
   },
   "assignment": {
     "type": "written",

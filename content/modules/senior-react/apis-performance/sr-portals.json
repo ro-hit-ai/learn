@@ -22,7 +22,17 @@
     "prompt": "Move the dialog into `document.body` with a portal, give it `role=\"dialog\"`, and close it with the `Close` button or the Escape key. The button `Open` shows it.",
     "starterFiles": {
       "/App.js": "import { useState } from 'react';\n\nexport default function App() {\n  const [open, setOpen] = useState(false);\n  return (\n    <div id=\"card\" style={{ overflow: 'hidden', height: 60 }}>\n      <button onClick={() => setOpen(true)}>Open</button>\n      {open && <div>Details</div>}\n    </div>\n  );\n}\n"
-    }
+    },
+    "tests": [
+      {
+        "name": "The dialog is portalled into document.body and the Close button closes it",
+        "code": "const box = await render(App);\nexpect(all('[role=\"dialog\"]').length).toBe(0);\nawait click(button('Open'));\nconst dialog = await waitFor(() => { const d = all('[role=\"dialog\"]')[0]; if (!d) throw new Error('No element with role=\"dialog\"'); return d; });\nexpect(box.contains(dialog)).toBe(false);\nawait click(button('Close'));\nexpect(all('[role=\"dialog\"]').length).toBe(0);"
+      },
+      {
+        "name": "Escape closes the dialog",
+        "code": "await render(App);\nawait click(button('Open'));\nexpect(all('[role=\"dialog\"]').length).toBe(1);\nconst target = document.activeElement && document.activeElement !== document.body ? document.activeElement : all('[role=\"dialog\"]')[0];\nawait press(target, 'Escape');\nexpect(all('[role=\"dialog\"]').length).toBe(0);"
+      }
+    ]
   },
   "assignment": {
     "type": "written",

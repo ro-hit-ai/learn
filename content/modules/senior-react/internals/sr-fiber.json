@@ -22,7 +22,13 @@
     "prompt": "Fix the bug: type something in the first guest's note, then press \"Add at top\". The note must stay with the same guest. Keep the button label `Add at top`; each input is labelled with the guest's name.",
     "starterFiles": {
       "/App.js": "import { useState } from 'react';\n\nfunction Row({ name }) {\n  const [note, setNote] = useState('');\n  return (\n    <li>\n      {name} <input aria-label={name} value={note} onChange={(e) => setNote(e.target.value)} />\n    </li>\n  );\n}\n\nexport default function App() {\n  const [guests, setGuests] = useState([{ id: 1, name: 'Asha' }, { id: 2, name: 'Ravi' }]);\n  const add = () => setGuests([{ id: guests.length + 1, name: 'Guest ' + (guests.length + 1) }, ...guests]);\n  return (\n    <div>\n      <button onClick={add}>Add at top</button>\n      <ul>{guests.map((g, i) => <Row key={i} name={g.name} />)}</ul>\n    </div>\n  );\n}\n"
-    }
+    },
+    "tests": [
+      {
+        "name": "A note stays with its guest when someone is added at the top",
+        "code": "await render(App);\nawait type(field('Asha'), 'vip');\nawait click(button('Add at top'));\nexpect(field('Asha').value).toBe('vip');\nexpect(field('Guest 3').value).toBe('');\nexpect(field('Ravi').value).toBe('');"
+      }
+    ]
   },
   "assignment": {
     "type": "written",

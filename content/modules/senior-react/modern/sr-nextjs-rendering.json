@@ -22,7 +22,13 @@
     "prompt": "Build a dashboard with two slow sections loaded by `lazy`. The heading `Dashboard` shows at once. Each section has its own `Suspense` with fallbacks `Loading sales` and `Loading users`. Use `window.loadSales()` and `window.loadUsers()`, each resolving to `{ default: Component }`.",
     "starterFiles": {
       "/App.js": "export default function App() {\n  return <h1>Dashboard</h1>;\n}\n"
-    }
+    },
+    "tests": [
+      {
+        "name": "The heading shows at once and each section loads on its own",
+        "code": "let finishSales;\nlet finishUsers;\nwindow.loadSales = () => new Promise((r) => { finishSales = r; });\nwindow.loadUsers = () => new Promise((r) => { finishUsers = r; });\nawait render(App);\nexpect(all('h1').map((h) => h.textContent)).toContain('Dashboard');\nawait waitFor(() => { expect(text()).toContain('Loading sales'); expect(text()).toContain('Loading users'); });\nawait waitFor(() => expect(typeof finishSales).toBe('function'));\nfinishSales({ default: () => 'Sales ready' });\nawait waitFor(() => expect(text()).toContain('Sales ready'));\nexpect(text()).toContain('Loading users');\nawait waitFor(() => expect(typeof finishUsers).toBe('function'));\nfinishUsers({ default: () => 'Users ready' });\nawait waitFor(() => expect(text()).toContain('Users ready'), 2000);\nexpect(text().includes('Loading')).toBe(false);"
+      }
+    ]
   },
   "assignment": {
     "type": "written",

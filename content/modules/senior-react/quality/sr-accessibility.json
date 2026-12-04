@@ -22,7 +22,13 @@
     "prompt": "Fix this list. Each delete control must be a button named `Delete <item>`. After deleting, a `role=\"status\"` region (always present) says `<item> deleted` and focus moves to the heading `Items`.",
     "starterFiles": {
       "/App.js": "import { useState } from 'react';\n\nexport default function App() {\n  const [items, setItems] = useState(['Milk', 'Bread']);\n  return (\n    <div>\n      <h2>Items</h2>\n      <ul>{items.map((x) => <li key={x}>{x} <div onClick={() => setItems(items.filter((i) => i !== x))}>x</div></li>)}</ul>\n    </div>\n  );\n}\n"
-    }
+    },
+    "tests": [
+      {
+        "name": "Delete buttons are named, the result is announced and focus moves to the heading",
+        "code": "await render(App);\nexpect(all('[role=\"status\"]').length).toBe(1);\nbutton('Delete Bread');\nawait click(button('Delete Milk'));\nawait waitFor(() => expect(all('[role=\"status\"]')[0].textContent).toContain('Milk deleted'));\nconst heading = all('h1, h2, h3').find((h) => h.textContent.trim() === 'Items');\nawait waitFor(() => expect(document.activeElement).toBe(heading));\nexpect(all('li').length).toBe(1);"
+      }
+    ]
   },
   "assignment": {
     "type": "written",

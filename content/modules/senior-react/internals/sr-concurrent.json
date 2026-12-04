@@ -22,7 +22,13 @@
     "prompt": "The two online badges never update. Connect them with `useSyncExternalStore`. Keep the `Toggle network` button; each badge must show `Online` or `Offline`.",
     "starterFiles": {
       "/App.js": "let online = true;\nconst subs = new Set();\nconst subscribe = (f) => { subs.add(f); return () => subs.delete(f); };\nconst toggle = () => { online = !online; subs.forEach((f) => f()); };\n\nfunction Badge() {\n  // TODO: subscribe to the store\n  return <strong>{online ? 'Online' : 'Offline'}</strong>;\n}\n\nexport default function App() {\n  return <div><Badge /> <Badge /> <button onClick={toggle}>Toggle network</button></div>;\n}\n"
-    }
+    },
+    "tests": [
+      {
+        "name": "Both badges follow the network store",
+        "code": "await render(App);\nconst badges = () => all('strong').map((el) => el.textContent);\nexpect(badges()).toEqual(['Online', 'Online']);\nawait click(button('Toggle network'));\nexpect(badges()).toEqual(['Offline', 'Offline']);\nawait click(button('Toggle network'));\nexpect(badges()).toEqual(['Online', 'Online']);"
+      }
+    ]
   },
   "assignment": {
     "type": "written",
