@@ -1,0 +1,77 @@
+{
+  "slug": "sdb-isolation",
+  "order": 4,
+  "title": "Transactions and isolation levels",
+  "estMinutes": 115,
+  "objectives": [
+    "Explain ACID",
+    "Compare isolation levels",
+    "Recognise anomalies",
+    "Lock or retry correctly"
+  ],
+  "examples": [
+    {
+      "title": "Constraint inside a transaction",
+      "language": "sql",
+      "code": "CREATE TABLE a (bal int CHECK (bal >= 0));\nINSERT INTO a VALUES (5);\nUPDATE a SET bal = bal - 3 WHERE bal >= 10;\nSELECT bal FROM a;\n-- output:\n--   5",
+      "explanation": "The condition makes the statement do nothing instead of breaking the rule."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "`accounts(id int primary key, balance int check (balance >= 0))` and `ledger(src int, dst int, amount int)`. Write `transfer(db, from, to, amount)` using `db.transaction`: conditional debit (error `code` `INSUFFICIENT`), credit (`NOT_FOUND` if no such account), ledger row; invalid amount or same account gives `INVALID`. Write `retrySerializable(fn, attempts = 3)` that retries only errors with `code` `40001`.\n\n**solution.js** (starter):\n\n```js\nexport async function transfer(db, from, to, amount) {\n  await db.query('UPDATE accounts SET balance = balance - $1 WHERE id = $2', [amount, from]);\n  await db.query('UPDATE accounts SET balance = balance + $1 WHERE id = $2', [amount, to]);\n}\n\nexport async function retrySerializable(fn, attempts = 3) {\n  return fn();\n}\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { PGlite } from '@electric-sql/pglite';\nimport { transfer, retrySerializable } from './solution.js';\n\nconst db = new PGlite();\ntest.before(() => db.exec('CREATE TABLE accounts (id int PRIMARY KEY, balance int CHECK (balance >= 0)); CREATE TABLE ledger (src int, dst int, amount int);'));\ntest.beforeEach(() => db.exec('DELETE FROM ledger; DELETE FROM accounts; INSERT INTO accounts VALUES (1, 50), (2, 0);'));\ntest.after(() => db.close());\nconst state = async () => [\n  (await db.query('SELECT balance FROM accounts ORDER BY id')).rows.map((r) => r.balance),\n  (await db.query('SELECT * FROM ledger')).rows.length,\n];\n\ntest('moves money', async () => {\n  await transfer(db, 1, 2, 20);\n  assert.deepEqual(await state(), [[30, 20], 1]);\n});\n\ntest('failures roll back', async () => {\n  await assert.rejects(transfer(db, 1, 2, 80), { code: 'INSUFFICIENT' });\n  await assert.rejects(transfer(db, 1, 9, 10), { code: 'NOT_FOUND' });\n  await assert.rejects(transfer(db, 1, 1, 10), { code: 'INVALID' });\n  await assert.rejects(transfer(db, 1, 2, 0), { code: 'INVALID' });\n  assert.deepEqual(await state(), [[50, 0], 0]);\n});\n\ntest('retries only serialization failures', async () => {\n  let n = 0;\n  const flaky = async () => { if (++n < 3) throw Object.assign(new Error(), { code: '40001' }); return 'ok'; };\n  assert.equal(await retrySerializable(flaky), 'ok');\n  n = 0;\n  await assert.rejects(retrySerializable(async () => { n++; throw Object.assign(new Error(), { code: '23505' }); }), { code: '23505' });\n  assert.equal(n, 1);\n  n = 0;\n  await assert.rejects(retrySerializable(async () => { n++; throw Object.assign(new Error(), { code: '40001' }); }, 4));\n  assert.equal(n, 4);\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sdb-isolation && cd sdb-isolation && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Install the libraries",
+        "command": "npm install @electric-sql/pglite"
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Two doctors may not both go off call. Show how snapshot isolation allows it and give two fixes.",
+    "rubric": "Describes write skew, serializable with retry or explicit locking or constraint.",
+    "hints": [
+      "What does each transaction read?",
+      "Do they write the same row?",
+      "What could they both lock?"
+    ],
+    "solutionMd": "Each reads that another doctor is on call and updates only their own row, so no write conflict arises. Use serializable with retries, or lock the set of on-call rows with FOR UPDATE."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "database",
+    "sql",
+    "transactions"
+  ],
+  "resources": [
+    {
+      "title": "PostgreSQL: Transaction isolation",
+      "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
+    },
+    {
+      "title": "PostgreSQL: Explicit locking",
+      "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+    },
+    {
+      "title": "PostgreSQL tutorial: Transactions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+    }
+  ]
+}

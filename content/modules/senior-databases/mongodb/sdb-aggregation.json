@@ -1,0 +1,81 @@
+{
+  "slug": "sdb-aggregation",
+  "order": 3,
+  "title": "Aggregation pipeline in depth",
+  "estMinutes": 120,
+  "objectives": [
+    "Compose stages",
+    "Group and join",
+    "Keep pipelines efficient",
+    "Use facets and windows"
+  ],
+  "examples": [
+    {
+      "title": "Reduce as group",
+      "language": "javascript",
+      "code": "const rows = [{ c: 'a', n: 1 }, { c: 'a', n: 2 }];\nconst g = rows.reduce((m, r) => m.set(r.c, (m.get(r.c) ?? 0) + r.n), new Map());\nconsole.log(g.get('a'));   // -> 3",
+      "explanation": "The database does this near the data."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "`orders` are `{ customerId, status, createdAt, items: [{ price, qty }] }`; `customers` are `{ _id, name }`. Write `topCustomers(db, { from, top })`: using only **paid** orders at or after `from`, return `[{ name, revenue, orders }]` sorted by revenue descending then name, at most `top`, computed in one aggregation.\n\n**solution.js** (starter):\n\n```js\nexport async function topCustomers(db, { from, top }) {\n  return db.collection('orders').aggregate([]).toArray();\n}\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { MongoClient } from 'mongodb';\nimport { topCustomers } from './solution.js';\n\nconst url = process.env.MONGO_URL ?? 'mongodb://127.0.0.1:27018/?directConnection=true';\nconst client = new MongoClient(url, { serverSelectionTimeoutMS: 3000 });\nconst db = client.db('lab_sdb_agg');\nconst day = (n) => new Date(Date.UTC(2026, 0, n));\ntest.before(async () => {\n  await db.dropDatabase();\n  await db.collection('customers').insertMany([{ _id: 1, name: 'Asha' }, { _id: 2, name: 'Ben' }, { _id: 3, name: 'Chi' }]);\n  const o = (customerId, status, d, items) => ({ customerId, status, createdAt: day(d), items });\n  await db.collection('orders').insertMany([\n    o(1, 'paid', 5, [{ price: 10, qty: 2 }, { price: 5, qty: 1 }]),\n    o(1, 'paid', 6, [{ price: 1, qty: 5 }]),\n    o(2, 'paid', 7, [{ price: 30, qty: 1 }]),\n    o(2, 'cancelled', 8, [{ price: 999, qty: 1 }]),\n    o(3, 'paid', 1, [{ price: 999, qty: 1 }]),\n    o(3, 'paid', 9, [{ price: 2, qty: 1 }]),\n  ]);\n});\ntest.after(async () => { await db.dropDatabase().catch(() => {}); await client.close(); });\n\ntest('ranks paid revenue since the date', async () => {\n  assert.deepEqual(await topCustomers(db, { from: day(2), top: 2 }), [\n    { name: 'Asha', revenue: 30, orders: 2 },\n    { name: 'Ben', revenue: 30, orders: 1 },\n  ]);\n});\n\ntest('includes everyone when top is large', async () => {\n  const all = await topCustomers(db, { from: day(1), top: 10 });\n  assert.deepEqual(all.map((r) => r.name), ['Chi', 'Asha', 'Ben']);\n  assert.equal(all[0].revenue, 1001);\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sdb-aggregation && cd sdb-aggregation && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Install the libraries",
+        "command": "npm install mongodb"
+      },
+      {
+        "text": "Start MERN Sprint's database in another terminal, from the project folder",
+        "command": "npm run dev:db"
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Write a pipeline for a monthly report with a running total, and say which index it needs.",
+    "rubric": "Correct stages, window or equivalent, index on match fields, timezone note.",
+    "hints": [
+      "How do you truncate a date?",
+      "Which stage computes running totals?",
+      "What filters first?"
+    ],
+    "solutionMd": "Match on status and date range using a matching compound index, group by $dateTrunc month with a timezone, sort, then $setWindowFields with a cumulative sum."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "database",
+    "mongodb",
+    "aggregation"
+  ],
+  "resources": [
+    {
+      "title": "MongoDB: Aggregation pipeline",
+      "url": "https://www.mongodb.com/docs/manual/core/aggregation-pipeline/"
+    },
+    {
+      "title": "MongoDB: $lookup",
+      "url": "https://www.mongodb.com/docs/manual/reference/operator/aggregation/lookup/"
+    },
+    {
+      "title": "MongoDB: Pipeline optimization",
+      "url": "https://www.mongodb.com/docs/manual/core/aggregation-pipeline-optimization/"
+    }
+  ]
+}

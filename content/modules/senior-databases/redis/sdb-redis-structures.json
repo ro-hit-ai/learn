@@ -1,0 +1,76 @@
+{
+  "slug": "sdb-redis-structures",
+  "order": 1,
+  "title": "Redis data structures",
+  "estMinutes": 105,
+  "objectives": [
+    "Match structure to problem",
+    "Use expiry",
+    "Know complexity",
+    "Design keys"
+  ],
+  "examples": [
+    {
+      "title": "Key naming",
+      "language": "javascript",
+      "code": "const key = (...parts) => parts.join(':');\nconsole.log(key('shop', 'user', 7, 'cart'));   // -> shop:user:7:cart",
+      "explanation": "Consistent prefixes make keys understandable."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Using only the async client methods `zincrby(key, by, member)`, `zrange(key, start, stop, 'REV', 'WITHSCORES')` (returns `[member, score, ...]` as strings), `zrevrank(key, member)` (0-based or null), `lpush(key, v)`, `ltrim(key, start, stop)`, `lrange(key, start, stop)`: write `addScore(r, player, points)`, `top(r, n)` returning `[{ player, score }]`, `rankOf(r, player)` returning 1-based rank or null, `remember(r, userId, item)` keeping the 5 latest, and `recent(r, userId)`. Use keys `board` and `recent:<userId>`.\n\n**solution.js** (starter):\n\n```js\nexport async function addScore(r, player, points) {}\nexport async function top(r, n) { return []; }\nexport async function rankOf(r, player) { return null; }\nexport async function remember(r, userId, item) {}\nexport async function recent(r, userId) { return []; }\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { addScore, top, rankOf, remember, recent } from './solution.js';\n\n// A small stand-in for the Redis commands this lab uses.\nfunction fake() {\n  const z = new Map(), l = new Map();\n  const ranked = (k) => [...(z.get(k) ?? [])].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? 1 : -1));\n  const cut = (arr, s, e) => arr.slice(s, e === -1 ? undefined : e + 1);\n  return {\n    zincrby: async (k, by, m) => { const s = z.get(k) ?? new Map(); z.set(k, s); s.set(m, (s.get(m) ?? 0) + Number(by)); return String(s.get(m)); },\n    zrange: async (k, a, b, ...flags) => { assert.deepEqual(flags, ['REV', 'WITHSCORES']); return cut(ranked(k), a, b).flatMap(([m, s]) => [m, String(s)]); },\n    zrevrank: async (k, m) => { const i = ranked(k).findIndex((e) => e[0] === m); return i < 0 ? null : i; },\n    lpush: async (k, v) => { l.set(k, [v, ...(l.get(k) ?? [])]); },\n    ltrim: async (k, a, b) => { l.set(k, cut(l.get(k) ?? [], a, b)); },\n    lrange: async (k, a, b) => cut(l.get(k) ?? [], a, b),\n    lists: l,\n  };\n}\n\ntest('leaderboard accumulates and ranks', async () => {\n  const r = fake();\n  await addScore(r, 'asha', 5); await addScore(r, 'ben', 9); await addScore(r, 'asha', 6); await addScore(r, 'chi', 1);\n  assert.deepEqual(await top(r, 2), [{ player: 'asha', score: 11 }, { player: 'ben', score: 9 }]);\n  assert.deepEqual(await top(r, 0), []);\n  assert.equal(await rankOf(r, 'chi'), 3);\n  assert.equal(await rankOf(r, 'asha'), 1);\n  assert.equal(await rankOf(r, 'nobody'), null);\n});\n\ntest('recent list is bounded and per user', async () => {\n  const r = fake();\n  for (const i of ['1', '2', '3', '4', '5', '6', '7']) await remember(r, 'u', i);\n  assert.deepEqual(await recent(r, 'u'), ['7', '6', '5', '4', '3']);\n  assert.equal(r.lists.get('recent:u').length, 5);\n  assert.deepEqual(await recent(r, 'v'), []);\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sdb-redis-structures && cd sdb-redis-structures && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Optional, only if you have a Redis server: run the same functions with a real client (not verified here)",
+        "command": "npm install ioredis"
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Choose structures and keys for: online users, a shopping cart, a daily unique visitor count and a delayed job list.",
+    "rubric": "Appropriate structure for each with expiry and reasoning.",
+    "hints": [
+      "Which need uniqueness?",
+      "Which need ordering by time?",
+      "Which may be approximate?"
+    ],
+    "solutionMd": "Sorted set of users by last-seen time for online status, hash per cart with expiry, HyperLogLog per day for uniques and a sorted set scored by run time for delayed jobs."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "database",
+    "redis"
+  ],
+  "resources": [
+    {
+      "title": "Redis: Data types",
+      "url": "https://redis.io/docs/latest/develop/data-types/"
+    },
+    {
+      "title": "Redis: Sorted sets",
+      "url": "https://redis.io/docs/latest/develop/data-types/sorted-sets/"
+    },
+    {
+      "title": "Redis: Key eviction",
+      "url": "https://redis.io/docs/latest/develop/reference/eviction/"
+    }
+  ]
+}

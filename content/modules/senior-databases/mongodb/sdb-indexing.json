@@ -1,0 +1,81 @@
+{
+  "slug": "sdb-indexing",
+  "order": 2,
+  "title": "Indexing and explain plans",
+  "estMinutes": 120,
+  "objectives": [
+    "Read explain output",
+    "Order compound indexes",
+    "Cover queries",
+    "Weigh index cost"
+  ],
+  "examples": [
+    {
+      "title": "Covered shape",
+      "language": "javascript",
+      "code": "const index = { email: 1, name: 1 };\nconst projection = { email: 1, name: 1, _id: 0 };\nconsole.log(Object.keys(projection).filter((k) => projection[k]).every((k) => k in index));   // -> true",
+      "explanation": "`_id` must be excluded unless it is in the index."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Orders are `{ userId, status, createdAt, total }`. Write `ensureIndexes(db)` and `recentOrders(db, userId, status, limit)` (newest first) so the query uses an index, needs no in-memory sort and examines only the documents it returns. Also `explainRecent(db, userId, status, limit)` returning the `executionStats` explain.\n\n**solution.js** (starter):\n\n```js\nexport async function ensureIndexes(db) {}\n\nconst query = (db, userId, status, limit) => db.collection('orders').find({ userId, status }).sort({ createdAt: -1 }).limit(limit);\n\nexport async function recentOrders(db, userId, status, limit) {\n  return query(db, userId, status, limit).toArray();\n}\n\nexport async function explainRecent(db, userId, status, limit) {\n  return query(db, userId, status, limit).explain('executionStats');\n}\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { MongoClient } from 'mongodb';\nimport { ensureIndexes, recentOrders, explainRecent } from './solution.js';\n\nconst url = process.env.MONGO_URL ?? 'mongodb://127.0.0.1:27018/?directConnection=true';\nconst client = new MongoClient(url, { serverSelectionTimeoutMS: 3000 });\nconst db = client.db('lab_sdb_index');\ntest.before(async () => {\n  await db.dropDatabase();\n  await db.collection('orders').insertMany(Array.from({ length: 600 }, (_, i) => ({ userId: 'u' + (i % 6), status: i % 4 === 0 ? 'paid' : 'new', createdAt: new Date(i * 1000), total: i })));\n  await ensureIndexes(db);\n});\ntest.after(async () => { await db.dropDatabase().catch(() => {}); await client.close(); });\n\ntest('returns newest first', async () => {\n  const rows = await recentOrders(db, 'u0', 'paid', 3);\n  assert.deepEqual(rows.map((r) => r.total), [588, 576, 564]);\n});\n\ntest('plan is efficient', async () => {\n  const plan = await explainRecent(db, 'u0', 'paid', 5);\n  const text = JSON.stringify(plan.queryPlanner.winningPlan);\n  assert.ok(!text.includes('COLLSCAN'), 'collection scan');\n  assert.ok(!text.includes('\"stage\":\"SORT\"'), 'in-memory sort');\n  assert.equal(plan.executionStats.totalDocsExamined, 5);\n  assert.equal(plan.executionStats.totalKeysExamined, 5);\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sdb-indexing && cd sdb-indexing && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Install the libraries",
+        "command": "npm install mongodb"
+      },
+      {
+        "text": "Start MERN Sprint's database in another terminal, from the project folder",
+        "command": "npm run dev:db"
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Run explain on one query of MERN Sprint. Paste the important numbers and say whether an index should change.",
+    "rubric": "Real query, numbers quoted, reasoned conclusion including write cost.",
+    "hints": [
+      "Which page makes the query?",
+      "What was examined versus returned?",
+      "Is the collection large enough to matter?"
+    ],
+    "solutionMd": "A good answer names the query, shows the winning stage and examined counts, and either justifies the existing index or proposes a specific compound index with its cost."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "database",
+    "mongodb",
+    "indexes"
+  ],
+  "resources": [
+    {
+      "title": "MongoDB: Indexes",
+      "url": "https://www.mongodb.com/docs/manual/indexes/"
+    },
+    {
+      "title": "MongoDB: ESR guideline",
+      "url": "https://www.mongodb.com/docs/manual/tutorial/equality-sort-range-guideline/"
+    },
+    {
+      "title": "MongoDB: Explain results",
+      "url": "https://www.mongodb.com/docs/manual/reference/explain-results/"
+    }
+  ]
+}

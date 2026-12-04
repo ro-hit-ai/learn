@@ -1,0 +1,80 @@
+{
+  "slug": "sdb-schema-design",
+  "order": 1,
+  "title": "Schema design patterns",
+  "estMinutes": 115,
+  "objectives": [
+    "Decide to embed or reference",
+    "Avoid unbounded arrays",
+    "Apply common patterns",
+    "Update atomically"
+  ],
+  "examples": [
+    {
+      "title": "Extended reference shape",
+      "language": "javascript",
+      "code": "const order = { _id: 1, customer: { id: 7, name: 'Asha' }, total: 40 };\nconsole.log(order.customer.name);   // -> Asha",
+      "explanation": "The list screen needs no second query for the name."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "`posts` documents are `{ _id, title, commentCount, latestComments }`; all comments also live in `comments`. Write `addComment(db, postId, { author, text })`: if the post does not exist throw; otherwise insert the comment with `postId` and `at`, and in **one** update increment `commentCount` and keep only the 3 newest (oldest first) in `latestComments`. Write `listComments(db, postId, { limit })` returning newest first.\n\n**solution.js** (starter):\n\n```js\nexport async function addComment(db, postId, comment) {\n  const post = await db.collection('posts').findOne({ _id: postId });\n  const latestComments = [...(post?.latestComments ?? []), comment];\n  await db.collection('posts').updateOne({ _id: postId }, { $set: { latestComments, commentCount: latestComments.length } });\n}\n\nexport async function listComments(db, postId, { limit = 10 } = {}) {\n  return [];\n}\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { MongoClient } from 'mongodb';\nimport { addComment, listComments } from './solution.js';\n\nconst url = process.env.MONGO_URL ?? 'mongodb://127.0.0.1:27018/?directConnection=true';\nconst client = new MongoClient(url, { serverSelectionTimeoutMS: 3000 });\nconst db = client.db('lab_sdb_schema');\ntest.before(async () => { await db.dropDatabase(); });\ntest.after(async () => { await db.dropDatabase().catch(() => {}); await client.close(); });\n\ntest('keeps count and the newest three', async () => {\n  await db.collection('posts').insertOne({ _id: 'p', title: 't', commentCount: 0, latestComments: [] });\n  for (const text of ['1', '2', '3', '4']) await addComment(db, 'p', { author: 'a', text });\n  const post = await db.collection('posts').findOne({ _id: 'p' });\n  assert.equal(post.commentCount, 4);\n  assert.deepEqual(post.latestComments.map((c) => c.text), ['2', '3', '4']);\n  assert.deepEqual((await listComments(db, 'p', { limit: 2 })).map((c) => c.text), ['4', '3']);\n});\n\ntest('concurrent comments are all counted', async () => {\n  await db.collection('posts').insertOne({ _id: 'q', title: 't', commentCount: 0, latestComments: [] });\n  await Promise.all(Array.from({ length: 20 }, (_, i) => addComment(db, 'q', { author: 'a', text: String(i) })));\n  const post = await db.collection('posts').findOne({ _id: 'q' });\n  assert.equal(post.commentCount, 20);\n  assert.equal(post.latestComments.length, 3);\n});\n\ntest('unknown post leaves nothing behind', async () => {\n  await assert.rejects(addComment(db, 'missing', { author: 'a', text: 'x' }));\n  assert.equal(await db.collection('comments').countDocuments({ postId: 'missing' }), 0);\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sdb-schema-design && cd sdb-schema-design && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Install the libraries",
+        "command": "npm install mongodb"
+      },
+      {
+        "text": "Start MERN Sprint's database in another terminal, from the project folder",
+        "command": "npm run dev:db"
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Model an online course site: courses, lessons, students, enrolments and progress. List the main queries first, then the collections.",
+    "rubric": "Queries listed, embed and reference decisions justified, growth considered, indexes named.",
+    "hints": [
+      "Which arrays can grow without limit?",
+      "What does the dashboard need in one read?",
+      "What must be updated together?"
+    ],
+    "solutionMd": "Embed bounded lesson outlines in courses, keep enrolments as their own collection keyed by student and course with embedded progress summary, store detailed events separately and index by student and by course."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "database",
+    "mongodb"
+  ],
+  "resources": [
+    {
+      "title": "MongoDB: Data modeling",
+      "url": "https://www.mongodb.com/docs/manual/data-modeling/"
+    },
+    {
+      "title": "MongoDB: Schema design patterns",
+      "url": "https://www.mongodb.com/docs/manual/data-modeling/design-patterns/"
+    },
+    {
+      "title": "MongoDB: Atomicity and transactions",
+      "url": "https://www.mongodb.com/docs/manual/core/write-operations-atomicity/"
+    }
+  ]
+}

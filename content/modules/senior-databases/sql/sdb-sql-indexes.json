@@ -1,0 +1,77 @@
+{
+  "slug": "sdb-sql-indexes",
+  "order": 3,
+  "title": "SQL indexes",
+  "estMinutes": 110,
+  "objectives": [
+    "Understand B-tree use",
+    "Design composite and partial indexes",
+    "Index expressions",
+    "Know when scans win"
+  ],
+  "examples": [
+    {
+      "title": "Partial index definition",
+      "language": "sql",
+      "code": "CREATE TABLE j (id int, done boolean);\nCREATE INDEX j_open ON j (id) WHERE NOT done;\nSELECT indexname FROM pg_indexes WHERE tablename = 'j';\n-- output:\n--   j_open",
+      "explanation": "Only unfinished jobs are indexed."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Tables: `users(id, email)`, `jobs(id, user_id, done boolean, created int)`. Export `indexes`, SQL creating indexes so these avoid sequential scans: users by `lower(email)`; the open jobs (`WHERE NOT done`) ordered by `created` limit 10, using a **partial** index; and jobs of one `user_id` ordered by `created` without a separate sort.\n\n**solution.js** (starter):\n\n```js\nexport const indexes = ``;\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { PGlite } from '@electric-sql/pglite';\nimport { indexes } from './solution.js';\n\nconst db = new PGlite();\ntest.before(async () => {\n  await db.exec(`CREATE TABLE users (id int, email text); CREATE TABLE jobs (id int, user_id int, done boolean, created int);\n    INSERT INTO users SELECT g, 'User' || g || '@x' FROM generate_series(1, 20000) g;\n    INSERT INTO jobs SELECT g, g % 200, g % 100 <> 0, g FROM generate_series(1, 40000) g;`);\n  await db.exec(indexes);\n  await db.exec('ANALYZE');\n});\ntest.after(() => db.close());\nconst plan = async (sql) => JSON.stringify((await db.query('EXPLAIN (FORMAT JSON) ' + sql)).rows[0]['QUERY PLAN']);\nconst efficient = (p) => { assert.ok(!p.includes('Seq Scan'), 'sequential scan: ' + p); assert.ok(p.includes('Index'), 'no index'); };\n\ntest('case-insensitive email lookup', async () => {\n  efficient(await plan(\"SELECT * FROM users WHERE lower(email) = 'user42@x'\"));\n});\n\ntest('open jobs use a partial index', async () => {\n  const p = await plan('SELECT * FROM jobs WHERE NOT done ORDER BY created LIMIT 10');\n  efficient(p);\n  assert.ok(!p.includes('\"Sort\"'));\n  const defs = (await db.query(\"SELECT indexdef FROM pg_indexes WHERE tablename = 'jobs'\")).rows.map((r) => r.indexdef);\n  assert.ok(defs.some((d) => /WHERE \\(NOT done\\)/.test(d)), 'no partial index');\n});\n\ntest('user jobs come out ordered', async () => {\n  const p = await plan('SELECT * FROM jobs WHERE user_id = 7 ORDER BY created LIMIT 5');\n  efficient(p);\n  assert.ok(!p.includes('\"Sort\"'), 'separate sort: ' + p);\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sdb-sql-indexes && cd sdb-sql-indexes && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Install the libraries",
+        "command": "npm install @electric-sql/pglite"
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "A table has nine indexes and slow writes. Describe how you decide which to remove safely.",
+    "rubric": "Usage statistics, redundancy by prefix, constraints retained, staged removal, rollback.",
+    "hints": [
+      "Where does the database record index use?",
+      "Which indexes duplicate a prefix?",
+      "Which back a constraint?"
+    ],
+    "solutionMd": "Check usage statistics over a representative period including replicas, find prefix duplicates, keep constraint indexes, drop concurrently one at a time and watch query latency."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "database",
+    "sql",
+    "indexes"
+  ],
+  "resources": [
+    {
+      "title": "PostgreSQL: Indexes",
+      "url": "https://www.postgresql.org/docs/current/indexes.html"
+    },
+    {
+      "title": "PostgreSQL: Partial indexes",
+      "url": "https://www.postgresql.org/docs/current/indexes-partial.html"
+    },
+    {
+      "title": "Use The Index, Luke",
+      "url": "https://use-the-index-luke.com/"
+    }
+  ]
+}

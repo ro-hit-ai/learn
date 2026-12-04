@@ -1,0 +1,76 @@
+{
+  "slug": "sdb-joins",
+  "order": 1,
+  "title": "SQL joins",
+  "estMinutes": 110,
+  "objectives": [
+    "Use inner and outer joins",
+    "Aggregate across joins",
+    "Find missing rows",
+    "Pick top rows per group"
+  ],
+  "examples": [
+    {
+      "title": "NOT IN with null",
+      "language": "sql",
+      "code": "SELECT count(*) AS n FROM (VALUES (1),(2)) AS t(x) WHERE x NOT IN (SELECT y FROM (VALUES (1),(NULL::int)) AS u(y));\n-- output:\n--   0",
+      "explanation": "Prefer NOT EXISTS, which behaves as expected."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Tables: `customers(id, name)`, `orders(id, customer_id, total)`. Export three SQL strings. `totals`: columns `name, orders, total` for every customer (zeros included), highest total first then name. `without`: column `name` of customers with no orders, by name. `biggest`: columns `name, order_id, total`, one row per customer with orders: their largest order (lowest id wins ties), by name.\n\n**solution.js** (starter):\n\n```js\nexport const totals = `SELECT c.name, count(*) AS orders, sum(o.total) AS total FROM customers c JOIN orders o ON o.customer_id = c.id GROUP BY c.name`;\nexport const without = `SELECT name FROM customers`;\nexport const biggest = `SELECT c.name, o.id AS order_id, o.total FROM customers c JOIN orders o ON o.customer_id = c.id`;\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { PGlite } from '@electric-sql/pglite';\nimport { totals, without, biggest } from './solution.js';\n\nconst db = new PGlite();\ntest.before(async () => {\n  await db.exec(`\n    CREATE TABLE customers (id int PRIMARY KEY, name text);\n    CREATE TABLE orders (id int PRIMARY KEY, customer_id int REFERENCES customers, total int);\n    INSERT INTO customers VALUES (1,'Chi'), (2,'Asha'), (3,'Ben'), (4,'Dee');\n    INSERT INTO orders VALUES (10,1,50), (11,1,20), (12,2,70), (13,1,50);\n  `);\n});\ntest.after(() => db.close());\nconst rows = async (sql) => (await db.query(sql)).rows.map((r) => Object.values(r).map(String).join(' '));\n\ntest('totals include customers without orders', async () => {\n  assert.deepEqual(await rows(totals), ['Chi 3 120', 'Asha 1 70', 'Ben 0 0', 'Dee 0 0']);\n});\ntest('customers without orders', async () => {\n  assert.deepEqual(await rows(without), ['Ben', 'Dee']);\n});\ntest('biggest order per customer', async () => {\n  assert.deepEqual(await rows(biggest), ['Asha 12 70', 'Chi 10 50']);\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sdb-joins && cd sdb-joins && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Install the libraries",
+        "command": "npm install @electric-sql/pglite"
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Write queries for a monthly sales report with products that sold nothing. Explain each join and where each filter lives.",
+    "rubric": "Left join from products, date filter in ON, correct aggregation, explanation.",
+    "hints": [
+      "Which table must keep all rows?",
+      "Where does the month filter go?",
+      "How do zeros appear?"
+    ],
+    "solutionMd": "Start from products, left join order lines and orders with the month condition inside ON, group by product and coalesce sums to zero."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "database",
+    "sql"
+  ],
+  "resources": [
+    {
+      "title": "PostgreSQL tutorial: Joins",
+      "url": "https://www.postgresql.org/docs/current/tutorial-join.html"
+    },
+    {
+      "title": "PostgreSQL: Table expressions",
+      "url": "https://www.postgresql.org/docs/current/queries-table-expressions.html"
+    },
+    {
+      "title": "PostgreSQL: Window functions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-window.html"
+    }
+  ]
+}

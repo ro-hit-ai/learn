@@ -1,0 +1,73 @@
+{
+  "slug": "sdb-sharding",
+  "order": 6,
+  "title": "Sharding (STRETCH)",
+  "estMinutes": 100,
+  "objectives": [
+    "Explain the pieces",
+    "Choose a shard key",
+    "Distinguish targeted and scattered queries",
+    "Avoid hot shards"
+  ],
+  "examples": [
+    {
+      "title": "Even spread with a hash",
+      "language": "javascript",
+      "code": "const { createHash } = require('node:crypto');\nconst shard = (k) => createHash('md5').update(String(k)).digest().readUInt32BE() % 3;\nconst counts = [0, 0, 0];\nfor (let i = 0; i < 3000; i++) counts[shard(i)]++;\nconsole.log(counts.every((c) => c > 800 && c < 1200));   // -> true",
+      "explanation": "This illustrates the idea; MongoDB uses its own hashing and chunk ranges."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Chunks are `[{ min, max, shard }]` over a numeric key with `min` inclusive, `max` exclusive. Write `targets(chunks, filter, key)` returning the sorted unique shards a query must visit: equality (`{ k: 5 }` or `{ k: { $eq: 5 } }`) and `$in` target their chunks; ranges with `$gte` / `$lt` target overlapping chunks; a filter without the key targets all.\n\n**solution.js** (starter):\n\n```js\nexport function targets(chunks, filter, key) {\n  return [...new Set(chunks.map((c) => c.shard))].sort();\n}\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { targets } from './solution.js';\n\nconst chunks = [\n  { min: -Infinity, max: 100, shard: 'A' },\n  { min: 100, max: 200, shard: 'B' },\n  { min: 200, max: 300, shard: 'A' },\n  { min: 300, max: Infinity, shard: 'C' },\n];\nconst t = (f) => targets(chunks, f, 'k');\n\ntest('equality and $in are targeted', () => {\n  assert.deepEqual(t({ k: 100 }), ['B']);\n  assert.deepEqual(t({ k: { $eq: 5 } }), ['A']);\n  assert.deepEqual(t({ k: { $in: [5, 250, 400] } }), ['A', 'C']);\n});\n\ntest('ranges visit overlapping chunks only', () => {\n  assert.deepEqual(t({ k: { $gte: 100, $lt: 200 } }), ['B']);\n  assert.deepEqual(t({ k: { $gte: 300 } }), ['C']);\n  assert.deepEqual(t({ k: { $lt: 101 } }), ['A', 'B']);\n  assert.deepEqual(t({ k: { $gte: 50, $lt: 50 } }), []);\n});\n\ntest('missing key scatters', () => {\n  assert.deepEqual(t({ other: 1 }), ['A', 'B', 'C']);\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sdb-sharding && cd sdb-sharding && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Choose a shard key for a chat application's messages and defend it against its main queries and growth.",
+    "rubric": "Key choice with cardinality, hot conversation risk, query targeting, alternative considered.",
+    "hints": [
+      "What is queried most?",
+      "Can one conversation be enormous?",
+      "What order are messages read in?"
+    ],
+    "solutionMd": "A compound key of conversation id and time or bucket keeps conversation reads targeted while allowing large conversations to split; a time-only key would concentrate writes."
+  },
+  "tags": [
+    "senior",
+    "stretch",
+    "database",
+    "mongodb",
+    "sharding"
+  ],
+  "resources": [
+    {
+      "title": "MongoDB: Sharding",
+      "url": "https://www.mongodb.com/docs/manual/sharding/"
+    },
+    {
+      "title": "MongoDB: Choose a shard key",
+      "url": "https://www.mongodb.com/docs/manual/core/sharding-choose-a-shard-key/"
+    },
+    {
+      "title": "MongoDB: Hashed sharding",
+      "url": "https://www.mongodb.com/docs/manual/core/hashed-sharding/"
+    }
+  ]
+}

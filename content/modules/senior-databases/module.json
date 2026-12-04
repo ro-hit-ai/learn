@@ -1,0 +1,13 @@
+{
+  "slug": "senior-databases",
+  "title": "Senior · Databases",
+  "order": 13,
+  "track": "senior",
+  "summary": "Senior Track. MongoDB in depth, SQL with PostgreSQL, and Redis.",
+  "estimatedHours": 23,
+  "topics": [
+    { "slug": "mongodb", "title": "MongoDB", "order": 1, "summary": "CORE. Schema design, indexes, aggregation, transactions, replication and sharding (STRETCH)." },
+    { "slug": "sql", "title": "SQL and PostgreSQL", "order": 2, "summary": "CORE. Joins, normalization, indexes, transactions and query plans." },
+    { "slug": "redis", "title": "Redis", "order": 3, "summary": "CORE. Data structures and common patterns." }
+  ]
+}

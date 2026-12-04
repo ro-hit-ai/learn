@@ -1,0 +1,85 @@
+{
+  "slug": "sdb-transactions",
+  "order": 4,
+  "title": "Transactions",
+  "estMinutes": 110,
+  "objectives": [
+    "Know when transactions are needed",
+    "Use withTransaction",
+    "Handle retries",
+    "Keep them short"
+  ],
+  "examples": [
+    {
+      "title": "Total is conserved",
+      "language": "javascript",
+      "code": "const a = { x: 10, y: 0 };\nconst move = (n) => { a.x -= n; a.y += n; };\nmove(4);\nconsole.log(a.x + a.y);   // -> 10",
+      "explanation": "This invariant is what the transaction must keep."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Accounts are `{ _id, balance }`; `ledger` records transfers. Write `transfer(client, db, from, to, amount)` doing all in one transaction: reject non-positive or non-integer amounts and same account; throw `INSUFFICIENT` (error `code`) if funds are short; throw `NOT_FOUND` if either account is missing; otherwise debit, credit and insert `{ from, to, amount }`.\n\n**solution.js** (starter):\n\n```js\nexport async function transfer(client, db, from, to, amount) {\n  const accounts = db.collection('accounts');\n  await accounts.updateOne({ _id: from }, { $inc: { balance: -amount } });\n  await accounts.updateOne({ _id: to }, { $inc: { balance: amount } });\n}\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { MongoClient } from 'mongodb';\nimport { transfer } from './solution.js';\n\nconst url = process.env.MONGO_URL ?? 'mongodb://127.0.0.1:27020/?directConnection=true';\nconst client = new MongoClient(url, { serverSelectionTimeoutMS: 3000 });\nconst db = client.db('lab_sdb_tx');\nconst balances = async () => Object.fromEntries((await db.collection('accounts').find().toArray()).map((a) => [a._id, a.balance]));\ntest.beforeEach(async () => {\n  await db.dropDatabase();\n  await db.createCollection('ledger');\n  await db.collection('accounts').insertMany([{ _id: 'a', balance: 50 }, { _id: 'b', balance: 0 }]);\n});\ntest.after(async () => { await db.dropDatabase().catch(() => {}); await client.close(); });\n\ntest('moves money and records it', async () => {\n  await transfer(client, db, 'a', 'b', 20);\n  assert.deepEqual(await balances(), { a: 30, b: 20 });\n  assert.equal(await db.collection('ledger').countDocuments(), 1);\n});\n\ntest('failures change nothing', async () => {\n  await assert.rejects(transfer(client, db, 'a', 'b', 60), { code: 'INSUFFICIENT' });\n  await assert.rejects(transfer(client, db, 'a', 'zz', 10), { code: 'NOT_FOUND' });\n  await assert.rejects(transfer(client, db, 'a', 'b', -5), { code: 'INVALID' });\n  await assert.rejects(transfer(client, db, 'a', 'a', 5), { code: 'INVALID' });\n  assert.deepEqual(await balances(), { a: 50, b: 0 });\n  assert.equal(await db.collection('ledger').countDocuments(), 0);\n});\n\ntest('concurrent transfers never overdraw', async () => {\n  const results = await Promise.allSettled(Array.from({ length: 8 }, () => transfer(client, db, 'a', 'b', 10)));\n  assert.equal(results.filter((r) => r.status === 'fulfilled').length, 5);\n  assert.deepEqual(await balances(), { a: 0, b: 50 });\n  assert.equal(await db.collection('ledger').countDocuments(), 5);\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sdb-transactions && cd sdb-transactions && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Install the libraries",
+        "command": "npm install mongodb"
+      },
+      {
+        "text": "Make a data folder and start a one-node replica set in another terminal (on Windows use the full path to mongod.exe)",
+        "command": "mkdir data && mongod --dbpath data --port 27020 --replSet rs0"
+      },
+      {
+        "text": "Initialise it once",
+        "command": "mongosh --port 27020 --eval \"rs.initiate()\""
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Design placing an order that reserves stock, creates the order and sends an email. Say what is inside the transaction.",
+    "rubric": "Stock and order inside, email after commit or outbox, idempotency, conflict handling.",
+    "hints": [
+      "Which effects cannot be rolled back?",
+      "What if the process dies after commit?",
+      "How avoid selling the last item twice?"
+    ],
+    "solutionMd": "Conditionally decrement stock, insert the order and an outbox record inside the transaction; a worker sends the email after commit, idempotently."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "database",
+    "mongodb",
+    "transactions"
+  ],
+  "resources": [
+    {
+      "title": "MongoDB: Transactions",
+      "url": "https://www.mongodb.com/docs/manual/core/transactions/"
+    },
+    {
+      "title": "MongoDB Node driver: Transactions",
+      "url": "https://www.mongodb.com/docs/drivers/node/current/crud/transactions/"
+    },
+    {
+      "title": "MongoDB: Production considerations",
+      "url": "https://www.mongodb.com/docs/manual/core/transactions-production-consideration/"
+    }
+  ]
+}

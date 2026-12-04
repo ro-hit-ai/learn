@@ -1,0 +1,88 @@
+{
+  "slug": "senior-databases-sql",
+  "title": "SQL and PostgreSQL: topic assessment",
+  "scope": "topic",
+  "ref": "senior-databases/sql",
+  "passMark": 70,
+  "timeLimitMin": 12,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "joins",
+      "prompt": "Keeps every row of the left table?",
+      "options": [
+        "Inner join",
+        "Left join",
+        "Cross join with filter",
+        "Intersect"
+      ],
+      "answer": 1,
+      "explanation": "Left outer join."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "joins",
+      "prompt": "This imitates a left join. How many result rows are logged?",
+      "code": "const customers = [1, 2];\nconst orderOwners = [1, 1];\nconst rows = customers.flatMap((id) => { const m = orderOwners.filter((o) => o === id); return m.length ? m : [null]; });\nconsole.log(rows.length);",
+      "answer": "3",
+      "explanation": "Two matches for customer 1 and one NULL row for customer 2."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "design",
+      "prompt": "Which are database constraints?",
+      "options": [
+        "UNIQUE",
+        "ORDER BY",
+        "CHECK",
+        "LIMIT"
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explanation": "Integrity rules."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "isolation",
+      "prompt": "PostgreSQL's default isolation level? (two words)",
+      "answer": [
+        "read committed"
+      ],
+      "explanation": "Read committed."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "indexes",
+      "prompt": "WHERE lower(email) = x needs...",
+      "options": [
+        "Index on email",
+        "Index on lower(email)",
+        "No index possible",
+        "A view"
+      ],
+      "answer": 1,
+      "explanation": "Expression index."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "plans",
+      "prompt": "EXPLAIN ANALYZE...",
+      "options": [
+        "Only estimates",
+        "Executes the query",
+        "Creates indexes",
+        "Locks the database"
+      ],
+      "answer": 1,
+      "explanation": "It runs it."
+    }
+  ]
+}

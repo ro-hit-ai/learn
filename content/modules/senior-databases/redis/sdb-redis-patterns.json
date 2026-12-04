@@ -1,0 +1,76 @@
+{
+  "slug": "sdb-redis-patterns",
+  "order": 2,
+  "title": "Redis patterns: cache, lock, pub/sub, streams",
+  "estMinutes": 115,
+  "objectives": [
+    "Lock safely",
+    "Know lock limits",
+    "Choose pub/sub or streams",
+    "Make operations atomic"
+  ],
+  "examples": [
+    {
+      "title": "Fencing",
+      "language": "javascript",
+      "code": "let last = 0;\nconst write = (fence) => (fence > last ? ((last = fence), 'accepted') : 'rejected');\nconsole.log(write(2), write(1));   // -> accepted rejected",
+      "explanation": "The storage rejects a holder whose lock has been superseded."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Write `withLock(redis, key, ttlMs, fn)`. Acquire with `redis.set(key, token, 'PX', ttlMs, 'NX')` (returns `'OK'` or `null`) using a random token; if not acquired throw an error with `code` `LOCKED`. Run `fn` and return its result. Always release, even if `fn` throws, using `redis.eval(script, 1, key, token)` with a Lua script that deletes only when the value matches.\n\n**solution.js** (starter):\n\n```js\nexport async function withLock(redis, key, ttlMs, fn) {\n  await redis.set(key, 'locked', 'PX', ttlMs);\n  const result = await fn();\n  await redis.del(key);\n  return result;\n}\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { withLock } from './solution.js';\n\n// A stand-in for Redis. Its eval models the compare-and-delete script.\nfunction fake() {\n  const data = new Map();\n  const calls = [];\n  return {\n    data, calls,\n    set: async (k, v, px, ms, nx) => { calls.push([px, ms, nx]); if (nx === 'NX' && data.has(k)) return null; data.set(k, v); return 'OK'; },\n    del: async (k) => (data.delete(k) ? 1 : 0),\n    eval: async (script, n, k, token) => { assert.match(script, /get/); assert.match(script, /del/); assert.match(script, /ARGV\\[1\\]/); assert.equal(n, 1); return data.get(k) === token ? (data.delete(k), 1) : 0; },\n  };\n}\nconst sleep = (ms) => new Promise((r) => setTimeout(r, ms));\n\ntest('runs exclusively and releases', async () => {\n  const r = fake();\n  const first = withLock(r, 'k', 5000, async () => { await sleep(20); return 1; });\n  await sleep(1);\n  await assert.rejects(withLock(r, 'k', 5000, async () => 2), { code: 'LOCKED' });\n  assert.equal(await first, 1);\n  assert.equal(r.data.size, 0);\n  assert.deepEqual(r.calls[0], ['PX', 5000, 'NX']);\n});\n\ntest('releases after errors', async () => {\n  const r = fake();\n  await assert.rejects(withLock(r, 'k', 100, async () => { throw new Error('boom'); }), /boom/);\n  assert.equal(r.data.size, 0);\n});\n\ntest('never releases someone else', async () => {\n  const r = fake();\n  await withLock(r, 'k', 10, async () => { r.data.set('k', 'someone-else'); });\n  assert.equal(r.data.get('k'), 'someone-else');\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sdb-redis-patterns && cd sdb-redis-patterns && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Optional, only if you have a Redis server: try it with a real client (not verified here)",
+        "command": "npm install ioredis"
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "You need exactly one instance to send a nightly invoice run. Design it and say what still protects customers if the lock fails.",
+    "rubric": "Lock with expiry and renewal, idempotent per invoice, database uniqueness, monitoring.",
+    "hints": [
+      "What if the job outlives the lock?",
+      "What stops a second charge?",
+      "How do you notice it did not run?"
+    ],
+    "solutionMd": "Take an expiring lock with renewal, but make each invoice idempotent with a unique database record per customer and period, resume safely after crashes and alert if no completion appears."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "database",
+    "redis"
+  ],
+  "resources": [
+    {
+      "title": "Redis: Distributed locks",
+      "url": "https://redis.io/docs/latest/develop/clients/patterns/distributed-locks/"
+    },
+    {
+      "title": "Redis: Pub/sub",
+      "url": "https://redis.io/docs/latest/develop/pubsub/"
+    },
+    {
+      "title": "Redis: Streams",
+      "url": "https://redis.io/docs/latest/develop/data-types/streams/"
+    }
+  ]
+}

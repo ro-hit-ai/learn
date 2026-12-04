@@ -1,0 +1,77 @@
+{
+  "slug": "sdb-normalization",
+  "order": 2,
+  "title": "Normalization",
+  "estMinutes": 105,
+  "objectives": [
+    "Spot anomalies",
+    "Apply the first three normal forms",
+    "Enforce integrity with constraints",
+    "Denormalise knowingly"
+  ],
+  "examples": [
+    {
+      "title": "Money as integers",
+      "language": "sql",
+      "code": "SELECT (0.1::float8 + 0.2::float8 = 0.3::float8) AS float_equal, (0.1::numeric + 0.2::numeric = 0.3::numeric) AS numeric_equal;\n-- output:\n--   false | true",
+      "explanation": "Use numeric or integer minor units for money."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "A flat table `flat(order_id, customer_email, customer_name, product, unit_price, qty)` holds sales. Export `schema` creating `customers(id, email unique not null, name not null)`, `products(id, name unique not null, price int not null)`, `orders(id int primary key, customer_id references customers)`, `order_lines(order_id references orders, product_id references products, unit_price int, qty int check > 0, primary key (order_id, product_id))`, and `migrate` that fills them from `flat`. Use identity columns for generated ids. A product's `price` is the highest seen.\n\n**solution.js** (starter):\n\n```js\nexport const schema = `CREATE TABLE customers (id int, email text, name text);\nCREATE TABLE products (id int, name text, price int);\nCREATE TABLE orders (id int, customer_id int);\nCREATE TABLE order_lines (order_id int, product_id int, unit_price int, qty int);`;\n\nexport const migrate = ``;\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { PGlite } from '@electric-sql/pglite';\nimport { schema, migrate } from './solution.js';\n\nconst db = new PGlite();\ntest.before(async () => {\n  await db.exec(`CREATE TABLE flat (order_id int, customer_email text, customer_name text, product text, unit_price int, qty int);\n    INSERT INTO flat VALUES (1,'a@x','Asha','tea',10,2), (1,'a@x','Asha','cake',25,1), (2,'a@x','Asha','tea',12,1), (3,'b@x','Ben','cake',25,4);`);\n  await db.exec(schema);\n  await db.exec(migrate);\n});\ntest.after(() => db.close());\nconst one = async (sql) => Object.values((await db.query(sql)).rows[0]).map(String).join(' ');\n\ntest('data is migrated without duplication', async () => {\n  assert.equal(await one('SELECT (SELECT count(*) FROM customers), (SELECT count(*) FROM products), (SELECT count(*) FROM orders), (SELECT count(*) FROM order_lines)'.replace(/\\(SELECT count\\(\\*\\) FROM (\\w+)\\)/g, '(SELECT count(*) FROM $1) AS $1')), '2 2 3 4');\n  assert.equal(await one(\"SELECT price FROM products WHERE name = 'tea'\"), '12');\n  assert.equal(await one('SELECT sum(unit_price * qty) FROM order_lines'), '157');\n});\n\ntest('constraints protect the data', async () => {\n  await assert.rejects(db.query(\"INSERT INTO customers (email, name) VALUES ('a@x', 'Again')\"));\n  await assert.rejects(db.query('INSERT INTO orders VALUES (99, 12345)'));\n  await assert.rejects(db.query('INSERT INTO order_lines VALUES (1, 1, 5, 0)'));\n  await assert.rejects(db.query('INSERT INTO order_lines SELECT order_id, product_id, unit_price, qty FROM order_lines LIMIT 1'));\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sdb-normalization && cd sdb-normalization && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Install the libraries",
+        "command": "npm install @electric-sql/pglite"
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Compare this relational design with how you would model the same data in MongoDB. Where does each put the effort?",
+    "rubric": "Embedding versus joins, integrity, update costs, query examples.",
+    "hints": [
+      "What is read together?",
+      "Who enforces references?",
+      "What if a product name changes?"
+    ],
+    "solutionMd": "Relational design joins at read time and enforces integrity centrally; a document design embeds order lines with copied price and name, trading easy reads for application-managed consistency."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "database",
+    "sql",
+    "design"
+  ],
+  "resources": [
+    {
+      "title": "PostgreSQL: Constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+    },
+    {
+      "title": "PostgreSQL: Data definition",
+      "url": "https://www.postgresql.org/docs/current/ddl.html"
+    },
+    {
+      "title": "Microsoft: Description of normalization",
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/microsoft-365-apps/access/database-normalization-description"
+    }
+  ]
+}

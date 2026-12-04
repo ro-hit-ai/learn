@@ -1,0 +1,77 @@
+{
+  "slug": "sdb-query-plans",
+  "order": 5,
+  "title": "Reading query plans",
+  "estMinutes": 110,
+  "objectives": [
+    "Run EXPLAIN",
+    "Identify scan and join types",
+    "Compare estimates with reality",
+    "Rewrite for index use"
+  ],
+  "examples": [
+    {
+      "title": "Range instead of a function",
+      "language": "javascript",
+      "code": "const start = (y) => `${y}-01-01`;\nconsole.log(`created >= '${start(2026)}' AND created < '${start(2027)}'`);\n// output:\n//   created >= '2026-01-01' AND created < '2027-01-01'",
+      "explanation": "A half-open range replaces a function applied to the column. Use query parameters in real code."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "`events(id, user_id int, created timestamp)` has an index on `(user_id, created)`. This query is slow: `SELECT id FROM events WHERE user_id + 0 = $1 AND extract(year FROM created) = $2 ORDER BY created, id`. Export `query`, a rewrite with the same two parameters that returns the same rows and uses the index.\n\n**solution.js** (starter):\n\n```js\nexport const query = `SELECT id FROM events WHERE user_id + 0 = $1 AND extract(year FROM created) = $2 ORDER BY created, id`;\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { PGlite } from '@electric-sql/pglite';\nimport { query } from './solution.js';\n\nconst db = new PGlite();\ntest.before(() => db.exec(`\n  CREATE TABLE events (id int, user_id int, created timestamp);\n  INSERT INTO events SELECT g, g % 300, timestamp '2024-01-01' + (g * interval '37 minutes') FROM generate_series(1, 40000) g;\n  INSERT INTO events VALUES (90001, 5, '2025-01-01 00:00:00'), (90002, 5, '2025-12-31 23:59:59.999'), (90003, 5, '2026-01-01 00:00:00');\n  CREATE INDEX events_user_created ON events (user_id, created);\n  ANALYZE events;`));\ntest.after(() => db.close());\n\nconst slow = 'SELECT id FROM events WHERE user_id + 0 = $1 AND extract(year FROM created) = $2 ORDER BY created, id';\n\ntest('returns exactly the same rows', async () => {\n  for (const params of [[5, 2025], [7, 2024], [299, 2026]]) {\n    assert.deepEqual((await db.query(query, params)).rows, (await db.query(slow, params)).rows);\n  }\n});\n\ntest('searches the index by user and date', async () => {\n  const sql = query.replaceAll('$1', '5').replaceAll('$2', '2025');\n  const p = JSON.stringify((await db.query('EXPLAIN (FORMAT JSON) ' + sql)).rows[0]['QUERY PLAN']);\n  assert.ok(!p.includes('Seq Scan'), p);\n  const cond = p.match(/\"Index Cond\":\"([^\"]*)\"/)?.[1] ?? '';\n  assert.ok(cond.includes('user_id') && cond.includes('created'), 'index condition: ' + cond);\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sdb-query-plans && cd sdb-query-plans && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Install the libraries",
+        "command": "npm install @electric-sql/pglite"
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Run EXPLAIN on any query in your lab database before and after an index. Explain each node and the change.",
+    "rubric": "Plans shown, nodes explained, estimate versus reality, honest conclusion.",
+    "hints": [
+      "Which node reads the table?",
+      "What sorts or joins?",
+      "Did row estimates match?"
+    ],
+    "solutionMd": "A good answer shows a sequential scan becoming an index or bitmap scan, explains the filter versus index condition and notes when the planner rightly keeps scanning."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "database",
+    "sql",
+    "performance"
+  ],
+  "resources": [
+    {
+      "title": "PostgreSQL: Using EXPLAIN",
+      "url": "https://www.postgresql.org/docs/current/using-explain.html"
+    },
+    {
+      "title": "PostgreSQL: EXPLAIN",
+      "url": "https://www.postgresql.org/docs/current/sql-explain.html"
+    },
+    {
+      "title": "PostgreSQL: Statistics used by the planner",
+      "url": "https://www.postgresql.org/docs/current/planner-stats.html"
+    }
+  ]
+}

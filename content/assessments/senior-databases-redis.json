@@ -1,0 +1,75 @@
+{
+  "slug": "senior-databases-redis",
+  "title": "Redis: topic assessment",
+  "scope": "topic",
+  "ref": "senior-databases/redis",
+  "passMark": 70,
+  "timeLimitMin": 8,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "structures",
+      "prompt": "Best for a leaderboard?",
+      "options": [
+        "List",
+        "Sorted set",
+        "String",
+        "Set"
+      ],
+      "answer": 1,
+      "explanation": "Ordered by score."
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "tag": "locks",
+      "prompt": "A safe release...",
+      "options": [
+        "Always deletes",
+        "Deletes only if the token matches, atomically",
+        "Waits for expiry only",
+        "Flushes the database"
+      ],
+      "answer": 1,
+      "explanation": "Compare and delete."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "messaging",
+      "prompt": "True of streams?",
+      "options": [
+        "Entries are stored",
+        "Only current listeners ever receive",
+        "Support consumer groups",
+        "Cannot be trimmed"
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explanation": "Persisted log with groups."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "locks",
+      "prompt": "SET option meaning only if the key does not exist?",
+      "answer": [
+        "NX",
+        "nx"
+      ],
+      "explanation": "NX."
+    },
+    {
+      "id": "q5",
+      "type": "predict-output",
+      "tag": "structures",
+      "prompt": "What is logged?",
+      "code": "console.log(new Set(['a', 'b', 'a']).size);",
+      "answer": "2",
+      "explanation": "Sets hold unique members."
+    }
+  ]
+}

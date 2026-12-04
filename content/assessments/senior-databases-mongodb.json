@@ -1,0 +1,89 @@
+{
+  "slug": "senior-databases-mongodb",
+  "title": "MongoDB: topic assessment",
+  "scope": "topic",
+  "ref": "senior-databases/mongodb",
+  "passMark": 70,
+  "timeLimitMin": 12,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "schema",
+      "prompt": "Unbounded child records are best...",
+      "options": [
+        "Embedded",
+        "In their own collection",
+        "In the index",
+        "In memory"
+      ],
+      "answer": 1,
+      "explanation": "Avoid unbounded arrays."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "replication",
+      "prompt": "What is logged?",
+      "code": "console.log(Math.floor(5 / 2) + 1);",
+      "answer": "3",
+      "explanation": "Majority of five."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "indexes",
+      "prompt": "Signs of an inefficient query?",
+      "options": [
+        "COLLSCAN",
+        "Keys examined equal to returned",
+        "In-memory SORT on large data",
+        "Covered query"
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explanation": "Scans and sorts."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "aggregation",
+      "prompt": "Stage performing a left outer join? (with $)",
+      "answer": [
+        "$lookup",
+        "lookup"
+      ],
+      "explanation": "$lookup."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "transactions",
+      "prompt": "Every operation in a transaction needs...",
+      "options": [
+        "A new client",
+        "The session",
+        "An index hint",
+        "A cursor"
+      ],
+      "answer": 1,
+      "explanation": "Otherwise it runs outside."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "sharding",
+      "prompt": "A query without the shard key is typically...",
+      "options": [
+        "Targeted",
+        "Sent to all shards",
+        "Rejected always",
+        "Cached"
+      ],
+      "answer": 1,
+      "explanation": "Scatter-gather."
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "slug": "sdb-replication",
+  "order": 5,
+  "title": "Replication",
+  "estMinutes": 100,
+  "objectives": [
+    "Explain replica sets",
+    "Choose write and read concerns",
+    "Understand elections",
+    "Design for failover"
+  ],
+  "examples": [
+    {
+      "title": "Connection string",
+      "language": "javascript",
+      "code": "const url = new URL('mongodb://a.example:27017/app?replicaSet=rs0&w=majority');\nconsole.log(url.searchParams.get('replicaSet'), url.searchParams.get('w'));   // -> rs0 majority",
+      "explanation": "Real replica set strings list several hosts."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Write `majority(n)`, `faultTolerance(n)`, `canElectPrimary(total, reachable)`, `readPreferenceFor(kind)` returning `primary` for `checkout` or `after-write`, `secondaryPreferred` for `report`, and throwing otherwise; and `saveCritical(collection, doc)` inserting with write concern `majority` and a 5000 ms timeout.\n\n**solution.js** (starter):\n\n```js\nexport const majority = (n) => n / 2;\nexport const faultTolerance = (n) => n - 1;\nexport const canElectPrimary = (total, reachable) => reachable > 0;\nexport function readPreferenceFor(kind) {\n  return 'secondaryPreferred';\n}\nexport function saveCritical(collection, doc) {\n  return collection.insertOne(doc);\n}\n```\n\n**solution.test.js**:\n\n```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { MongoClient } from 'mongodb';\nimport { majority, faultTolerance, canElectPrimary, readPreferenceFor, saveCritical } from './solution.js';\n\nconst url = process.env.MONGO_URL ?? 'mongodb://127.0.0.1:27020/?directConnection=true';\n\ntest('election arithmetic', () => {\n  assert.deepEqual([3, 4, 5, 7].map(majority), [2, 3, 3, 4]);\n  assert.deepEqual([3, 4, 5, 7].map(faultTolerance), [1, 1, 2, 3]);\n  assert.equal(canElectPrimary(4, 2), false);\n  assert.equal(canElectPrimary(5, 3), true);\n});\n\ntest('read preference choices', () => {\n  assert.equal(readPreferenceFor('checkout'), 'primary');\n  assert.equal(readPreferenceFor('after-write'), 'primary');\n  assert.equal(readPreferenceFor('report'), 'secondaryPreferred');\n  assert.throws(() => readPreferenceFor('x'));\n});\n\ntest('critical writes ask for majority', async () => {\n  const client = new MongoClient(url, { serverSelectionTimeoutMS: 3000, monitorCommands: true });\n  const sent = [];\n  client.on('commandStarted', (e) => { if (e.commandName === 'insert') sent.push(e.command.writeConcern); });\n  const db = client.db('lab_sdb_repl');\n  try {\n    const result = await saveCritical(db.collection('c'), { n: 1 });\n    assert.equal(result.acknowledged, true);\n    assert.equal(sent[0]?.w, 'majority');\n    assert.equal(sent[0]?.wtimeout, 5000);\n  } finally {\n    await db.dropDatabase().catch(() => {});\n    await client.close();\n  }\n});\n```",
+    "steps": [
+      {
+        "text": "Create a folder for this lab",
+        "command": "mkdir sdb-replication && cd sdb-replication && npm init -y && npm pkg set type=module"
+      },
+      {
+        "text": "Install the libraries",
+        "command": "npm install mongodb"
+      },
+      {
+        "text": "Make a data folder and start a one-node replica set in another terminal (on Windows use the full path to mongod.exe)",
+        "command": "mkdir data && mongod --dbpath data --port 27020 --replSet rs0"
+      },
+      {
+        "text": "Initialise it once",
+        "command": "mongosh --port 27020 --eval \"rs.initiate()\""
+      },
+      {
+        "text": "Create solution.js from the starter, and add solution.test.js"
+      },
+      {
+        "text": "Run the tests and watch them fail",
+        "command": "node --test"
+      },
+      {
+        "text": "Implement solution.js until every test passes",
+        "command": "node --test --watch"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Design a replica set across zones for a shop. Say what happens when one zone fails and what the application does.",
+    "rubric": "Odd voters across three zones, majority writes, retry behaviour, backups, monitoring lag.",
+    "hints": [
+      "Where must members be to keep a majority?",
+      "What do users see during election?",
+      "What protects against a mistaken delete?"
+    ],
+    "solutionMd": "Place voters in three zones, use majority writes and retryable writes, show a brief retry during elections, monitor replication lag and keep point-in-time backups separately."
+  },
+  "tags": [
+    "senior",
+    "core",
+    "database",
+    "mongodb",
+    "replication"
+  ],
+  "resources": [
+    {
+      "title": "MongoDB: Replication",
+      "url": "https://www.mongodb.com/docs/manual/replication/"
+    },
+    {
+      "title": "MongoDB: Write concern",
+      "url": "https://www.mongodb.com/docs/manual/reference/write-concern/"
+    },
+    {
+      "title": "MongoDB: Read preference",
+      "url": "https://www.mongodb.com/docs/manual/core/read-preference/"
+    }
+  ]
+}
