@@ -36,7 +36,7 @@
       },
       {
         "text": "Introduce a wrong type and read the error",
-        "command": "npx tsc --noEmit"
+        "command": "npx tsc --noEmit -p tsconfig.app.json"
       },
       {
         "text": "Replace any with unknown and narrow it"

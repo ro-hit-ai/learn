@@ -51,8 +51,8 @@ const el = <h1 className="title">Hi {name}</h1>;
 is compiled to roughly:
 
 ```js
-import { jsx } from 'react/jsx-runtime';
-const el = jsx('h1', { className: 'title', children: ['Hi ', name] });
+import { jsxs } from 'react/jsx-runtime';
+const el = jsxs('h1', { className: 'title', children: ['Hi ', name] });
 ```
 
 The result is a plain **object** describing what should be on screen. React reads those objects and updates the real DOM.

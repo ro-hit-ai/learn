@@ -19,7 +19,7 @@
   ],
   "practice": {
     "mode": "js-worker",
-    "prompt": "Write the cart reducer. State is an array of `{ id, name, price, qty }`. Actions: `added` (adds with qty 1, or increments if present), `removed` (by id), `cleared`. Never mutate.",
+    "prompt": "Write the cart reducer. State is an array of `{ id, name, price, qty }`. Actions: `added` (adds with qty 1, or increments if present), `removed` (by id), `cleared`. Throw an error for any other action type. Never mutate.",
     "starterFiles": {
       "index.js": "function cartReducer(state, action) {\n  // your code\n  return state;\n}\n\nconsole.log(cartReducer([], { type: 'added', item: { id: 1, name: 'Chai', price: 40 } }));\n"
     },

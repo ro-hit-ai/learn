@@ -17,6 +17,7 @@ Picture a **pyramid**: many small fast unit tests at the base, fewer integration
 ## Coverage
 
 ```bash
+npm install -D @vitest/coverage-v8   # once
 npx vitest run --coverage
 npx jest --coverage
 ```

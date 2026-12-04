@@ -13,7 +13,7 @@
     {
       "title": "Look at what JSX compiles to",
       "language": "jsx",
-      "code": "// You write\nfunction Greeting({ name }) {\n  return <p className=\"hi\">Hello {name}</p>;\n}\n\n// The build tool produces roughly\nimport { jsx } from 'react/jsx-runtime';\nfunction Greeting({ name }) {\n  return jsx('p', { className: 'hi', children: ['Hello ', name] });\n}",
+      "code": "// You write\nfunction Greeting({ name }) {\n  return <p className=\"hi\">Hello {name}</p>;\n}\n\n// The build tool produces roughly\nimport { jsxs } from 'react/jsx-runtime';\nfunction Greeting({ name }) {\n  return jsxs('p', { className: 'hi', children: ['Hello ', name] });\n}",
       "explanation": "There is no HTML at runtime: `Greeting` is a normal function that returns a description object."
     }
   ],

@@ -46,21 +46,21 @@
         "command": "node index.js"
       },
       {
-        "text": "Remove \"type\": \"module\" from package.json and run: read the error, then put it back",
-        "command": "node index.js"
+        "text": "Run npm pkg set type=commonjs and run again: read the error, then put it back with npm pkg set type=module",
+        "command": "npm pkg set type=commonjs && node index.js"
       }
     ]
   },
   "assignment": {
     "type": "written",
-    "question": "Paste the output of `node index.js` from the working version and the three error messages you saw (missing extension, wrong default import, missing type: module). For each error, explain the cause in one sentence. Finally, explain why \"math.js is running\" printed only once.",
+    "question": "Paste the output of `node index.js` from the working version and the three error messages you saw (missing extension, wrong default import, type set to commonjs). For each error, explain the cause in one sentence. Finally, explain why \"math.js is running\" printed only once.",
     "rubric": "Working output shows the log line, 3 3.14159 10, and \"math.js is running\" once. Each error is matched to its cause. The last answer says modules are evaluated once and cached.",
     "hints": [
       "Node ESM resolves relative paths exactly as written.",
       "export default is imported without braces; braces look for a named export.",
       "How many times does a module's top-level code run when two files import it?"
     ],
-    "solutionMd": "- **Missing extension:** `ERR_MODULE_NOT_FOUND`, because Node ESM needs the full file name `./math.js`.\n- **`import { log }`:** a SyntaxError saying the module does not provide an export named `log`; it only has a **default** export.\n- **No `type: module`:** `SyntaxError: Cannot use import statement outside a module`, because Node treats `.js` as CommonJS by default.\n- **Printed once:** a module is evaluated the first time it is imported, then cached; every other importer gets the same instance."
+    "solutionMd": "- **Missing extension:** `ERR_MODULE_NOT_FOUND`, because Node ESM needs the full file name `./math.js`.\n- **`import { log }`:** a SyntaxError saying the module does not provide an export named `log`; it only has a **default** export.\n- **`type: commonjs`:** `SyntaxError: Cannot use import statement outside a module`, because Node was told to treat `.js` as CommonJS. (With no `type` at all, recent Node versions detect `import` and only warn; older versions throw.)\n- **Printed once:** a module is evaluated the first time it is imported, then cached; every other importer gets the same instance."
   },
   "tags": [
     "es-modules"

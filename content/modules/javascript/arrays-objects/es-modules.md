@@ -78,7 +78,7 @@ Same idea, different syntax. New code should use `import`/`export`.
 
 - **Mixing up default and named imports:** `import { Button } from './Button.jsx'` when the file has `export default`. Match the export style.
 - **Forgetting the `.js` extension** in Node ESM: `Cannot find module './math'`.
-- **Missing `"type": "module"`** in Node: `SyntaxError: Cannot use import statement outside a module`.
+- **`import` in a CommonJS package** (`"type": "commonjs"`, or no `type` on older Node): `SyntaxError: Cannot use import statement outside a module`. Set `"type": "module"`.
 - **Mixing `require` and `import`** in the same file.
 - **Circular imports** (a imports b, b imports a) giving `undefined` values. Move shared code to a third file.
 
