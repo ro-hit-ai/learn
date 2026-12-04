@@ -75,7 +75,7 @@ export default function ResultsPage() {
               <dt className="muted">Your answer</dt><dd className="font-mono">{formatAnswer(r, r.yourAnswer)}</dd>
               {!r.correct && (<><dt className="muted">{r.type === 'short' ? 'Answer must include' : 'Correct answer'}</dt><dd className="font-mono">{formatAnswer(r, r.answer)}</dd></>)}
             </dl>
-            {r.explanation && <MarkdownView className="mt-3 rounded-lg bg-slate-50 p-3 text-sm dark:bg-slate-800/50">{r.explanation}</MarkdownView>}
+            {r.explanation && <MarkdownView compact className="mt-3 rounded-lg bg-slate-50 p-3 dark:bg-slate-800/50">{r.explanation}</MarkdownView>}
           </div>
         ))}
       </section>

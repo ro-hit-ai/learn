@@ -11,6 +11,8 @@
         const t = localStorage.getItem('theme');
         if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) {
           document.documentElement.classList.add('dark');
+        } else if (t === 'sepia') {
+          document.documentElement.classList.add('theme-sepia');
         }
       } catch {}
     </script>

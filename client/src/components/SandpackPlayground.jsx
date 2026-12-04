@@ -3,6 +3,7 @@ import {
   SandpackCodeEditor, SandpackConsole, SandpackLayout, SandpackPreview, SandpackProvider, SandpackTests, useSandpack,
 } from '@codesandbox/sandpack-react';
 import { buildTestFiles } from '../lib/sandpackTests.js';
+import { sandpackTheme } from '../lib/editorThemes.js';
 import { useTheme } from '../context/ThemeContext.jsx';
 
 // Reports edits of the lesson's own files back to the page (for autosave),
@@ -34,7 +35,7 @@ export default function SandpackPlayground({ files, tests, onChange, runSignal }
   const allFiles = useMemo(() => ({ ...files, ...buildTestFiles(tests) }), [files, tests]);
   const hasTests = tests?.length > 0;
   return (
-    <SandpackProvider template="react" files={allFiles} theme={theme === 'dark' ? 'dark' : 'light'}
+    <SandpackProvider template="react" files={allFiles} theme={sandpackTheme(theme)}
       options={{ visibleFiles: paths, activeFile: paths[0], recompileDelay: 500 }}>
       <Bridge paths={paths} onChange={onChange} runSignal={runSignal} />
       <div className="flex h-full min-h-0 flex-col gap-2">

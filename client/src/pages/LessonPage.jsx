@@ -156,7 +156,7 @@ function LessonView({ data, setData }) {
   }
 
   return (
-    <div className="mx-auto flex max-w-[1600px] flex-col gap-4 lg:h-[calc(100vh-4rem)]">
+    <div className="mx-auto flex max-w-[1600px] flex-col gap-4 lg:h-[calc(100vh-var(--spacing-header)-4rem)]">
       {/* Header */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <div className="flex-1">
@@ -210,7 +210,7 @@ function LessonView({ data, setData }) {
                   <div key={ex.title}>
                     <h3 className="mb-2 font-semibold">{ex.title}</h3>
                     <MarkdownView>{'```' + ex.language + '\n' + ex.code + '\n```'}</MarkdownView>
-                    {ex.explanation && <MarkdownView className="mt-2 text-sm">{ex.explanation}</MarkdownView>}
+                    {ex.explanation && <MarkdownView compact className="mt-2">{ex.explanation}</MarkdownView>}
                   </div>
                 ))}
               </div>
@@ -253,11 +253,11 @@ function LessonView({ data, setData }) {
         </section>
 
         {/* Right: practice panel */}
-        <section className="flex min-h-[600px] flex-col gap-3 lg:min-h-0">
+        <section className="flex min-h-[600px] flex-col gap-3 lg:min-h-0 lg:overflow-y-auto">
           {practice.mode !== 'local-lab' && (
             <details className="card px-4 py-2 text-sm" open>
               <summary className="cursor-pointer font-semibold">Practice</summary>
-              <MarkdownView className="mt-2 text-sm">{practice.prompt}</MarkdownView>
+              <MarkdownView compact className="mt-2">{practice.prompt}</MarkdownView>
             </details>
           )}
           <div className="min-h-0 flex-1">

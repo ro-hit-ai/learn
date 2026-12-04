@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import Editor from '@monaco-editor/react';
 import { useTheme } from '../context/ThemeContext.jsx';
 import { Loading } from './PageState.jsx';
+import { monacoSepia, monacoThemeName } from '../lib/editorThemes.js';
 
 const languageOf = (path) =>
   /\.(jsx?|mjs)$/.test(path) ? 'javascript' : /\.tsx?$/.test(path) ? 'typescript'
@@ -24,7 +25,7 @@ export default function CodeEditor({ files, activePath, onSelect, onChange, onRu
           {paths.map((p) => (
             <button key={p} role="tab" aria-selected={p === activePath} onClick={() => onSelect?.(p)}
               className={`rounded-t-md px-3 py-1 font-mono text-xs ${p === activePath
-                ? 'bg-white dark:bg-[#1e1e1e]' : 'muted hover:text-slate-900 dark:hover:text-white'}`}>
+                ? 'bg-surface dark:bg-[#1e1e1e]' : 'muted hover:text-slate-900 dark:hover:text-white'}`}>
               {p.replace(/^\//, '')}
             </button>
           ))}
@@ -36,13 +37,14 @@ export default function CodeEditor({ files, activePath, onSelect, onChange, onRu
           path={activePath}
           language={languageOf(activePath)}
           value={files[activePath] ?? ''}
-          theme={theme === 'dark' ? 'vs-dark' : 'light'}
+          theme={monacoThemeName(theme)}
+          beforeMount={(monaco) => monaco.editor.defineTheme('sepia', monacoSepia)}
           loading={<Loading label="Loading editor..." />}
           onChange={(value) => onChange(activePath, value ?? '')}
           onMount={(editor, monaco) => {
             editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => onRunRef.current?.());
           }}
-          options={{ minimap: { enabled: false }, fontSize: 14, scrollBeyondLastLine: false, tabSize: 2, automaticLayout: true }}
+          options={{ minimap: { enabled: false }, fontSize: 14, fontFamily: "'Cascadia Code', 'JetBrains Mono', Consolas, monospace", scrollBeyondLastLine: false, tabSize: 2, automaticLayout: true }}
         />
       </div>
     </div>

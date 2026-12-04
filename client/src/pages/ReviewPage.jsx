@@ -49,7 +49,7 @@ function ReviewItem({ item, onDone }) {
             {r && (
               <div className={`rounded-lg p-3 text-sm ${r.correct ? 'bg-emerald-50 dark:bg-emerald-950/30' : 'bg-red-50 dark:bg-red-950/30'}`}>
                 <p className="font-semibold">{r.correct ? 'Correct' : `Answer: ${formatAnswer(q, r.answer)}`}</p>
-                {r.explanation && <MarkdownView className="text-sm">{r.explanation}</MarkdownView>}
+                {r.explanation && <MarkdownView compact>{r.explanation}</MarkdownView>}
               </div>
             )}
           </div>

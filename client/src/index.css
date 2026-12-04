@@ -3,18 +3,99 @@
 @plugin "@tailwindcss/typography";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ---------- Design tokens ---------- */
+@theme {
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Cascadia Code", "JetBrains Mono", "SF Mono", Consolas, "Liberation Mono", ui-monospace, monospace;
+  --radius-control: 0.5rem;
+  --radius-card: 0.875rem;
+  --spacing-header: 3.5rem;
+}
+/* Colour tokens point at variables that each theme sets below. */
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-code-bg: var(--code-bg);
+}
+
+:root {
+  color-scheme: light;
+  --page: #f6f7f9;
+  --surface: #ffffff;
+  --line: #e2e8f0;
+  --ink: #1e293b;
+  --ink-soft: #526077;
+  --code-bg: #0d1117;
+}
+
+/* Sepia: warm paper. The slate and indigo scales are re-coloured, so every existing class follows.
+   (The class is not called "sepia" because Tailwind has a `sepia` utility that filters the page.) */
+.theme-sepia {
+  --page: #f1e7d2;
+  --surface: #fbf5e9;
+  --line: #ddcfb0;
+  --ink: #3a3022;
+  --ink-soft: #65563e;
+  --code-bg: #2b2419;
+  --color-white: #fbf5e9;
+  --color-slate-50: #f5edda;
+  --color-slate-100: #eee3ca;
+  --color-slate-200: #ddcfb0;
+  --color-slate-300: #cbb892;
+  --color-slate-400: #9d8a6a;
+  --color-slate-500: #6f5f45;
+  --color-slate-600: #5d4f39;
+  --color-slate-700: #4a3e2d;
+  --color-slate-800: #3a3022;
+  --color-slate-900: #2b2419;
+  --color-slate-950: #1d1811;
+  --color-indigo-50: #f3e5cb;
+  --color-indigo-100: #ecd7b3;
+  --color-indigo-200: #e0c08f;
+  --color-indigo-300: #cf9f65;
+  --color-indigo-400: #b4743a;
+  --color-indigo-500: #9a5723;
+  --color-indigo-600: #84481b;
+  --color-indigo-700: #6e3c17;
+  --color-indigo-800: #593113;
+  --color-indigo-900: #45260f;
+  --color-indigo-950: #2e1a0a;
+}
+
+/* Dark: softer than pure slate, for long sessions. */
+.dark {
+  color-scheme: dark;
+  --page: #11151c;
+  --surface: #181e28;
+  --line: #2a3341;
+  --ink: #dfe4ec;
+  --ink-soft: #a3aec0;
+  --code-bg: #0c1016;
+  --color-slate-100: #e4e8ef;
+  --color-slate-700: #374254;
+  --color-slate-800: #2a3341;
+  --color-slate-900: #181e28;
+  --color-slate-950: #11151c;
+}
+
 @layer base {
   html {
-    @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
+    @apply bg-page text-ink antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-indigo-600 dark:outline-indigo-400;
   }
 }
 
 /* Reusable classes (Tailwind v4 uses @utility so they can be combined with @apply). */
 @utility card {
-  @apply rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900;
+  @apply rounded-card border border-line bg-surface;
 }
 @utility btn {
-  @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition
+  @apply inline-flex items-center justify-center gap-1.5 rounded-control px-3 py-1.5 text-sm font-medium transition
     focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500
     disabled:cursor-not-allowed disabled:opacity-50;
 }
@@ -37,10 +118,46 @@
   @apply mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300;
 }
 @utility muted {
-  @apply text-slate-500 dark:text-slate-400;
+  @apply text-ink-soft;
 }
 
-/* Code blocks in markdown keep a dark background in both themes. */
+/* Code blocks in markdown keep a dark background in every theme. */
 .prose pre {
-  @apply rounded-lg bg-slate-900 text-sm;
+  @apply rounded-control bg-code-bg;
+}
+
+/* Long-form reading: lesson text, questions and solutions. */
+.prose.reading {
+  max-width: 70ch;
+  font-size: 1.09375rem; /* 17.5px */
+  line-height: 1.7;
+}
+.prose.reading pre {
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+/* The typography plugin has its own colours, so sepia sets them too. */
+.theme-sepia .prose {
+  --tw-prose-body: #3a3022;
+  --tw-prose-headings: #2b2419;
+  --tw-prose-lead: #4a3e2d;
+  --tw-prose-bold: #2b2419;
+  --tw-prose-links: #6e3c17;
+  --tw-prose-counters: #65563e;
+  --tw-prose-bullets: #9d8a6a;
+  --tw-prose-hr: #ddcfb0;
+  --tw-prose-quotes: #3a3022;
+  --tw-prose-quote-borders: #cbb892;
+  --tw-prose-captions: #65563e;
+  --tw-prose-code: #2b2419;
+  --tw-prose-th-borders: #cbb892;
+  --tw-prose-td-borders: #ddcfb0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
