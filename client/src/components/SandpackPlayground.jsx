@@ -43,6 +43,8 @@ export default function SandpackPlayground({ files, tests, onChange, runSignal }
     ...(hasTests && { tests: <SandpackTests verbose style={{ height: '100%' }} /> }),
   };
   return (
+    // Sandpack adds its own wrapper element; .sandpack-fill (index.css) lets it fill the pane.
+    <div className="sandpack-fill h-full">
     <SandpackProvider template="react" files={allFiles} theme={sandpackTheme(theme)}
       options={{ visibleFiles: paths, activeFile: paths[0], recompileDelay: 500 }}>
       <Bridge paths={paths} onChange={onChange} runSignal={runSignal} />
@@ -65,5 +67,6 @@ export default function SandpackPlayground({ files, tests, onChange, runSignal }
         </div>
       </div>
     </SandpackProvider>
+    </div>
   );
 }

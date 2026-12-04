@@ -43,6 +43,7 @@ export default function Accordion({ items, openIds, onToggle, headingLevel = 3 }
               <button
                 ref={(el) => { buttons.current[index] = el; }}
                 id={buttonId}
+                data-item={item.id}
                 type="button"
                 aria-expanded={open}
                 aria-controls={panelId}

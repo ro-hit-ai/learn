@@ -29,6 +29,7 @@ export default function Sidebar({ onNavigate }) {
         <NavLink to="/roadmap" className={link}><Icon name="calendar" /> Roadmap</NavLink>
         <NavLink to="/review" className={link}><Icon name="refresh" /> Review queue</NavLink>
         <NavLink to="/notes" className={link}><Icon name="note" /> Notes</NavLink>
+        <NavLink to="/scratchpad" className={link}><Icon name="code" /> Scratchpad</NavLink>
       </div>
 
       <div className="relative min-h-0 flex-1 overflow-y-auto pb-2">

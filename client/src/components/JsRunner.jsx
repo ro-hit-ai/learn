@@ -4,12 +4,12 @@ import TestResults from './TestResults.jsx';
 const levelColor = { error: 'text-red-500', warn: 'text-amber-500', info: 'text-sky-500', log: '' };
 
 // Output panel for JS exercises: console output and test results from the worker.
-export default function JsRunner({ output, running }) {
+export default function JsRunner({ output, running, consoleOnly = false }) {
   const [tab, setTab] = useState('console');
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800">
       <div className="flex items-center gap-1 border-b border-slate-200 bg-slate-100 px-2 py-1 dark:border-slate-800 dark:bg-slate-900" role="tablist">
-        {['console', 'tests'].map((t) => (
+        {(consoleOnly ? ['console'] : ['console', 'tests']).map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
             className={`rounded px-2 py-0.5 text-xs font-medium capitalize ${tab === t ? 'bg-white shadow-sm dark:bg-slate-800' : 'muted'}`}>
             {t === 'tests' && output ? `Tests ${output.passed}/${output.total}` : t}

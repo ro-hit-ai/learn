@@ -1,11 +1,30 @@
-import { useEffect, useState } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Sidebar from './Sidebar.jsx';
 import AppHeader from './AppHeader.jsx';
 import Splitter from './Splitter.jsx';
+import CommandPalette from './CommandPalette.jsx';
+import { buildIndex } from '../lib/search.js';
 import { SIDEBAR, useStoredNumber } from '../lib/storedNumber.js';
 import { CurriculumProvider, useCurriculum } from '../context/CurriculumContext.jsx';
 import { loadTrack, saveTrack, scrollToTrack, trackOfPath } from '../lib/track.js';
+
+// Ctrl/Cmd+K opens the search from anywhere. It listens before the code editors do,
+// because they would otherwise keep the shortcut for themselves.
+function usePalette() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const onKey = (e) => {
+      if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'k') return;
+      e.preventDefault();
+      e.stopPropagation();
+      setOpen(true);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, []);
+  return [open, setOpen];
+}
 
 // The current track. Opening a module or lesson from the other track switches to it.
 function useTrack() {
@@ -35,6 +54,16 @@ function Shell() {
   // Focus mode belongs to the lesson workspace: it hides the outline and the header.
   const [focusWanted, setFocus] = useState(false);
   const focus = inLesson && focusWanted;
+  const [searching, setSearching] = usePalette();
+  const { modules } = useCurriculum();
+  const index = useMemo(() => buildIndex(modules ?? []), [modules]);
+  const navigate = useNavigate();
+  const jump = (item) => {
+    setSearching(false);
+    setOpen(false);
+    document.getElementById('main')?.focus();
+    navigate(item.to);
+  };
   return (
     <div className="min-h-screen lg:flex">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-control focus:bg-surface focus:px-3 focus:py-2">
@@ -64,11 +93,12 @@ function Shell() {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        {!focus && <AppHeader track={track} onTrackChange={chooseTrack} onOpenMenu={() => setOpen(true)} />}
+        {!focus && <AppHeader track={track} onTrackChange={chooseTrack} onOpenMenu={() => setOpen(true)} onOpenSearch={() => setSearching(true)} />}
         <main id="main" tabIndex={-1} className={`min-w-0 flex-1 p-4 focus:outline-none ${focus ? '' : 'lg:p-8'}`}>
           <Outlet context={{ focus, setFocus }} />
         </main>
       </div>
+      {searching && <CommandPalette items={index} loading={!modules} onChoose={jump} onClose={() => setSearching(false)} />}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { endpoints } from '../api/client.js';
 import { useApi } from '../hooks/useApi.js';
 import { ErrorState, Loading } from '../components/PageState.jsx';
@@ -92,6 +92,22 @@ function TopicPanel({ topic }) {
 function TopicList({ moduleSlug, topics }) {
   const [openIds, setOpenIds] = useState(() => loadOpenTopics(moduleSlug, topics));
   useEffect(() => saveOpenTopics(moduleSlug, openIds), [moduleSlug, openIds]);
+
+  // Arriving from the search with ?topic=slug: open that topic and move to it.
+  const { search, key } = useLocation();
+  useEffect(() => {
+    const wanted = new URLSearchParams(search).get('topic');
+    if (!topics.some((t) => t.slug === wanted)) return undefined;
+    setOpenIds((prev) => new Set([...prev, wanted]));
+    const frame = requestAnimationFrame(() => {
+      const header = document.querySelector(`[data-item="${wanted}"]`);
+      header?.focus({ preventScroll: true });
+      header?.scrollIntoView?.({ block: 'start' });
+    });
+    return () => cancelAnimationFrame(frame);
+    // key: choosing the same topic again should jump to it again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
 
   const toggle = (id) =>
     setOpenIds((prev) => {

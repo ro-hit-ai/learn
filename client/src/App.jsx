@@ -18,6 +18,7 @@ import NotFound from './pages/NotFound.jsx';
 
 // The lesson page pulls in Monaco and Sandpack, so it is loaded only when needed.
 const LessonPage = lazy(() => import('./pages/LessonPage.jsx'));
+const ScratchpadPage = lazy(() => import('./pages/ScratchpadPage.jsx'));
 
 function GuestOnly({ children }) {
   const { status } = useAuth();
@@ -40,6 +41,7 @@ export default function App() {
         <Route path="assessments/:id/attempts/:attemptId" element={<ResultsPage />} />
         <Route path="review" element={<ReviewPage />} />
         <Route path="notes" element={<NotesPage />} />
+        <Route path="scratchpad" element={<Suspense fallback={<Loading />}><ScratchpadPage /></Suspense>} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

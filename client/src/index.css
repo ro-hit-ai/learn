@@ -156,6 +156,15 @@
 }
 
 /* The lesson page's code size control, for the Sandpack editor (Monaco takes it as an option). */
+/* Keeps a jumped-to topic header clear of the sticky app header. */
+[data-item] {
+  scroll-margin-top: calc(var(--spacing-header) + 1rem);
+}
+
+.sandpack-fill > .sp-wrapper {
+  height: 100%;
+}
+
 .sized-editor .cm-editor .cm-content,
 .sized-editor .cm-editor .cm-gutters {
   font-size: var(--editor-size, 14px) !important;
