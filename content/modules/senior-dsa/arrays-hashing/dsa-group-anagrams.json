@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  groupAnagrams(['eat', 'tea', 'tan', 'ate', 'nat', 'bat'])\nResult: [['eat', 'tea', 'ate'], ['tan', 'nat'], ['bat']]\n\nkey = the word's letters sorted\neat -> aet    groups: aet:[eat]\ntea -> aet    aet:[eat,tea]\ntan -> ant    ant:[tan]\nate -> aet    aet:[eat,tea,ate]\nnat -> ant    ant:[tan,nat]\nbat -> abt    abt:[bat]\nReturn the group values.",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,18 @@
     "medium",
     "arrays-hashing"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "MDN: Map",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+    },
+    {
+      "title": "Wikipedia: Anagram",
+      "url": "https://en.wikipedia.org/wiki/Anagram"
+    },
+    {
+      "title": "MDN: Array.prototype.sort",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort"
+    }
+  ]
 }

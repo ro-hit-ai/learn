@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  isValidSudoku(put(put(blank, 0, 0, '5'), 1, 1, '5'))\nResult: false\n\nTwo 5s at (row 0, col 0) and (row 1, col 1); all other cells empty.\nKeys recorded per filled cell: row, column, box (box = 3*floor(r/3) + floor(c/3))\n(0,0): row0:5, col0:5, box0:5   all new\n(1,1): row1:5 new, col1:5 new, box0:5 already seen -> false",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "medium",
     "arrays-hashing"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "MDN: Set",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set"
+    },
+    {
+      "title": "Wikipedia: Sudoku solving algorithms",
+      "url": "https://en.wikipedia.org/wiki/Sudoku_solving_algorithms"
+    }
+  ]
 }

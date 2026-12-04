@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  numIslands(g('11000', '11000', '00100', '00011'))\nResult: 3\n\nscan cell by cell\n(0,0) is new land -> count 1, sink its whole 2x2 block\n(2,2) new land    -> count 2\n(3,3) new land    -> count 3, sinks (3,4) too",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,18 @@
     "medium",
     "graphs"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "CP-Algorithms: Connected components",
+      "url": "https://cp-algorithms.com/graph/search-for-connected-components.html"
+    },
+    {
+      "title": "Wikipedia: Flood fill",
+      "url": "https://en.wikipedia.org/wiki/Flood_fill"
+    },
+    {
+      "title": "VisuAlgo: Graph traversal",
+      "url": "https://visualgo.net/en/dfsbfs"
+    }
+  ]
 }

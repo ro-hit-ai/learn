@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  toArray(middleNode(fromArray([1, 2, 3, 4, 5, 6])))\nResult: [4, 5, 6]\n\nslow=1 fast=1\nslow=2 fast=3\nslow=3 fast=5\nslow=4 fast past the end -> middle is 4 (the second of the two)",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "easy",
     "linked-list"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Linked list",
+      "url": "https://en.wikipedia.org/wiki/Linked_list"
+    },
+    {
+      "title": "Wikipedia: Cycle detection",
+      "url": "https://en.wikipedia.org/wiki/Cycle_detection"
+    }
+  ]
 }

@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Result: [4, 5]\n\nkeep a min-heap of only the 3 largest\nstart: {4,5,8}   (2 is dropped)\nadd 3: heap gets 3, then drops the smallest (3) -> {4,5,8}, answer 4\nadd 10: drops 4 -> {5,8,10}, answer 5",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -48,5 +55,18 @@
     "easy",
     "heaps"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Binary heap",
+      "url": "https://en.wikipedia.org/wiki/Binary_heap"
+    },
+    {
+      "title": "Wikipedia: Priority queue",
+      "url": "https://en.wikipedia.org/wiki/Priority_queue"
+    },
+    {
+      "title": "VisuAlgo: Binary heap",
+      "url": "https://visualgo.net/en/heap"
+    }
+  ]
 }

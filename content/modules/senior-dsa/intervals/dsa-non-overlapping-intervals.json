@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  eraseOverlapIntervals([[1, 2], [2, 3], [3, 4], [1, 3]])\nResult: 1\n\nsort by end: [1,2] [2,3] [1,3] [3,4]\nkeep [1,2]  (end 2)\nkeep [2,3]  (end 3)\n[1,3] starts before 3 -> remove it\nkeep [3,4]\nremoved 1",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,18 @@
     "medium",
     "intervals"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Interval scheduling",
+      "url": "https://en.wikipedia.org/wiki/Interval_scheduling"
+    },
+    {
+      "title": "Wikipedia: Greedy algorithm",
+      "url": "https://en.wikipedia.org/wiki/Greedy_algorithm"
+    },
+    {
+      "title": "MDN: Array.prototype.sort",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort"
+    }
+  ]
 }

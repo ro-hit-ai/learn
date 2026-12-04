@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  floodFill([[1, 1, 1], [1, 1, 0], [1, 0, 1]], 1, 1, 2)\nResult: [[2, 2, 2], [2, 2, 0], [2, 0, 1]]\n\nstart at (1,1), old color 1, new color 2\nspread up, down, left, right to cells still colored 1\nreached: (1,1) (0,1) (0,0) (0,2) (1,0) (2,0)\n(2,2) is only diagonal, so it stays 1",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,18 @@
     "easy",
     "graphs"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Flood fill",
+      "url": "https://en.wikipedia.org/wiki/Flood_fill"
+    },
+    {
+      "title": "CP-Algorithms: Depth-first search",
+      "url": "https://cp-algorithms.com/graph/depth-first-search.html"
+    },
+    {
+      "title": "VisuAlgo: Graph traversal",
+      "url": "https://visualgo.net/en/dfsbfs"
+    }
+  ]
 }

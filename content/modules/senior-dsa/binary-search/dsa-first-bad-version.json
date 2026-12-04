@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  firstBadVersion(5, checker(4))\nResult: 4\n\nlo=1 hi=5  mid=3 good -> lo=4\nlo=4 hi=5  mid=4 bad  -> hi=4\nlo == hi == 4",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "easy",
     "binary-search"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "CP-Algorithms: Binary search",
+      "url": "https://cp-algorithms.com/num_methods/binary_search.html"
+    },
+    {
+      "title": "USACO Guide: Binary search",
+      "url": "https://usaco.guide/silver/binary-search"
+    }
+  ]
 }

@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  smallestRange([[4, 10, 15, 24, 26], [0, 9, 12, 20], [5, 18, 22, 30]])\nResult: [20, 24]\n\nhold one value from each list; advance the list with the smallest\n{4,0,5}   range [0,5]\n{4,9,5}   [4,9]\n{10,9,5}  [5,10]\n... continue ...\n{24,20,22} range [20,24], width 4, the narrowest",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "hard",
     "heaps"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: K-way merge",
+      "url": "https://en.wikipedia.org/wiki/K-way_merge_algorithm"
+    },
+    {
+      "title": "Wikipedia: Binary heap",
+      "url": "https://en.wikipedia.org/wiki/Binary_heap"
+    }
+  ]
 }

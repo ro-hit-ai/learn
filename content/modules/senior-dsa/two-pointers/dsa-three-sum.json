@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  threeSum([-1, 0, 1, 2, -1, -4])\nResult: [[-1, -1, 2], [-1, 0, 1]]\n\nsorted: -4 -1 -1 0 1 2\nfix -4: no pair sums to 4\nfix -1 (first): pair (-1, 2) -> keep; pair (0, 1) -> keep\nfix -1 (second): same value as before, skip\nfix 0: only larger values remain, no zero sum",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "medium",
     "two-pointers"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "USACO Guide: Two pointers",
+      "url": "https://usaco.guide/silver/two-pointers"
+    },
+    {
+      "title": "MDN: Array.prototype.sort",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort"
+    }
+  ]
 }

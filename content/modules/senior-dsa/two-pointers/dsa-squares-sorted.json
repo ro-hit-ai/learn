@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  sortedSquares([-4, -1, 0, 3, 10])\nResult: [0, 1, 9, 16, 100]\n\nThe biggest square is at one of the two ends. Fill from the back.\n|-4| vs |10| -> 100 at slot 4\n|-4| vs |3|  -> 16 at slot 3\n|-1| vs |3|  -> 9 at slot 2\n|-1| vs |0|  -> 1 at slot 1\n0            -> 0 at slot 0",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "easy",
     "two-pointers"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "USACO Guide: Two pointers",
+      "url": "https://usaco.guide/silver/two-pointers"
+    },
+    {
+      "title": "MDN: Array.prototype.sort",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort"
+    }
+  ]
 }

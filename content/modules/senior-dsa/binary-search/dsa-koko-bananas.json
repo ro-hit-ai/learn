@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  minEatingSpeed([3, 6, 7, 11], 8)\nResult: 4\n\nsearch speeds 1..11; hours(s) = sum of ceil(pile / s)\ns=6: 1+1+2+2 = 6 <= 8  -> try slower\ns=3: 1+2+3+4 = 10 > 8  -> too slow\ns=5: 1+2+2+3 = 8       -> fits\ns=4: 1+2+2+3 = 8       -> fits, smallest",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "medium",
     "binary-search"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "CP-Algorithms: Binary search",
+      "url": "https://cp-algorithms.com/num_methods/binary_search.html"
+    },
+    {
+      "title": "USACO Guide: Binary search",
+      "url": "https://usaco.guide/silver/binary-search"
+    }
+  ]
 }

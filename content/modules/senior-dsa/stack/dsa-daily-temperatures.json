@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  dailyTemperatures([73, 74, 75, 71, 69, 72, 76, 73])\nResult: [1, 1, 4, 2, 1, 1, 0, 0]\n\nstack holds days waiting for something warmer\nday1 (74) resolves day0 after 1\nday2 (75) resolves day1 after 1\ndays 3 (71) and 4 (69) wait\nday5 (72) resolves day4 after 1, day3 after 2\nday6 (76) resolves day5 after 1, day2 after 4\ndays 6 and 7 never resolve -> 0",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "medium",
     "stack"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Stack",
+      "url": "https://en.wikipedia.org/wiki/Stack_(abstract_data_type)"
+    },
+    {
+      "title": "CP-Algorithms: Minimum stack and minimum queue",
+      "url": "https://cp-algorithms.com/data_structures/stack_queue_modification.html"
+    }
+  ]
 }

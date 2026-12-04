@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  maxProduct([-2, 3, -4])\nResult: 24\n\ntrack both the largest and smallest product ending here\nx=-2: max -2, min -2\nx=3:  max 3,  min -6\nx=-4: max (-6)*(-4) = 24, min -12\nbest 24",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "medium",
     "dynamic-programming"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Maximum subarray problem",
+      "url": "https://en.wikipedia.org/wiki/Maximum_subarray_problem"
+    },
+    {
+      "title": "Wikipedia: Dynamic programming",
+      "url": "https://en.wikipedia.org/wiki/Dynamic_programming"
+    }
+  ]
 }

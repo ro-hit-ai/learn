@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  maxAreaOfIsland([[0, 0, 1, 0], [1, 1, 1, 0], [0, 0, 0, 1]])\nResult: 4\n\nstarting at (0,2): reaches (1,2), (1,1), (1,0) -> area 4\n(2,3) touches nothing but a diagonal -> area 1\nmaximum 4",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "medium",
     "graphs"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "CP-Algorithms: Connected components",
+      "url": "https://cp-algorithms.com/graph/search-for-connected-components.html"
+    },
+    {
+      "title": "CP-Algorithms: Depth-first search",
+      "url": "https://cp-algorithms.com/graph/depth-first-search.html"
+    }
+  ]
 }

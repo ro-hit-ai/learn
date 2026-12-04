@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  characterReplacement('AABABBA', 1)\nResult: 4\n\nA window is valid when length - (count of its commonest letter) <= k\nAAB   : 3 - 2 = 1 ok\nAABA  : 4 - 3 = 1 ok            best 4\nAABAB : 5 - 3 = 2 too many, drop the left A\nABAB, BABB: length 4 stays the best",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "medium",
     "sliding-window"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "USACO Guide: Two pointers and sliding windows",
+      "url": "https://usaco.guide/silver/two-pointers"
+    },
+    {
+      "title": "MDN: Map",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+    }
+  ]
 }

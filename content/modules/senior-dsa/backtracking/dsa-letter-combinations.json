@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  letterCombinations('23')\nResult: ['ad', 'ae', 'af', 'bd', 'be', 'bf', 'cd', 'ce', 'cf']\n\n2 -> abc, 3 -> def\nfor each of a, b, c append each of d, e, f\n3 * 3 = 9 strings",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "medium",
     "backtracking"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Backtracking",
+      "url": "https://en.wikipedia.org/wiki/Backtracking"
+    },
+    {
+      "title": "MDN: String",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String"
+    }
+  ]
 }

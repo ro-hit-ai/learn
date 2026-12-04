@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  orangesRotting([[2, 1, 1], [1, 1, 0], [0, 1, 1]])\nResult: 4\n\nall rotten cells start in the queue; one BFS round = one minute\nmin 1: (0,1) (1,0)\nmin 2: (0,2) (1,1)\nmin 3: (2,1)\nmin 4: (2,2)\nno fresh orange remains",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -60,5 +67,18 @@
     "medium",
     "graphs"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "CP-Algorithms: Breadth-first search",
+      "url": "https://cp-algorithms.com/graph/breadth-first-search.html"
+    },
+    {
+      "title": "Wikipedia: Queue",
+      "url": "https://en.wikipedia.org/wiki/Queue_(abstract_data_type)"
+    },
+    {
+      "title": "VisuAlgo: Graph traversal",
+      "url": "https://visualgo.net/en/dfsbfs"
+    }
+  ]
 }

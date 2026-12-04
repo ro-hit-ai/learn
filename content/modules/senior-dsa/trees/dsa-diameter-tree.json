@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  diameter(buildTree([1, 2, 3, 4, 5]))\nResult: 3\n\n       1\n      / \\\n     2   3\n    / \\\n   4   5\nheight returns up; at each node try left height + right height\nnode 2: 1 + 1 = 2\nnode 1: 2 (via 2) + 1 (via 3) = 3 edges",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -60,5 +67,14 @@
     "easy",
     "trees"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Tree traversal",
+      "url": "https://en.wikipedia.org/wiki/Tree_traversal"
+    },
+    {
+      "title": "Wikipedia: Distance and diameter in graphs",
+      "url": "https://en.wikipedia.org/wiki/Distance_(graph_theory)"
+    }
+  ]
 }

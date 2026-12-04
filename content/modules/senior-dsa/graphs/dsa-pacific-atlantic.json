@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  pacificAtlantic([[1, 2], [4, 3]])\nResult: [[0, 1], [1, 0], [1, 1]]\n\nsearch uphill from each ocean's edge instead of downhill from every cell\nPacific (top and left) reaches all four cells\nAtlantic (bottom and right) starts at (0,1) (1,0) (1,1)\nfrom them, (0,0)=1 is lower than its neighbours, so water cannot be traced up to it\ncells in both sets: (0,1) (1,0) (1,1)",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,18 @@
     "medium",
     "graphs"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "CP-Algorithms: Depth-first search",
+      "url": "https://cp-algorithms.com/graph/depth-first-search.html"
+    },
+    {
+      "title": "CP-Algorithms: Breadth-first search",
+      "url": "https://cp-algorithms.com/graph/breadth-first-search.html"
+    },
+    {
+      "title": "VisuAlgo: Graph traversal",
+      "url": "https://visualgo.net/en/dfsbfs"
+    }
+  ]
 }

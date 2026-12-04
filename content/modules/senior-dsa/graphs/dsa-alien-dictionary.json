@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  alienOrder(['wrt', 'wrf', 'er', 'ett', 'rftt'])\nResult: 'wertf'\n\ncompare neighbours, first differing letter gives a rule\nwrt/wrf: t before f\nwrf/er:  w before e\ner/ett:  r before t\nett/rftt: e before r\ntopological order: w e r t f",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -64,5 +71,14 @@
     "hard",
     "graphs"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "CP-Algorithms: Topological sort",
+      "url": "https://cp-algorithms.com/graph/topological-sort.html"
+    },
+    {
+      "title": "MDN: String",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String"
+    }
+  ]
 }

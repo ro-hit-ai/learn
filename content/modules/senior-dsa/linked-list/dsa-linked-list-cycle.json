@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  hasCycle(makeList([3, 2, 0, -4], 1))\nResult: true\n\n-4 points back to the node with 2\nslow moves 1, fast moves 2\nstep 1: slow 2, fast 0\nstep 2: slow 0, fast 2\nstep 3: slow -4, fast -4  -> they meet -> true",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "easy",
     "linked-list"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Cycle detection",
+      "url": "https://en.wikipedia.org/wiki/Cycle_detection"
+    },
+    {
+      "title": "Wikipedia: Linked list",
+      "url": "https://en.wikipedia.org/wiki/Linked_list"
+    }
+  ]
 }

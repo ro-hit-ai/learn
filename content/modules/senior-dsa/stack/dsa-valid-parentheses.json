@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  isValid('([)]')\nResult: false\n\n( -> push          stack: (\n[ -> push          stack: ( [\n) -> top is [ , which does not match ( -> false",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -60,5 +67,14 @@
     "easy",
     "stack"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Stack",
+      "url": "https://en.wikipedia.org/wiki/Stack_(abstract_data_type)"
+    },
+    {
+      "title": "VisuAlgo: Linked list, stack and queue",
+      "url": "https://visualgo.net/en/list"
+    }
+  ]
 }

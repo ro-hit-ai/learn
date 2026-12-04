@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  lengthOfLIS([10, 9, 2, 5, 3, 7, 101, 18])\nResult: 4\n\ntails[k] = smallest last value of a run of length k+1\n10 -> [10]; 9 -> [9]; 2 -> [2]\n5 -> [2,5]; 3 -> [2,3]\n7 -> [2,3,7]; 101 -> [2,3,7,101]\n18 -> [2,3,7,18]      length 4",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "medium",
     "dynamic-programming"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "CP-Algorithms: Longest increasing subsequence",
+      "url": "https://cp-algorithms.com/dynamic_programming/longest_increasing_subsequence.html"
+    },
+    {
+      "title": "CP-Algorithms: Binary search",
+      "url": "https://cp-algorithms.com/num_methods/binary_search.html"
+    }
+  ]
 }

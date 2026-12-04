@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  longestOnes([1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0], 2)\nResult: 6\n\nwindow may contain at most 2 zeros\nindexes 0..4  = 1 1 1 0 0        length 5\nindex 5 is a third zero -> move left past index 3\nwindow grows to indexes 4..9 = 0 0 1 1 1 1   length 6\nindex 10 forces the left edge forward again; best 6",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "medium",
     "sliding-window"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "USACO Guide: Two pointers and sliding windows",
+      "url": "https://usaco.guide/silver/two-pointers"
+    },
+    {
+      "title": "Wikipedia: Greedy algorithm",
+      "url": "https://en.wikipedia.org/wiki/Greedy_algorithm"
+    }
+  ]
 }

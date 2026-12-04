@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  findKthLargest([3, 2, 1, 5, 6, 4], 2)\nResult: 5\n\na min-heap of size 2\n3 -> {3}; 2 -> {2,3}\n1 -> push, drop 1\n5 -> drop 2 -> {3,5}\n6 -> drop 3 -> {5,6}\n4 -> drop 4 -> {5,6}\nsmallest in the heap: 5",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,18 @@
     "medium",
     "heaps"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Quickselect",
+      "url": "https://en.wikipedia.org/wiki/Quickselect"
+    },
+    {
+      "title": "Wikipedia: Binary heap",
+      "url": "https://en.wikipedia.org/wiki/Binary_heap"
+    },
+    {
+      "title": "VisuAlgo: Binary heap",
+      "url": "https://visualgo.net/en/heap"
+    }
+  ]
 }

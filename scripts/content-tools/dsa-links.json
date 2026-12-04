@@ -1,0 +1,306 @@
+{
+ "map": [
+  "MDN: Map",
+  "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+ ],
+ "set": [
+  "MDN: Set",
+  "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set"
+ ],
+ "sort": [
+  "MDN: Array.prototype.sort",
+  "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort"
+ ],
+ "array": [
+  "MDN: Array",
+  "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array"
+ ],
+ "string": [
+  "MDN: String",
+  "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String"
+ ],
+ "reduce": [
+  "MDN: Array.prototype.reduce",
+  "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce"
+ ],
+ "class": [
+  "MDN: Classes",
+  "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes"
+ ],
+ "remainder": [
+  "MDN: Remainder operator",
+  "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Remainder"
+ ],
+ "destructuring": [
+  "MDN: Destructuring",
+  "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring"
+ ],
+ "bitxor": [
+  "MDN: Bitwise XOR",
+  "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Bitwise_XOR"
+ ],
+ "hashtable": [
+  "Wikipedia: Hash table",
+  "https://en.wikipedia.org/wiki/Hash_table"
+ ],
+ "anagram": [
+  "Wikipedia: Anagram",
+  "https://en.wikipedia.org/wiki/Anagram"
+ ],
+ "boyer": [
+  "Wikipedia: Majority vote algorithm",
+  "https://en.wikipedia.org/wiki/Boyer%E2%80%93Moore_majority_vote_algorithm"
+ ],
+ "twopointer": [
+  "USACO Guide: Two pointers",
+  "https://usaco.guide/silver/two-pointers"
+ ],
+ "usacotwo": [
+  "USACO Guide: Two pointers and sliding windows",
+  "https://usaco.guide/silver/two-pointers"
+ ],
+ "usacoprefix": [
+  "USACO Guide: Prefix sums",
+  "https://usaco.guide/silver/prefix-sums"
+ ],
+ "usacobs": [
+  "USACO Guide: Binary search",
+  "https://usaco.guide/silver/binary-search"
+ ],
+ "xor": [
+  "Wikipedia: Exclusive or",
+  "https://en.wikipedia.org/wiki/Exclusive_or"
+ ],
+ "prefixsum": [
+  "Wikipedia: Prefix sum",
+  "https://en.wikipedia.org/wiki/Prefix_sum"
+ ],
+ "serial": [
+  "Wikipedia: Serialization",
+  "https://en.wikipedia.org/wiki/Serialization"
+ ],
+ "sudoku": [
+  "Wikipedia: Sudoku solving algorithms",
+  "https://en.wikipedia.org/wiki/Sudoku_solving_algorithms"
+ ],
+ "fenwick": [
+  "CP-Algorithms: Fenwick tree",
+  "https://cp-algorithms.com/data_structures/fenwick.html"
+ ],
+ "mergesort": [
+  "Wikipedia: Merge sort",
+  "https://en.wikipedia.org/wiki/Merge_sort"
+ ],
+ "palindrome": [
+  "Wikipedia: Palindrome",
+  "https://en.wikipedia.org/wiki/Palindrome"
+ ],
+ "dnf": [
+  "Wikipedia: Dutch national flag problem",
+  "https://en.wikipedia.org/wiki/Dutch_national_flag_problem"
+ ],
+ "greedy": [
+  "Wikipedia: Greedy algorithm",
+  "https://en.wikipedia.org/wiki/Greedy_algorithm"
+ ],
+ "kadane": [
+  "Wikipedia: Maximum subarray problem",
+  "https://en.wikipedia.org/wiki/Maximum_subarray_problem"
+ ],
+ "stack": [
+  "Wikipedia: Stack",
+  "https://en.wikipedia.org/wiki/Stack_(abstract_data_type)"
+ ],
+ "queue": [
+  "Wikipedia: Queue",
+  "https://en.wikipedia.org/wiki/Queue_(abstract_data_type)"
+ ],
+ "minqueue": [
+  "CP-Algorithms: Minimum stack and minimum queue",
+  "https://cp-algorithms.com/data_structures/stack_queue_modification.html"
+ ],
+ "rpn": [
+  "Wikipedia: Reverse Polish notation",
+  "https://en.wikipedia.org/wiki/Reverse_Polish_notation"
+ ],
+ "shunting": [
+  "Wikipedia: Shunting yard algorithm",
+  "https://en.wikipedia.org/wiki/Shunting_yard_algorithm"
+ ],
+ "bsearch": [
+  "CP-Algorithms: Binary search",
+  "https://cp-algorithms.com/num_methods/binary_search.html"
+ ],
+ "wbsearch": [
+  "Wikipedia: Binary search",
+  "https://en.wikipedia.org/wiki/Binary_search"
+ ],
+ "median": [
+  "Wikipedia: Median",
+  "https://en.wikipedia.org/wiki/Median"
+ ],
+ "linkedlist": [
+  "Wikipedia: Linked list",
+  "https://en.wikipedia.org/wiki/Linked_list"
+ ],
+ "floyd": [
+  "Wikipedia: Cycle detection",
+  "https://en.wikipedia.org/wiki/Cycle_detection"
+ ],
+ "interval": [
+  "Wikipedia: Interval scheduling",
+  "https://en.wikipedia.org/wiki/Interval_scheduling"
+ ],
+ "kway": [
+  "Wikipedia: K-way merge",
+  "https://en.wikipedia.org/wiki/K-way_merge_algorithm"
+ ],
+ "tree": [
+  "Wikipedia: Tree traversal",
+  "https://en.wikipedia.org/wiki/Tree_traversal"
+ ],
+ "bst": [
+  "Wikipedia: Binary search tree",
+  "https://en.wikipedia.org/wiki/Binary_search_tree"
+ ],
+ "treedia": [
+  "Wikipedia: Distance and diameter in graphs",
+  "https://en.wikipedia.org/wiki/Distance_(graph_theory)"
+ ],
+ "balanced": [
+  "Wikipedia: Self-balancing binary search tree",
+  "https://en.wikipedia.org/wiki/Self-balancing_binary_search_tree"
+ ],
+ "lca": [
+  "Wikipedia: Lowest common ancestor",
+  "https://en.wikipedia.org/wiki/Lowest_common_ancestor"
+ ],
+ "bfs": [
+  "CP-Algorithms: Breadth-first search",
+  "https://cp-algorithms.com/graph/breadth-first-search.html"
+ ],
+ "dfs": [
+  "CP-Algorithms: Depth-first search",
+  "https://cp-algorithms.com/graph/depth-first-search.html"
+ ],
+ "topo": [
+  "CP-Algorithms: Topological sort",
+  "https://cp-algorithms.com/graph/topological-sort.html"
+ ],
+ "dijkstra": [
+  "CP-Algorithms: Dijkstra",
+  "https://cp-algorithms.com/graph/dijkstra.html"
+ ],
+ "dsu": [
+  "CP-Algorithms: Disjoint set union",
+  "https://cp-algorithms.com/data_structures/disjoint_set_union.html"
+ ],
+ "components": [
+  "CP-Algorithms: Connected components",
+  "https://cp-algorithms.com/graph/search-for-connected-components.html"
+ ],
+ "flood": [
+  "Wikipedia: Flood fill",
+  "https://en.wikipedia.org/wiki/Flood_fill"
+ ],
+ "heap": [
+  "Wikipedia: Binary heap",
+  "https://en.wikipedia.org/wiki/Binary_heap"
+ ],
+ "pq": [
+  "Wikipedia: Priority queue",
+  "https://en.wikipedia.org/wiki/Priority_queue"
+ ],
+ "quickselect": [
+  "Wikipedia: Quickselect",
+  "https://en.wikipedia.org/wiki/Quickselect"
+ ],
+ "backtrack": [
+  "Wikipedia: Backtracking",
+  "https://en.wikipedia.org/wiki/Backtracking"
+ ],
+ "powerset": [
+  "Wikipedia: Power set",
+  "https://en.wikipedia.org/wiki/Power_set"
+ ],
+ "perm": [
+  "Wikipedia: Permutation",
+  "https://en.wikipedia.org/wiki/Permutation"
+ ],
+ "catalan": [
+  "Wikipedia: Catalan number",
+  "https://en.wikipedia.org/wiki/Catalan_number"
+ ],
+ "queens": [
+  "Wikipedia: Eight queens puzzle",
+  "https://en.wikipedia.org/wiki/Eight_queens_puzzle"
+ ],
+ "dp": [
+  "Wikipedia: Dynamic programming",
+  "https://en.wikipedia.org/wiki/Dynamic_programming"
+ ],
+ "dpintro": [
+  "CP-Algorithms: Introduction to dynamic programming",
+  "https://cp-algorithms.com/dynamic_programming/intro-to-dp.html"
+ ],
+ "lis": [
+  "CP-Algorithms: Longest increasing subsequence",
+  "https://cp-algorithms.com/dynamic_programming/longest_increasing_subsequence.html"
+ ],
+ "lcs": [
+  "Wikipedia: Longest common subsequence",
+  "https://en.wikipedia.org/wiki/Longest_common_subsequence"
+ ],
+ "edit": [
+  "Wikipedia: Edit distance",
+  "https://en.wikipedia.org/wiki/Edit_distance"
+ ],
+ "knapsack": [
+  "CP-Algorithms: Knapsack",
+  "https://cp-algorithms.com/dynamic_programming/knapsack.html"
+ ],
+ "lattice": [
+  "Wikipedia: Lattice path",
+  "https://en.wikipedia.org/wiki/Lattice_path"
+ ],
+ "fib": [
+  "Wikipedia: Fibonacci sequence",
+  "https://en.wikipedia.org/wiki/Fibonacci_sequence"
+ ],
+ "trie": [
+  "Wikipedia: Trie",
+  "https://en.wikipedia.org/wiki/Trie"
+ ],
+ "vsort": [
+  "VisuAlgo: Sorting",
+  "https://visualgo.net/en/sorting"
+ ],
+ "vbst": [
+  "VisuAlgo: Binary search tree",
+  "https://visualgo.net/en/bst"
+ ],
+ "vlist": [
+  "VisuAlgo: Linked list, stack and queue",
+  "https://visualgo.net/en/list"
+ ],
+ "vheap": [
+  "VisuAlgo: Binary heap",
+  "https://visualgo.net/en/heap"
+ ],
+ "vgraph": [
+  "VisuAlgo: Graph traversal",
+  "https://visualgo.net/en/dfsbfs"
+ ],
+ "vsssp": [
+  "VisuAlgo: Shortest paths",
+  "https://visualgo.net/en/sssp"
+ ],
+ "vufds": [
+  "VisuAlgo: Union-find",
+  "https://visualgo.net/en/ufds"
+ ],
+ "vrec": [
+  "VisuAlgo: Recursion tree",
+  "https://visualgo.net/en/recursion"
+ ]
+}

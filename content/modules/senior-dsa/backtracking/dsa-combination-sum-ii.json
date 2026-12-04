@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  combinationSum2([2, 5, 2, 1, 2], 5)\nResult: [[1, 2, 2], [5]]\n\nsorted: 1 2 2 2 5, each used once\n1,2,2 = 5       keep\nthe other 2s at the same depth are skipped as duplicates\n2,2 = 4, next 2 or 5 overshoots\n5               keep",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "medium",
     "backtracking"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Backtracking",
+      "url": "https://en.wikipedia.org/wiki/Backtracking"
+    },
+    {
+      "title": "MDN: Array.prototype.sort",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort"
+    }
+  ]
 }

@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  check(4, [[1, 0], [2, 0], [3, 1], [3, 2]])\nResult: true\n\nincoming: 0:0, 1:1, 2:1, 3:2\ntake 0 -> 1 and 2 drop to 0\ntake 1 -> 3 drops to 1\ntake 2 -> 3 drops to 0\ntake 3          order 0,1,2,3 (0,2,1,3 is also valid)",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -60,5 +67,14 @@
     "medium",
     "graphs"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "CP-Algorithms: Topological sort",
+      "url": "https://cp-algorithms.com/graph/topological-sort.html"
+    },
+    {
+      "title": "Wikipedia: Queue",
+      "url": "https://en.wikipedia.org/wiki/Queue_(abstract_data_type)"
+    }
+  ]
 }

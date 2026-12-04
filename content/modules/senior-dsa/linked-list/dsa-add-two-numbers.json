@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  toArray(addTwoNumbers(fromArray([2, 4, 3]), fromArray([5, 6, 4])))\nResult: [7, 0, 8]\n\ndigits are stored lowest first: 342 + 465\n2+5 = 7        write 7, carry 0\n4+6 = 10       write 0, carry 1\n3+4+1 = 8      write 8\n7 0 8 is 807",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "medium",
     "linked-list"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Linked list",
+      "url": "https://en.wikipedia.org/wiki/Linked_list"
+    },
+    {
+      "title": "MDN: Remainder operator",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Remainder"
+    }
+  ]
 }

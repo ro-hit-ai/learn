@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  longestConsecutive([100, 4, 200, 1, 3, 2])\nResult: 4\n\nset = {100,4,200,1,3,2}\nOnly start counting at x when x-1 is absent:\n100 (99 absent): 100            length 1\n200 (199 absent): 200           length 1\n1 (0 absent): 1,2,3,4           length 4\n4, 3, 2 are skipped because the number before exists",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "medium",
     "arrays-hashing"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "MDN: Set",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set"
+    },
+    {
+      "title": "Wikipedia: Hash table",
+      "url": "https://en.wikipedia.org/wiki/Hash_table"
+    }
+  ]
 }

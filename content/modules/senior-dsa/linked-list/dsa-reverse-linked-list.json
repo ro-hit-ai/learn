@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  toArray(reverseList(fromArray([1, 2, 3])))\nResult: [3, 2, 1]\n\nprev = null, cur = 1\nsave next (2); 1.next = null; prev = 1; cur = 2\nsave next (3); 2.next = 1;    prev = 2; cur = 3\nsave next (-); 3.next = 2;    prev = 3; cur = null\nnew head is prev: 3 -> 2 -> 1",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "easy",
     "linked-list"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Linked list",
+      "url": "https://en.wikipedia.org/wiki/Linked_list"
+    },
+    {
+      "title": "VisuAlgo: Linked list, stack and queue",
+      "url": "https://visualgo.net/en/list"
+    }
+  ]
 }

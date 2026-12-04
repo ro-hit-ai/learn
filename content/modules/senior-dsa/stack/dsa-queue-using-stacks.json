@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Result: [1, 2, 3]\n\npush 1, push 2        in: [1,2]  out: []\npop: out is empty, pour in -> out: [2,1], pop gives 1\npush 3                in: [3]    out: [2]\npop gives 2           out: []\npop: pour again       out: [3], pop gives 3",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -52,5 +59,18 @@
     "easy",
     "stack"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Queue",
+      "url": "https://en.wikipedia.org/wiki/Queue_(abstract_data_type)"
+    },
+    {
+      "title": "Wikipedia: Stack",
+      "url": "https://en.wikipedia.org/wiki/Stack_(abstract_data_type)"
+    },
+    {
+      "title": "CP-Algorithms: Minimum stack and minimum queue",
+      "url": "https://cp-algorithms.com/data_structures/stack_queue_modification.html"
+    }
+  ]
 }

@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Result: [0, 1, 2]\n\na = [0,0,1,1,2], keep = 1 (first value always stays)\nread 0: same as last kept, skip\nread 1: new -> write at 1, keep = 2\nread 1: skip\nread 2: new -> write at 2, keep = 3\nThe first 3 slots are 0, 1, 2.",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "easy",
     "two-pointers"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "USACO Guide: Two pointers",
+      "url": "https://usaco.guide/silver/two-pointers"
+    },
+    {
+      "title": "MDN: Array",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array"
+    }
+  ]
 }

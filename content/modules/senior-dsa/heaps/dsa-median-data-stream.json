@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Result: [5, 3.5, 5]\n\ntwo heaps: lower half (max-heap) and upper half (min-heap)\nadd 5: low {5}                       median 5\nadd 2: low {2}, high {5}             median (2+5)/2 = 3.5\nadd 8: one side gets the extra: low {2,5}, high {8}   median 5",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -48,5 +55,18 @@
     "hard",
     "heaps"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Median",
+      "url": "https://en.wikipedia.org/wiki/Median"
+    },
+    {
+      "title": "Wikipedia: Binary heap",
+      "url": "https://en.wikipedia.org/wiki/Binary_heap"
+    },
+    {
+      "title": "VisuAlgo: Binary heap",
+      "url": "https://visualgo.net/en/heap"
+    }
+  ]
 }

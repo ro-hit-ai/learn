@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  climbStairs(5)\nResult: 8\n\nways(n) = ways(n-1) + ways(n-2)\nn:     1 2 3 4 5\nways:  1 2 3 5 8",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "easy",
     "dynamic-programming"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Fibonacci sequence",
+      "url": "https://en.wikipedia.org/wiki/Fibonacci_sequence"
+    },
+    {
+      "title": "CP-Algorithms: Introduction to dynamic programming",
+      "url": "https://cp-algorithms.com/dynamic_programming/intro-to-dp.html"
+    }
+  ]
 }

@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  show(solve(g('XXXX', 'XOOX', 'XXOX', 'XOXX')))\nResult: ['XXXX', 'XXXX', 'XXXX', 'XOXX']\n\nborder O cells: only (3,1); mark everything connected to it as safe\n(2,1) is X, so nothing else is safe\nall other O cells are surrounded -> become X",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -60,5 +67,14 @@
     "medium",
     "graphs"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "CP-Algorithms: Connected components",
+      "url": "https://cp-algorithms.com/graph/search-for-connected-components.html"
+    },
+    {
+      "title": "Wikipedia: Flood fill",
+      "url": "https://en.wikipedia.org/wiki/Flood_fill"
+    }
+  ]
 }

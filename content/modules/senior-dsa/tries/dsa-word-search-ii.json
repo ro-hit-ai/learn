@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  findWords(g('oaan', 'etae', 'ihkr', 'iflv'), ['oath', 'pea', 'eat', 'rain'])\nResult: ['oath', 'eat']\n\nput the words in a trie, then DFS from every cell following trie branches\no(0,0) -> a(0,1) -> t(1,1) -> h(2,1)     oath\ne(1,3) -> a(1,2) -> t(1,1)               eat\nthere is no 'p' on the board; \"rain\" has no adjacent path",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,18 @@
     "hard",
     "tries"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Trie",
+      "url": "https://en.wikipedia.org/wiki/Trie"
+    },
+    {
+      "title": "Wikipedia: Backtracking",
+      "url": "https://en.wikipedia.org/wiki/Backtracking"
+    },
+    {
+      "title": "CP-Algorithms: Depth-first search",
+      "url": "https://cp-algorithms.com/graph/depth-first-search.html"
+    }
+  ]
 }

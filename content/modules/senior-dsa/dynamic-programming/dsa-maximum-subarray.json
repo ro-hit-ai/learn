@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  maxSubArray([-2, 1, -3, 4, -1, 2, 1, -5, 4])\nResult: 6\n\ncurrent = max(x, current + x)\nx:       -2  1 -3  4 -1  2  1 -5  4\ncurrent: -2  1 -2  4  3  5  6  1  5\nbest:    -2  1  1  4  4  5  6  6  6",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "medium",
     "dynamic-programming"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Maximum subarray problem",
+      "url": "https://en.wikipedia.org/wiki/Maximum_subarray_problem"
+    },
+    {
+      "title": "Wikipedia: Dynamic programming",
+      "url": "https://en.wikipedia.org/wiki/Dynamic_programming"
+    }
+  ]
 }

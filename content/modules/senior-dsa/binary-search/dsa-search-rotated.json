@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  searchRotated([4, 5, 6, 7, 0, 1, 2], 0)\nResult: 4\n\nlo=0 hi=6 mid=3 (7): left half 4..7 is sorted; 0 not in it -> lo=4\nlo=4 hi=6 mid=5 (1): left half 0..1 is sorted; 0 is in it -> hi=4\nlo=4 hi=4: value 0 -> index 4",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "medium",
     "binary-search"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "CP-Algorithms: Binary search",
+      "url": "https://cp-algorithms.com/num_methods/binary_search.html"
+    },
+    {
+      "title": "Wikipedia: Binary search",
+      "url": "https://en.wikipedia.org/wiki/Binary_search"
+    }
+  ]
 }

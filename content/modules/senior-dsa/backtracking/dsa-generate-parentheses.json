@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  generateParenthesis(3)\nResult: ['((()))', '(()())', '(())()', '()(())', '()()()']\n\nadd \"(\" while fewer than 3 are open; add \")\" only if it closes one\n((( -> )))                 ((()))\n(() -> () )                (()())\n(()) -> ()                 (())()\n() -> (()) or ()()         ()(())  ()()()",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "medium",
     "backtracking"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Catalan number",
+      "url": "https://en.wikipedia.org/wiki/Catalan_number"
+    },
+    {
+      "title": "Wikipedia: Backtracking",
+      "url": "https://en.wikipedia.org/wiki/Backtracking"
+    }
+  ]
 }

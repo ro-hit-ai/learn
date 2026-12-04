@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  maxProfit([7, 1, 5, 3, 6, 4])\nResult: 5\n\nprice  lowest so far  best profit\n7      7              0\n1      1              0\n5      1              4\n3      1              4\n6      1              5\n4      1              5",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "easy",
     "sliding-window"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Greedy algorithm",
+      "url": "https://en.wikipedia.org/wiki/Greedy_algorithm"
+    },
+    {
+      "title": "Wikipedia: Maximum subarray problem",
+      "url": "https://en.wikipedia.org/wiki/Maximum_subarray_problem"
+    }
+  ]
 }

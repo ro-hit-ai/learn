@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  networkDelayTime([[2, 1, 1], [2, 3, 1], [3, 4, 1]], 4, 2)\nResult: 2\n\nstart at node 2, time 0\nsettle 2: reach 1 at 1, 3 at 1\nsettle 1: no edges out\nsettle 3: reach 4 at 2\nsettle 4\nall reached; the slowest is 2",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -60,5 +67,18 @@
     "medium",
     "graphs"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "CP-Algorithms: Dijkstra",
+      "url": "https://cp-algorithms.com/graph/dijkstra.html"
+    },
+    {
+      "title": "Wikipedia: Binary heap",
+      "url": "https://en.wikipedia.org/wiki/Binary_heap"
+    },
+    {
+      "title": "VisuAlgo: Shortest paths",
+      "url": "https://visualgo.net/en/sssp"
+    }
+  ]
 }

@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  isAnagram('listen', 'silent')\nResult: true\n\nBoth have length 6.\nCount 'listen':  l1 i1 s1 t1 e1 n1\nSubtract 'silent' letter by letter: s, i, l, e, n, t\nEvery count returns to 0 and none goes below 0 -> true",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "easy",
     "arrays-hashing"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "MDN: Map",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+    },
+    {
+      "title": "Wikipedia: Anagram",
+      "url": "https://en.wikipedia.org/wiki/Anagram"
+    }
+  ]
 }

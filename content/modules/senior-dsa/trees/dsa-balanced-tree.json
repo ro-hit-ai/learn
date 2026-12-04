@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  isBalanced(buildTree([1, 2, null, 3]))\nResult: false\n\nchain 1 -> 2 -> 3 (all left children)\nheight of 3 = 1, height of 2 = 2\nat node 1: left height 2, right height 0, difference 2 -> false",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "easy",
     "trees"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Self-balancing binary search tree",
+      "url": "https://en.wikipedia.org/wiki/Self-balancing_binary_search_tree"
+    },
+    {
+      "title": "Wikipedia: Tree traversal",
+      "url": "https://en.wikipedia.org/wiki/Tree_traversal"
+    }
+  ]
 }

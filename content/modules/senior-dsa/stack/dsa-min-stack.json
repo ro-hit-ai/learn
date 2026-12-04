@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Result: [-3, 0, -2]\n\nstore each value with the minimum at that depth\npush -2   stack: (-2, min -2)\npush 0    stack: ... (0, min -2)\npush -3   stack: ... (-3, min -3)     getMin -> -3\npop       top is (0, min -2)          top -> 0, getMin -> -2",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -48,5 +55,14 @@
     "medium",
     "stack"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Stack",
+      "url": "https://en.wikipedia.org/wiki/Stack_(abstract_data_type)"
+    },
+    {
+      "title": "CP-Algorithms: Minimum stack and minimum queue",
+      "url": "https://cp-algorithms.com/data_structures/stack_queue_modification.html"
+    }
+  ]
 }

@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  findMaxAverage([1, 12, -5, -6, 50, 3], 4)\nResult: 12.75\n\nfirst window 1+12-5-6 = 2\nslide: add 50, drop 1   -> 51\nslide: add 3, drop 12   -> 42\nbest sum 51, average 51 / 4 = 12.75",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "easy",
     "sliding-window"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "USACO Guide: Two pointers and sliding windows",
+      "url": "https://usaco.guide/silver/two-pointers"
+    },
+    {
+      "title": "Wikipedia: Prefix sum",
+      "url": "https://en.wikipedia.org/wiki/Prefix_sum"
+    }
+  ]
 }

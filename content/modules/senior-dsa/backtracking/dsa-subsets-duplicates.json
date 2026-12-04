@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  subsetsWithDup([1, 2, 2])\nResult: [[], [1], [1, 2], [1, 2, 2], [2], [2, 2]]\n\nsorted: 1 2 2\nat one depth, never start two branches with the same value\n[] -> [1] -> [1,2] -> [1,2,2]\n      skip the second 2 as a new choice after [1]\n[] -> [2] -> [2,2]",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "medium",
     "backtracking"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Power set",
+      "url": "https://en.wikipedia.org/wiki/Power_set"
+    },
+    {
+      "title": "Wikipedia: Backtracking",
+      "url": "https://en.wikipedia.org/wiki/Backtracking"
+    }
+  ]
 }

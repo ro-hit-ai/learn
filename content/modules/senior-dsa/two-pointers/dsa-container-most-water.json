@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  maxArea([1, 8, 6, 2, 5, 4, 8, 3, 7])\nResult: 49\n\nl=0(h1) r=8(h7): area 1*8 = 8, move the shorter (l)\nl=1(h8) r=8(h7): area 7*7 = 49, move r\nl=1(h8) r=7(h3): area 3*6 = 18, move r\nl=1(h8) r=6(h8): area 8*5 = 40\nlater widths are too small to beat 49",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "medium",
     "two-pointers"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "USACO Guide: Two pointers",
+      "url": "https://usaco.guide/silver/two-pointers"
+    },
+    {
+      "title": "Wikipedia: Greedy algorithm",
+      "url": "https://en.wikipedia.org/wiki/Greedy_algorithm"
+    }
+  ]
 }

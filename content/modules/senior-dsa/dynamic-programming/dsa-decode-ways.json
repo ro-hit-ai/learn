@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  numDecodings('226')\nResult: 3\n\nways(i) = (single digit valid ? ways(i-1) : 0) + (pair 10..26 ? ways(i-2) : 0)\n\"2\"   -> 1\n\"22\"  -> 2   (BB, V)\n\"226\" -> 2 (add F) + 1 (pair 26) = 3",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -60,5 +67,14 @@
     "medium",
     "dynamic-programming"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Dynamic programming",
+      "url": "https://en.wikipedia.org/wiki/Dynamic_programming"
+    },
+    {
+      "title": "Wikipedia: Fibonacci sequence",
+      "url": "https://en.wikipedia.org/wiki/Fibonacci_sequence"
+    }
+  ]
 }

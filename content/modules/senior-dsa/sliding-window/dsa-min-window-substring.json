@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  minWindow('ADOBECODEBANC', 'ABC')\nResult: 'BANC'\n\ngrow until A, B and C are all inside: ADOBEC (6)\nshrink while still covered, then grow again\nnext covering window: ...CODEBA, shrink to CODEBA (6)\ngrow to include the final C and shrink: BANC (4)\nshortest is BANC",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -60,5 +67,18 @@
     "hard",
     "sliding-window"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "USACO Guide: Two pointers and sliding windows",
+      "url": "https://usaco.guide/silver/two-pointers"
+    },
+    {
+      "title": "MDN: Map",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+    },
+    {
+      "title": "MDN: String",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String"
+    }
+  ]
 }

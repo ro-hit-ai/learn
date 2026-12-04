@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  minDistance('horse', 'ros')\nResult: 3\n\nreplace h with r    rorse\ndelete the second r rose\ndelete e            ros\nthe table of prefix distances shows nothing shorter exists",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "hard",
     "dynamic-programming"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Edit distance",
+      "url": "https://en.wikipedia.org/wiki/Edit_distance"
+    },
+    {
+      "title": "Wikipedia: Dynamic programming",
+      "url": "https://en.wikipedia.org/wiki/Dynamic_programming"
+    }
+  ]
 }

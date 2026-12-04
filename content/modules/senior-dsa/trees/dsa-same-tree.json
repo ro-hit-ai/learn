@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  isSameTree(buildTree([1, 2]), buildTree([1, null, 2]))\nResult: false\n\nroots: 1 and 1 match\nleft children: 2 on one side, nothing on the other -> false",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "easy",
     "trees"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Tree traversal",
+      "url": "https://en.wikipedia.org/wiki/Tree_traversal"
+    },
+    {
+      "title": "CP-Algorithms: Depth-first search",
+      "url": "https://cp-algorithms.com/graph/depth-first-search.html"
+    }
+  ]
 }

@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  isSubtree(buildTree([3, 4, 5, 1, 2]), buildTree([4, 1, 2]))\nResult: true\n\ntry each node of the big tree as a starting point\nat 3: values differ\nat 4: 4=4, left 1=1, right 2=2, no extra children -> true",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "easy",
     "trees"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Tree traversal",
+      "url": "https://en.wikipedia.org/wiki/Tree_traversal"
+    },
+    {
+      "title": "CP-Algorithms: Depth-first search",
+      "url": "https://cp-algorithms.com/graph/depth-first-search.html"
+    }
+  ]
 }

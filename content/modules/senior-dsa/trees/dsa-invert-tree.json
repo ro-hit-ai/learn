@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  toList(invertTree(buildTree([4, 2, 7, 1, 3, 6, 9])))\nResult: [4, 7, 2, 9, 6, 3, 1]\n\n    4              4\n  2   7    ->    7   2\n 1 3 6 9        9 6 3 1\nswap the two children at every node",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "easy",
     "trees"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Tree traversal",
+      "url": "https://en.wikipedia.org/wiki/Tree_traversal"
+    },
+    {
+      "title": "VisuAlgo: Binary search tree",
+      "url": "https://visualgo.net/en/bst"
+    }
+  ]
 }

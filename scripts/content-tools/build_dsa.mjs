@@ -6,6 +6,10 @@
 //   %%helpers (optional, put before starter and solution)  %%file (starter)  %%ref (solution)
 //   %%tests (name :: code)  %%hints (3)  %%idea  %%complexity  %%mistakes (2+ lines)
 // Every solution is RUN against every example and test; every starter must fail.
+// Optional extras, in any source file, fill the Examples and Resources tabs:
+//   %%walk slug   first line "call :: expected" (run against the solution), then a hand trace
+//   %%links key key [key]   2-3 keys from dsa-links.json, directly after that %%walk
+// A page with no extras in this run keeps the examples and resources it already has.
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -14,8 +18,11 @@ const [project, ...sources] = process.argv.slice(2);
 const content = path.join(project, 'content');
 const { runInHarness } = await import(pathToFileURL(path.join(project, 'client/src/lib/harness.js')).href);
 const problems = [];
+const library = JSON.parse(fs.readFileSync(new URL('./dsa-links.json', import.meta.url), 'utf8'));
+const extras = new Map();
 const levels = { E: ['Easy', 20, 'core'], M: ['Medium', 35, 'core'], H: ['Hard', 50, 'stretch'] };
 let count = 0;
+let walked = 0;
 let testCount = 0;
 let slowest = ['', 0];
 
@@ -68,6 +75,35 @@ async function writeProblem(head, blocks) {
   if (bad.passed === bad.total) problems.push(`${slug}: starter already passes`);
   testCount += tests.length;
 
+  const file = path.join(content, 'modules', 'senior-dsa', topic, `${slug}.json`);
+  const previous = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+  let tabExamples = previous.examples ?? [];
+  let resources = previous.resources ?? [];
+  const extra = extras.get(slug);
+  if (extra) {
+    const [check, ...trace] = extra.walk.split('\n');
+    const [call, expected] = split(check);
+    const code = norm ? `const norm = ${norm}; expect(norm(${call})).toEqual(norm(${expected}));` : `expect(${call}).toEqual(${expected});`;
+    const run = await runInHarness(helpers + solution, [{ name: 'walk', code }], { testTimeout: 900, settle: 50 });
+    if (run.passed !== 1) problems.push(`${slug}: walk result is wrong: ${run.results[0]?.message ?? run.error}`);
+    // Design problems are checked with a wrapper function; show only the result for those.
+    const shownCall = call.startsWith('(() =>') ? [] : [`Input:  ${call}`];
+    if (trace.length < 2) problems.push(`${slug}: walk needs a trace`);
+    tabExamples = [{
+      title: 'Worked example',
+      language: 'text',
+      code: [...shownCall, `Result: ${expected}`, '', ...trace].join('\n'),
+      explanation: 'One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold.',
+    }];
+    if (extra.links.length < 2 || extra.links.length > 3) problems.push(`${slug}: needs 2-3 links`);
+    resources = extra.links.map((key) => {
+      if (!library[key]) problems.push(`${slug}: unknown link ${key}`);
+      return { title: library[key]?.[0], url: library[key]?.[1] };
+    });
+    if (new Set(resources.map((r) => r.url)).size !== resources.length) problems.push(slug + ': the same link twice');
+    walked += 1;
+  }
+
   const shown = examples.length
     ? ['## Examples', '```js\n' + examples.map(([c, e]) => `${c}\n// → ${e}`).join('\n') + '\n```']
     : [];
@@ -85,7 +121,7 @@ async function writeProblem(head, blocks) {
   const json = {
     slug, order: Number(order), title, estMinutes: minutes,
     objectives: ['Solve it with passing tests', 'State time and space complexity'],
-    examples: [],
+    examples: tabExamples,
     practice: {
       mode: 'js-worker',
       prompt: 'Implement the solution described on the Theory tab, then run the tests.',
@@ -100,13 +136,25 @@ async function writeProblem(head, blocks) {
       solutionMd: `### Idea\n\n${body('idea')}\n\n### Solution\n\n\`\`\`js\n${solution}\n\`\`\`\n\n### Complexity\n\n${body('complexity')}`,
     },
     tags: ['senior', band, 'dsa', 'problem', levelName.toLowerCase(), topic],
-    resources: [],
+    resources,
   };
   const dir = path.join(content, 'modules', 'senior-dsa', topic);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, `${slug}.json`), JSON.stringify(json, null, 2) + '\n');
   fs.writeFileSync(path.join(dir, `${slug}.md`), md);
   count += 1;
+}
+
+// Collect the extras first, so they can live in a different file from their problem.
+for (const src of sources) {
+  let slug = null;
+  for (const b of parseBlocks(fs.readFileSync(src, 'utf8'))) {
+    if (b.name === 'walk') {
+      slug = b.arg;
+      if (extras.has(slug)) problems.push(`${slug}: two walks`);
+      extras.set(slug, { walk: b.body, links: [] });
+    } else if (b.name === 'links' && slug) extras.get(slug).links = b.arg.split(/\s+/);
+  }
 }
 
 // Slugs must be unique across all content.
@@ -125,7 +173,7 @@ for (const src of sources) {
   };
   for (const b of parseBlocks(fs.readFileSync(src, 'utf8'))) {
     if (b.name === 'problem') { await flush(); head = b.arg; }
-    else group.push(b);
+    else if (b.name !== 'walk' && b.name !== 'links') group.push(b);
   }
   await flush();
 }
@@ -136,6 +184,8 @@ for (const file of fs.readdirSync(path.join(content, 'modules'), { recursive: tr
   if (all.has(slug)) problems.push(`${slug}: also exists at ${all.get(slug)}`);
   all.set(slug, file);
 }
+for (const slug of extras.keys()) if (!seen.has(slug)) problems.push(`${slug}: walk without a problem`);
+console.log(`${walked} problems have a worked example and links`);
 console.log(`built ${count} problems, ${testCount} tests; slowest solution run: ${slowest[0]} ${slowest[1]}ms`);
 if (problems.length) console.log('PROBLEMS:\n' + problems.join('\n'));
 process.exit(problems.length ? 1 : 0);

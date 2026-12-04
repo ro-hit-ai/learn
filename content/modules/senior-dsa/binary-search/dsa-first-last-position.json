@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  searchRange([5, 7, 7, 8, 8, 10], 8)\nResult: [3, 4]\n\nfirst index with value >= 8 -> 3\nfirst index with value >= 9 -> 5\nthe range is 3 .. 5-1, and a[3] really is 8",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,18 @@
     "medium",
     "binary-search"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "CP-Algorithms: Binary search",
+      "url": "https://cp-algorithms.com/num_methods/binary_search.html"
+    },
+    {
+      "title": "Wikipedia: Binary search",
+      "url": "https://en.wikipedia.org/wiki/Binary_search"
+    },
+    {
+      "title": "USACO Guide: Binary search",
+      "url": "https://usaco.guide/silver/binary-search"
+    }
+  ]
 }

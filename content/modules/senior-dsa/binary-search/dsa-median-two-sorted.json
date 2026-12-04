@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  findMedianSortedArrays([1, 2], [3, 4])\nResult: 2.5\n\ntotal 4, so the left half holds 2 values\ncut the first list after 2 values and the second after 0:\nleft {1,2}   right {3,4}\nevery left value <= every right value\nmedian = (max left 2 + min right 3) / 2 = 2.5",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "hard",
     "binary-search"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "CP-Algorithms: Binary search",
+      "url": "https://cp-algorithms.com/num_methods/binary_search.html"
+    },
+    {
+      "title": "Wikipedia: Median",
+      "url": "https://en.wikipedia.org/wiki/Median"
+    }
+  ]
 }

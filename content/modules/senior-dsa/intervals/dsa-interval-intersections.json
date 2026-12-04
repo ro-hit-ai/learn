@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  intervalIntersection([[0, 2], [5, 10]], [[1, 5], [8, 12]])\nResult: [[1, 2], [5, 5], [8, 10]]\n\n[0,2] & [1,5]  -> [1,2]; first ends sooner, advance it\n[5,10] & [1,5] -> [5,5]; second ends sooner, advance it\n[5,10] & [8,12] -> [8,10]; first ends sooner, done",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "medium",
     "intervals"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Interval scheduling",
+      "url": "https://en.wikipedia.org/wiki/Interval_scheduling"
+    },
+    {
+      "title": "USACO Guide: Two pointers",
+      "url": "https://usaco.guide/silver/two-pointers"
+    }
+  ]
 }

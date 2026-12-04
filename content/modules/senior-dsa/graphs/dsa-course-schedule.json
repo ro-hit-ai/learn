@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  canFinish(2, [[1, 0], [0, 1]])\nResult: false\n\nedges: 0 -> 1 and 1 -> 0\nincoming counts: course 0: 1, course 1: 1\nno course has 0 incoming, so nothing can start\nfinished 0 of 2 -> false",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -60,5 +67,14 @@
     "medium",
     "graphs"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "CP-Algorithms: Topological sort",
+      "url": "https://cp-algorithms.com/graph/topological-sort.html"
+    },
+    {
+      "title": "VisuAlgo: Graph traversal",
+      "url": "https://visualgo.net/en/dfsbfs"
+    }
+  ]
 }

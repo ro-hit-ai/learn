@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  subarraySum([1, 1, 1], 2)\nResult: 2\n\nseen prefix sums: {0:1}, running = 0, found = 0\n1: running 1, need -1 -> 0 hits;  store 1\n1: running 2, need 0  -> 1 hit (found 1); store 2\n1: running 3, need 1  -> 1 hit (found 2); store 3",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,18 @@
     "medium",
     "arrays-hashing"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Prefix sum",
+      "url": "https://en.wikipedia.org/wiki/Prefix_sum"
+    },
+    {
+      "title": "MDN: Map",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+    },
+    {
+      "title": "USACO Guide: Prefix sums",
+      "url": "https://usaco.guide/silver/prefix-sums"
+    }
+  ]
 }

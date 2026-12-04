@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  kthSmallest(buildTree([5, 3, 6, 2, 4, null, null, 1]), 3)\nResult: 3\n\nin-order traversal of a BST visits values in order\n1  (count 1)\n2  (count 2)\n3  (count 3) -> stop",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,18 @@
     "medium",
     "trees"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Binary search tree",
+      "url": "https://en.wikipedia.org/wiki/Binary_search_tree"
+    },
+    {
+      "title": "Wikipedia: Tree traversal",
+      "url": "https://en.wikipedia.org/wiki/Tree_traversal"
+    },
+    {
+      "title": "VisuAlgo: Binary search tree",
+      "url": "https://visualgo.net/en/bst"
+    }
+  ]
 }

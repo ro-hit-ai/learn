@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  detectCycle(makeList([3, 2, 0, -4], 1))?.val\nResult: 2\n\nslow and fast meet inside the loop (here at -4)\nstart one pointer again at the head (3)\nmove both one step: 2 and 2 -> they meet at the loop start",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "medium",
     "linked-list"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Cycle detection",
+      "url": "https://en.wikipedia.org/wiki/Cycle_detection"
+    },
+    {
+      "title": "Wikipedia: Linked list",
+      "url": "https://en.wikipedia.org/wiki/Linked_list"
+    }
+  ]
 }

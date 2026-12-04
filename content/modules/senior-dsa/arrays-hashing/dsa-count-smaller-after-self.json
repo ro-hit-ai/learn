@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  countSmaller([5, 2, 6, 1])\nResult: [2, 1, 1, 0]\n\nScan from the right, keeping what has been seen:\n1: seen {}        smaller = 0\n6: seen {1}       smaller = 1\n2: seen {1,6}     smaller = 1\n5: seen {1,2,6}   smaller = 2\nReading back left to right: 2, 1, 1, 0\nA Fenwick tree answers \"how many seen are smaller\" in O(log n).",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "hard",
     "arrays-hashing"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "CP-Algorithms: Fenwick tree",
+      "url": "https://cp-algorithms.com/data_structures/fenwick.html"
+    },
+    {
+      "title": "Wikipedia: Merge sort",
+      "url": "https://en.wikipedia.org/wiki/Merge_sort"
+    }
+  ]
 }

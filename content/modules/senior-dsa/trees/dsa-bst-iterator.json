@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  drain(new BSTIterator(buildTree([7, 3, 15, null, null, 9, 20])))\nResult: [3, 7, 9, 15, 20]\n\nstack holds the left spine: [7, 3]\nnext -> pop 3 (no right child)          3\nnext -> pop 7, push right spine of 15: [15, 9]   7\nnext -> pop 9                            9\nnext -> pop 15, push 20                 15\nnext -> pop 20                          20",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,18 @@
     "medium",
     "trees"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Binary search tree",
+      "url": "https://en.wikipedia.org/wiki/Binary_search_tree"
+    },
+    {
+      "title": "Wikipedia: Stack",
+      "url": "https://en.wikipedia.org/wiki/Stack_(abstract_data_type)"
+    },
+    {
+      "title": "VisuAlgo: Binary search tree",
+      "url": "https://visualgo.net/en/bst"
+    }
+  ]
 }

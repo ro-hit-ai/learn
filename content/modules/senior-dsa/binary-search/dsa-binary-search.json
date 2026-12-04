@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  search([-1, 0, 3, 5, 9, 12], 9)\nResult: 4\n\nlo=0 hi=5  mid=2 value 3 < 9  -> lo=3\nlo=3 hi=5  mid=4 value 9      -> found at 4",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "easy",
     "binary-search"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "CP-Algorithms: Binary search",
+      "url": "https://cp-algorithms.com/num_methods/binary_search.html"
+    },
+    {
+      "title": "Wikipedia: Binary search",
+      "url": "https://en.wikipedia.org/wiki/Binary_search"
+    }
+  ]
 }

@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  levelOrder(buildTree([3, 9, 20, null, null, 15, 7]))\nResult: [[3], [9, 20], [15, 7]]\n\nqueue [3]            level: [3]\nqueue [9,20]         level: [9,20]\nqueue [15,7]         level: [15,7]\nqueue empty",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,18 @@
     "medium",
     "trees"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "CP-Algorithms: Breadth-first search",
+      "url": "https://cp-algorithms.com/graph/breadth-first-search.html"
+    },
+    {
+      "title": "Wikipedia: Queue",
+      "url": "https://en.wikipedia.org/wiki/Queue_(abstract_data_type)"
+    },
+    {
+      "title": "Wikipedia: Tree traversal",
+      "url": "https://en.wikipedia.org/wiki/Tree_traversal"
+    }
+  ]
 }

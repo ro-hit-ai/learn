@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  leastInterval(['A', 'A', 'A', 'B', 'B', 'B'], 2)\nResult: 8\n\nA and B both occur 3 times\nframes of size 3: A B _ | A B _ | A B\n(3-1) * (2+1) + 2 tasks with the top count = 8",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -60,5 +67,14 @@
     "medium",
     "heaps"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Greedy algorithm",
+      "url": "https://en.wikipedia.org/wiki/Greedy_algorithm"
+    },
+    {
+      "title": "Wikipedia: Priority queue",
+      "url": "https://en.wikipedia.org/wiki/Priority_queue"
+    }
+  ]
 }

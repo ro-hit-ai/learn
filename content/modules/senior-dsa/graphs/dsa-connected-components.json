@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  countComponents(5, [[0, 1], [1, 2], [3, 4]])\nResult: 2\n\nstart with 5 separate groups\njoin 0-1 -> 4\njoin 1-2 -> 3\njoin 3-4 -> 2",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,18 @@
     "medium",
     "graphs"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "CP-Algorithms: Disjoint set union",
+      "url": "https://cp-algorithms.com/data_structures/disjoint_set_union.html"
+    },
+    {
+      "title": "CP-Algorithms: Connected components",
+      "url": "https://cp-algorithms.com/graph/search-for-connected-components.html"
+    },
+    {
+      "title": "VisuAlgo: Union-find",
+      "url": "https://visualgo.net/en/ufds"
+    }
+  ]
 }

@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  toArray(reorderList(fromArray([1, 2, 3, 4, 5])))\nResult: [1, 5, 2, 4, 3]\n\nfind the middle: first half 1 2 3, second half 4 5\nreverse the second half: 5 4\ninterleave: 1 5 2 4 3",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "medium",
     "linked-list"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Linked list",
+      "url": "https://en.wikipedia.org/wiki/Linked_list"
+    },
+    {
+      "title": "Wikipedia: Cycle detection",
+      "url": "https://en.wikipedia.org/wiki/Cycle_detection"
+    }
+  ]
 }

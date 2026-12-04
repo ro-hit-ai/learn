@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  productExceptSelf([1, 2, 3, 4])\nResult: [24, 12, 8, 6]\n\nleft products (before i):   1,  1,  2,  6\nright products (after i):  24, 12,  4,  1\nmultiply position by position: 24, 12, 8, 6",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "medium",
     "arrays-hashing"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Prefix sum",
+      "url": "https://en.wikipedia.org/wiki/Prefix_sum"
+    },
+    {
+      "title": "MDN: Array",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array"
+    }
+  ]
 }

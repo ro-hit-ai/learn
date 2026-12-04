@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  isValidBST(buildTree([5, 1, 4, null, null, 3, 6]))\nResult: false\n\npass an allowed range down\n5 in (-inf, inf)\n1 in (-inf, 5) ok\n4 must be in (5, inf) -> 4 is not -> false",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "medium",
     "trees"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Binary search tree",
+      "url": "https://en.wikipedia.org/wiki/Binary_search_tree"
+    },
+    {
+      "title": "VisuAlgo: Binary search tree",
+      "url": "https://visualgo.net/en/bst"
+    }
+  ]
 }

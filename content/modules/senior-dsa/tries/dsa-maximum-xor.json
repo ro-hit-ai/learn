@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  findMaximumXOR([3, 10, 5, 25, 2, 8])\nResult: 28\n\nchoose bits greedily from the top, wanting the opposite bit\n5  = 00101\n25 = 11001\nXOR  11100 = 28\nno other pair does better",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,18 @@
     "medium",
     "tries"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Trie",
+      "url": "https://en.wikipedia.org/wiki/Trie"
+    },
+    {
+      "title": "Wikipedia: Exclusive or",
+      "url": "https://en.wikipedia.org/wiki/Exclusive_or"
+    },
+    {
+      "title": "MDN: Bitwise XOR",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Bitwise_XOR"
+    }
+  ]
 }

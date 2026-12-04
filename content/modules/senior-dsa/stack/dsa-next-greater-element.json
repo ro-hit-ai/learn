@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  nextGreater([4, 5, 2, 25])\nResult: [5, 25, 25, -1]\n\nstack holds indexes still waiting for a bigger value\n4: push\n5: 4 < 5, so 4's answer is 5; push 5\n2: push (waiting: 5, 2)\n25: answers 2 and then 5 with 25; push 25\n25 never gets an answer -> -1",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "easy",
     "stack"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Stack",
+      "url": "https://en.wikipedia.org/wiki/Stack_(abstract_data_type)"
+    },
+    {
+      "title": "CP-Algorithms: Minimum stack and minimum queue",
+      "url": "https://cp-algorithms.com/data_structures/stack_queue_modification.html"
+    }
+  ]
 }

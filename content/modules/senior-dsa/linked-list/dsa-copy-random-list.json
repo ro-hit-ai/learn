@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  dump(copyRandomList(build([[7, null], [13, 0], [11, 1]])))\nResult: [[7, null], [13, 0], [11, 1]]\n\npass 1: make a copy of every node and map original -> copy\n  7->7', 13->13', 11->11'\npass 2: copy the links through the map\n  7'.next=13'   7'.random=null\n  13'.next=11'  13'.random=7'\n  11'.next=null 11'.random=13'",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "medium",
     "linked-list"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Linked list",
+      "url": "https://en.wikipedia.org/wiki/Linked_list"
+    },
+    {
+      "title": "MDN: Map",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+    }
+  ]
 }

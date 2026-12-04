@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  longestCommonSubsequence('abcde', 'ace')\nResult: 3\n\ntable over prefixes (rows a c e, columns a b c d e)\na: 1 1 1 1 1\nc: 1 1 2 2 2\ne: 1 1 2 2 3",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "medium",
     "dynamic-programming"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Longest common subsequence",
+      "url": "https://en.wikipedia.org/wiki/Longest_common_subsequence"
+    },
+    {
+      "title": "Wikipedia: Dynamic programming",
+      "url": "https://en.wikipedia.org/wiki/Dynamic_programming"
+    }
+  ]
 }

@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  coinChange([1, 2, 5], 11)\nResult: 3\n\nfewest[a] = 1 + min(fewest[a - coin])\na:      0 1 2 3 4 5 6 7 8 9 10 11\nfewest: 0 1 1 2 2 1 2 2 3 3 2  3",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "medium",
     "dynamic-programming"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "CP-Algorithms: Knapsack",
+      "url": "https://cp-algorithms.com/dynamic_programming/knapsack.html"
+    },
+    {
+      "title": "CP-Algorithms: Introduction to dynamic programming",
+      "url": "https://cp-algorithms.com/dynamic_programming/intro-to-dp.html"
+    }
+  ]
 }

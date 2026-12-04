@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  mergeIntervals([[1, 3], [2, 6], [8, 10], [15, 18]])\nResult: [[1, 6], [8, 10], [15, 18]]\n\ncurrent [1,3]\n[2,6] starts inside -> current [1,6]\n[8,10] starts after 6 -> keep [1,6], current [8,10]\n[15,18] starts after 10 -> keep [8,10], current [15,18]",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "medium",
     "intervals"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Interval scheduling",
+      "url": "https://en.wikipedia.org/wiki/Interval_scheduling"
+    },
+    {
+      "title": "MDN: Array.prototype.sort",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort"
+    }
+  ]
 }

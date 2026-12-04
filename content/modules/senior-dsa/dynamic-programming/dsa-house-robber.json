@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  rob([2, 7, 9, 3, 1])\nResult: 12\n\nbest(i) = max(best(i-1), best(i-2) + value)\nvalue: 2  7  9   3   1\nbest:  2  7  11  11  12",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "medium",
     "dynamic-programming"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Dynamic programming",
+      "url": "https://en.wikipedia.org/wiki/Dynamic_programming"
+    },
+    {
+      "title": "CP-Algorithms: Introduction to dynamic programming",
+      "url": "https://cp-algorithms.com/dynamic_programming/intro-to-dp.html"
+    }
+  ]
 }

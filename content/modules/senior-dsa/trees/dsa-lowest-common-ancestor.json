@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  lcaOf(sample, 5, 4)\nResult: 5\n\nsample tree: 3 has children 5 and 1; 5 has 6 and 2; 2 has 7 and 4\nsearching from 3: both targets are found in the left subtree\nat 5: this node is one target, and 4 is below it\nso 5 is the answer",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "medium",
     "trees"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Lowest common ancestor",
+      "url": "https://en.wikipedia.org/wiki/Lowest_common_ancestor"
+    },
+    {
+      "title": "Wikipedia: Tree traversal",
+      "url": "https://en.wikipedia.org/wiki/Tree_traversal"
+    }
+  ]
 }

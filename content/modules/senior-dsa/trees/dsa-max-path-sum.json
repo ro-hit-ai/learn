@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  maxPathSum(buildTree([-10, 9, 20, null, null, 15, 7]))\nResult: 42\n\neach node reports its best downward path, ignoring negative branches\n15 -> 15, 7 -> 7, 9 -> 9\nat 20: path through it = 20+15+7 = 42; reports 20+15 = 35\nat -10: -10+9+35 = 34\nbest seen: 42",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,18 @@
     "hard",
     "trees"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Tree traversal",
+      "url": "https://en.wikipedia.org/wiki/Tree_traversal"
+    },
+    {
+      "title": "Wikipedia: Maximum subarray problem",
+      "url": "https://en.wikipedia.org/wiki/Maximum_subarray_problem"
+    },
+    {
+      "title": "CP-Algorithms: Depth-first search",
+      "url": "https://cp-algorithms.com/graph/depth-first-search.html"
+    }
+  ]
 }

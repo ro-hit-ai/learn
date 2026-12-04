@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Result: [false, true, true]\n\nroot -c- -a- then two children: r (end) and t (end)\nsearch \"ca\": path exists but 'a' is not marked as an end -> false\nstartsWith \"ca\": path exists -> true\nsearch \"cat\": path exists and is an end -> true",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -48,5 +55,18 @@
     "medium",
     "tries"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Trie",
+      "url": "https://en.wikipedia.org/wiki/Trie"
+    },
+    {
+      "title": "MDN: Map",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+    },
+    {
+      "title": "MDN: Classes",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes"
+    }
+  ]
 }

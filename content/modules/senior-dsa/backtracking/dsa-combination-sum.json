@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  combinationSum([2, 3, 6, 7], 7)\nResult: [[2, 2, 3], [7]]\n\na number may be reused; never go back to earlier numbers\n2,2,2 (6) -> adding 2 or more overshoots\n2,2,3 = 7  keep\n2,3 (5) -> 3 overshoots\n3,3 (6) -> overshoots\n6 -> overshoots\n7 = 7      keep",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "medium",
     "backtracking"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Backtracking",
+      "url": "https://en.wikipedia.org/wiki/Backtracking"
+    },
+    {
+      "title": "VisuAlgo: Recursion tree",
+      "url": "https://visualgo.net/en/recursion"
+    }
+  ]
 }

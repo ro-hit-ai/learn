@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  toArray(mergeKLists([fromArray([1, 4, 5]), fromArray([1, 3, 4]), fromArray([2, 6])]))\nResult: [1, 1, 2, 3, 4, 4, 5, 6]\n\nmerge in pairs, round by round\nround 1: [1,4,5]+[1,3,4] -> [1,1,3,4,4,5];  [2,6] waits\nround 2: [1,1,3,4,4,5]+[2,6] -> [1,1,2,3,4,4,5,6]\neach value is touched about log k times",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,18 @@
     "hard",
     "linked-list"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: K-way merge",
+      "url": "https://en.wikipedia.org/wiki/K-way_merge_algorithm"
+    },
+    {
+      "title": "Wikipedia: Linked list",
+      "url": "https://en.wikipedia.org/wiki/Linked_list"
+    },
+    {
+      "title": "VisuAlgo: Binary heap",
+      "url": "https://visualgo.net/en/heap"
+    }
+  ]
 }

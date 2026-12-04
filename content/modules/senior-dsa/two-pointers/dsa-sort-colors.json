@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  sortColors([2, 0, 2, 1, 1, 0])\nResult: [0, 0, 1, 1, 2, 2]\n\nlow=0, mid=0, high=5\na[mid]=2 -> swap with high: [0,0,2,1,1,2]  high=4\na[mid]=0 -> swap with low:  low=1 mid=1\na[mid]=0 -> swap with low:  low=2 mid=2\na[mid]=2 -> swap with high: [0,0,1,1,2,2]  high=3\na[mid]=1 -> mid=3\na[mid]=1 -> mid=4 > high, done",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "medium",
     "two-pointers"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Dutch national flag problem",
+      "url": "https://en.wikipedia.org/wiki/Dutch_national_flag_problem"
+    },
+    {
+      "title": "VisuAlgo: Sorting",
+      "url": "https://visualgo.net/en/sorting"
+    }
+  ]
 }

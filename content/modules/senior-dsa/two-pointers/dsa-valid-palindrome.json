@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  isPalindrome('race a car')\nResult: false\n\ncleaned characters: r a c e a c a r\ncompare ends: r=r, a=a, c=c, then e vs a -> different",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "easy",
     "two-pointers"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "USACO Guide: Two pointers",
+      "url": "https://usaco.guide/silver/two-pointers"
+    },
+    {
+      "title": "Wikipedia: Palindrome",
+      "url": "https://en.wikipedia.org/wiki/Palindrome"
+    }
+  ]
 }

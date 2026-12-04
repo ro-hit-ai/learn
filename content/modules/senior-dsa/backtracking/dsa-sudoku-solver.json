@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  check(classic())\nResult: true\n\npick an empty cell, try only digits missing from its row, column and box\ne.g. cell (0,2): row has 5 3 7, column has 8, box has 5 3 6 9 8\ncandidates: 1, 2, 4\ntry one, recurse, and undo it if a later cell has no candidate\nChoosing the cell with the fewest candidates first prunes a lot.",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "hard",
     "backtracking"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Sudoku solving algorithms",
+      "url": "https://en.wikipedia.org/wiki/Sudoku_solving_algorithms"
+    },
+    {
+      "title": "Wikipedia: Backtracking",
+      "url": "https://en.wikipedia.org/wiki/Backtracking"
+    }
+  ]
 }

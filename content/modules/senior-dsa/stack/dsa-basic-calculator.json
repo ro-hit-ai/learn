@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  calculate('2 - (3 - 5)')\nResult: 4\n\ntotal 0, sign +\n2         -> total 2\n-         -> sign -\n(         -> save (total 2, sign -), reset total 0, sign +\n3 - 5     -> total -2\n)         -> 2 + (-1)*(-2) = 4",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -60,5 +67,14 @@
     "hard",
     "stack"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Shunting yard algorithm",
+      "url": "https://en.wikipedia.org/wiki/Shunting_yard_algorithm"
+    },
+    {
+      "title": "Wikipedia: Stack",
+      "url": "https://en.wikipedia.org/wiki/Stack_(abstract_data_type)"
+    }
+  ]
 }

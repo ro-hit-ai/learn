@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  minMeetingRooms([[0, 30], [5, 10], [15, 20]])\nResult: 2\n\nkeep end times of busy rooms in a min-heap\n[0,30]: open room, ends {30}\n[5,10]: earliest end 30 > 5 -> second room, ends {10,30}\n[15,20]: earliest end 10 <= 15 -> reuse, ends {20,30}\nrooms: 2",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -60,5 +67,18 @@
     "medium",
     "heaps"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Interval scheduling",
+      "url": "https://en.wikipedia.org/wiki/Interval_scheduling"
+    },
+    {
+      "title": "Wikipedia: Binary heap",
+      "url": "https://en.wikipedia.org/wiki/Binary_heap"
+    },
+    {
+      "title": "VisuAlgo: Binary heap",
+      "url": "https://visualgo.net/en/heap"
+    }
+  ]
 }

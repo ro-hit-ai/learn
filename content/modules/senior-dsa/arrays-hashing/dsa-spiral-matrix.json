@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  spiralOrder([[1, 2, 3], [4, 5, 6], [7, 8, 9]])\nResult: [1, 2, 3, 6, 9, 8, 7, 4, 5]\n\nbounds: top 0, bottom 2, left 0, right 2\ntop row:      1 2 3     top -> 1\nright column: 6 9       right -> 1\nbottom row:   8 7       bottom -> 1\nleft column:  4         left -> 1\nnext top row: 5",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "medium",
     "arrays-hashing"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "MDN: Array",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array"
+    },
+    {
+      "title": "MDN: Destructuring",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring"
+    }
+  ]
 }

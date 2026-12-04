@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  minInterval([[1, 4], [2, 4], [3, 6], [4, 4]], [2, 3, 4, 5])\nResult: [3, 3, 1, 4]\n\nanswer queries in increasing order with a heap ordered by size\nq=2: active [1,4] size 4, [2,4] size 3        -> 3\nq=3: add [3,6] size 4                          -> 3\nq=4: add [4,4] size 1                          -> 1\nq=5: drop intervals ending before 5; [3,6] left -> 4",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,18 @@
     "hard",
     "intervals"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Interval scheduling",
+      "url": "https://en.wikipedia.org/wiki/Interval_scheduling"
+    },
+    {
+      "title": "Wikipedia: Binary heap",
+      "url": "https://en.wikipedia.org/wiki/Binary_heap"
+    },
+    {
+      "title": "MDN: Array.prototype.sort",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort"
+    }
+  ]
 }

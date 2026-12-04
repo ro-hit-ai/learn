@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  trap([4, 2, 0, 3, 2, 5])\nResult: 9\n\nWater above i = min(highest left, highest right) - height\nheight:     4 2 0 3 2 5\nleft max:   4 4 4 4 4 5\nright max:  5 5 5 5 5 5\nwater:      0 2 4 1 2 0   total 9",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "hard",
     "two-pointers"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "USACO Guide: Two pointers",
+      "url": "https://usaco.guide/silver/two-pointers"
+    },
+    {
+      "title": "Wikipedia: Prefix sum",
+      "url": "https://en.wikipedia.org/wiki/Prefix_sum"
+    }
+  ]
 }

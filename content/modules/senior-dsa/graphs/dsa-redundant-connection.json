@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  findRedundantConnection([[1, 2], [1, 3], [2, 3]])\nResult: [2, 3]\n\njoin 1-2: separate groups -> merge\njoin 1-3: separate -> merge\njoin 2-3: already in the same group -> this edge closes a cycle",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -56,5 +63,14 @@
     "medium",
     "graphs"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "CP-Algorithms: Disjoint set union",
+      "url": "https://cp-algorithms.com/data_structures/disjoint_set_union.html"
+    },
+    {
+      "title": "VisuAlgo: Union-find",
+      "url": "https://visualgo.net/en/ufds"
+    }
+  ]
 }

@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  lastStoneWeight([2, 7, 4, 1, 8, 1])\nResult: 1\n\nsmash the two heaviest each time\n8,7 -> 1    stones 4 2 1 1 1\n4,2 -> 2    stones 2 1 1 1\n2,1 -> 1    stones 1 1 1\n1,1 -> 0    stones 1",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -60,5 +67,18 @@
     "easy",
     "heaps"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "Wikipedia: Binary heap",
+      "url": "https://en.wikipedia.org/wiki/Binary_heap"
+    },
+    {
+      "title": "Wikipedia: Priority queue",
+      "url": "https://en.wikipedia.org/wiki/Priority_queue"
+    },
+    {
+      "title": "VisuAlgo: Binary heap",
+      "url": "https://visualgo.net/en/heap"
+    }
+  ]
 }

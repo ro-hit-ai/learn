@@ -7,7 +7,14 @@
     "Solve it with passing tests",
     "State time and space complexity"
   ],
-  "examples": [],
+  "examples": [
+    {
+      "title": "Worked example",
+      "language": "text",
+      "code": "Input:  minSubArrayLen(7, [2, 3, 1, 2, 4, 3])\nResult: 2\n\ngrow to [2,3,1,2] sum 8 >= 7 -> length 4, shrink -> sum 6\nadd 4: sum 10 -> length 4, shrink -> [1,2,4] sum 7 -> length 3, shrink -> sum 6\nadd 3: sum 9 -> length 3, shrink -> [4,3] sum 7 -> length 2, shrink -> sum 3\nsmallest 2",
+      "explanation": "One input followed by hand. It gives away the main idea, so try the problem first if you want to solve it cold."
+    }
+  ],
   "practice": {
     "mode": "js-worker",
     "prompt": "Implement the solution described on the Theory tab, then run the tests.",
@@ -60,5 +67,14 @@
     "medium",
     "sliding-window"
   ],
-  "resources": []
+  "resources": [
+    {
+      "title": "USACO Guide: Two pointers and sliding windows",
+      "url": "https://usaco.guide/silver/two-pointers"
+    },
+    {
+      "title": "Wikipedia: Prefix sum",
+      "url": "https://en.wikipedia.org/wiki/Prefix_sum"
+    }
+  ]
 }
