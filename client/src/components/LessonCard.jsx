@@ -24,7 +24,7 @@ export default function LessonCard({ lesson }) {
           {[lesson.estMinutes && `${lesson.estMinutes} min`, modeLabel[lesson.mode]].filter(Boolean).join(' · ')}
         </span>
       </span>
-      <span className={`shrink-0 text-xs font-semibold ${status.className}`}>{status.label}</span>
+      <span className={`shrink-0 text-xs font-semibold ${status.className}`}>{status.label}{lesson.testedOut ? ' (tested out)' : ''}</span>
     </Link>
   );
 }

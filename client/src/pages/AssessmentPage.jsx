@@ -8,6 +8,7 @@ import QuestionCard from '../components/QuestionCard.jsx';
 import QuizTimer from '../components/QuizTimer.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import Icon from '../components/Icon.jsx';
+import { PLACEMENT_SCORE } from '../lib/moduleProgress.js';
 import { formatAnswer, formatDateTime } from '../lib/format.js';
 
 const isAnswered = (v) => v !== undefined && v !== null && v !== '' && !(Array.isArray(v) && v.length === 0);
@@ -70,6 +71,7 @@ function Runner({ assessment, access }) {
             <li>{questions.length} questions, one at a time</li>
             <li>Pass mark: {assessment.passMark}%</li>
             {assessment.timeLimitMin && <li>Time limit: {assessment.timeLimitMin} minutes (submits automatically)</li>}
+            {assessment.scope === 'topic' && <li>Scoring {PLACEMENT_SCORE}% or more marks every lesson in this topic complete</li>}
             <li>If you don't pass, you can retake it after 1 hour. Weak topics go to your review queue.</li>
           </ul>
           {access.retakeAt ? (

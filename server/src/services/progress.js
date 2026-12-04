@@ -1,7 +1,9 @@
 import { Progress } from '../models/index.js';
 
-// A lesson is complete when theory is read, practice was run and the assignment was submitted.
+// A lesson is complete when theory is read, practice was run and the assignment was submitted,
+// or when the learner tested out of its topic.
 export function computeStatus(p) {
+  if (p.testedOut) return 'complete';
   if (p.theoryRead && p.practiceRun && p.assignmentSubmitted) return 'complete';
   const touched =
     p.theoryRead || p.practiceRun || p.assignmentSubmitted ||
@@ -31,6 +33,7 @@ export function shapeProgress(p) {
     theoryRead: Boolean(p?.theoryRead),
     practiceRun: Boolean(p?.practiceRun),
     assignmentSubmitted: Boolean(p?.assignmentSubmitted),
+    testedOut: Boolean(p?.testedOut),
     stepsDone: p?.stepsDone ?? [],
     notes: p?.notes ?? '',
     startedAt: p?.startedAt ?? null,

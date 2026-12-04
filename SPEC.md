@@ -27,7 +27,7 @@ Module (e.g. React)
     Lesson (e.g. useState)       <- theory + examples + practice + assignment
     Lesson (e.g. useEffect)
     Lesson (e.g. useRef)
-    Topic Assessment             <- unlocks after all lessons in the topic are done
+    Topic Assessment             <- open at any time; 70% or more completes the topic
   Module Test                    <- unlocks after all topic assessments are passed
   Module Project                 <- milestone checklist
 ```
@@ -35,7 +35,7 @@ Module (e.g. React)
 ### Unlock and mastery rules
 
 - A lesson is **Complete** when: theory read, practice run at least once, assignment submitted.
-- Topic Assessment unlocks when all lessons in that topic are Complete.
+- A Topic Assessment can be taken at any time. A score of 70% or more marks the topic's lessons Complete ("test out").
 - Pass mark is 70%. If you fail, the result page lists the weak tags and links to the lessons to re-read. Retake is allowed after 1 hour.
 - Failed tags go into the **Review Queue** and are re-quizzed 2 days later (simple spaced repetition).
 - The Module Test needs all topic assessments passed. The pass mark is 75%.

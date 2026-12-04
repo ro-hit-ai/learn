@@ -38,28 +38,28 @@ export async function getModuleState(userId, mod) {
     ],
   }).lean();
   const progress = await Progress.find({ userId, lessonId: { $in: lessons.map((l) => l._id) } })
-    .select('lessonId status')
+    .select('lessonId status testedOut')
     .lean();
   const attempts = await Attempt.find({ userId, assessmentId: { $in: assessments.map((a) => a._id) } })
     .select('assessmentId score passed takenAt')
     .sort('-takenAt')
     .lean();
 
-  const statusOf = (lessonId) => progress.find((p) => same(p.lessonId, lessonId))?.status ?? 'not_started';
+  const progressOf = (lessonId) => progress.find((p) => same(p.lessonId, lessonId));
 
   const topicsOut = topics.map((t) => {
     const topicLessons = lessons
       .filter((l) => same(l.topicId, t._id))
-      .map((l) => ({ id: l._id, slug: l.slug, title: l.title, estMinutes: l.estMinutes, mode: l.practice?.mode, status: statusOf(l._id) }));
+      .map((l) => ({ id: l._id, slug: l.slug, title: l.title, estMinutes: l.estMinutes, mode: l.practice?.mode, status: progressOf(l._id)?.status ?? 'not_started', testedOut: Boolean(progressOf(l._id)?.testedOut) }));
     const a = assessments.find((x) => x.scope === 'topic' && same(x.refId, t._id));
-    const allDone = topicLessons.length > 0 && topicLessons.every((l) => l.status === 'complete');
     return {
       id: t._id,
       slug: t.slug,
       title: t.title,
       summary: t.summary,
       lessons: topicLessons,
-      assessment: a ? summarizeAssessment(a, allDone, attempts) : null,
+      // Placement rule: a topic assessment is open at any time (if the topic has lessons).
+      assessment: a ? summarizeAssessment(a, topicLessons.length > 0, attempts) : null,
     };
   });
 

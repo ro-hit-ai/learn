@@ -5,6 +5,7 @@ import { AppError, notFound } from '../errors.js';
 import { getAssessmentAccess } from '../services/unlock.js';
 import { gradeQuestions, publicQuestion } from '../services/scoring.js';
 import { addDays } from '../services/dates.js';
+import { earnsPlacement, testOutOfTopic } from '../services/placement.js';
 
 export const attemptSchema = z.object({
   answers: z.record(z.string(), z.union([z.string().max(5000), z.number(), z.array(z.number())])),
@@ -24,7 +25,7 @@ async function requireUnlocked(userId, assessment) {
   if (!access?.unlocked) {
     const why =
       assessment.scope === 'topic'
-        ? 'Complete every lesson in this topic first'
+        ? 'This topic has no lessons yet'
         : 'Pass every topic assessment in this module first';
     throw new AppError(403, 'LOCKED', why);
   }
@@ -96,6 +97,8 @@ export async function submitAttempt(req, res) {
     passed: graded.passed,
     weakTags: graded.weakTags,
   });
+
+  if (earnsPlacement(a, graded.score)) await testOutOfTopic(req.userId, a.refId);
 
   // Simple spaced repetition: each weak tag is re-quizzed in 2 days.
   for (const tag of graded.weakTags) {

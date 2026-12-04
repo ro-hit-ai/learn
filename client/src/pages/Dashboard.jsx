@@ -172,7 +172,7 @@ export default function Dashboard() {
         <StatTile label="Lessons" icon="book" value={`${t.completed} / ${t.lessons}`} detail={`${t.inProgress} in progress`} />
         <StatTile label="Study time" icon="clock" value={`${stats.hoursStudied} h`} detail={`About ${Math.round(t.minutesLeft / 60)} h of lessons left`} />
         <StatTile label="Day streak" icon="fire" value={stats.streak} detail={`${stats.activeDays} active ${stats.activeDays === 1 ? 'day' : 'days'} in total`} />
-        <StatTile label="Assessments" icon="flag" value={`${t.passed} / ${t.assessments}`} detail={t.ready.length ? `${t.ready.length} ready to take` : 'Finish a topic to unlock one'} />
+        <StatTile label="Assessments" icon="flag" value={`${t.passed} / ${t.assessments}`} detail={t.ready.length ? `${t.ready.length} ready to take` : 'Test out from any module page'} />
         <StatTile label="Reviews due" icon="refresh" value={review.due.length} detail={review.upcoming.length ? `${review.upcoming.length} coming up` : 'Queue is clear'} to="/review" />
       </div>
 
@@ -196,7 +196,7 @@ export default function Dashboard() {
       <div className="grid gap-5 md:grid-cols-3">
         <Section title="Assessments ready">
           {t.ready.length === 0 ? (
-            <p className={`text-sm ${soft}`}>None yet. Completing every lesson in a topic unlocks its assessment.</p>
+            <p className={`text-sm ${soft}`}>None waiting. Finish a topic's lessons, or test out of a topic from its module page.</p>
           ) : (
             <ul className="space-y-2 text-sm">
               {t.ready.slice(0, 4).map((a) => (

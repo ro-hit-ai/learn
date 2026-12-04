@@ -105,7 +105,7 @@ content/
 ## Rules the app enforces
 
 - A lesson is **complete** when the theory is marked read, the practice was run (for local labs: all steps ticked) and the assignment is submitted.
-- A **topic assessment** unlocks when every lesson in the topic is complete. Pass mark 70%.
+- A **topic assessment** can be taken at any time. Pass mark 70%, and 70% or more marks the topic's lessons complete (testing out).
 - Failing an assessment: retake after 1 hour; each weak tag goes into the **review queue** and comes back in 2 days.
 - The **module test** unlocks when every topic assessment in the module is passed. Pass mark 75%.
 - Assignment solutions and assessment answers are never sent to the browser before you submit.

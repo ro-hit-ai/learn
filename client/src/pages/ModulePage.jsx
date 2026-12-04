@@ -9,13 +9,17 @@ import ProgressRing from '../components/ProgressRing.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import Icon from '../components/Icon.jsx';
+import ContinueCard from '../components/ContinueCard.jsx';
+import TestOutRow from '../components/TestOutRow.jsx';
+import TopicMeta from '../components/TopicMeta.jsx';
+import { topicProgress } from '../lib/moduleProgress.js';
 import { formatDateTime } from '../lib/format.js';
 import { loadOpenTopics, saveOpenTopics } from '../lib/topicAccordionState.js';
 
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-indigo-400';
 
-// A topic assessment or the module test. When locked, the row stays readable and focusable,
+// A finished topic's assessment, or the module test. When locked, the row stays readable and focusable,
 // says why it is locked, and its action is marked aria-disabled (no link target).
 function AssessmentRow({ a, lockedReason }) {
   const reasonId = useId();
@@ -66,8 +70,8 @@ function AssessmentRow({ a, lockedReason }) {
 }
 
 function TopicPanel({ topic }) {
-  const total = topic.lessons.length;
-  const done = topic.lessons.filter((l) => l.status === 'complete').length;
+  const { total, status } = topicProgress(topic);
+  const a = topic.assessment;
   return (
     <div className="space-y-3">
       {topic.summary && <p className="px-3 text-sm text-slate-600 dark:text-slate-300">{topic.summary}</p>}
@@ -80,12 +84,7 @@ function TopicPanel({ topic }) {
           {topic.lessons.map((l) => <li key={l.slug}><LessonCard lesson={l} /></li>)}
         </ul>
       )}
-      {total > 0 && (
-        <AssessmentRow
-          a={topic.assessment}
-          lockedReason={`finish all ${total} lessons in this topic to unlock (${done} of ${total} done).`}
-        />
-      )}
+      {total > 0 && (a && status !== 'complete' ? <TestOutRow a={a} lessonCount={total} /> : <AssessmentRow a={a} />)}
     </div>
   );
 }
@@ -102,16 +101,12 @@ function TopicList({ moduleSlug, topics }) {
       return next;
     });
 
-  const items = topics.map((t, i) => {
-    const total = t.lessons.length;
-    const done = t.lessons.filter((l) => l.status === 'complete').length;
-    return {
-      id: t.slug,
-      title: `${i + 1}. ${t.title}`,
-      meta: total === 0 ? 'No lessons yet' : `${total} ${total === 1 ? 'lesson' : 'lessons'} · ${done} of ${total} complete`,
-      content: <TopicPanel topic={t} />,
-    };
-  });
+  const items = topics.map((t, i) => ({
+    id: t.slug,
+    title: `${i + 1}. ${t.title}`,
+    meta: <TopicMeta progress={topicProgress(t)} />,
+    content: <TopicPanel topic={t} />,
+  }));
 
   return (
     <section aria-labelledby="topics-heading" className="space-y-3">
@@ -158,6 +153,8 @@ export default function ModulePage() {
           </p>
         </div>
       </div>
+
+      <ContinueCard moduleSlug={mod.slug} topics={topics} />
 
       {/* key: a different module gets fresh accordion state */}
       <TopicList key={mod.slug} moduleSlug={mod.slug} topics={topics} />

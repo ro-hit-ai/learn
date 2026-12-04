@@ -1,3 +1,4 @@
+import { earnsPlacement } from '../src/services/placement.js';
 import { gradeQuestions, isCorrect, publicQuestion } from '../src/services/scoring.js';
 import { computeStatus } from '../src/services/progress.js';
 import { computeStreak } from '../src/controllers/statsController.js';
@@ -78,4 +79,10 @@ describe('computeStreak', () => {
   test('missing yesterday breaks it', () => {
     expect(computeStreak(['2026-03-08T08:00:00Z'], 0, now)).toBe(0);
   });
+});
+
+test('placement needs a topic assessment and at least 70%', () => {
+  expect(earnsPlacement({ scope: 'topic' }, 70)).toBe(true);
+  expect(earnsPlacement({ scope: 'topic' }, 69)).toBe(false);
+  expect(earnsPlacement({ scope: 'module' }, 100)).toBe(false);
 });

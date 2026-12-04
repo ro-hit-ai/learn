@@ -8,6 +8,7 @@ const progressSchema = new mongoose.Schema(
     theoryRead: { type: Boolean, default: false },
     practiceRun: { type: Boolean, default: false },
     assignmentSubmitted: { type: Boolean, default: false },
+    testedOut: { type: Boolean, default: false }, // completed by passing the topic assessment
     savedCode: [{ _id: false, path: String, code: String }],
     stepsDone: [Number], // local-lab steps that are ticked
     notes: { type: String, default: '' },

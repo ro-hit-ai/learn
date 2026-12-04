@@ -101,11 +101,12 @@ test('lesson hides the solution until the assignment is submitted', async () => 
   expect(after.body.lesson.assignment.solutionMd).toBeTruthy();
 });
 
-test('topic assessment is locked until lessons are complete, then grades and builds the review queue', async () => {
+test('completing a topic: assessment grades, cooldown, review queue, module test lock', async () => {
   const agent = await newUser();
   const a = await Assessment.findOne({ slug: 'react-hooks' }).lean();
 
-  expect((await agent.get(`/api/assessments/${a._id}`)).status).toBe(403);
+  // Open from the start (placement rule).
+  expect((await agent.get(`/api/assessments/${a._id}`)).status).toBe(200);
 
   // Complete every lesson in the topic (however many there are) through the API.
   const mod0 = await agent.get('/api/modules/react');
@@ -163,6 +164,60 @@ test('topic assessment is locked until lessons are complete, then grades and bui
   const others = mod.body.topics.map((t) => t.assessment).filter((x) => x.id !== String(a._id));
   await Attempt.insertMany(others.map((x) => ({ userId, assessmentId: x.id, score: 100, passed: true })));
   expect((await agent.get('/api/modules/react')).body.moduleTest.unlocked).toBe(true);
+});
+
+const rightAnswers = (a, count = a.questions.length) =>
+  Object.fromEntries(a.questions.slice(0, count).map((q) => [q.key, q.type === 'short' ? [].concat(q.answer)[0] : q.answer]));
+const topicOf = async (agent, moduleSlug, topicSlug) =>
+  (await agent.get(`/api/modules/${moduleSlug}`)).body.topics.find((t) => t.slug === topicSlug);
+
+test('test out: a 70%+ score on a topic assessment completes its lessons, without any reading', async () => {
+  const agent = await newUser();
+  const a = await Assessment.findOne({ slug: 'react-hooks' }).lean();
+  const before = await topicOf(agent, 'react', 'hooks');
+  expect(before.assessment.unlocked).toBe(true);
+  expect(before.lessons.every((l) => l.status === 'not_started')).toBe(true);
+
+  // The fewest right answers that still reach 70%.
+  const enough = a.questions.findIndex((_, i) => Math.round(((i + 1) / a.questions.length) * 100) >= 70) + 1;
+  const res = await agent.post(`/api/assessments/${a._id}/attempt`).send({ answers: rightAnswers(a, enough) });
+  expect(res.status).toBe(201);
+  expect(res.body.attempt.score).toBeGreaterThanOrEqual(70);
+
+  const after = await topicOf(agent, 'react', 'hooks');
+  expect(after.lessons.every((l) => l.status === 'complete' && l.testedOut)).toBe(true);
+  // Other topics are untouched, and the module test still needs every topic assessment.
+  const mod = (await agent.get('/api/modules/react')).body;
+  expect(mod.completedCount).toBe(after.lessons.length);
+  expect(mod.moduleTest.unlocked).toBe(false);
+
+  // Later activity on a tested-out lesson does not undo it, and it is not counted as study time.
+  const patch = await agent.patch(`/api/lessons/${after.lessons[0].slug}/progress`).send({ notes: 'read later' });
+  expect(patch.body.progress).toMatchObject({ status: 'complete', testedOut: true, theoryRead: false });
+  const stats = (await agent.get('/api/stats')).body;
+  expect(stats.lessonsCompleted).toBe(after.lessons.length);
+  expect(stats.hoursStudied).toBe(0);
+});
+
+test('test out: a score under 70% completes nothing and the one hour cooldown still applies', async () => {
+  const agent = await newUser();
+  const a = await Assessment.findOne({ slug: 'react-hooks' }).lean();
+  const tooFew = a.questions.findIndex((_, i) => Math.round(((i + 1) / a.questions.length) * 100) >= 70);
+  const res = await agent.post(`/api/assessments/${a._id}/attempt`).send({ answers: rightAnswers(a, tooFew) });
+  expect(res.body.attempt.score).toBeLessThan(70);
+
+  const topic = await topicOf(agent, 'react', 'hooks');
+  expect(topic.lessons.every((l) => l.status === 'not_started')).toBe(true);
+  expect(topic.assessment.retakeAt).toBeTruthy();
+  const again = await agent.post(`/api/assessments/${a._id}/attempt`).send({ answers: rightAnswers(a) });
+  expect(again.status).toBe(429);
+  expect(again.body.error.code).toBe('RETAKE_COOLDOWN');
+});
+
+test('the module test stays locked until the topic assessments are passed', async () => {
+  const agent = await newUser();
+  const { moduleTest } = (await agent.get('/api/modules/react')).body;
+  expect((await agent.get(`/api/assessments/${moduleTest.id}`)).status).toBe(403);
 });
 
 test('local-lab: ticking every step marks practice as run', async () => {

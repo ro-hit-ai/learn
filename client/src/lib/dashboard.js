@@ -58,7 +58,10 @@ export function totals(modules) {
     minutesLeft: lessons.filter((l) => l.status !== 'complete').reduce((s, l) => s + (l.estMinutes ?? 0), 0),
     assessments: assessments.length,
     passed: assessments.filter((a) => a.passed).length,
-    ready: assessments.filter((a) => a.unlocked && !a.passed),
+    // "Ready" means every lesson is done. Others can still be taken early, to test out.
+    ready: topics
+      .filter((x) => x.assessment && !x.assessment.passed && x.lessons.length > 0 && x.lessons.every((l) => l.status === 'complete'))
+      .map((x) => x.assessment),
   };
 }
 

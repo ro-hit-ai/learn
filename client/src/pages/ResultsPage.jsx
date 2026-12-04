@@ -5,6 +5,7 @@ import { ErrorState, Loading } from '../components/PageState.jsx';
 import MarkdownView from '../components/MarkdownView.jsx';
 import ProgressRing from '../components/ProgressRing.jsx';
 import Icon from '../components/Icon.jsx';
+import { PLACEMENT_SCORE } from '../lib/moduleProgress.js';
 import { formatAnswer, formatDateTime } from '../lib/format.js';
 
 export default function ResultsPage() {
@@ -31,6 +32,9 @@ export default function ResultsPage() {
           <p className="text-sm muted">
             {results.filter((r) => r.correct).length}/{results.length} correct · pass mark {assessment.passMark}% · {formatDateTime(attempt.takenAt)}
           </p>
+          {assessment.scope === 'topic' && attempt.score >= PLACEMENT_SCORE && (
+            <p className="mt-1 text-sm">Every lesson in this topic is now marked complete.</p>
+          )}
           {!attempt.passed && (
             <p className="mt-1 text-sm">You can retake it in 1 hour. Re-read the lessons below first.</p>
           )}

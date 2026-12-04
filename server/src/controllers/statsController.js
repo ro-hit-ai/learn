@@ -20,7 +20,7 @@ export async function getStats(req, res) {
   const userId = req.userId;
 
   const [progress, submissions, attempts, reviewDue, modules] = await Promise.all([
-    Progress.find({ userId }).select('updatedAt status lessonId').lean(),
+    Progress.find({ userId }).select('updatedAt status lessonId testedOut').lean(),
     Submission.find({ userId }).select('createdAt').lean(),
     Attempt.find({ userId }).select('takenAt passed').lean(),
     ReviewItem.countDocuments({ userId, dueAt: { $lte: new Date() } }),
@@ -34,7 +34,9 @@ export async function getStats(req, res) {
   ].filter(Boolean);
 
   const completedIds = progress.filter((p) => p.status === 'complete').map((p) => p.lessonId);
-  const completedLessons = await Lesson.find({ _id: { $in: completedIds } }).select('estMinutes').lean();
+  // Lessons you tested out of count as complete, but not as time studied.
+  const studiedIds = progress.filter((p) => p.status === 'complete' && !p.testedOut).map((p) => p.lessonId);
+  const completedLessons = await Lesson.find({ _id: { $in: studiedIds } }).select('estMinutes').lean();
   const minutes = completedLessons.reduce((sum, l) => sum + (l.estMinutes ?? 0), 0);
 
   const states = await Promise.all(modules.map((m) => getModuleState(userId, m)));

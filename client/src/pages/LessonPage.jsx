@@ -15,6 +15,7 @@ import JsRunner from '../components/JsRunner.jsx';
 import LocalLab from '../components/LocalLab.jsx';
 import AssignmentPanel from '../components/AssignmentPanel.jsx';
 import Icon from '../components/Icon.jsx';
+import { saveLastLesson } from '../lib/moduleProgress.js';
 
 const TABS = ['theory', 'examples', 'resources', 'assignment', 'notes'];
 const AUTOSAVE_MS = 2000;
@@ -44,6 +45,8 @@ function LessonView({ data, setData }) {
   const { lesson, progress, module: mod, topic, prev, next } = data;
   const { practice } = lesson;
   const starter = practice.starterFiles;
+
+  useEffect(() => saveLastLesson(mod.slug, lesson.slug), [mod.slug, lesson.slug]);
 
   const [tab, setTab] = useState('theory');
   const [files, setFiles] = useState(() => data.savedCode ?? starter);
@@ -170,6 +173,7 @@ function LessonView({ data, setData }) {
           <Check done={progress.practiceRun} label="Practice" />
           <Check done={progress.assignmentSubmitted} label="Assignment" />
           <StatusBadge status={progress.status} />
+          {progress.testedOut && <span className="text-xs muted">Tested out</span>}
         </div>
       </div>
 
