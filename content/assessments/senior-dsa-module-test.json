@@ -1,0 +1,243 @@
+{
+  "slug": "senior-dsa-module-test",
+  "title": "DSA with JavaScript: module test",
+  "scope": "module",
+  "ref": "senior-dsa",
+  "passMark": 75,
+  "timeLimitMin": 25,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "hashing",
+      "prompt": "You must count subarrays with a given sum, and values may be negative. Which approach?",
+      "options": [
+        "Sliding window",
+        "Prefix sums in a Map",
+        "Binary search",
+        "Two pointers from both ends"
+      ],
+      "answer": 1,
+      "explanation": "Negatives break window monotonicity."
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "tag": "two-pointers",
+      "prompt": "In the container-with-most-water scan, which pointer moves?",
+      "options": [
+        "The taller side",
+        "The shorter side",
+        "Both",
+        "Always the left"
+      ],
+      "answer": 1,
+      "explanation": "The shorter side limits the area."
+    },
+    {
+      "id": "q3",
+      "type": "predict-output",
+      "tag": "sorting",
+      "prompt": "What is logged?",
+      "code": "console.log([10, 9, 1].sort().join(' '));",
+      "answer": "1 10 9",
+      "explanation": "Default sort compares text."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "sliding-window",
+      "prompt": "In a variable sliding window, should an invalid window be shrunk with if or while?",
+      "answer": [
+        "while"
+      ],
+      "explanation": "It may need several steps."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "stack",
+      "prompt": "Next greater element for every position in linear time uses...",
+      "options": [
+        "A queue",
+        "A monotonic stack",
+        "A trie",
+        "Union-find"
+      ],
+      "answer": 1,
+      "explanation": "Unresolved indices wait on the stack."
+    },
+    {
+      "id": "q6",
+      "type": "multi",
+      "tag": "binary-search",
+      "prompt": "Which can be solved by binary searching the answer?",
+      "options": [
+        "Smallest eating speed to finish in time",
+        "Smallest largest-sum split",
+        "Reversing a list",
+        "Counting islands"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Feasibility is monotonic."
+    },
+    {
+      "id": "q7",
+      "type": "predict-output",
+      "tag": "linked-list",
+      "prompt": "What is logged?",
+      "code": "const c = { n: null }; const b = { n: c }; const a = { n: b };\nlet slow = a, fast = a;\nwhile (fast && fast.n) { slow = slow.n; fast = fast.n.n; }\nconsole.log(slow === b);",
+      "answer": "true",
+      "explanation": "Slow stops at the middle."
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "tag": "trees",
+      "prompt": "To validate a binary search tree you should...",
+      "options": [
+        "Compare each node with its children",
+        "Pass allowed bounds down",
+        "Check the height",
+        "Use level order only"
+      ],
+      "answer": 1,
+      "explanation": "Constraints come from all ancestors."
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "tag": "graphs",
+      "prompt": "Minutes for rot to spread from several oranges at once?",
+      "options": [
+        "DFS from each",
+        "Multi-source BFS",
+        "Sorting",
+        "Dynamic programming"
+      ],
+      "answer": 1,
+      "explanation": "One wave per minute."
+    },
+    {
+      "id": "q10",
+      "type": "multi",
+      "tag": "graphs",
+      "prompt": "Which suit union-find?",
+      "options": [
+        "Counting components",
+        "Finding the edge that closes a cycle",
+        "Shortest weighted path",
+        "Topological order"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Connectivity as edges arrive."
+    },
+    {
+      "id": "q11",
+      "type": "short",
+      "tag": "heaps",
+      "prompt": "Which algorithm finds shortest paths with non-negative weights using a priority queue?",
+      "answer": [
+        "dijkstra",
+        "Dijkstra",
+        "dijkstra's",
+        "Dijkstra's algorithm",
+        "dijkstras"
+      ],
+      "explanation": "Dijkstra."
+    },
+    {
+      "id": "q12",
+      "type": "mcq",
+      "tag": "heaps",
+      "prompt": "Time to keep the K largest of n values with a size-K heap?",
+      "options": [
+        "O(n)",
+        "O(n log K)",
+        "O(nK)",
+        "O(n squared)"
+      ],
+      "answer": 1,
+      "explanation": "Each operation is log K."
+    },
+    {
+      "id": "q13",
+      "type": "predict-output",
+      "tag": "backtracking",
+      "prompt": "What is logged?",
+      "code": "const out = [];\nconst go = (s) => { if (s.length === 2) return out.push(s); go(s + 'a'); go(s + 'b'); };\ngo('');\nconsole.log(out.join());",
+      "answer": "aa,ab,ba,bb",
+      "explanation": "Depth first, a before b."
+    },
+    {
+      "id": "q14",
+      "type": "mcq",
+      "tag": "dp",
+      "prompt": "In 0/1 subset-sum with a one-dimensional table, sums are looped...",
+      "options": [
+        "Upward",
+        "Downward",
+        "In random order",
+        "Twice"
+      ],
+      "answer": 1,
+      "explanation": "Downward uses each item once."
+    },
+    {
+      "id": "q15",
+      "type": "predict-output",
+      "tag": "dp",
+      "prompt": "What is logged?",
+      "code": "let take = 0, skip = 0;\nfor (const x of [4, 1, 1, 4]) [take, skip] = [skip + x, Math.max(skip, take)];\nconsole.log(Math.max(take, skip));",
+      "answer": "8",
+      "explanation": "The two ends."
+    },
+    {
+      "id": "q16",
+      "type": "short",
+      "tag": "intervals",
+      "prompt": "To keep the most non-overlapping intervals, sort by start or end?",
+      "answer": [
+        "end"
+      ],
+      "explanation": "Earliest end leaves most room."
+    },
+    {
+      "id": "q17",
+      "type": "mcq",
+      "tag": "tries",
+      "prompt": "What can a trie do that a Set cannot do directly?",
+      "options": [
+        "Exact membership",
+        "Prefix queries",
+        "Count entries",
+        "Delete"
+      ],
+      "answer": 1,
+      "explanation": "Paths are prefixes."
+    },
+    {
+      "id": "q18",
+      "type": "multi",
+      "tag": "complexity",
+      "prompt": "Which are true?",
+      "options": [
+        "Binary search is logarithmic",
+        "Subsets of n items number 2 to the n",
+        "A Map lookup is linear on average",
+        "A heap push is linear"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Lookups are constant and pushes logarithmic."
+    }
+  ]
+}
