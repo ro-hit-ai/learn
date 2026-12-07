@@ -103,16 +103,18 @@ export default function ScratchpadPage() {
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="mr-auto text-2xl font-bold">Scratchpad</h1>
         <SegmentedControl label="Language" options={KINDS} value={kind} onChange={switchKind} />
-        <FontSizeControl label="Code" value={editorSize} range={EDITOR_SIZE} onChange={setEditorSize} />
       </div>
 
       <div className="card flex flex-wrap items-center gap-2 p-2">
-        <input className="input max-w-64 flex-1" aria-label="Snippet name" placeholder="Snippet name" value={draft.name}
+        <input className="input min-w-0 flex-1 basis-full sm:max-w-64 sm:basis-auto" aria-label="Snippet name" placeholder="Snippet name" value={draft.name}
           onChange={(e) => patchDraft(kind, { name: e.target.value })} />
         <button className="btn-secondary" onClick={() => save(false)}>Save snippet</button>
         {draft.id && <button className="btn-ghost" onClick={() => save(true)}>Save as copy</button>}
         <button className="btn-ghost" onClick={() => open(newDraft(kind), kind)}>New</button>
-        <button className="btn-primary ml-auto" onClick={run} title="Ctrl+Enter"><Icon name="play" /> Run</button>
+        <div className="ml-auto flex items-center gap-2">
+          <FontSizeControl label="Code" value={editorSize} range={EDITOR_SIZE} onChange={setEditorSize} />
+          <button className="btn-primary" onClick={run} title="Ctrl+Enter"><Icon name="play" /> Run</button>
+        </div>
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col gap-4 lg:flex-row">
@@ -137,9 +139,9 @@ export default function ScratchpadPage() {
           )}
         </section>
 
-        <section aria-label="Editor" className="sized-editor min-h-[560px] min-w-0 flex-1 lg:min-h-0">
+        <section aria-label="Editor" className="sized-editor flex min-h-[560px] min-w-0 flex-1 flex-col lg:min-h-0">
           {kind === 'js' ? (
-            <div className="grid h-full min-h-0 grid-rows-[minmax(240px,1fr)_220px] gap-3">
+            <div className={`grid min-h-0 flex-1 gap-3 ${output || running ? 'grid-rows-[minmax(0,3fr)_minmax(9rem,1fr)]' : 'grid-rows-[minmax(0,1fr)_auto]'}`}>
               <CodeEditor files={{ 'scratch.js': draft.code }} activePath="scratch.js"
                 onChange={(_, code) => patchDraft('js', { code })} onRun={run} />
               <JsRunner output={output} running={running} consoleOnly />

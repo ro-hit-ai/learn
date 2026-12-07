@@ -19,6 +19,7 @@ import { saveLastLesson } from '../lib/moduleProgress.js';
 import Splitter from '../components/Splitter.jsx';
 import TabList, { panelId, tabId } from '../components/TabList.jsx';
 import FontSizeControl from '../components/FontSizeControl.jsx';
+import PracticeBar from '../components/PracticeBar.jsx';
 import { useWideScreen } from '../hooks/useMediaQuery.js';
 import { EDITOR_SIZE, READING, THEORY_SIZE, useStoredNumber } from '../lib/storedNumber.js';
 
@@ -199,10 +200,13 @@ function LessonView({ data, setData }) {
           <Check done={progress.assignmentSubmitted} label="Assignment" />
           <StatusBadge status={progress.status} />
           {progress.testedOut && <span className="text-xs muted">Tested out</span>}
-          <button type="button" className="btn-secondary" aria-pressed={focus} onClick={() => setFocus(!focus)}
-            title={focus ? 'Show the outline and header again (Esc)' : 'Hide the outline and header'}>
-            {focus ? 'Exit focus' : 'Focus mode'}
-          </button>
+          {/* Focus mode only changes the wide layout, so phones don't get the button. */}
+          <span className="hidden lg:contents">
+            <button type="button" className="btn-secondary" aria-pressed={focus} onClick={() => setFocus(!focus)}
+              title={focus ? 'Show the outline and header again (Esc)' : 'Hide the outline and header'}>
+              {focus ? 'Exit focus' : 'Focus mode'}
+            </button>
+          </span>
         </div>
       </div>
 
@@ -292,27 +296,23 @@ function LessonView({ data, setData }) {
         {/* Practice pane */}
         <section aria-label="Practice" className="sized-editor flex min-h-[600px] min-w-0 flex-1 flex-col gap-3 lg:min-h-0 lg:overflow-y-auto">
           {hasEditor && (
-            <div className="flex justify-end"><FontSizeControl label="Code" value={editorSize} range={EDITOR_SIZE} onChange={setEditorSize} /></div>
+            <PracticeBar prompt={practice.prompt}>
+              <FontSizeControl label="Code" value={editorSize} range={EDITOR_SIZE} onChange={setEditorSize} />
+            </PracticeBar>
           )}
-          {hasEditor && (
-            <details className="card max-h-32 shrink-0 overflow-y-auto px-4 py-2 text-sm" open>
-              <summary className="cursor-pointer font-semibold">Practice</summary>
-              <MarkdownView compact className="mt-2">{practice.prompt}</MarkdownView>
-            </details>
-          )}
-          <div className="min-h-0 flex-1">
+          <div className="flex min-h-0 flex-1 flex-col">
             {practice.mode === 'sandpack' && (
               <SandpackPlayground key={editorKey} files={sandpackFiles} tests={practice.tests} onChange={onFilesChange} runSignal={runSignal} />
             )}
             {practice.mode === 'js-worker' && (
-              <div className="grid h-full min-h-0 grid-rows-[minmax(180px,1fr)_170px] gap-3">
+              <div className={`grid min-h-0 flex-1 gap-3 ${output || running ? 'grid-rows-[minmax(0,3fr)_minmax(9rem,1fr)]' : 'grid-rows-[minmax(0,1fr)_auto]'}`}>
                 <CodeEditor key={editorKey} files={files} activePath={activePath} onSelect={setActivePath}
                   onChange={(path, code) => onFilesChange({ ...files, [path]: code })} onRun={run} />
                 <JsRunner output={output} running={running} />
               </div>
             )}
             {practice.mode === 'local-lab' && (
-              <div className="card h-full p-4">
+              <div className="card min-h-0 flex-1 p-4">
                 <LocalLab practice={practice} stepsDone={progress.stepsDone} onToggle={toggleStep} />
               </div>
             )}

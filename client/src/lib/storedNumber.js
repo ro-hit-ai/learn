@@ -32,3 +32,4 @@ export const SIDEBAR = { key: 'mern-sprint:pane:sidebar', fallback: 288, min: 22
 export const READING = { key: 'mern-sprint:pane:reading', fallback: 50, min: 28, max: 72 };
 export const THEORY_SIZE = { key: 'mern-sprint:font:theory', fallback: 17.5, min: 14.5, max: 22.5 };
 export const EDITOR_SIZE = { key: 'mern-sprint:font:editor', fallback: 14, min: 11, max: 22 };
+export const TASK_OPEN = { key: 'mern-sprint:task-open', fallback: 0, min: 0, max: 1 };

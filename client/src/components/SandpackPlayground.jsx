@@ -44,15 +44,15 @@ export default function SandpackPlayground({ files, tests, onChange, runSignal }
   };
   return (
     // Sandpack adds its own wrapper element; .sandpack-fill (index.css) lets it fill the pane.
-    <div className="sandpack-fill h-full">
+    <div className="sandpack-fill flex min-h-0 flex-1 flex-col">
     <SandpackProvider template="react" files={allFiles} theme={sandpackTheme(theme)}
       options={{ visibleFiles: paths, activeFile: paths[0], recompileDelay: 500 }}>
       <Bridge paths={paths} onChange={onChange} runSignal={runSignal} />
-      <div className="flex h-full min-h-0 flex-col gap-2">
-        <SandpackLayout style={{ flex: '3 1 0', minHeight: 180 }}>
+      <div className="flex h-full min-h-0 flex-1 flex-col gap-2">
+        <SandpackLayout style={{ flex: '7 1 0', minHeight: 220 }}>
           <SandpackCodeEditor showTabs showLineNumbers style={{ height: '100%' }} />
         </SandpackLayout>
-        <div className="flex min-h-[190px] flex-[2_1_0] flex-col overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800">
+        <div className="flex min-h-[160px] flex-[3_1_0] flex-col overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800">
           <TabList label="Output" idBase={idBase} tabs={Object.keys(outputs)} value={tab} onChange={setTab}
             className="border-b border-slate-200 px-2 dark:border-slate-800" />
           {/* Every panel stays mounted so the preview, console and tests keep running; only one is visible. */}

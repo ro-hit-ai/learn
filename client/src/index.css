@@ -162,7 +162,10 @@
 }
 
 .sandpack-fill > .sp-wrapper {
-  height: 100%;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
 }
 
 .sized-editor .cm-editor .cm-content,

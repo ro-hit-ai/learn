@@ -6,6 +6,14 @@ const levelColor = { error: 'text-red-500', warn: 'text-amber-500', info: 'text-
 // Output panel for JS exercises: console output and test results from the worker.
 export default function JsRunner({ output, running, consoleOnly = false }) {
   const [tab, setTab] = useState('console');
+  if (!output && !running) {
+    return (
+      <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-sm dark:border-slate-800 dark:bg-slate-900">
+        <span className="font-medium">Console</span>
+        <span className="muted">Press Run (Ctrl+Enter) to see output here.</span>
+      </div>
+    );
+  }
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800">
       <div className="flex items-center gap-1 border-b border-slate-200 bg-slate-100 px-2 py-1 dark:border-slate-800 dark:bg-slate-900" role="tablist">
@@ -19,7 +27,7 @@ export default function JsRunner({ output, running, consoleOnly = false }) {
       </div>
       <div className="min-h-0 flex-1 overflow-auto p-3 font-mono text-sm">
         {!output ? (
-          <p className="muted font-sans">Press Run (Ctrl+Enter) to see output here.</p>
+          <p className="muted font-sans">Running...</p>
         ) : tab === 'console' ? (
           <>
             {output.logs.length === 0 && !output.error && <p className="muted">(no console output)</p>}
