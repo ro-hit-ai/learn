@@ -44,6 +44,55 @@ Never test against your real data.
 
 `const agent = request.agent(app)` keeps cookies between requests.
 
+## Testing a middleware on its own
+
+A middleware is just a function `(req, res, next)`. You can call it with fake objects: no server, no database, no supertest. That makes it a **unit test**, while the supertest tests above are integration tests.
+
+```js
+// middleware/requireAuth.test.js
+import { jest } from '@jest/globals';
+import jwt from 'jsonwebtoken';
+import { requireAuth } from './requireAuth.js';
+
+process.env.JWT_SECRET = 'test-secret';
+
+function fakeRes() {
+  const res = {};
+  res.status = jest.fn(() => res);   // returns res, so res.status(401).json(...) still chains
+  res.json = jest.fn(() => res);
+  return res;
+}
+
+test('no cookie: 401 and next is not called', () => {
+  const req = { cookies: {} };
+  const res = fakeRes();
+  const next = jest.fn();
+
+  requireAuth(req, res, next);
+
+  expect(res.status).toHaveBeenCalledWith(401);
+  expect(next).not.toHaveBeenCalled();
+});
+
+test('valid token: sets req.userId and calls next()', () => {
+  const token = jwt.sign({ sub: 'user-1' }, process.env.JWT_SECRET);
+  const req = { cookies: { token } };
+  const res = fakeRes();
+  const next = jest.fn();
+
+  requireAuth(req, res, next);
+
+  expect(req.userId).toBe('user-1');
+  expect(next).toHaveBeenCalledWith();   // called with no error
+  expect(res.status).not.toHaveBeenCalled();
+});
+```
+
+- `jest.fn()` records every call, so you can check what the middleware did with `res` and `next`.
+- With ES modules (the `--experimental-vm-modules` test script from the lab), import `jest` from `@jest/globals`.
+- Fake only what the middleware reads. If it later calls `req.get(...)`, add a `get` function to the fake request.
+- Keep a few supertest tests too: a unit test can't catch a middleware registered in the wrong order.
+
 ## What to cover
 
 Success, validation failure, not logged in, wrong user, not found.

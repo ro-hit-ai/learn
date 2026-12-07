@@ -2,12 +2,13 @@
   "slug": "jwt-sessions-cookies",
   "order": 2,
   "title": "Sessions, JWT and cookies",
-  "estMinutes": 150,
+  "estMinutes": 160,
   "objectives": [
     "Compare sessions and JWT",
     "Issue and verify a token",
     "Store it in an httpOnly cookie",
-    "Log out and expire"
+    "Log out and expire",
+    "Read cookies with cookie-parser"
   ],
   "examples": [
     {
@@ -44,6 +45,10 @@
       },
       {
         "text": "Confirm a second user cannot read the first user's note"
+      },
+      {
+        "text": "Comment out app.use(cookieParser()) and call /api/auth/me with your cookie jar: you get 401. Put it back and get 200",
+        "command": "curl -i -b jar http://localhost:3000/api/auth/me"
       }
     ]
   },
@@ -80,6 +85,10 @@
     {
       "title": "Full Stack Open: Token authentication",
       "url": "https://fullstackopen.com/en/part4/token_authentication"
+    },
+    {
+      "title": "Express: cookie-parser",
+      "url": "https://expressjs.com/en/resources/middleware/cookie-parser.html"
     }
   ]
 }

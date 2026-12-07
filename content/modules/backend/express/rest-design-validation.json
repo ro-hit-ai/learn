@@ -2,12 +2,13 @@
   "slug": "rest-design-validation",
   "order": 3,
   "title": "REST design, status codes and validation",
-  "estMinutes": 120,
+  "estMinutes": 140,
   "objectives": [
     "Design resource URLs and methods",
     "Choose status codes",
     "Validate input",
-    "Document an API"
+    "Document an API",
+    "Write a reusable validation middleware"
   ],
   "examples": [
     {
@@ -42,6 +43,10 @@
       },
       {
         "text": "Save a Thunder Client or Postman collection and commit it"
+      },
+      {
+        "text": "Move the safeParse code into a validate(schema) middleware and use it on POST and on PATCH with schema.partial()",
+        "command": "curl -i -X POST http://localhost:3000/api/notes -H \"Content-Type: application/json\" -d \"{\\\"title\\\":\\\"  hi  \\\",\\\"isAdmin\\\":true}\""
       }
     ]
   },
@@ -92,6 +97,10 @@
     {
       "title": "Full Stack Open: Validation",
       "url": "https://fullstackopen.com/en/part3/validation_and_es_lint"
+    },
+    {
+      "title": "Joi documentation",
+      "url": "https://joi.dev/"
     }
   ]
 }

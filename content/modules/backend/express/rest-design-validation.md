@@ -38,6 +38,69 @@ if (!result.success) return res.status(400).json({ error: result.error.issues })
 
 Allow only the fields you expect, so nobody sets `isAdmin`.
 
+## A reusable validate(schema) middleware
+
+Copying `safeParse` into every route repeats the same five lines. Move them into a middleware that takes the schema as an argument:
+
+```js
+// middleware/validate.js
+export const validate = (schema) => (req, res, next) => {
+  const result = schema.safeParse(req.body);
+  if (!result.success) {
+    const message = result.error.issues
+      .map((i) => `${i.path.join('.') || 'body'}: ${i.message}`)
+      .join('; ');
+    return res.status(400).json({ error: { message } });
+  }
+  req.body = result.data;   // the cleaned body: trimmed, defaults added, unknown keys removed
+  next();
+};
+```
+
+```js
+const noteSchema = z.object({
+  title: z.string().trim().min(1, 'Title is required').max(100),
+  body: z.string().max(5000).default(''),
+});
+
+router.post('/', validate(noteSchema), create);
+router.patch('/:id', validate(noteSchema.partial()), update);   // partial(): every field optional
+```
+
+```text
+POST  {"title":"  hello  ","isAdmin":true}  -> 201, req.body is {"title":"hello","body":""}
+POST  {"title":"   "}                         -> 400 {"error":{"message":"title: Title is required"}}
+PATCH {"body":"x"}                            -> 200, req.body is {"body":"x"}
+```
+
+The route handler now only ever sees valid, cleaned data, and `isAdmin` never gets near the database. This app's server does the same with its `validateBody` middleware.
+
+One Express 5 detail: `req.query` is read-only (assigning it throws `Cannot set property query ... which has only a getter`). To validate a query string, keep the result in your own variable (`const result = querySchema.safeParse(req.query)`) or put it on `res.locals`.
+
+## Zod or Joi?
+
+Both describe the shape of data and check it. **Joi** is older and common in existing Express code; **Zod** is newer and popular because it also gives TypeScript types. The same note schema in Joi:
+
+```js
+import Joi from 'joi';
+
+const noteSchema = Joi.object({
+  title: Joi.string().trim().min(1).max(100).required(),
+  body: Joi.string().max(5000).default(''),
+});
+
+const { error, value } = noteSchema.validate(req.body, { stripUnknown: true });
+```
+
+| | Zod | Joi |
+|---|---|---|
+| Fields | required unless `.optional()` | optional unless `.required()` |
+| Unknown keys | removed quietly (`.strict()` rejects them) | rejected: `"isAdmin" is not allowed` (`stripUnknown: true` removes them) |
+| Result | `safeParse` gives `{ success, data }` or `{ success, error }` | `validate` gives `{ value, error }` |
+| TypeScript type | `z.infer<typeof noteSchema>` | written separately |
+
+Pick one per project. This course uses Zod.
+
 ## Query features
 
 `/notes?page=2&limit=20&sort=-createdAt&search=react`.

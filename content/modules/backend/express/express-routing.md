@@ -70,6 +70,40 @@ app.use((req, res, next) => {
 
 `express.json()` is itself a middleware. Order matters: middleware only runs for routes registered **after** it.
 
+## Form posts: express.urlencoded
+
+`express.json()` only reads JSON bodies. A plain HTML `<form method="POST">` sends its fields as `name=Ada&text=hello`, with the header `Content-Type: application/x-www-form-urlencoded`. To read those you add a second parser:
+
+```js
+app.use(express.json());                          // reads Content-Type: application/json
+app.use(express.urlencoded({ extended: false })); // reads Content-Type: application/x-www-form-urlencoded
+
+app.get('/feedback', (req, res) => {
+  res.send(`<form method="POST" action="/feedback">
+  <input name="name" placeholder="Your name">
+  <input name="text" placeholder="Message">
+  <button>Send</button>
+</form>`);
+});
+
+app.post('/feedback', (req, res) => {
+  if (!req.body.text) return res.status(400).json({ error: 'text is required' });
+  res.status(201).json({ from: req.body.name, text: req.body.text });
+});
+```
+
+Open `http://localhost:3000/feedback` and send the form, or use curl: `-d` sends form data by default.
+
+```bash
+curl -i -X POST http://localhost:3000/feedback -d "name=Ada&text=hello"
+# HTTP/1.1 201 Created
+# {"from":"Ada","text":"hello"}
+```
+
+- Each parser only reads its own content type. With only `express.json()`, a form post leaves `req.body` undefined (Express 5), so `req.body.text` throws and you get a 500.
+- `extended: false` keeps field names flat: `user[name]=Ada` becomes `{ "user[name]": "Ada" }`. `extended: true` builds nested objects: `{ user: { name: "Ada" } }`. Flat is enough for simple forms.
+- A React app normally sends JSON with `fetch`, so you need `urlencoded` mainly for plain HTML forms and for services that post form data to your server.
+
 ## Status codes you will use most
 
 | Code | Meaning |

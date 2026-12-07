@@ -2,12 +2,13 @@
   "slug": "testing-express-api",
   "order": 4,
   "title": "Testing an API with Jest and supertest",
-  "estMinutes": 150,
+  "estMinutes": 170,
   "objectives": [
     "Separate app from server for testing",
     "Test routes with supertest",
     "Use a throwaway database",
-    "Cover authentication cases"
+    "Cover authentication cases",
+    "Unit test a middleware with fake req and res"
   ],
   "examples": [
     {
@@ -44,6 +45,10 @@
       },
       {
         "text": "Test 401 without a cookie and 404 for another user's note"
+      },
+      {
+        "text": "Write unit tests for your requireAuth with fake req and res: no cookie, a token signed with the wrong secret, and a valid token",
+        "command": "npm test"
       }
     ]
   },
@@ -79,6 +84,10 @@
     {
       "title": "mongodb-memory-server",
       "url": "https://github.com/typegoose/mongodb-memory-server"
+    },
+    {
+      "title": "Jest: Mock functions",
+      "url": "https://jestjs.io/docs/mock-functions"
     }
   ]
 }

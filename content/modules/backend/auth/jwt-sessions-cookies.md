@@ -34,6 +34,26 @@ res.clearCookie('token');
 - `secure`: HTTPS only.
 - `sameSite`: limits cross-site sending (CSRF defence). Cross-site setups need `none` plus `secure`.
 
+## Reading cookies: cookie-parser
+
+The browser sends cookies back in one header string: `Cookie: token=abc.def.ghi; theme=dark`. Express does not split it for you. **cookie-parser** turns it into an object on `req.cookies`:
+
+```js
+import cookieParser from 'cookie-parser';
+
+app.use(cookieParser());   // before any route that reads req.cookies
+
+app.get('/api/auth/me', (req, res) => {
+  req.get('cookie');   // 'token=abc.def.ghi; theme=dark'  (the raw header)
+  req.cookies;         // { token: 'abc.def.ghi', theme: 'dark' }
+  // ...
+});
+```
+
+- Without it, `req.cookies` is `undefined`. Then `req.cookies.token` throws inside `requireAuth` below, the `catch` runs, and **every** request gets 401 even with a valid login. An easy bug to chase for an hour.
+- Setting cookies needs nothing extra: `res.cookie()` and `res.clearCookie()` are built into Express.
+- `cookieParser(secret)` can also check *signed* cookies (`req.signedCookies`). A JWT already carries its own signature, so you don't need that here.
+
 ## Middleware
 
 ```js

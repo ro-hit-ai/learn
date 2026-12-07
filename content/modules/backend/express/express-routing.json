@@ -2,12 +2,13 @@
   "slug": "express-routing",
   "order": 1,
   "title": "Express routing",
-  "estMinutes": 180,
+  "estMinutes": 190,
   "objectives": [
     "Create an Express server",
     "Write GET, POST and DELETE routes",
     "Read params, query and body",
-    "Return the right status codes"
+    "Return the right status codes",
+    "Read HTML form posts with express.urlencoded"
   ],
   "examples": [
     {
@@ -51,6 +52,10 @@
       {
         "text": "Add DELETE /notes/:id that returns 204",
         "command": "curl -i -X DELETE http://localhost:3000/notes/1"
+      },
+      {
+        "text": "Add express.urlencoded and a GET/POST /feedback form route. Send the form from the browser, then with curl",
+        "command": "curl -i -X POST http://localhost:3000/feedback -d \"name=Ada&text=hello\""
       }
     ]
   },

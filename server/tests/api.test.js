@@ -222,7 +222,11 @@ test('the module test stays locked until the topic assessments are passed', asyn
 
 test('local-lab: ticking every step marks practice as run', async () => {
   const agent = await newUser();
-  const res = await agent.patch('/api/lessons/express-routing/progress').send({ stepsDone: [0, 1, 2, 3, 4, 5, 6, 7] });
+  const { lesson } = (await agent.get('/api/lessons/express-routing')).body;
+  const all = lesson.practice.steps.map((_, i) => i);
+  const partial = await agent.patch('/api/lessons/express-routing/progress').send({ stepsDone: all.slice(0, -1) });
+  expect(partial.body.progress.practiceRun).toBe(false);
+  const res = await agent.patch('/api/lessons/express-routing/progress').send({ stepsDone: all });
   expect(res.body.progress.practiceRun).toBe(true);
   expect(res.body.progress.status).toBe('in_progress');
 });

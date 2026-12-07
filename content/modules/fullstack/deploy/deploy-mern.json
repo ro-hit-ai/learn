@@ -2,12 +2,13 @@
   "slug": "deploy-mern",
   "order": 1,
   "title": "Deploying: Atlas, Render and Vercel",
-  "estMinutes": 150,
+  "estMinutes": 170,
   "objectives": [
     "Separate development and production settings",
     "Create a cloud database",
     "Deploy the API and the client",
-    "Debug a failed deploy"
+    "Debug a failed deploy",
+    "Serve the React build from Express with compression"
   ],
   "examples": [
     {
@@ -40,6 +41,10 @@
       },
       {
         "text": "Register, log in and refresh on a deep link on the live site"
+      },
+      {
+        "text": "Optional: build the client, serve client/dist from Express with express.static, a catch-all and compression. Check that a deep link and /api/health both work locally",
+        "command": "curl -I -H \"Accept-Encoding: gzip\" http://localhost:5050/notes"
       }
     ]
   },
@@ -74,6 +79,14 @@
     {
       "title": "The Odin Project: Deployment",
       "url": "https://www.theodinproject.com/lessons/node-path-nodejs-deployment"
+    },
+    {
+      "title": "Express: Serving static files",
+      "url": "https://expressjs.com/en/starter/static-files.html"
+    },
+    {
+      "title": "Express: compression",
+      "url": "https://expressjs.com/en/resources/middleware/compression.html"
     }
   ]
 }

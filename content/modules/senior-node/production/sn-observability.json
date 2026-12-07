@@ -2,12 +2,13 @@
   "slug": "sn-observability",
   "order": 3,
   "title": "Logging and observability",
-  "estMinutes": 105,
+  "estMinutes": 125,
   "objectives": [
     "Log structured events",
     "Correlate by request",
     "Protect sensitive data",
-    "Know metrics and traces"
+    "Know metrics and traces",
+    "Add a request id to every log line"
   ],
   "examples": [
     {
@@ -35,6 +36,10 @@
       {
         "text": "Implement solution.js until every test passes",
         "command": "node --test --watch"
+      },
+      {
+        "text": "Optional: add the requestId middleware to a small Express app using your withContext, log before and after an await, and check the response header",
+        "command": "curl -i http://localhost:3000/ -H \"x-request-id: test-1\""
       }
     ]
   },
@@ -67,6 +72,10 @@
     {
       "title": "OWASP: Logging cheat sheet",
       "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+    },
+    {
+      "title": "pino documentation",
+      "url": "https://getpino.io/"
     }
   ]
 }

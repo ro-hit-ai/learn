@@ -2,12 +2,14 @@
   "slug": "express-middleware-errors",
   "order": 2,
   "title": "Express middleware and error handling",
-  "estMinutes": 150,
+  "estMinutes": 185,
   "objectives": [
     "Explain the middleware chain",
     "Write logging, auth and 404 middleware",
     "Handle errors centrally",
-    "Structure routers"
+    "Structure routers",
+    "Choose app, router or route-level middleware",
+    "Handle async errors in Express 4 and Express 5"
   ],
   "examples": [
     {
@@ -41,6 +43,18 @@
       {
         "text": "Send invalid JSON and return a 400",
         "command": "curl -i -X POST http://localhost:3000/api/notes -H \"Content-Type: application/json\" -d \"{bad\""
+      },
+      {
+        "text": "Add a route-level middleware: DELETE /api/notes/:id answers 400 unless the request has the header X-Confirm: yes",
+        "command": "curl -i -X DELETE http://localhost:3000/api/notes/1 -H \"X-Confirm: yes\""
+      },
+      {
+        "text": "Install morgan, add app.use(morgan('dev')) next to your own logger and compare their lines for the same request",
+        "command": "npm install morgan"
+      },
+      {
+        "text": "Check your Express version, then rewrite one async route the Express 4 way (try/catch and next(err)) and confirm it still returns 404",
+        "command": "npm ls express"
       }
     ]
   },
@@ -72,6 +86,10 @@
     {
       "title": "Full Stack Open: Node.js and Express",
       "url": "https://fullstackopen.com/en/part3/node_js_and_express"
+    },
+    {
+      "title": "Express: morgan",
+      "url": "https://expressjs.com/en/resources/middleware/morgan.html"
     }
   ]
 }

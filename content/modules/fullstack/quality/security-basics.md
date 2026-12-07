@@ -29,6 +29,36 @@ app.use('/api/auth', rateLimit({ windowMs: 15 * 60 * 1000, limit: 20 }));
 app.use(express.json({ limit: '100kb' }));
 ```
 
+## What helmet's headers do
+
+Headers are instructions to the **browser**. They don't protect your API from curl or a script, but they stop a browser from being tricked into misusing your site. These are the headers `helmet()` (version 8) sets by default, checked with `curl -I`:
+
+| Header | What it tells the browser |
+|---|---|
+| `Content-Security-Policy: default-src 'self'; ...` | load scripts, styles and images only from your own site (plus a few listed exceptions). The strongest defence against injected scripts, and the one most likely to block something you need. |
+| `Strict-Transport-Security: max-age=31536000; includeSubDomains` | use HTTPS for this site for a year, even if someone types `http://` |
+| `X-Content-Type-Options: nosniff` | trust the `Content-Type`; never guess that an uploaded text file is a script |
+| `X-Frame-Options: SAMEORIGIN` | other sites can't show your pages in an iframe (stops clickjacking); CSP's `frame-ancestors 'self'` does the same for newer browsers |
+| `Referrer-Policy: no-referrer` | don't send your page URLs, which may contain ids, to other sites |
+| `Cross-Origin-Opener-Policy: same-origin` | a page from another site that opened yours (or that you opened) can't reach your window |
+| `Cross-Origin-Resource-Policy: same-origin` | other sites can't embed your files, such as images, in their pages |
+| `Origin-Agent-Cluster: ?1` | ask the browser to keep your site in its own process |
+| `X-DNS-Prefetch-Control: off` | don't look up the domains of links in advance (a small privacy gain) |
+| `X-Download-Options: noopen` | old Internet Explorer only: don't open downloads directly |
+| `X-Permitted-Cross-Domain-Policies: none` | old Flash and PDF plugins: no cross-domain access |
+| `X-XSS-Protection: 0` | switches **off** an old, buggy browser filter; CSP replaces it |
+| removes `X-Powered-By: Express` | stops advertising which framework you use |
+
+If CSP blocks something legitimate, change only that directive; the other defaults stay:
+
+```js
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: { 'img-src': ["'self'", 'data:', 'https://images.example.com'] },
+  },
+}));
+```
+
 ## Secrets
 
 Environment variables only. If a secret is committed or shared, **rotate it**: deleting the line is not enough.

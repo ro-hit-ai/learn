@@ -18,6 +18,23 @@ app.use((req, res, next) => {
 
 Order matters: middleware only affects what is registered after it.
 
+## A ready-made logger: morgan
+
+Writing the logger yourself teaches you how middleware works. In projects most people use **morgan**, which does the same job and also prints the status and the time taken (it waits for the response to finish, like the `res.on('finish')` logger in the lab):
+
+```js
+import morgan from 'morgan';
+
+app.use(morgan('dev'));   // register it first so it sees every request
+```
+
+```text
+GET /api/notes 200 0.631 ms - 25
+GET /nope 404 1.330 ms - 143
+```
+
+The columns are method, URL, status, time and response size in bytes. `'dev'` is short and coloured for your terminal; `'combined'` is the standard server log format. You can also choose the fields: `morgan(':method :url :status :response-time ms')`. For structured JSON logs in production, the senior track shows pino.
+
 ## Routers
 
 ```js
@@ -26,6 +43,39 @@ notes.get('/', list);
 notes.post('/', create);
 app.use('/api/notes', notes);
 ```
+
+## App, router and route level
+
+Where you register a middleware decides which requests it sees.
+
+| Level | How | Runs for |
+|---|---|---|
+| App | `app.use(fn)` | every request |
+| Router | `router.use(fn)` | only requests that reach that router |
+| Route | `router.delete('/:id', fn, handler)` | only that method and path |
+
+```js
+app.use(express.json());                        // app level: every request
+
+const notes = express.Router();
+notes.use((req, res, next) => {                 // router level: only /api/notes/...
+  res.set('X-Notes-Api', '1');
+  next();
+});
+
+function requireConfirm(req, res, next) {       // route level: only where you list it
+  if (req.get('X-Confirm') !== 'yes') {
+    return res.status(400).json({ error: { message: 'Send X-Confirm: yes to delete' } });
+  }
+  next();
+}
+
+notes.get('/', list);
+notes.delete('/:id', requireConfirm, remove);   // runs requireConfirm, then remove
+app.use('/api/notes', notes);
+```
+
+`GET /health` never gets the `X-Notes-Api` header. `DELETE /api/notes/1` answers 400 without `X-Confirm: yes` and 204 with it. Use the narrowest level that does the job: a login check on a whole router, a confirmation or ownership check on single routes.
 
 ## Errors
 
@@ -49,7 +99,37 @@ app.use((err, req, res, next) => {          // four arguments = error handler
 });
 ```
 
-In Express 4 you must `try/catch` and call `next(err)` in async handlers.
+### Async errors: Express 4 and Express 5
+
+Express 5 looks at the promise an `async` handler returns and, if it rejects, calls `next(err)` for you. **Express 4 does not.** The `throw` above, in Express 4, never reaches your error handler: the rejection is unhandled, and since Node 15 an unhandled rejection **stops the whole server**. (Tested: the client's connection is reset and the process exits with code 1.)
+
+In Express 4 you pass the error on yourself:
+
+```js
+app.get('/notes/:id', async (req, res, next) => {
+  try {
+    const note = await find(req.params.id);
+    if (!note) throw new AppError(404, 'Note not found');
+    res.json(note);
+  } catch (err) {
+    next(err);   // hand it to the error handler
+  }
+});
+```
+
+Writing `try/catch` in every route gets tiring, so Express 4 projects usually wrap handlers once:
+
+```js
+const asyncHandler = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+
+app.get('/notes/:id', asyncHandler(async (req, res) => {
+  const note = await find(req.params.id);
+  if (!note) throw new AppError(404, 'Note not found');   // reaches the error handler again
+  res.json(note);
+}));
+```
+
+In **both** versions, an error thrown inside a callback (for example in `setTimeout` or an old callback-style library) is outside the promise, so there you still call `next(err)` yourself. Check your version with `npm ls express`: many tutorials and company codebases still use Express 4.
 
 ## Consistency
 

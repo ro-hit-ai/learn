@@ -2,7 +2,7 @@
   "slug": "security-basics",
   "order": 1,
   "title": "Web security basics",
-  "estMinutes": 150,
+  "estMinutes": 160,
   "objectives": [
     "Recognise common OWASP risks",
     "Add helmet and rate limiting",
@@ -45,6 +45,10 @@
       },
       {
         "text": "Confirm production errors show no stack traces"
+      },
+      {
+        "text": "Comment out app.use(helmet()) and compare the headers with and without it. Pick three new headers and write one line each on what they stop",
+        "command": "curl -I http://localhost:3000/api/health"
       }
     ]
   },

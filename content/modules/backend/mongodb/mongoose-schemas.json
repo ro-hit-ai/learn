@@ -2,12 +2,14 @@
   "slug": "mongoose-schemas",
   "order": 3,
   "title": "Mongoose schemas, models and validation",
-  "estMinutes": 120,
+  "estMinutes": 160,
   "objectives": [
     "Define schemas and models",
     "Validate data",
     "Perform CRUD with Mongoose",
-    "Use timestamps, indexes and toJSON"
+    "Use timestamps, indexes and toJSON",
+    "Use pre and post save hooks",
+    "Split an API into routes, controllers, services and models"
   ],
   "examples": [
     {
@@ -44,6 +46,15 @@
       },
       {
         "text": "Update with an invalid priority and confirm validators run"
+      },
+      {
+        "text": "Add a words field to the Note schema and set it in a pre('save') hook from the number of words in body. Create a note and check words"
+      },
+      {
+        "text": "Change the body with findByIdAndUpdate and look at words again. Explain why it is out of date, then change the update to load, edit and save()"
+      },
+      {
+        "text": "Split the notes API into routes/, controllers/, services/ and models/ folders. The service must not import express or use req and res"
       }
     ]
   },
@@ -74,6 +85,10 @@
     {
       "title": "Mongoose: Queries",
       "url": "https://mongoosejs.com/docs/queries.html"
+    },
+    {
+      "title": "Mongoose: Middleware (hooks)",
+      "url": "https://mongoosejs.com/docs/middleware.html"
     }
   ]
 }
