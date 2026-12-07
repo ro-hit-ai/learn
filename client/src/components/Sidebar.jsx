@@ -9,7 +9,7 @@ const link = ({ isActive }) =>
     ? 'bg-indigo-50 font-medium text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300'
     : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'}`;
 
-export default function Sidebar({ onNavigate }) {
+export default function Sidebar({ onNavigate, children }) {
   const { user, logout } = useAuth();
   const { modules, error, refresh } = useCurriculum();
   const { pathname } = useLocation();
@@ -23,6 +23,8 @@ export default function Sidebar({ onNavigate }) {
         <img src="/favicon.svg" alt="" className="h-7 w-7" />
         <span className="text-lg font-bold">MERN Sprint</span>
       </div>
+      {/* Phone-only controls that don't fit in the header. */}
+      {children && <div className="flex flex-wrap items-center gap-2 px-2 sm:hidden">{children}</div>}
 
       <div className="space-y-1">
         <NavLink to="/" end className={link}><Icon name="home" /> Dashboard</NavLink>

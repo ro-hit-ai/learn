@@ -10,20 +10,29 @@ const tracks = [
   { value: 'senior', label: 'Senior' },
 ];
 
-// The slim bar above every signed-in page.
+export function TrackSwitch({ track, onTrackChange }) {
+  return <SegmentedControl label="Track" options={tracks} value={track} onChange={onTrackChange} />;
+}
+
+// The slim bar above every signed-in page. Always one row: on phones the track and theme
+// switches live in the menu drawer instead (see AppShell).
 export default function AppHeader({ track, onTrackChange, onOpenMenu, onOpenSearch }) {
   return (
-    <header className="sticky top-0 z-30 flex min-h-header flex-wrap items-center gap-x-3 gap-y-1 border-b border-line bg-surface px-3 py-1.5 lg:h-header lg:flex-nowrap lg:px-8 lg:py-0">
-      <button className="btn-ghost px-2 lg:hidden" onClick={onOpenMenu} aria-label="Open menu"><Icon name="menu" className="h-5 w-5" /></button>
-      <SegmentedControl label="Track" options={tracks} value={track} onChange={onTrackChange} />
-      <div className="ml-auto flex items-center gap-1 sm:gap-3">
-        <button type="button" className="btn-ghost px-2" onClick={onOpenSearch} aria-label="Search (Ctrl+K)" aria-keyshortcuts="Control+K Meta+K" title="Search (Ctrl+K)">
-          <Icon name="search" /> <kbd className="hidden text-xs md:inline">Ctrl K</kbd>
+    <header className="sticky top-0 z-30 flex h-header items-center gap-1 border-b border-line bg-surface px-2 sm:gap-3 sm:px-3 lg:px-8">
+      <button type="button" className="btn-ghost px-2 lg:hidden" onClick={onOpenMenu}>
+        <Icon name="menu" className="h-5 w-5" /> Menu
+      </button>
+      <span className="hidden sm:contents"><TrackSwitch track={track} onTrackChange={onTrackChange} /></span>
+      <div className="ml-auto flex items-center gap-1 sm:gap-2">
+        <button type="button" className="btn-ghost px-2" onClick={onOpenSearch} aria-keyshortcuts="Control+K Meta+K" title="Search (Ctrl+K)">
+          <Icon name="search" /> Search <kbd className="hidden rounded border border-line px-1 font-sans text-xs muted md:inline">Ctrl K</kbd>
         </button>
-        <Link className="btn-ghost px-2" to="/scratchpad" aria-label="Scratchpad" title="Scratchpad"><Icon name="code" /></Link>
+        <Link className="btn-ghost hidden px-2 sm:inline-flex" to="/scratchpad" title="Scratchpad">
+          <Icon name="code" /> <span className="hidden xl:inline">Scratchpad</span><span className="sr-only xl:hidden">Scratchpad</span>
+        </Link>
         <StreakBadge />
         <SessionTimer />
-        <ThemeSwitch />
+        <span className="hidden sm:contents"><ThemeSwitch /></span>
       </div>
     </header>
   );

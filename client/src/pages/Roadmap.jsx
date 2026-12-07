@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { endpoints } from '../api/client.js';
 import { useApi } from '../hooks/useApi.js';
@@ -6,6 +6,7 @@ import { useToast } from '../context/ToastContext.jsx';
 import { ErrorState, Loading } from '../components/PageState.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 import Icon from '../components/Icon.jsx';
+import { useWideScreen } from '../hooks/useMediaQuery.js';
 
 const cellStyle = {
   done: 'border-emerald-400 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/40',
@@ -20,6 +21,8 @@ export default function Roadmap() {
   const toast = useToast();
   const { data, loading, error, reload, setData } = useApi(() => endpoints.plan(), []);
   const [selected, setSelected] = useState(null);
+  const details = useRef(null);
+  const wide = useWideScreen();
   if (loading && !data) return <Loading />;
   if (error) return <ErrorState error={error} onRetry={reload} />;
 
@@ -36,26 +39,34 @@ export default function Roadmap() {
     }
   }
 
+  // On wide screens the details sit beside the grid. On narrower ones they sit above it,
+  // so after choosing a day we bring them into view.
+  function choose(n) {
+    setSelected(n);
+    if (!wide) requestAnimationFrame(() => details.current?.scrollIntoView?.({ block: 'start' }));
+  }
+
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6">
       <div>
         <h1 className="text-2xl font-bold">30-day roadmap</h1>
         <p className="muted">A day is done when you tick everything on its checklist.</p>
       </div>
 
-      <div className="space-y-4">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
+      <div className="order-2 space-y-4 lg:order-1">
         {weeks.map(([from, to], w) => (
           <div key={w}>
             <h2 className="mb-2 text-sm font-semibold muted">Week {w + 1}</h2>
-            <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 md:grid-cols-9">
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 md:grid-cols-7">
               {data.days.filter((d) => d.day >= from && d.day <= to).map((d) => (
-                <button key={d.day} onClick={() => setSelected(d.day)}
+                <button key={d.day} type="button" aria-pressed={day.day === d.day} onClick={() => choose(d.day)}
                   className={`rounded-lg border p-2 text-left transition hover:shadow ${cellStyle[d.status]} ${day.day === d.day ? 'outline-2 outline-offset-2 outline-indigo-500' : ''}`}>
                   <span className="flex items-center justify-between text-xs font-semibold">
                     Day {d.day}
                     {d.status === 'done' && <Icon name="check" className="h-3.5 w-3.5 text-emerald-600" />}
                   </span>
-                  <span className="mt-1 line-clamp-2 block text-xs muted">{d.title}</span>
+                  <span className="mt-1 line-clamp-2 block text-xs [overflow-wrap:anywhere] muted">{d.title}</span>
                 </button>
               ))}
             </div>
@@ -64,12 +75,13 @@ export default function Roadmap() {
       </div>
 
       {day && (
-        <section className="card space-y-4 p-5">
+        <section ref={details} aria-label={`Day ${day.day} details`}
+          className="card order-1 scroll-mt-[calc(var(--spacing-header)+1rem)] space-y-4 p-5 lg:sticky lg:top-[calc(var(--spacing-header)+1rem)] lg:order-2 lg:max-h-[calc(100vh-var(--spacing-header)-2rem)] lg:overflow-y-auto">
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-lg font-semibold">Day {day.day}: {day.title}</h2>
             <span className="text-xs muted">({statusText[day.status]})</span>
           </div>
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className="grid gap-6 md:grid-cols-3 lg:grid-cols-1 lg:gap-4">
             <div>
               <h3 className="mb-2 text-sm font-semibold muted">Goals</h3>
               <ul className="list-disc space-y-1 pl-5 text-sm">{day.goals.map((g) => <li key={g}>{g}</li>)}</ul>
@@ -106,6 +118,7 @@ export default function Roadmap() {
           </div>
         </section>
       )}
+      </div>
     </div>
   );
 }

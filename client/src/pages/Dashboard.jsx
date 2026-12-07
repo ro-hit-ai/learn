@@ -1,3 +1,4 @@
+import { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { endpoints } from '../api/client.js';
 import { useApi } from '../hooks/useApi.js';
@@ -64,10 +65,41 @@ function ModuleProgress({ modules }) {
   );
 }
 
-function TodayPanel({ day, index, onTick }) {
+// The Senior Track as one folded card: the totals, with the per-module list behind a button.
+function SeniorTrack({ modules }) {
+  const panel = useId();
+  const [open, setOpen] = useState(false);
+  const done = modules.reduce((n, m) => n + m.completedCount, 0);
+  const total = modules.reduce((n, m) => n + m.lessonCount, 0);
+  const percent = total ? Math.round((done / total) * 100) : 0;
+  return (
+    <section className="card p-5" aria-labelledby="senior-heading">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <h2 id="senior-heading" className="text-lg font-semibold">Senior Track</h2>
+          <p className={`text-sm ${soft}`}>{modules.length} modules · {done} of {total} lessons · {percent}% · long-term, not part of the 30 days</p>
+        </div>
+        <button type="button" className="btn-secondary" aria-expanded={open} aria-controls={panel} onClick={() => setOpen(!open)}>
+          {open ? 'Hide modules' : 'Show modules'}
+          <Icon name="chevronDown" className={`h-4 w-4 transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} />
+        </button>
+      </div>
+      <div id={panel} hidden={!open} className="mt-4"><ModuleProgress modules={modules} /></div>
+    </section>
+  );
+}
+
+function TodayPanel({ day, index, onTick, reviewsDue }) {
   const heading = `text-sm font-semibold ${soft}`;
   return (
-    <Section title={`Today: ${day.title}`} className="lg:col-span-3">
+    <Section title={`Today's plan: ${day.title}`} className="lg:col-span-3">
+      {reviewsDue > 0 && (
+        <p className="mb-4 flex flex-wrap items-center gap-2 rounded-control bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
+          <Icon name="refresh" className="h-4 w-4" />
+          {reviewsDue} review {reviewsDue === 1 ? 'question is' : 'questions are'} due.
+          <Link to="/review" className="font-semibold underline">Open the review queue</Link>
+        </p>
+      )}
       <h3 className={heading}>Goals</h3>
       <ul className="mb-4 mt-1 list-disc space-y-0.5 pl-5 text-sm">{day.goals.map((g) => <li key={g}>{g}</li>)}</ul>
 
@@ -168,6 +200,13 @@ export default function Dashboard() {
         <section className="card p-5"><h2 className="text-lg font-semibold">Every lesson is complete. Time for your capstone.</h2></section>
       )}
 
+      <div className="grid gap-5 lg:grid-cols-5">
+        {today && <TodayPanel day={today} index={index} onTick={tick} reviewsDue={review.due.length} />}
+        <Section title="Module progress" className="lg:col-span-2">
+          <ModuleProgress modules={core} />
+        </Section>
+      </div>
+
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <StatTile label="Lessons" icon="book" value={`${t.completed} / ${t.lessons}`} detail={`${t.inProgress} in progress`} />
         <StatTile label="Study time" icon="clock" value={`${stats.hoursStudied} h`} detail={`About ${Math.round(t.minutesLeft / 60)} h of lessons left`} />
@@ -180,18 +219,7 @@ export default function Dashboard() {
         <DayStrip days={plan.days} today={plan.today} />
       </Section>
 
-      <div className="grid gap-5 lg:grid-cols-5">
-        {today && <TodayPanel day={today} index={index} onTick={tick} />}
-        <Section title="Module progress" className="lg:col-span-2">
-          <ModuleProgress modules={core} />
-        </Section>
-      </div>
-
-      {senior.length > 0 && (
-        <Section title="Senior Track" action={<span className={`text-sm ${soft}`}>Long-term, not part of the 30 days</span>}>
-          <ModuleProgress modules={senior} />
-        </Section>
-      )}
+      {senior.length > 0 && <SeniorTrack modules={senior} />}
 
       <div className="grid gap-5 md:grid-cols-3">
         <Section title="Assessments ready">

@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { endpoints } from '../api/client.js';
 import { useApi } from '../hooks/useApi.js';
 import { useToast } from '../context/ToastContext.jsx';
+import { useCurriculum } from '../context/CurriculumContext.jsx';
 import { ErrorState, Loading } from '../components/PageState.jsx';
 import QuestionCard from '../components/QuestionCard.jsx';
 import QuizTimer from '../components/QuizTimer.jsx';
@@ -34,6 +35,7 @@ export default function AssessmentPage() {
 function Runner({ assessment, access }) {
   const navigate = useNavigate();
   const toast = useToast();
+  const { refresh: refreshCurriculum } = useCurriculum();
   const { questions } = assessment;
   const [stage, setStage] = useState('intro'); // intro | question | review
   const [index, setIndex] = useState(0);
@@ -47,13 +49,14 @@ function Runner({ assessment, access }) {
     setSubmitting(true);
     try {
       const result = await endpoints.submitAttempt(assessment.id, answersRef.current);
+      refreshCurriculum(); // a passed topic test can complete lessons
       navigate(`/assessments/${assessment.id}/attempts/${result.attempt.id}`, { state: result, replace: true });
     } catch (err) {
       const when = err.details?.retakeAt ? ` (after ${formatDateTime(err.details.retakeAt)})` : '';
       toast(err.message + when, 'error');
       setSubmitting(false);
     }
-  }, [assessment.id, navigate, toast]);
+  }, [assessment.id, navigate, toast, refreshCurriculum]);
 
   const onExpire = useCallback(() => {
     toast("Time's up! Submitting your answers.", 'info');

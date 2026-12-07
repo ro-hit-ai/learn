@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Sidebar from './Sidebar.jsx';
-import AppHeader from './AppHeader.jsx';
+import AppHeader, { TrackSwitch } from './AppHeader.jsx';
+import ThemeSwitch from './ThemeSwitch.jsx';
 import Splitter from './Splitter.jsx';
 import CommandPalette from './CommandPalette.jsx';
 import { buildIndex } from '../lib/search.js';
@@ -87,7 +88,10 @@ function Shell() {
         <div className="fixed inset-0 z-40 lg:hidden" onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
           <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
           <aside className="absolute inset-y-0 left-0 w-80 max-w-[90vw] bg-surface">
-            <Sidebar onNavigate={() => setOpen(false)} />
+            <Sidebar onNavigate={() => setOpen(false)}>
+              <TrackSwitch track={track} onTrackChange={chooseTrack} />
+              <ThemeSwitch />
+            </Sidebar>
           </aside>
         </div>
       )}

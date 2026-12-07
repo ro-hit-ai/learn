@@ -13,7 +13,10 @@ export default function StreakBadge() {
     <Link to="/" className="btn-ghost gap-1.5 px-2 tabular-nums" aria-label={label} title={label}>
       <Icon name="fire" />
       <span>{data.streak}</span>
-      <span className="hidden text-xs muted md:inline">day streak</span>
+      <span className="text-xs muted" aria-hidden="true">
+        <span className="md:hidden">{data.streak === 1 ? 'day' : 'days'}</span>
+        <span className="hidden md:inline">day streak</span>
+      </span>
     </Link>
   );
 }

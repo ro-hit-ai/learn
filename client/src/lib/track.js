@@ -7,7 +7,9 @@ export const saveTrack = (track) => localStorage.setItem(KEY, track);
 
 // Brings that track's heading to the top of the sidebar list. Both tracks stay listed.
 export function scrollToTrack(track) {
-  document.querySelector(`[data-track-heading="${track}"]`)?.scrollIntoView?.({ block: 'start' });
+  // The desktop sidebar and the phone drawer both have headings; use the one on screen.
+  const headings = [...document.querySelectorAll(`[data-track-heading="${track}"]`)];
+  (headings.find((h) => h.offsetParent !== null) ?? headings[0])?.scrollIntoView?.({ block: 'start' });
 }
 
 // The track of the module or lesson in the address bar, or null on other pages.
