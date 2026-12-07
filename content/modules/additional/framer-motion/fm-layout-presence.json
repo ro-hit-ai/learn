@@ -1,0 +1,61 @@
+{
+  "slug": "fm-layout-presence",
+  "order": 3,
+  "title": "Layout animations and AnimatePresence",
+  "estMinutes": 80,
+  "objectives": [
+    "Animate size and position changes with layout",
+    "Build a shared-element transition with layoutId",
+    "Animate elements leaving with AnimatePresence and exit",
+    "Swap content with mode=\"wait\""
+  ],
+  "examples": [
+    {
+      "title": "A modal that animates in and out",
+      "language": "jsx",
+      "code": "<AnimatePresence>\n  {open && (\n    <motion.div key=\"modal\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"title\"\n      initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }}>\n      <h2 id=\"title\">Settings</h2>\n      <button onClick={() => setOpen(false)}>Close</button>\n    </motion.div>\n  )}\n</AnimatePresence>",
+      "explanation": "The condition is inside AnimatePresence, so closing plays `exit`. The dialog still needs focus handling and Escape to close."
+    }
+  ],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "Animate a small flashcard app. **1.** The three filter buttons share a sliding highlight (`layoutId`). **2.** Cards that are filtered out animate away and the rest slide into place (`AnimatePresence`, `exit`, `layout`). **3.** *Next question* swaps the question with the old one leaving left before the new one enters from the right (`mode=\"wait\"` and a changing `key`). Use stable ids as keys.",
+    "dependencies": {
+      "framer-motion": "15.0.1"
+    },
+    "starterFiles": {
+      "/App.js": "import { useState } from 'react';\nimport { motion, AnimatePresence } from 'framer-motion';\n\nconst CARDS = [\n  { id: 'c1', topic: 'JS', text: 'What is a closure?' },\n  { id: 'c2', topic: 'React', text: 'Why keys?' },\n  { id: 'c3', topic: 'JS', text: 'What does await do?' },\n  { id: 'c4', topic: 'Node', text: 'What is middleware?' },\n  { id: 'c5', topic: 'React', text: 'When does useEffect run?' },\n];\nconst FILTERS = ['All', 'JS', 'React', 'Node'];\nconst QUESTIONS = ['2 + 2?', 'Capital of France?', 'typeof null?'];\n\nexport default function App() {\n  const [filter, setFilter] = useState('All');\n  const [q, setQ] = useState(0);\n  const shown = CARDS.filter((c) => filter === 'All' || c.topic === filter);\n\n  return (\n    <main style={{ padding: 24, fontFamily: 'system-ui' }}>\n      <div role=\"group\" aria-label=\"Filter\" style={{ display: 'flex', gap: 8 }}>\n        {FILTERS.map((f) => (\n          <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)} style={{ position: 'relative', padding: '6px 12px' }}>\n            {f}\n            {/* TODO 1: a highlight with layoutId when this filter is active */}\n          </button>\n        ))}\n      </div>\n\n      {/* TODO 2: AnimatePresence, exit and layout */}\n      <ul style={{ listStyle: 'none', padding: 0 }}>\n        {shown.map((c) => (\n          <li key={c.id} style={{ padding: 8, margin: '8px 0', background: '#f1f5f9', borderRadius: 8 }}>{c.topic}: {c.text}</li>\n        ))}\n      </ul>\n\n      {/* TODO 3: swap with mode=\"wait\" */}\n      <p>{QUESTIONS[q]}</p>\n      <button onClick={() => setQ((n) => (n + 1) % QUESTIONS.length)}>Next question</button>\n    </main>\n  );\n}\n"
+    }
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain what goes wrong (and why) if you use the array index as the key for the filtered cards, and why the question swap needs a changing `key`.",
+    "rubric": "With index keys, removing a card shifts keys so the wrong element exits and text jumps between elements; AnimatePresence tracks children by key. A new key tells AnimatePresence the old element left and a new one entered; the same key just re-renders in place.",
+    "hints": [
+      "Filter out the first card: which keys disappear?",
+      "How does AnimatePresence decide which child has left?",
+      "If the key stays the same, is it a new element or the same one with new text?"
+    ],
+    "solutionMd": "AnimatePresence decides who left by comparing keys. With index keys, filtering from [0,1,2,3,4] to three cards removes keys 3 and 4, so the **last** two elements play `exit` while the remaining elements swap their text: the wrong cards animate away. Stable ids keep each element tied to its card. For the question, a constant key means React updates the same element in place, so nothing exits; `key={q}` makes each question a new element, so the old one exits and the new one enters."
+  },
+  "tags": [
+    "additional",
+    "framer-motion",
+    "animation",
+    "layout"
+  ],
+  "resources": [
+    {
+      "title": "Motion: Layout animations",
+      "url": "https://motion.dev/docs/react-layout-animations"
+    },
+    {
+      "title": "Motion: AnimatePresence",
+      "url": "https://motion.dev/docs/react-animate-presence"
+    },
+    {
+      "title": "Paul Lewis: FLIP your animations",
+      "url": "https://aerotwist.com/blog/flip-your-animations/"
+    }
+  ]
+}

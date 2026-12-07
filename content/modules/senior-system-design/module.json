@@ -1,7 +1,7 @@
 {
   "slug": "senior-system-design",
   "title": "Senior · System Design",
-  "order": 9,
+  "order": 10,
   "track": "senior",
   "summary": "Senior Track. Building blocks, advanced patterns and worked design questions with ASCII diagrams.",
   "estimatedHours": 75,

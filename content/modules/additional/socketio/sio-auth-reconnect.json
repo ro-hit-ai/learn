@@ -1,0 +1,77 @@
+{
+  "slug": "sio-auth-reconnect",
+  "order": 3,
+  "title": "Authentication and reconnection",
+  "estMinutes": 100,
+  "objectives": [
+    "Authenticate connections in middleware",
+    "Handle connect_error on the client",
+    "Explain when the client reconnects by itself",
+    "Catch up on events missed during a drop"
+  ],
+  "examples": [
+    {
+      "title": "Reject early, with a reason",
+      "language": "javascript",
+      "code": "io.use((socket, next) => {\n  if (io.engine.clientsCount > 500) return next(new Error('server busy'));\n  next();\n});",
+      "explanation": "Middleware runs in order. The message reaches the client as `err.message` in `connect_error`, so it can show something useful."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Protect your sio-lab server with the JWT approach from the authentication lessons, and make the client handle drops.",
+    "steps": [
+      {
+        "text": "Install jsonwebtoken and add JWT_SECRET to .env",
+        "command": "npm install jsonwebtoken"
+      },
+      {
+        "text": "Add io.use middleware that verifies handshake.auth.token, stores socket.data.userId and rejects with 'unauthorized'"
+      },
+      {
+        "text": "Make a test token in a small script and pass it to the client; log connect_error for a wrong token",
+        "command": "node --env-file=.env make-token.js"
+      },
+      {
+        "text": "Stop and restart the server while a client is connected; log reconnect_attempt and reconnect"
+      },
+      {
+        "text": "Add a kick-me event that calls socket.disconnect() on the server, and confirm the client does not come back by itself"
+      },
+      {
+        "text": "Every socket joins user:<id>; open two clients with the same token and send them one event together"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain why identity must come from the handshake and not from event data, and list what your client does in each of these cases: network drop, server restart, kicked by the server, token refused.",
+    "rubric": "Event data is client-controlled; the verified token is the source of identity. Drop/restart: automatic reconnection (active true), show 'Reconnecting'. Kicked or refused: no retry, show a message and reconnect only after fixing (login).",
+    "hints": [
+      "Who writes the contents of `socket.emit('chat:message', { userId: 1 })`?",
+      "What does `socket.active` tell you inside `disconnect`?",
+      "What should the user see when their token has expired?"
+    ],
+    "solutionMd": "Anyone can emit `{ userId: 'someone-else' }`, so event data can't prove who sent it; the token was verified once in `io.use` and `socket.data.userId` can be trusted. Network drop or server restart: reason `transport close`, `socket.active` is true, the client retries with backoff and the UI shows \"Reconnecting...\"; on `connect` it refetches recent data. Kicked: reason `io server disconnect`, no retry; show \"Disconnected\". Token refused: `connect_error` with `unauthorized` and `socket.active` false; send the user to log in, then call `socket.connect()`."
+  },
+  "tags": [
+    "additional",
+    "socket.io",
+    "real-time",
+    "auth"
+  ],
+  "resources": [
+    {
+      "title": "Socket.IO: Middlewares",
+      "url": "https://socket.io/docs/v4/middlewares/"
+    },
+    {
+      "title": "Socket.IO: Client options (reconnection)",
+      "url": "https://socket.io/docs/v4/client-options/"
+    },
+    {
+      "title": "Socket.IO: Connection state recovery",
+      "url": "https://socket.io/docs/v4/connection-state-recovery"
+    }
+  ]
+}

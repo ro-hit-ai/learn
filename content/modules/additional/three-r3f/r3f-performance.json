@@ -1,0 +1,62 @@
+{
+  "slug": "r3f-performance",
+  "order": 4,
+  "title": "3D performance basics",
+  "estMinutes": 90,
+  "objectives": [
+    "Explain draw calls and measure them",
+    "Use instancing for many copies",
+    "Render less with frameloop and dpr",
+    "Lazy-load the 3D code"
+  ],
+  "examples": [
+    {
+      "title": "Render on demand",
+      "language": "jsx",
+      "code": "import { Canvas, useThree } from '@react-three/fiber';\n\nfunction Recolour() {\n  const invalidate = useThree((s) => s.invalidate);\n  const ref = useRef();\n  return (\n    <mesh ref={ref} onClick={() => { ref.current.material.color.set('tomato'); invalidate(); }}>\n      <boxGeometry />\n      <meshStandardMaterial color=\"gray\" />\n    </mesh>\n  );\n}\n\n<Canvas frameloop=\"demand\"><Recolour /></Canvas>",
+      "explanation": "With `frameloop=\"demand\"` a direct change to a Three.js object is not drawn until you call `invalidate()`."
+    }
+  ],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "The starter draws 2000 spheres as 2000 separate meshes and shows the number of draw calls. **1.** Note the draw calls. **2.** Rewrite `Field` with one `instancedMesh` (same positions and colours: use `setMatrixAt` and `setColorAt`). **3.** Note the draw calls again. **4.** Add `dpr={[1, 2]}` to the Canvas. Write both draw-call numbers in your assignment.",
+    "dependencies": {
+      "three": "0.184.0",
+      "@react-three/fiber": "9.8.2"
+    },
+    "starterFiles": {
+      "/App.js": "import { useState } from 'react';\nimport { Canvas, useFrame, useThree } from '@react-three/fiber';\n\nconst COUNT = 2000;\nconst items = Array.from({ length: COUNT }, (_, i) => ({\n  position: [((i * 37) % 40) / 2 - 10, ((i * 17) % 20) / 2 - 5, -((i * 7) % 30) / 2],\n  colour: `hsl(${(i * 47) % 360}, 70%, 60%)`,\n}));\n\nfunction DrawCalls({ onCount }) {\n  const gl = useThree((s) => s.gl);\n  useFrame(() => onCount(gl.info.render.calls));\n  return null;\n}\n\n// TODO: replace these 2000 meshes with ONE instancedMesh\nfunction Field() {\n  return items.map((item, i) => (\n    <mesh key={i} position={item.position}>\n      <sphereGeometry args={[0.15, 12, 12]} />\n      <meshStandardMaterial color={item.colour} />\n    </mesh>\n  ));\n}\n\nexport default function App() {\n  const [calls, setCalls] = useState(0);\n  return (\n    <div style={{ height: '100vh', display: 'grid', gridTemplateRows: 'auto 1fr' }}>\n      <p>Draw calls: {calls}</p>\n      <Canvas camera={{ position: [0, 0, 14] }}>\n        <ambientLight intensity={0.6} />\n        <directionalLight position={[3, 5, 4]} intensity={2} />\n        <Field />\n        <DrawCalls onCount={(n) => setCalls((c) => (c === n ? c : n))} />\n      </Canvas>\n    </div>\n  );\n}\n"
+    }
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Give the draw-call numbers before and after instancing. Then explain why `DrawCalls` can call `setCalls` from `useFrame` here without re-rendering 60 times a second, and why that would be a problem for moving objects.",
+    "rubric": "About 2000 before and 1 after; the updater returns the same value when nothing changed, so React bails out; per-frame changing values must not go through state because each change re-renders React.",
+    "hints": [
+      "Look at what the updater function returns when `n` is unchanged.",
+      "What does React do when a state setter receives the same value?",
+      "For a moving object, does the value change every frame?"
+    ],
+    "solutionMd": "Before: about 2000 draw calls (one per mesh). After: 1 for the whole field. The updater `c === n ? c : n` returns the same number while the count is stable, so React skips the re-render. A position changes every frame, so the same pattern would re-render 60 times a second; mutate the object through a ref in `useFrame` instead."
+  },
+  "tags": [
+    "additional",
+    "three",
+    "react-three-fiber",
+    "performance"
+  ],
+  "resources": [
+    {
+      "title": "React Three Fiber: Scaling performance",
+      "url": "https://r3f.docs.pmnd.rs/advanced/scaling-performance"
+    },
+    {
+      "title": "React Three Fiber: Performance pitfalls",
+      "url": "https://r3f.docs.pmnd.rs/advanced/pitfalls"
+    },
+    {
+      "title": "Three.js docs: InstancedMesh",
+      "url": "https://threejs.org/docs/#api/en/objects/InstancedMesh"
+    }
+  ]
+}

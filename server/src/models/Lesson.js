@@ -21,6 +21,7 @@ const lessonSchema = new mongoose.Schema({
     starterFiles: [fileSchema],
     tests: [testSchema],
     steps: [{ _id: false, text: String, command: String }],
+    dependencies: mongoose.Schema.Types.Mixed, // sandpack only: { packageName: version }
   },
   assignment: {
     type: { type: String, enum: ['code', 'written', 'mcq'], required: true },

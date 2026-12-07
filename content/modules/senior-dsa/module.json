@@ -1,7 +1,7 @@
 {
   "slug": "senior-dsa",
   "title": "Senior · DSA with JavaScript",
-  "order": 14,
+  "order": 15,
   "track": "senior",
   "summary": "Senior Track. Thirteen patterns, each with a full lesson and a graded set of problems with auto-tests.",
   "estimatedHours": 122,

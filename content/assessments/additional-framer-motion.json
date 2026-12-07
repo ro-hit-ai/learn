@@ -1,0 +1,63 @@
+{
+  "slug": "additional-framer-motion",
+  "title": "Framer Motion",
+  "scope": "topic",
+  "ref": "additional/framer-motion",
+  "passMark": 70,
+  "timeLimitMin": 10,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "basics",
+      "prompt": "To grow a progress bar smoothly, which property should you animate?",
+      "options": ["width", "scaleX (with transformOrigin left)", "left", "margin-right"],
+      "answer": 1,
+      "explanation": "Transforms don't trigger layout each frame."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "basics",
+      "prompt": "What is logged?",
+      "code": "import { transform } from 'framer-motion';\nconsole.log(transform(150, [0, 100], [0, 1]));",
+      "answer": "1",
+      "explanation": "Output is clamped to the range by default."
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "tag": "variants",
+      "prompt": "A motion.ul has variants and animate=\"visible\". Its motion.li children have variants but no animate prop. What happens?",
+      "options": ["The items never animate", "The items animate to their own 'visible' values", "The items copy the ul's values", "It throws an error"],
+      "answer": 1,
+      "explanation": "Variant names flow down to motion children."
+    },
+    {
+      "id": "q4",
+      "type": "multi",
+      "tag": "presence",
+      "prompt": "Why might an exit animation not play? (choose all)",
+      "options": ["The condition is outside AnimatePresence", "The child has no exit prop", "The child has a stable key", "The array index is used as key, so the wrong item exits"],
+      "answer": [0, 1, 3],
+      "explanation": "AnimatePresence must stay mounted and track children by stable keys."
+    },
+    {
+      "id": "q5",
+      "type": "short",
+      "tag": "layout",
+      "prompt": "Which prop makes two different elements animate as if one moved into the other's place?",
+      "answer": ["layoutId", "layoutid"],
+      "explanation": "Shared-element transitions."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "a11y",
+      "prompt": "With `<MotionConfig reducedMotion=\"user\">` and the system setting on, what happens?",
+      "options": ["All animations stop", "Transform and layout animations jump to the end; opacity still animates", "Nothing changes", "Only exit animations are skipped"],
+      "answer": 1,
+      "explanation": "Movement is removed, gentle fades remain."
+    }
+  ]
+}

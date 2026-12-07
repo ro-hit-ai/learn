@@ -1,0 +1,98 @@
+{
+  "slug": "additional-module-test",
+  "title": "Additional · 3D, Real-time and Motion: module test",
+  "scope": "module",
+  "ref": "additional",
+  "passMark": 75,
+  "timeLimitMin": 25,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "three-r3f",
+      "prompt": "In React Three Fiber, what does `<boxGeometry args={[1, 2, 3]} />` create?",
+      "options": ["A box with position 1, 2, 3", "new THREE.BoxGeometry(1, 2, 3)", "Three boxes", "A box scaled by 1, 2, 3"],
+      "answer": 1,
+      "explanation": "args are constructor arguments."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "three-r3f",
+      "prompt": "What is logged?",
+      "code": "const a = new THREE.Group();\nconst b = new THREE.Group();\nconst m = new THREE.Mesh();\na.add(m);\nb.add(m);\nconsole.log(a.children.length + ',' + b.children.length);",
+      "answer": "0,1",
+      "explanation": "An object has one parent; add() moves it."
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "tag": "three-r3f",
+      "prompt": "How do you keep Three.js out of the main JavaScript bundle of a React app?",
+      "options": ["Import it in index.html", "React.lazy with a dynamic import() and Suspense", "Set frameloop=\"demand\"", "Use dpr={[1, 2]}"],
+      "answer": 1,
+      "explanation": "Dynamic import splits it into its own chunk."
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "tag": "socketio",
+      "prompt": "A client with three tabs open should get every notification in each tab. What do you emit to?",
+      "options": ["The first socket's id", "A room like user:<id> that each tab's socket joins", "io.emit to everyone", "socket.broadcast"],
+      "answer": 1,
+      "explanation": "A per-user room covers all of that user's sockets."
+    },
+    {
+      "id": "q5",
+      "type": "predict-output",
+      "tag": "socketio",
+      "prompt": "The server handler calls its ack twice: `ack('first'); ack('second');`. What does the client callback receive?",
+      "answer": "first",
+      "explanation": "Only the first reply counts."
+    },
+    {
+      "id": "q6",
+      "type": "multi",
+      "tag": "socketio",
+      "prompt": "Which are good practices for a Socket.IO chat? (choose all)",
+      "options": ["Save the message, then emit it", "Render message text with innerHTML", "Validate length and membership on the server", "Take the sender's id from the event data"],
+      "answer": [0, 2],
+      "explanation": "Use textContent, and identity from the verified handshake."
+    },
+    {
+      "id": "q7",
+      "type": "short",
+      "tag": "socketio",
+      "prompt": "Which browser API streams one-way updates from server to browser over HTTP?",
+      "answer": ["EventSource", "Server-Sent Events", "SSE", "server sent events"],
+      "explanation": "EventSource implements Server-Sent Events."
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "tag": "framer-motion",
+      "prompt": "What does `mode=\"wait\"` on AnimatePresence do?",
+      "options": ["Delays the first render", "Lets the leaving element finish its exit before the new one enters", "Waits for data to load", "Pauses animations off screen"],
+      "answer": 1,
+      "explanation": "Old exits, then new enters."
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "tag": "framer-motion",
+      "prompt": "A keyboard user should get the same feedback a mouse user gets from whileHover. What do you add?",
+      "options": ["whileDrag", "whileFocus", "whileInView", "onHoverStart"],
+      "answer": 1,
+      "explanation": "Focus is the keyboard equivalent of hover."
+    },
+    {
+      "id": "q10",
+      "type": "mcq",
+      "tag": "framer-motion",
+      "prompt": "An in-app 'Reduce motion' select changes MotionConfig's reducedMotion while the page is open, but nothing changes. Why?",
+      "options": ["MotionConfig only works with 'user'", "The setting is read when motion components mount, so they must remount (e.g. a key)", "useReducedMotion must be called first", "Framer Motion caches the OS setting forever"],
+      "answer": 1,
+      "explanation": "Tested: remounting with key={pref} applies the new setting."
+    }
+  ]
+}

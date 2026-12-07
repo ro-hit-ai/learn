@@ -1,0 +1,68 @@
+{
+  "slug": "r3f-models-animation",
+  "order": 2,
+  "title": "Loading glTF models and playing animations",
+  "estMinutes": 100,
+  "objectives": [
+    "Load a glTF model with useGLTF and Suspense",
+    "Play and crossfade animation clips",
+    "Play a clip once and return to idle",
+    "Check a model's licence and size"
+  ],
+  "examples": [
+    {
+      "title": "List a model's clips",
+      "language": "jsx",
+      "code": "function ClipNames() {\n  const { animations } = useGLTF(ROBOT);\n  console.log(animations.map((clip) => `${clip.name} ${clip.duration.toFixed(1)}s`));\n  return null;\n}",
+      "explanation": "Every clip has a name and a duration. Log them once to see what the model can do before you write buttons for it."
+    }
+  ],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "The robot loads but stands still. **1.** Use `useAnimations` to play `Idle` when it loads. **2.** Make the buttons switch clips with a 0.3 s crossfade. **3.** Make `Wave` play once (`LoopOnce`, `clampWhenFinished`) and then go back to `Idle` by itself (listen for the mixer's `finished` event, and remove the listener in the cleanup). The model is RobotExpressive by Tomás Laulhé, CC0 1.0.",
+    "dependencies": {
+      "three": "0.184.0",
+      "@react-three/fiber": "9.8.2",
+      "@react-three/drei": "10.7.9"
+    },
+    "starterFiles": {
+      "/App.js": "import { Suspense, useState } from 'react';\nimport { Canvas } from '@react-three/fiber';\nimport { useGLTF, Loader } from '@react-three/drei';\n\n// RobotExpressive by Tomas Laulhe, CC0 1.0 (from the three.js examples)\nconst ROBOT = 'https://threejs.org/examples/models/gltf/RobotExpressive/RobotExpressive.glb';\nconst CLIPS = ['Idle', 'Wave', 'Dance', 'Yes'];\n\nfunction Placeholder() {\n  return (\n    <mesh>\n      <boxGeometry args={[1, 2, 1]} />\n      <meshBasicMaterial wireframe color=\"gray\" />\n    </mesh>\n  );\n}\n\nfunction Robot({ clip }) {\n  const { scene, animations } = useGLTF(ROBOT);\n  // TODO 1: get actions from useAnimations and play the current clip\n  // TODO 2: fade the previous clip out when `clip` changes\n  // TODO 3: Wave plays once, then the robot returns to Idle\n  return <primitive object={scene} position={[0, -1.5, 0]} scale={0.6} />;\n}\n\nexport default function App() {\n  const [clip, setClip] = useState('Idle');\n  return (\n    <div style={{ height: '100vh', display: 'grid', gridTemplateRows: 'auto 1fr' }}>\n      <div role=\"group\" aria-label=\"Animation\" style={{ display: 'flex', gap: 8, padding: 8 }}>\n        {CLIPS.map((c) => (\n          <button key={c} aria-pressed={clip === c} onClick={() => setClip(c)}>{c}</button>\n        ))}\n      </div>\n      <Canvas camera={{ position: [0, 0.5, 4] }}>\n        <hemisphereLight intensity={1.2} />\n        <directionalLight position={[3, 5, 2]} intensity={2} />\n        <Suspense fallback={<Placeholder />}>\n          <Robot clip={clip} />\n        </Suspense>\n      </Canvas>\n      <Loader />\n    </div>\n  );\n}\n\nuseGLTF.preload(ROBOT);\n"
+    }
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your Robot component. Explain how you made Wave return to Idle, and what would go wrong if you forgot to remove the `finished` listener.",
+    "rubric": "Uses LoopOnce and clampWhenFinished, listens to the mixer's finished event, sets the clip back to Idle, and removes the listener in the effect cleanup; explains that old listeners pile up and fire more than once.",
+    "hints": [
+      "`useAnimations` returns `mixer` as well as `actions`.",
+      "The `finished` event's `e.action` tells you which action ended.",
+      "Every time the effect runs it adds a listener. What should the cleanup do?"
+    ],
+    "solutionMd": "```jsx\nfunction Robot({ clip, onDone }) {\n  const { scene, animations } = useGLTF(ROBOT);\n  const { ref, actions, mixer } = useAnimations(animations);\n\n  useEffect(() => {\n    const action = actions[clip];\n    if (!action) return;\n    action.reset().fadeIn(0.3);\n    if (clip === 'Wave') {\n      action.setLoop(LoopOnce, 1);\n      action.clampWhenFinished = true;\n    }\n    action.play();\n    const finished = (e) => { if (e.action === action) onDone(); };\n    mixer.addEventListener('finished', finished);\n    return () => {\n      mixer.removeEventListener('finished', finished);\n      action.fadeOut(0.3);\n    };\n  }, [clip, actions, mixer, onDone]);\n\n  return <primitive ref={ref} object={scene} position={[0, -1.5, 0]} scale={0.6} />;\n}\n```\n\n`onDone` sets the clip back to `'Idle'` in the parent. Without removing the listener, each clip change adds another one, so old handlers keep firing."
+  },
+  "tags": [
+    "additional",
+    "three",
+    "react-three-fiber",
+    "gltf",
+    "animation"
+  ],
+  "resources": [
+    {
+      "title": "drei: useGLTF",
+      "url": "https://drei.docs.pmnd.rs/loaders/gltf-use-gltf"
+    },
+    {
+      "title": "drei: useAnimations",
+      "url": "https://drei.docs.pmnd.rs/abstractions/use-animations"
+    },
+    {
+      "title": "Three.js docs: AnimationAction",
+      "url": "https://threejs.org/docs/#api/en/animation/AnimationAction"
+    },
+    {
+      "title": "Khronos: glTF overview",
+      "url": "https://www.khronos.org/gltf/"
+    }
+  ]
+}

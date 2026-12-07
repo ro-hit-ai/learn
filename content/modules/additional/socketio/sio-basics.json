@@ -1,0 +1,78 @@
+{
+  "slug": "sio-basics",
+  "order": 1,
+  "title": "Socket.IO: server, client and events",
+  "estMinutes": 90,
+  "objectives": [
+    "Run a Socket.IO server next to Express",
+    "Connect a client and exchange events",
+    "Choose between emit, broadcast and io.emit",
+    "Clean up sockets in React"
+  ],
+  "examples": [
+    {
+      "title": "Count connected users",
+      "language": "javascript",
+      "code": "io.on('connection', (socket) => {\n  io.emit('users:count', io.engine.clientsCount);\n  socket.on('disconnect', () => io.emit('users:count', io.engine.clientsCount));\n});",
+      "explanation": "Everyone learns the new count when someone joins or leaves. `io.engine.clientsCount` is the number of open connections."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build a tiny real-time server and talk to it from two terminals. You write the code; the steps tell you what to build and how to check it.",
+    "steps": [
+      {
+        "text": "Create a folder and install the server and client packages",
+        "command": "mkdir sio-lab && cd sio-lab && npm init -y && npm pkg set type=module && npm install express socket.io socket.io-client"
+      },
+      {
+        "text": "Write server.js: Express plus Socket.IO on port 3000; send `welcome` to each new client and log disconnects with their reason",
+        "command": "node --watch server.js"
+      },
+      {
+        "text": "Write client.js that connects, logs `connect` and `welcome`, and emits `chat:message` with text from process.argv[2]",
+        "command": "node client.js hello"
+      },
+      {
+        "text": "Make the server send every chat:message to all clients, then run two clients in two terminals and watch both receive it"
+      },
+      {
+        "text": "Change it to socket.broadcast.emit and check the sender no longer receives its own message"
+      },
+      {
+        "text": "Add a users:count event that everyone receives when someone joins or leaves"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your server's connection handler and the output of two clients. Then explain when you would use `socket.emit`, `socket.broadcast.emit` and `io.emit` in a chat app.",
+    "rubric": "Correct handler; output shows both clients; socket.emit for replies to one user (welcome, errors), broadcast for 'someone else is typing' or join notices, io.emit for messages everyone including the sender should render.",
+    "hints": [
+      "Who should see an error message about invalid input?",
+      "Should you see your own 'is typing' notice?",
+      "If the sender renders a message only when the server echoes it, which emit do you need?"
+    ],
+    "solutionMd": "`socket.emit` answers one client: a welcome, a validation error, the result of a request. `socket.broadcast.emit` tells everyone else about something the sender already knows: \"Ada joined\", \"Ada is typing\". `io.emit` is for events every client, including the sender, should render the same way: a confirmed chat message that the server has stored."
+  },
+  "tags": [
+    "additional",
+    "socket.io",
+    "real-time",
+    "node"
+  ],
+  "resources": [
+    {
+      "title": "Socket.IO: Get started (chat tutorial)",
+      "url": "https://socket.io/docs/v4/tutorial/introduction"
+    },
+    {
+      "title": "Socket.IO: Emitting events",
+      "url": "https://socket.io/docs/v4/emitting-events/"
+    },
+    {
+      "title": "Socket.IO: How to use with React",
+      "url": "https://socket.io/how-to/use-with-react"
+    }
+  ]
+}

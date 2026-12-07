@@ -1,0 +1,61 @@
+{
+  "slug": "fm-reduced-motion",
+  "order": 4,
+  "title": "Reduced motion and accessible animation",
+  "estMinutes": 60,
+  "objectives": [
+    "Explain prefers-reduced-motion and who needs it",
+    "Respect it app-wide with MotionConfig",
+    "Make custom choices with useReducedMotion",
+    "Replace movement with fades instead of removing feedback"
+  ],
+  "examples": [
+    {
+      "title": "Read the preference in plain JavaScript",
+      "language": "javascript",
+      "code": "const query = window.matchMedia('(prefers-reduced-motion: reduce)');\nconsole.log('reduce?', query.matches);\nquery.addEventListener('change', (e) => console.log('changed to', e.matches));",
+      "explanation": "The same check works outside React, for CSS-in-JS, canvas loops or Three.js. The change event fires if the user flips the setting while the page is open."
+    }
+  ],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "The starter is a busy page: a sliding drawer, a spinning badge and cards that zoom in. **1.** Wrap the app in `MotionConfig` with `reducedMotion` taken from the select (`user`, `always`, `never`). It is read when components mount, so remount the content when the choice changes (a `key`). **2.** With reduced motion, the drawer fades instead of sliding (use `useReducedMotion`). **3.** The badge spins forever: stop it when motion is reduced, and add a Pause button for everyone. **4.** Test with the select and with DevTools' *Emulate prefers-reduced-motion*.",
+    "dependencies": {
+      "framer-motion": "15.0.1"
+    },
+    "starterFiles": {
+      "/App.js": "import { useState } from 'react';\nimport { motion } from 'framer-motion';\n\nfunction Drawer({ open }) {\n  // TODO 2: fade instead of slide when motion is reduced\n  return (\n    <motion.aside\n      initial={false}\n      animate={{ opacity: open ? 1 : 0, x: open ? 0 : -200 }}\n      style={{ padding: 12, width: 180, background: '#e0e7ff', borderRadius: 8 }}\n    >\n      Menu\n    </motion.aside>\n  );\n}\n\nfunction Badge() {\n  // TODO 3: no endless spin when reduced, and a Pause button\n  return (\n    <motion.span\n      animate={{ rotate: 360 }}\n      transition={{ repeat: Infinity, duration: 2, ease: 'linear' }}\n      style={{ display: 'inline-block', padding: 8, background: '#fde68a', borderRadius: 999 }}\n    >\n      New\n    </motion.span>\n  );\n}\n\nexport default function App() {\n  const [open, setOpen] = useState(true);\n  const [pref, setPref] = useState('user');\n  // TODO 1: MotionConfig with reducedMotion={pref}\n  return (\n    <main style={{ padding: 24, fontFamily: 'system-ui', display: 'grid', gap: 12 }}>\n      <label>\n        Motion:{' '}\n        <select value={pref} onChange={(e) => setPref(e.target.value)}>\n          <option value=\"user\">Follow my system setting</option>\n          <option value=\"always\">Reduce motion</option>\n          <option value=\"never\">Full motion</option>\n        </select>\n      </label>\n      <button aria-expanded={open} onClick={() => setOpen((o) => !o)}>Menu</button>\n      <Drawer open={open} />\n      <Badge />\n      {[1, 2, 3].map((n) => (\n        <motion.div key={n} initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: n * 0.2 }}\n          style={{ padding: 12, background: '#f1f5f9', borderRadius: 8 }}>Card {n}</motion.div>\n      ))}\n    </main>\n  );\n}\n"
+    }
+  },
+  "assignment": {
+    "type": "written",
+    "question": "List what changes on your page when motion is reduced and what stays. Then explain why `useReducedMotion` alone would not have picked up the in-app select, and how you made the drawer follow it.",
+    "rubric": "Movement (slide, spin, zoom) removed or replaced; fades, state and content stay. useReducedMotion reads only the OS media query; the select must reach the drawer through MotionConfig's behaviour (transform skipped) or through context/props combined with the hook.",
+    "hints": [
+      "What does `useReducedMotion` actually read?",
+      "Which values does `reducedMotion=\"always\"` skip, and which does it keep?",
+      "How could the drawer learn the select's value without reading the OS setting?"
+    ],
+    "solutionMd": "With motion reduced: the drawer fades without sliding, the badge stops spinning, and the cards appear without zooming; opacity fades, the content and the Pause button stay. `useReducedMotion` reads only the system `prefers-reduced-motion` query, so it can't see the select. `MotionConfig reducedMotion={pref}` skips the drawer's `x` animation for `\"always\"`, leaving the fade, once the content remounts (`key={pref}`), because the setting is read at mount. For custom logic (the badge), pass the choice down, for example `const reduce = pref === 'always' || (pref === 'user' && systemReduce)` through props or context."
+  },
+  "tags": [
+    "additional",
+    "framer-motion",
+    "accessibility",
+    "reduced-motion"
+  ],
+  "resources": [
+    {
+      "title": "Motion: Accessibility",
+      "url": "https://motion.dev/docs/react-accessibility"
+    },
+    {
+      "title": "MDN: prefers-reduced-motion",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion"
+    },
+    {
+      "title": "W3C: Understanding SC 2.3.3 Animation from Interactions",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html"
+    }
+  ]
+}

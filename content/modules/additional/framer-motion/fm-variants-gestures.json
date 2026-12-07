@@ -1,0 +1,61 @@
+{
+  "slug": "fm-variants-gestures",
+  "order": 2,
+  "title": "Variants and gestures",
+  "estMinutes": 75,
+  "objectives": [
+    "Name animation states with variants",
+    "Orchestrate children with stagger",
+    "Add hover, tap, focus and in-view gestures",
+    "Make an element draggable within limits"
+  ],
+  "examples": [
+    {
+      "title": "Variants with a function",
+      "language": "jsx",
+      "code": "const item = {\n  hidden: { opacity: 0 },\n  visible: (i) => ({ opacity: 1, transition: { delay: i * 0.1 } }),\n};\n\n{items.map((t, i) => (\n  <motion.li key={t} custom={i} variants={item} initial=\"hidden\" animate=\"visible\">{t}</motion.li>\n))}",
+      "explanation": "A variant can be a function of `custom`, so each item can compute its own delay or direction."
+    }
+  ],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "Make the menu feel alive. **1.** When *Open menu* is pressed, the list appears and its items slide in one after another (variants on the `ul` and each `li`, `staggerChildren` 0.06). **2.** Each menu link lifts slightly on hover **and** on keyboard focus, and shrinks a little while pressed. **3.** The *Note* card can be dragged, but only inside the dashed box. **4.** Check it all works with Tab and Enter.",
+    "dependencies": {
+      "framer-motion": "15.0.1"
+    },
+    "starterFiles": {
+      "/App.js": "import { useRef, useState } from 'react';\nimport { motion } from 'framer-motion';\n\nconst LINKS = ['Dashboard', 'Roadmap', 'Notes', 'Scratchpad'];\n// TODO 1: list and item variants\n\nexport default function App() {\n  const [open, setOpen] = useState(false);\n  const box = useRef(null);\n\n  return (\n    <main style={{ padding: 24, fontFamily: 'system-ui' }}>\n      <button aria-expanded={open} onClick={() => setOpen((o) => !o)}>Open menu</button>\n      {/* TODO 1: motion.ul with variants, animating to \"open\" or \"closed\" */}\n      <ul style={{ listStyle: 'none', padding: 0 }}>\n        {LINKS.map((l) => (\n          <li key={l}>\n            {/* TODO 2: motion.a with whileHover, whileFocus and whileTap */}\n            <a href={`#${l}`} style={{ display: 'inline-block', padding: '6px 10px' }}>{l}</a>\n          </li>\n        ))}\n      </ul>\n\n      <div ref={box} style={{ marginTop: 24, height: 160, border: '2px dashed #94a3b8', borderRadius: 12 }}>\n        {/* TODO 3: draggable, but only inside the box */}\n        <div style={{ width: 120, padding: 12, background: '#fef9c3', borderRadius: 8 }}>Note</div>\n      </div>\n    </main>\n  );\n}\n"
+    }
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your variants. Explain how the items know when to animate even though they have no `animate` prop, and give one way a keyboard-only user could move the note if dragging were the only way.",
+    "rubric": "Variant names propagate from the parent motion component; children with matching variant names animate to them, staggered by the parent's transition. Keyboard alternative: arrow-key handler, move buttons or a form field.",
+    "hints": [
+      "What happens to the `animate` value of a parent motion component?",
+      "Do the item variants use the same names as the list variants?",
+      "Which keys could nudge the note, and how would you announce its position?"
+    ],
+    "solutionMd": "```jsx\nconst list = {\n  closed: { opacity: 0, height: 0 },\n  open: { opacity: 1, height: 'auto', transition: { staggerChildren: 0.06 } },\n};\nconst item = { closed: { opacity: 0, x: -12 }, open: { opacity: 1, x: 0 } };\n\n<motion.ul variants={list} initial=\"closed\" animate={open ? 'open' : 'closed'}>\n  {LINKS.map((l) => (\n    <motion.li key={l} variants={item}>...</motion.li>\n  ))}\n</motion.ul>\n```\n\nThe `ul`'s variant name flows to every motion child that defines the same names, so the items animate when the list does, staggered by the list's transition. For keyboard users, make the note focusable and move it with arrow keys (or offer *move left/right* buttons), and announce its position in text."
+  },
+  "tags": [
+    "additional",
+    "framer-motion",
+    "animation",
+    "gestures"
+  ],
+  "resources": [
+    {
+      "title": "Motion: Animation (variants)",
+      "url": "https://motion.dev/docs/react-animation"
+    },
+    {
+      "title": "Motion: Gestures",
+      "url": "https://motion.dev/docs/react-gestures"
+    },
+    {
+      "title": "Motion: Drag",
+      "url": "https://motion.dev/docs/react-drag"
+    }
+  ]
+}

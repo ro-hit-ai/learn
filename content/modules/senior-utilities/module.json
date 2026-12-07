@@ -1,7 +1,7 @@
 {
   "slug": "senior-utilities",
   "title": "Senior · Polyfills and Utilities",
-  "order": 7,
+  "order": 8,
   "track": "senior",
   "summary": "Senior Track. The utility and polyfill problems asked in coding interviews, with auto-tests.",
   "estimatedHours": 32,

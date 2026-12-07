@@ -37,6 +37,8 @@ export const lessonFile = z
       starterFiles: z.record(z.string(), z.string()).default({}),
       tests: z.array(test).default([]),
       steps: z.array(z.object({ text: z.string(), command: z.string().optional() })).default([]),
+      // sandpack only: extra npm packages for the in-browser sandbox, e.g. { "three": "0.180.0" }
+      dependencies: z.record(z.string(), z.string()).optional(),
     }),
     assignment: z.object({
       type: z.enum(['code', 'written', 'mcq']),

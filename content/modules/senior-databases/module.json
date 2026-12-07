@@ -1,7 +1,7 @@
 {
   "slug": "senior-databases",
   "title": "Senior · Databases",
-  "order": 13,
+  "order": 14,
   "track": "senior",
   "summary": "Senior Track. MongoDB in depth, SQL with PostgreSQL, and Redis.",
   "estimatedHours": 23,

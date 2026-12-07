@@ -1,7 +1,7 @@
 {
   "slug": "senior-react",
   "title": "Senior · Advanced React",
-  "order": 11,
+  "order": 12,
   "track": "senior",
   "summary": "Senior Track. Internals, performance, patterns, state libraries, quality, modern React and ten builds from scratch.",
   "estimatedHours": 62,

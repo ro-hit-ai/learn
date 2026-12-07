@@ -1,7 +1,7 @@
 {
   "slug": "senior-projects",
   "title": "Senior · Build From Scratch",
-  "order": 8,
+  "order": 9,
   "track": "senior",
   "summary": "Senior Track. Four projects you build from an empty folder, with acceptance tests for every milestone.",
   "estimatedHours": 60,

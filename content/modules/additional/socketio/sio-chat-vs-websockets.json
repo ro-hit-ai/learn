@@ -1,0 +1,81 @@
+{
+  "slug": "sio-chat-vs-websockets",
+  "order": 4,
+  "title": "A chat example, and when to use plain WebSockets",
+  "estMinutes": 110,
+  "objectives": [
+    "Build a small chat with history, validation and acks",
+    "Render untrusted messages safely",
+    "Choose between Socket.IO, plain WebSockets and SSE",
+    "Explain what changes with several servers"
+  ],
+  "examples": [
+    {
+      "title": "Rate limit one socket",
+      "language": "javascript",
+      "code": "io.on('connection', (socket) => {\n  let sent = [];\n  socket.on('chat:message', (text, ack) => {\n    const now = Date.now();\n    sent = sent.filter((t) => now - t < 10_000);\n    if (sent.length >= 5) return ack?.({ ok: false, error: 'Slow down: 5 messages per 10 seconds' });\n    sent.push(now);\n    // validate, save, emit...\n  });\n});",
+      "explanation": "A sliding window per connection. A user with several tabs gets several windows; for a real limit, key it by `socket.data.userId` in a shared store."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Turn your sio-lab into a working browser chat, then try the protocol mismatch for yourself.",
+    "steps": [
+      {
+        "text": "Serve an index.html from Express that loads /socket.io/socket.io.js and connects with io()",
+        "command": "curl -I http://localhost:3000/socket.io/socket.io.js"
+      },
+      {
+        "text": "Send messages from a form with emitWithAck; show the server's error for empty or too-long messages"
+      },
+      {
+        "text": "Keep the last 20 messages in an array and send them as chat:history to each new connection"
+      },
+      {
+        "text": "Add a typing notice with socket.broadcast.volatile.emit and hide it after 2 seconds"
+      },
+      {
+        "text": "Open two browser windows and chat between them; try sending <img src=x onerror=alert(1)> and confirm it shows as text"
+      },
+      {
+        "text": "Try the mismatch: start a plain ws server and point a socket.io-client at it, and note what happens",
+        "command": "npm install ws"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Your team is building (a) a chat for this learning app, (b) a dashboard that shows a live count of signed-in users, and (c) a bot that reads a crypto exchange's public WebSocket price feed. Pick Socket.IO, plain WebSockets or Server-Sent Events for each, and justify each choice in two or three sentences.",
+    "rubric": "(a) Socket.IO: rooms, acks, reconnection, JS on both ends. (b) SSE (or Socket.IO if already present): server-to-browser only, simple. (c) Plain WebSocket: the exchange speaks raw WebSocket, a Socket.IO client can't connect to it.",
+    "hints": [
+      "Which of these needs messages in both directions?",
+      "Who controls the server in case (c), and what protocol does it speak?",
+      "Is it worth adding a new library for one number that only the server changes?"
+    ],
+    "solutionMd": "(a) **Socket.IO**: two-way, rooms per course, acks for \"sent\" ticks and automatic reconnection, and JavaScript runs on both ends. (b) **SSE**: only the server pushes a number; `EventSource` reconnects by itself and it works over plain HTTP. If the app already uses Socket.IO, reusing it is also fine. (c) **Plain WebSocket**: the exchange's feed speaks raw WebSocket, and a Socket.IO client cannot talk to it (it just times out)."
+  },
+  "tags": [
+    "additional",
+    "socket.io",
+    "websockets",
+    "real-time"
+  ],
+  "resources": [
+    {
+      "title": "Socket.IO: Tutorial (chat)",
+      "url": "https://socket.io/docs/v4/tutorial/introduction"
+    },
+    {
+      "title": "MDN: The WebSocket API",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API"
+    },
+    {
+      "title": "MDN: Using server-sent events",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events"
+    },
+    {
+      "title": "Socket.IO: Redis adapter",
+      "url": "https://socket.io/docs/v4/redis-adapter/"
+    }
+  ]
+}

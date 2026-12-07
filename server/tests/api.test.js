@@ -77,7 +77,7 @@ test('GET /api/modules returns seeded modules with completion', async () => {
   const res = await agent.get('/api/modules');
   expect(res.status).toBe(200);
   const core = res.body.modules.filter((m) => m.track === 'core');
-  expect(core.map((m) => m.slug)).toEqual(['web-foundations', 'javascript', 'react', 'backend', 'fullstack']);
+  expect(core.map((m) => m.slug)).toEqual(['web-foundations', 'javascript', 'react', 'backend', 'fullstack', 'additional']);
   // Senior Track modules come after the core ones and are labelled.
   const senior = res.body.modules.slice(core.length);
   expect(senior.every((m) => m.track === 'senior')).toBe(true);

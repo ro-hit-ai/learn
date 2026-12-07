@@ -302,7 +302,7 @@ function LessonView({ data, setData }) {
           )}
           <div className="flex min-h-0 flex-1 flex-col">
             {practice.mode === 'sandpack' && (
-              <SandpackPlayground key={editorKey} files={sandpackFiles} tests={practice.tests} onChange={onFilesChange} runSignal={runSignal} />
+              <SandpackPlayground key={editorKey} files={sandpackFiles} tests={practice.tests} dependencies={practice.dependencies} onChange={onFilesChange} runSignal={runSignal} />
             )}
             {practice.mode === 'js-worker' && (
               <div className={`grid min-h-0 flex-1 gap-3 ${output || running ? 'grid-rows-[minmax(0,3fr)_minmax(9rem,1fr)]' : 'grid-rows-[minmax(0,1fr)_auto]'}`}>

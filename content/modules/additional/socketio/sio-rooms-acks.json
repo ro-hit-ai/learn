@@ -1,0 +1,73 @@
+{
+  "slug": "sio-rooms-acks",
+  "order": 2,
+  "title": "Rooms and acknowledgements",
+  "estMinutes": 90,
+  "objectives": [
+    "Group sockets in rooms and emit to them",
+    "Send a private message with a socket id",
+    "Reply to events with acknowledgements",
+    "Handle missing replies with timeouts"
+  ],
+  "examples": [
+    {
+      "title": "One room per user, for every tab",
+      "language": "javascript",
+      "code": "io.on('connection', (socket) => {\n  const userId = socket.data.userId;          // set by auth middleware (next lesson)\n  socket.join(`user:${userId}`);\n});\n\n// anywhere on the server, e.g. after saving a notification:\nio.to(`user:${userId}`).emit('notification', { text: 'Your test was marked' });",
+      "explanation": "A user with three tabs has three sockets. A room named after the user reaches all of them, which a single socket id can't."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Extend your sio-lab server into a room-based chat. Use two or three terminals as different clients.",
+    "steps": [
+      {
+        "text": "Add room:join with an acknowledgement that returns { ok, room, size }, and log the ack in the client",
+        "command": "node client.js react"
+      },
+      {
+        "text": "Tell the others in the room when someone joins (socket.to(room).emit), and check the joiner does not get the notice"
+      },
+      {
+        "text": "Add room:message and refuse messages from sockets that are not in the room (socket.rooms.has)"
+      },
+      {
+        "text": "Make the client use await socket.timeout(2000).emitWithAck(...) and handle the timeout error"
+      },
+      {
+        "text": "Add a direct message: dm:send { to: socketId, text } delivered with io.to(to).emit"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your room:join and room:message handlers. Explain why the server checks `socket.rooms.has(room)` and why the client uses a timeout on its acknowledgement.",
+    "rubric": "Checks membership on the server because client input can't be trusted; timeout because the server may never reply (bug, disconnect), so the UI can show an error instead of waiting forever.",
+    "hints": [
+      "Can a client send any room name it likes in room:message?",
+      "What happens to `await emitWithAck` if the server never calls the callback?",
+      "What should the user see then?"
+    ],
+    "solutionMd": "Rooms are server state, but the room name in `room:message` comes from the client, which anyone can change, so the server must check membership itself before broadcasting. Without a timeout, `emitWithAck` stays pending forever if the server forgets to reply or the connection drops; with `socket.timeout(2000)` it rejects with `operation has timed out` and the UI can show \"Couldn't join, try again\"."
+  },
+  "tags": [
+    "additional",
+    "socket.io",
+    "real-time",
+    "rooms"
+  ],
+  "resources": [
+    {
+      "title": "Socket.IO: Rooms",
+      "url": "https://socket.io/docs/v4/rooms/"
+    },
+    {
+      "title": "Socket.IO: Emitting events (acknowledgements)",
+      "url": "https://socket.io/docs/v4/emitting-events/#acknowledgements"
+    },
+    {
+      "title": "Socket.IO: Emit cheatsheet",
+      "url": "https://socket.io/docs/v4/emit-cheatsheet/"
+    }
+  ]
+}

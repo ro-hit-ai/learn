@@ -1,7 +1,7 @@
 {
   "slug": "senior-node",
   "title": "Senior · Advanced Node.js",
-  "order": 12,
+  "order": 13,
   "track": "senior",
   "summary": "Senior Track. Runtime internals, production readiness, security, infrastructure features, API design, authentication and delivery.",
   "estimatedHours": 48,

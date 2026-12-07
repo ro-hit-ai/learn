@@ -1,0 +1,12 @@
+{
+  "slug": "additional",
+  "title": "Additional · 3D, Real-time and Motion",
+  "order": 6,
+  "summary": "Additional. Optional libraries to learn after the 30 days: Three.js with React Three Fiber, Socket.IO and Framer Motion.",
+  "estimatedHours": 19,
+  "topics": [
+    { "slug": "three-r3f", "title": "Three.js with React Three Fiber", "order": 1, "summary": "Additional. Scenes, models, animation, controls and performance in React." },
+    { "slug": "socketio", "title": "Socket.IO", "order": 2, "summary": "Additional. Real-time events, rooms, acknowledgements, auth and reconnection." },
+    { "slug": "framer-motion", "title": "Framer Motion", "order": 3, "summary": "Additional. Animations, variants, gestures, layout, exit animations and reduced motion." }
+  ]
+}

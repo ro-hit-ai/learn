@@ -1,0 +1,64 @@
+{
+  "slug": "r3f-controls-events",
+  "order": 3,
+  "title": "OrbitControls, pointer events and React state",
+  "estMinutes": 90,
+  "objectives": [
+    "Add and limit OrbitControls",
+    "Handle clicks and hovers on meshes",
+    "Drive the scene from React state",
+    "Keep a 3D view usable without a mouse"
+  ],
+  "examples": [
+    {
+      "title": "A pointer cursor on hover",
+      "language": "jsx",
+      "code": "<mesh\n  onPointerOver={(e) => { e.stopPropagation(); document.body.style.cursor = 'pointer'; }}\n  onPointerOut={() => { document.body.style.cursor = 'auto'; }}\n>\n  <sphereGeometry />\n  <meshStandardMaterial color=\"gold\" />\n</mesh>",
+      "explanation": "Shows which objects are clickable. Always reset the cursor in `onPointerOut`."
+    }
+  ],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "Build a colour picker for a 3D chair-shaped stack of boxes. **1.** Add `OrbitControls` with damping, no panning, a zoom range of 3 to 10 and no camera below the floor. **2.** Clicking a part selects it (highlight it, and stop the click reaching parts behind). **3.** Clicking empty space deselects. **4.** The HTML colour buttons paint the selected part, and the text above the canvas says what is selected, so the whole thing also works with a keyboard.",
+    "dependencies": {
+      "three": "0.184.0",
+      "@react-three/fiber": "9.8.2",
+      "@react-three/drei": "10.7.9"
+    },
+    "starterFiles": {
+      "/App.js": "import { useState } from 'react';\nimport { Canvas } from '@react-three/fiber';\n// TODO 1: import OrbitControls from '@react-three/drei'\n\nconst PARTS = [\n  { name: 'Seat', position: [0, 0.5, 0], size: [1.2, 0.2, 1.2] },\n  { name: 'Back', position: [0, 1.2, -0.5], size: [1.2, 1.2, 0.2] },\n  { name: 'Leg', position: [0, 0.2, 0], size: [0.2, 0.4, 0.2] },\n];\nconst COLOURS = ['tomato', 'seagreen', 'royalblue', 'goldenrod'];\n\nfunction Part({ part, colour }) {\n  // TODO 2: onClick selects this part; highlight it when selected\n  return (\n    <mesh position={part.position}>\n      <boxGeometry args={part.size} />\n      <meshStandardMaterial color={colour} />\n    </mesh>\n  );\n}\n\nexport default function App() {\n  const [colours, setColours] = useState({ Seat: 'lightgray', Back: 'lightgray', Leg: 'dimgray' });\n  // TODO 3: selected part in state; clicking empty space clears it\n  return (\n    <div style={{ height: '100vh', display: 'grid', gridTemplateRows: 'auto auto 1fr' }}>\n      <p>TODO 4: say which part is selected</p>\n      <div role=\"group\" aria-label=\"Colour\" style={{ display: 'flex', gap: 8 }}>\n        {COLOURS.map((c) => <button key={c}>{c}</button>)}\n      </div>\n      <Canvas camera={{ position: [3, 2.5, 4] }}>\n        <ambientLight intensity={0.6} />\n        <directionalLight position={[3, 5, 2]} intensity={2} />\n        {PARTS.map((p) => <Part key={p.name} part={p} colour={colours[p.name]} />)}\n      </Canvas>\n    </div>\n  );\n}\n"
+    }
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Explain how a click on a mesh reaches your onClick handler in React Three Fiber, why you called `e.stopPropagation()`, and how a keyboard-only user can use your colour picker.",
+    "rubric": "Mentions raycasting from the camera through the pointer, hits sorted nearest first, bubbling to further objects without stopPropagation; keyboard path through HTML buttons and a visible or announced selection.",
+    "hints": [
+      "What does R3F shoot from the camera when you click?",
+      "Which objects does the ray pass through on its way?",
+      "Can you Tab to a mesh?"
+    ],
+    "solutionMd": "R3F casts a ray from the camera through the pointer, collects every mesh the ray hits, sorts them by distance and calls their handlers nearest first, bubbling to objects behind. `stopPropagation` makes the nearest part the only one selected. Canvas meshes can't receive keyboard focus, so a keyboard user needs HTML controls: for example a select or buttons for the part, the colour buttons, and the text that says what is selected."
+  },
+  "tags": [
+    "additional",
+    "three",
+    "react-three-fiber",
+    "events",
+    "accessibility"
+  ],
+  "resources": [
+    {
+      "title": "React Three Fiber: Events",
+      "url": "https://r3f.docs.pmnd.rs/api/events"
+    },
+    {
+      "title": "drei: OrbitControls (camera controls)",
+      "url": "https://drei.docs.pmnd.rs/controls/introduction"
+    },
+    {
+      "title": "Three.js docs: OrbitControls",
+      "url": "https://threejs.org/docs/#examples/en/controls/OrbitControls"
+    }
+  ]
+}

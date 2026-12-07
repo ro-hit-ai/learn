@@ -1,0 +1,61 @@
+{
+  "slug": "fm-animate-basics",
+  "order": 1,
+  "title": "Framer Motion: animate, initial and transition",
+  "estMinutes": 75,
+  "objectives": [
+    "Animate elements with initial, animate and transition",
+    "Drive animations from React state",
+    "Choose springs or tweens",
+    "Animate cheap properties (transform and opacity)"
+  ],
+  "examples": [
+    {
+      "title": "Shake on a wrong answer",
+      "language": "jsx",
+      "code": "function Answer({ wrong }) {\n  return (\n    <motion.input\n      key={wrong}                         // a new key replays the animation\n      aria-invalid={wrong}\n      animate={wrong ? { x: [0, -8, 8, -8, 0] } : { x: 0 }}\n      transition={{ duration: 0.4 }}\n    />\n  );\n}",
+      "explanation": "Keyframes run once each time `wrong` changes. `aria-invalid` carries the real meaning; the shake is extra."
+    }
+  ],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "Animate a notification card. **1.** The card fades in and slides up 20px when the page loads (0.3 s, `easeOut`). **2.** The *Expand* button toggles `expanded` state; animate the card's `scale` to 1.05 when expanded with a spring (stiffness 300, damping 20). **3.** The bell icon gives a short keyframe wiggle (`rotate`) each time *Ring* is pressed (hint: a counter in `key`). **4.** Animate only transform and opacity.",
+    "dependencies": {
+      "framer-motion": "15.0.1"
+    },
+    "starterFiles": {
+      "/App.js": "import { useState } from 'react';\nimport { motion } from 'framer-motion';\n\nexport default function App() {\n  const [expanded, setExpanded] = useState(false);\n  const [rings, setRings] = useState(0);\n\n  return (\n    <main style={{ padding: 24, fontFamily: 'system-ui' }}>\n      {/* TODO 1 and 2: make this a motion.div */}\n      <div style={{ maxWidth: 320, padding: 16, borderRadius: 12, background: '#eef2ff' }}>\n        {/* TODO 3: make the bell a motion.span that wiggles on each ring */}\n        <span aria-hidden=\"true\" style={{ display: 'inline-block', fontSize: 24 }}>&#128276;</span>\n        <p>You have 3 new messages.</p>\n        <button onClick={() => setExpanded((e) => !e)} aria-pressed={expanded}>Expand</button>{' '}\n        <button onClick={() => setRings((r) => r + 1)}>Ring</button>\n      </div>\n    </main>\n  );\n}\n"
+    }
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your App.js. Explain why you animated `scale` instead of `width`, and how the bell replays its wiggle every time you press Ring.",
+    "rubric": "Transform avoids layout work each frame; a changing key remounts the motion element so its keyframes run again (or an equivalent approach such as useAnimate).",
+    "hints": [
+      "Which CSS properties make the browser re-lay out the page?",
+      "What does React do when a component's key changes?",
+      "Keyframes are an array of values in `animate`."
+    ],
+    "solutionMd": "```jsx\n<motion.div\n  initial={{ opacity: 0, y: 20 }}\n  animate={{ opacity: 1, y: 0, scale: expanded ? 1.05 : 1 }}\n  transition={{ duration: 0.3, ease: 'easeOut', scale: { type: 'spring', stiffness: 300, damping: 20 } }}\n  style={{ maxWidth: 320, padding: 16, borderRadius: 12, background: '#eef2ff' }}\n>\n  <motion.span key={rings} aria-hidden=\"true\"\n    animate={rings > 0 ? { rotate: [0, -20, 20, -10, 0] } : undefined} transition={{ duration: 0.5 }}\n    style={{ display: 'inline-block', fontSize: 24 }}>&#128276;</motion.span>\n  ...\n</motion.div>\n```\n\n`scale` is a transform, so the browser can animate it without recalculating the layout. A new `key` on each ring remounts the bell, so its keyframes play again."
+  },
+  "tags": [
+    "additional",
+    "framer-motion",
+    "animation",
+    "react"
+  ],
+  "resources": [
+    {
+      "title": "Motion for React: Get started",
+      "url": "https://motion.dev/docs/react"
+    },
+    {
+      "title": "Motion: Transitions",
+      "url": "https://motion.dev/docs/react-transitions"
+    },
+    {
+      "title": "web.dev: High-performance CSS animations",
+      "url": "https://web.dev/articles/animations-guide"
+    }
+  ]
+}

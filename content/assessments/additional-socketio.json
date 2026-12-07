@@ -1,0 +1,63 @@
+{
+  "slug": "additional-socketio",
+  "title": "Socket.IO",
+  "scope": "topic",
+  "ref": "additional/socketio",
+  "passMark": 70,
+  "timeLimitMin": 10,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "events",
+      "prompt": "Inside `io.on('connection', (socket) => ...)`, which call reaches every client except this one?",
+      "options": ["socket.emit", "io.emit", "socket.broadcast.emit", "io.to(socket.id).emit"],
+      "answer": 2,
+      "explanation": "broadcast excludes the sender."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "rooms",
+      "prompt": "On connection the server runs this. What is the last line logged?",
+      "code": "socket.join('react');\nsocket.join('react');\nsocket.leave('react');\nconsole.log(socket.rooms.size);",
+      "answer": "1",
+      "explanation": "The socket is always in its own id room; rooms is a Set."
+    },
+    {
+      "id": "q3",
+      "type": "short",
+      "tag": "acks",
+      "prompt": "Which client method returns a promise for the server's acknowledgement?",
+      "answer": ["emitWithAck", "socket.emitWithAck", "emitWithAck()"],
+      "explanation": "Combine with socket.timeout(ms) so it can reject."
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "tag": "auth",
+      "prompt": "Where should a Socket.IO server check the user's token?",
+      "options": ["In every event handler", "In io.use middleware during the handshake", "In the client before emitting", "Only in the disconnect handler"],
+      "answer": 1,
+      "explanation": "Verify once, store the user on socket.data."
+    },
+    {
+      "id": "q5",
+      "type": "multi",
+      "tag": "reconnection",
+      "prompt": "After which of these does the client reconnect by itself? (choose all)",
+      "options": ["The network dropped (reason 'transport close')", "The server called socket.disconnect()", "The server restarted", "Middleware rejected it with connect_error"],
+      "answer": [0, 2],
+      "explanation": "Deliberate disconnects and refusals leave socket.active false."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "choice",
+      "prompt": "Your bot must read a third-party service's raw WebSocket feed. What do you use?",
+      "options": ["socket.io-client", "A plain WebSocket client", "Server-Sent Events", "Long polling with fetch"],
+      "answer": 1,
+      "explanation": "Socket.IO speaks its own protocol and cannot talk to a plain WebSocket server."
+    }
+  ]
+}

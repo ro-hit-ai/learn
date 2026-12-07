@@ -1,0 +1,62 @@
+{
+  "slug": "r3f-scene-basics",
+  "order": 1,
+  "title": "Three.js scenes with React Three Fiber",
+  "estMinutes": 90,
+  "objectives": [
+    "Explain scene, camera, mesh, material and light",
+    "Build a scene with React Three Fiber components",
+    "Choose materials and lights",
+    "Animate with useFrame and delta"
+  ],
+  "examples": [
+    {
+      "title": "Props set Three.js properties",
+      "language": "jsx",
+      "code": "<mesh position={[0, 1, 0]} rotation-x={Math.PI / 4} scale={1.5}>\n  <torusKnotGeometry args={[0.6, 0.2, 128, 16]} />\n  <meshStandardMaterial color=\"teal\" roughness={0.3} metalness={0.6} />\n</mesh>",
+      "explanation": "`args` go to the constructor; `position`, `rotation-x` and `scale` set properties on the created object. A dash reaches into a nested property: `rotation-x` sets `mesh.rotation.x`."
+    }
+  ],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "Finish the scene. **1.** Spin the box with `useFrame` and `delta`. **2.** The box is black: add an ambient light and a directional light. **3.** Add a shiny sphere (`meshStandardMaterial`, `roughness` 0.2, `metalness` 0.5). **4.** Make a small moon orbit the sphere by rotating a `group`. Press Run after each change. The 3D preview needs WebGL in your browser.",
+    "dependencies": {
+      "three": "0.184.0",
+      "@react-three/fiber": "9.8.2"
+    },
+    "starterFiles": {
+      "/App.js": "import { useRef } from 'react';\nimport { Canvas, useFrame } from '@react-three/fiber';\n\nfunction Box(props) {\n  const ref = useRef();\n  // TODO 1: spin the box around its y axis with useFrame and delta\n  return (\n    <mesh ref={ref} {...props}>\n      <boxGeometry args={[1, 1, 1]} />\n      <meshStandardMaterial color=\"orange\" />\n    </mesh>\n  );\n}\n\nexport default function App() {\n  return (\n    <div style={{ height: '100vh', background: '#111' }}>\n      <Canvas camera={{ position: [0, 1.5, 5] }}>\n        {/* TODO 2: the box is black. Add an ambient light and a directional light. */}\n        <Box position={[-1.5, 0, 0]} />\n        {/* TODO 3: a sphere at [1.5, 0, 0] with roughness 0.2 and metalness 0.5 */}\n        {/* TODO 4: a small moon orbiting the sphere (hint: a group at the sphere's position) */}\n      </Canvas>\n    </div>\n  );\n}\n"
+    }
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your finished App.js. Then explain in your own words: why the box was black at first, what `delta` does in `useFrame`, and how rotating a group makes the moon orbit.",
+    "rubric": "Lit material needs lights; delta is the time since the last frame so speed is frame-rate independent; children inherit the group's transform, so rotating the group moves the child in a circle.",
+    "hints": [
+      "Which materials react to light, and which ignore it?",
+      "What happens to `rotation.y += 0.01` on a 120 Hz screen compared with 60 Hz?",
+      "Where does a child end up if its parent turns but its own position stays [1, 0, 0]?"
+    ],
+    "solutionMd": "`meshStandardMaterial` is physically based, so with no lights nothing reflects and it renders black. `delta` is the number of seconds since the last frame, so `rotation.y += delta` turns one radian per second on any screen. The moon's `position` is relative to its parent group; rotating the group swings that offset round the group's centre, so the moon orbits.\n\n```jsx\n<group position={[1.5, 0, 0]} ref={orbit}>\n  <mesh position={[0.9, 0, 0]}>\n    <sphereGeometry args={[0.15, 16, 16]} />\n    <meshStandardMaterial color=\"lightgray\" />\n  </mesh>\n</group>\n```"
+  },
+  "tags": [
+    "additional",
+    "three",
+    "react-three-fiber",
+    "3d"
+  ],
+  "resources": [
+    {
+      "title": "React Three Fiber: Your first scene",
+      "url": "https://r3f.docs.pmnd.rs/getting-started/your-first-scene"
+    },
+    {
+      "title": "Three.js manual: Fundamentals",
+      "url": "https://threejs.org/manual/#en/fundamentals"
+    },
+    {
+      "title": "Three.js docs: MeshStandardMaterial",
+      "url": "https://threejs.org/docs/#api/en/materials/MeshStandardMaterial"
+    }
+  ]
+}
