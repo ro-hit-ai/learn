@@ -27,7 +27,8 @@
       },
       {
         "text": "Install",
-        "command": "cd ts-react-lab && npm install"
+        "command": "cd ts-react-lab && npm install",
+        "powershell": "cd ts-react-lab\nnpm install"
       },
       {
         "text": "Replace src/App.tsx with the starter and type-check",

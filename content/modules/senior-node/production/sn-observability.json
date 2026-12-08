@@ -24,7 +24,8 @@
     "steps": [
       {
         "text": "Create a folder for this lab",
-        "command": "mkdir sn-observability && cd sn-observability && npm init -y && npm pkg set type=module"
+        "command": "mkdir sn-observability && cd sn-observability && npm init -y && npm pkg set type=module",
+        "powershell": "mkdir sn-observability\ncd sn-observability\nnpm init -y\nnpm pkg set type=module"
       },
       {
         "text": "Create solution.js from the starter, and add solution.test.js"
@@ -39,7 +40,8 @@
       },
       {
         "text": "Optional: add the requestId middleware to a small Express app using your withContext, log before and after an await, and check the response header",
-        "command": "curl -i http://localhost:3000/ -H \"x-request-id: test-1\""
+        "command": "curl -i http://localhost:3000/ -H \"x-request-id: test-1\"",
+        "powershell": "curl.exe -i http://localhost:3000/ -H \"x-request-id: test-1\""
       }
     ]
   },

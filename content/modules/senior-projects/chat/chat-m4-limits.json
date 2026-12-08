@@ -37,7 +37,8 @@
       },
       {
         "text": "Commit",
-        "command": "git add -A && git commit -m \"Milestone 4: limits and bus\""
+        "command": "git add -A && git commit -m \"Milestone 4: limits and bus\"",
+        "powershell": "git add -A\ngit commit -m \"Milestone 4: limits and bus\""
       }
     ]
   },

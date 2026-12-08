@@ -23,7 +23,8 @@
     "steps": [
       {
         "text": "Create a React project for this lab",
-        "command": "npm create vite@latest sr-build-autocomplete -- --template react && cd sr-build-autocomplete && npm install"
+        "command": "npm create vite@latest sr-build-autocomplete -- --template react && cd sr-build-autocomplete && npm install",
+        "powershell": "npm create vite@latest sr-build-autocomplete -- --template react\ncd sr-build-autocomplete\nnpm install"
       },
       {
         "text": "Install the test tools",

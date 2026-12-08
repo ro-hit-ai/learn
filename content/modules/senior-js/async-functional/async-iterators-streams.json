@@ -23,7 +23,9 @@
     "steps": [
       {
         "text": "Create a folder for this lab",
-        "command": "mkdir -p ~/senior-labs/async-iterators-streams && cd ~/senior-labs/async-iterators-streams"
+        "command": "mkdir -p ~/senior-labs/async-iterators-streams && cd ~/senior-labs/async-iterators-streams",
+        "powershell": "mkdir -Force ~/senior-labs/async-iterators-streams\ncd ~/senior-labs/async-iterators-streams",
+        "cmd": "mkdir \"%USERPROFILE%\\senior-labs\\async-iterators-streams\"\ncd /d \"%USERPROFILE%\\senior-labs\\async-iterators-streams\""
       },
       {
         "text": "Create solution.mjs and test.mjs with the code from the prompt",

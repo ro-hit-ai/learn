@@ -24,7 +24,8 @@
     "steps": [
       {
         "text": "Create a project folder and initialise npm",
-        "command": "mkdir notes-api && cd notes-api && npm init -y"
+        "command": "mkdir notes-api && cd notes-api && npm init -y",
+        "powershell": "mkdir notes-api\ncd notes-api\nnpm init -y"
       },
       {
         "text": "Install Express",
@@ -39,23 +40,28 @@
       },
       {
         "text": "Check the health route",
-        "command": "curl http://localhost:3000/health"
+        "command": "curl http://localhost:3000/health",
+        "powershell": "curl.exe http://localhost:3000/health"
       },
       {
         "text": "Add GET /notes and GET /notes/:id (404 if missing)",
-        "command": "curl -i http://localhost:3000/notes/99"
+        "command": "curl -i http://localhost:3000/notes/99",
+        "powershell": "curl.exe -i http://localhost:3000/notes/99"
       },
       {
         "text": "Add POST /notes (400 if text is missing, 201 when created)",
-        "command": "curl -i -X POST http://localhost:3000/notes -H \"Content-Type: application/json\" -d \"{\\\"text\\\":\\\"hello\\\"}\""
+        "command": "curl -i -X POST http://localhost:3000/notes -H \"Content-Type: application/json\" -d \"{\\\"text\\\":\\\"hello\\\"}\"",
+        "powershell": "curl.exe --% -i -X POST http://localhost:3000/notes -H \"Content-Type: application/json\" -d \"{\\\"text\\\":\\\"hello\\\"}\""
       },
       {
         "text": "Add DELETE /notes/:id that returns 204",
-        "command": "curl -i -X DELETE http://localhost:3000/notes/1"
+        "command": "curl -i -X DELETE http://localhost:3000/notes/1",
+        "powershell": "curl.exe -i -X DELETE http://localhost:3000/notes/1"
       },
       {
         "text": "Add express.urlencoded and a GET/POST /feedback form route. Send the form from the browser, then with curl",
-        "command": "curl -i -X POST http://localhost:3000/feedback -d \"name=Ada&text=hello\""
+        "command": "curl -i -X POST http://localhost:3000/feedback -d \"name=Ada&text=hello\"",
+        "powershell": "curl.exe -i -X POST http://localhost:3000/feedback -d \"name=Ada&text=hello\""
       }
     ]
   },
@@ -64,7 +70,7 @@
     "question": "Paste the terminal output of your POST request (with `-i`, so the status line shows) and of a GET /notes afterwards. Then explain in 2-3 sentences what `express.json()` does and what happens to `req.body` if you forget it.",
     "rubric": "Output shows HTTP 201 for the POST and the new note in the GET list. Explanation mentions that express.json() parses JSON bodies into req.body, and that without it req.body is undefined.",
     "hints": [
-      "Use `curl -i` to see the status line and headers.",
+      "Use `curl -i` (`curl.exe -i` in PowerShell) to see the status line and headers.",
       "Try removing app.use(express.json()) and POST again. What does req.body log?",
       "Check the Content-Type header you send with curl."
     ],

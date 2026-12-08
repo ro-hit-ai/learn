@@ -23,7 +23,9 @@
     "steps": [
       {
         "text": "Create a folder and save buggy.mjs and ide.test.mjs",
-        "command": "mkdir -p ~/senior-labs/ide && cd ~/senior-labs/ide && code ."
+        "command": "mkdir -p ~/senior-labs/ide && cd ~/senior-labs/ide && code .",
+        "powershell": "mkdir -Force ~/senior-labs/ide\ncd ~/senior-labs/ide\ncode .",
+        "cmd": "mkdir \"%USERPROFILE%\\senior-labs\\ide\"\ncd /d \"%USERPROFILE%\\senior-labs\\ide\"\ncode ."
       },
       {
         "text": "Run the tests and read each failure",
@@ -44,7 +46,8 @@
       },
       {
         "text": "Commit each fix separately",
-        "command": "git init && git add . && git commit -m \"Fix three bugs\""
+        "command": "git init && git add . && git commit -m \"Fix three bugs\"",
+        "powershell": "git init\ngit add .\ngit commit -m \"Fix three bugs\""
       }
     ]
   },

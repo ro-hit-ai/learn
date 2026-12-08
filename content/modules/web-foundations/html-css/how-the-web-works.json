@@ -15,6 +15,12 @@
       "language": "bash",
       "code": "$ curl -I https://example.com\nHTTP/2 200\ncontent-type: text/html\ncontent-length: 1256\n...\n\n$ curl -I http://github.com\nHTTP/1.1 301 Moved Permanently\nLocation: https://github.com/",
       "explanation": "`-I` asks only for the headers. The first answer is 200 OK with HTML. The second is a redirect: plain HTTP is moved to HTTPS, and the `Location` header says where to go."
+    },
+    {
+      "title": "The same in PowerShell and CMD",
+      "language": "powershell",
+      "code": "# PowerShell: curl.exe, because \"curl\" is something else in 5.1\ncurl.exe -I https://example.com\ncurl.exe -s -o NUL -w \"%{http_code}\" https://example.com\n\n# CMD: type these without the .exe\n#   curl -I https://example.com\n#   curl -s -o NUL -w \"%{http_code}\" https://example.com",
+      "explanation": "The options are the same curl options. Only the program name and the \"throw the body away\" target (`NUL` instead of `/dev/null`) change."
     }
   ],
   "practice": {
@@ -23,11 +29,14 @@
     "steps": [
       {
         "text": "Ask a server for just the response headers. Note the status code and Content-Type",
-        "command": "curl -I https://example.com"
+        "command": "curl -I https://example.com",
+        "powershell": "curl.exe -I https://example.com"
       },
       {
         "text": "Look at the start of the HTML body the server sends",
-        "command": "curl -s https://example.com | head -n 15"
+        "command": "curl -s https://example.com | head -n 15",
+        "powershell": "curl.exe -s https://example.com | Select-Object -First 15",
+        "cmd": "curl -s https://example.com | more"
       },
       {
         "text": "Look up the IP address behind a name (DNS)",
@@ -35,15 +44,19 @@
       },
       {
         "text": "See a redirect from HTTP to HTTPS (status 301 and a Location header)",
-        "command": "curl -I http://github.com"
+        "command": "curl -I http://github.com",
+        "powershell": "curl.exe -I http://github.com"
       },
       {
         "text": "See a 404 status code",
-        "command": "curl -s -o /dev/null -w \"%{http_code}\\n\" https://github.com/this-page-does-not-exist-12345"
+        "command": "curl -s -o /dev/null -w \"%{http_code}\\n\" https://github.com/this-page-does-not-exist-12345",
+        "powershell": "curl.exe -s -o NUL -w \"%{http_code}\\n\" https://github.com/this-page-does-not-exist-12345",
+        "cmd": "curl -s -o NUL -w \"%{http_code}\\n\" https://github.com/this-page-does-not-exist-12345"
       },
       {
         "text": "Call a JSON API instead of a web page",
-        "command": "curl -s https://api.github.com/users/octocat"
+        "command": "curl -s https://api.github.com/users/octocat",
+        "powershell": "curl.exe -s https://api.github.com/users/octocat"
       },
       {
         "text": "In your browser open any site, press F12, open the Network tab and reload. Count the requests and find the first (document) one"

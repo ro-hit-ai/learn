@@ -39,7 +39,8 @@
       },
       {
         "text": "Re-run milestone 1 and commit",
-        "command": "node --test acceptance/m1.test.mjs && git add -A && git commit -m \"Milestone 2: auth\""
+        "command": "node --test acceptance/m1.test.mjs && git add -A && git commit -m \"Milestone 2: auth\"",
+        "powershell": "node --test acceptance/m1.test.mjs\nif ($LASTEXITCODE -eq 0) {\n  git add -A\n  git commit -m \"Milestone 2: auth\"\n}"
       }
     ]
   },

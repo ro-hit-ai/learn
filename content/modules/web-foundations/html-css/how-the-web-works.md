@@ -52,6 +52,25 @@ One page load is usually dozens of requests. You can watch them in DevTools: **F
 
 Status code families: **2xx** success, **3xx** redirect, **4xx** *you* (the client) did something wrong, **5xx** the *server* broke.
 
+## Looking at HTTP from your shell
+
+| Task | bash | CMD | PowerShell |
+|---|---|---|---|
+| Response headers only | `curl -I https://example.com` | `curl -I https://example.com` | `curl.exe -I https://example.com` |
+| Headers and body | `curl -i https://example.com` | `curl -i https://example.com` | `curl.exe -i https://example.com` |
+| First 15 lines of the body | `curl -s https://example.com \| head -n 15` | no `head`; `curl -s https://example.com \| more` | `curl.exe -s https://example.com \| Select-Object -First 15` |
+| Print just the status code | `curl -s -o /dev/null -w "%{http_code}" URL` | `curl -s -o NUL -w "%{http_code}" URL` | `curl.exe -s -o NUL -w "%{http_code}" URL` |
+| Send JSON | `curl -H "Content-Type: application/json" -d '{"a":1}' URL` | `curl -H "Content-Type: application/json" -d "{\"a\":1}" URL` | `curl.exe --% -H "Content-Type: application/json" -d "{\"a\":1}" URL` |
+| DNS lookup | `nslookup example.com` | `nslookup example.com` | `nslookup example.com` or `Resolve-DnsName example.com` |
+| Is a port open? | `curl -I http://localhost:3000` | `curl -I http://localhost:3000` | `Test-NetConnection localhost -Port 3000` |
+
+- In Windows PowerShell 5.1, `curl` means `Invoke-WebRequest`. Type **`curl.exe`**.
+- `--%` tells PowerShell to pass the rest of the line through unchanged, so the JSON quotes survive.
+- CMD does not understand single quotes, so JSON needs double quotes with `\"` inside.
+- The Terminal basics lesson compares the file, search and environment commands in the three shells.
+
+**Tested on** Windows 11 with PowerShell 5.1, CMD and Git Bash. PowerShell 7, macOS and Linux were not run.
+
 ## Static pages vs APIs
 
 - A **static** server sends files as they are (HTML, CSS, images). Your Day 2-3 landing page is static.

@@ -23,7 +23,9 @@
     "steps": [
       {
         "text": "Create github.js from the prompt in your async lab",
-        "command": "cd ~/async-lab && touch github.js && code github.js"
+        "command": "cd ~/async-lab && touch github.js && code github.js",
+        "powershell": "cd ~/async-lab\nNew-Item github.js\ncode github.js",
+        "cmd": "cd /d \"%USERPROFILE%\\async-lab\" && type nul >> github.js && code github.js"
       },
       {
         "text": "Fetch a real user",

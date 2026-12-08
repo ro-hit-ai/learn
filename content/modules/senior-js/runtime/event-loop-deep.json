@@ -23,7 +23,9 @@
     "steps": [
       {
         "text": "Create a folder for this lab",
-        "command": "mkdir -p ~/senior-labs/event-loop-deep && cd ~/senior-labs/event-loop-deep"
+        "command": "mkdir -p ~/senior-labs/event-loop-deep && cd ~/senior-labs/event-loop-deep",
+        "powershell": "mkdir -Force ~/senior-labs/event-loop-deep\ncd ~/senior-labs/event-loop-deep",
+        "cmd": "mkdir \"%USERPROFILE%\\senior-labs\\event-loop-deep\"\ncd /d \"%USERPROFILE%\\senior-labs\\event-loop-deep\""
       },
       {
         "text": "Create solution.mjs and test.mjs with the code from the prompt",

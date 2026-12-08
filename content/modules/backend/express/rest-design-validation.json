@@ -46,7 +46,8 @@
       },
       {
         "text": "Move the safeParse code into a validate(schema) middleware and use it on POST and on PATCH with schema.partial()",
-        "command": "curl -i -X POST http://localhost:3000/api/notes -H \"Content-Type: application/json\" -d \"{\\\"title\\\":\\\"  hi  \\\",\\\"isAdmin\\\":true}\""
+        "command": "curl -i -X POST http://localhost:3000/api/notes -H \"Content-Type: application/json\" -d \"{\\\"title\\\":\\\"  hi  \\\",\\\"isAdmin\\\":true}\"",
+        "powershell": "curl.exe --% -i -X POST http://localhost:3000/api/notes -H \"Content-Type: application/json\" -d \"{\\\"title\\\":\\\"  hi  \\\",\\\"isAdmin\\\":true}\""
       }
     ]
   },

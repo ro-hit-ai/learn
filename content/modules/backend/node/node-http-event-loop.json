@@ -23,7 +23,8 @@
     "steps": [
       {
         "text": "Create the project",
-        "command": "mkdir http-lab && cd http-lab && npm init -y && npm pkg set type=module"
+        "command": "mkdir http-lab && cd http-lab && npm init -y && npm pkg set type=module",
+        "powershell": "mkdir http-lab\ncd http-lab\nnpm init -y\nnpm pkg set type=module"
       },
       {
         "text": "Write a server with GET /health returning JSON",
@@ -31,18 +32,21 @@
       },
       {
         "text": "Test it",
-        "command": "curl -i http://localhost:3000/health"
+        "command": "curl -i http://localhost:3000/health",
+        "powershell": "curl.exe -i http://localhost:3000/health"
       },
       {
         "text": "Add POST /echo that reads and returns the JSON body",
-        "command": "curl -i -X POST http://localhost:3000/echo -d \"{\\\"a\\\":1}\""
+        "command": "curl -i -X POST http://localhost:3000/echo -d \"{\\\"a\\\":1}\"",
+        "powershell": "curl.exe --% -i -X POST http://localhost:3000/echo -d \"{\\\"a\\\":1}\""
       },
       {
         "text": "Return 400 for invalid JSON"
       },
       {
         "text": "Add the /slow route, then call /health in a second terminal and time it",
-        "command": "curl http://localhost:3000/slow"
+        "command": "curl http://localhost:3000/slow",
+        "powershell": "curl.exe http://localhost:3000/slow"
       }
     ]
   },

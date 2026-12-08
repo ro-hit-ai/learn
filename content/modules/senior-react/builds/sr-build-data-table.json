@@ -23,7 +23,8 @@
     "steps": [
       {
         "text": "Create a React project for this lab",
-        "command": "npm create vite@latest sr-build-data-table -- --template react && cd sr-build-data-table && npm install"
+        "command": "npm create vite@latest sr-build-data-table -- --template react && cd sr-build-data-table && npm install",
+        "powershell": "npm create vite@latest sr-build-data-table -- --template react\ncd sr-build-data-table\nnpm install"
       },
       {
         "text": "Install the test tools",

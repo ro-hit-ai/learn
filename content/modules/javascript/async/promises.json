@@ -23,7 +23,9 @@
     "steps": [
       {
         "text": "Create wait.js and chain.js from the prompt in your async lab",
-        "command": "cd ~/async-lab && touch wait.js chain.js && code ."
+        "command": "cd ~/async-lab && touch wait.js chain.js && code .",
+        "powershell": "cd ~/async-lab\nNew-Item wait.js, chain.js\ncode .",
+        "cmd": "cd /d \"%USERPROFILE%\\async-lab\"\ntype nul >> wait.js\ntype nul >> chain.js\ncode ."
       },
       {
         "text": "Predict the result, then run it",

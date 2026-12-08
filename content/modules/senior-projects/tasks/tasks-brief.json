@@ -23,15 +23,20 @@
     "steps": [
       {
         "text": "Create the folders",
-        "command": "mkdir -p ~/projects/tasks/server/acceptance ~/projects/tasks/client && cd ~/projects/tasks"
+        "command": "mkdir -p ~/projects/tasks/server/acceptance ~/projects/tasks/client && cd ~/projects/tasks",
+        "powershell": "mkdir -Force ~/projects/tasks/server/acceptance, ~/projects/tasks/client\ncd ~/projects/tasks",
+        "cmd": "mkdir \"%USERPROFILE%\\projects\\tasks\\server\\acceptance\" \"%USERPROFILE%\\projects\\tasks\\client\"\ncd /d \"%USERPROFILE%\\projects\\tasks\""
       },
       {
         "text": "Initialise Git and a .gitignore with node_modules and .env",
-        "command": "git init && printf \"node_modules\\n.env\\n\" > .gitignore"
+        "command": "git init && printf \"node_modules\\n.env\\n\" > .gitignore",
+        "powershell": "git init\nSet-Content .gitignore \"node_modules\", \".env\"",
+        "cmd": "git init && (echo node_modules& echo .env)> .gitignore"
       },
       {
         "text": "Initialise the server as ES modules",
-        "command": "cd server && npm init -y && npm pkg set type=module"
+        "command": "cd server && npm init -y && npm pkg set type=module",
+        "powershell": "cd server\nnpm init -y\nnpm pkg set type=module"
       },
       {
         "text": "Install the server packages",
@@ -42,7 +47,8 @@
       },
       {
         "text": "Write the README with the API contract, then commit",
-        "command": "git add -A && git commit -m \"Project skeleton and contract\""
+        "command": "git add -A && git commit -m \"Project skeleton and contract\"",
+        "powershell": "git add -A\ngit commit -m \"Project skeleton and contract\""
       }
     ]
   },

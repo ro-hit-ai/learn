@@ -27,7 +27,8 @@
       },
       {
         "text": "Install React Query",
-        "command": "cd query-lab && npm install && npm install @tanstack/react-query"
+        "command": "cd query-lab && npm install && npm install @tanstack/react-query",
+        "powershell": "cd query-lab\nnpm install\nnpm install @tanstack/react-query"
       },
       {
         "text": "Wrap App in QueryClientProvider in main.jsx"

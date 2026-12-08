@@ -23,7 +23,9 @@
     "steps": [
       {
         "text": "Create apis.js from the prompt in your async lab (it reuses wait.js)",
-        "command": "cd ~/async-lab && touch apis.js && code apis.js"
+        "command": "cd ~/async-lab && touch apis.js && code apis.js",
+        "powershell": "cd ~/async-lab\nNew-Item apis.js\ncode apis.js",
+        "cmd": "cd /d \"%USERPROFILE%\\async-lab\" && type nul >> apis.js && code apis.js"
       },
       {
         "text": "Predict every line, then run it",

@@ -31,7 +31,7 @@ app.use(express.json({ limit: '100kb' }));
 
 ## What helmet's headers do
 
-Headers are instructions to the **browser**. They don't protect your API from curl or a script, but they stop a browser from being tricked into misusing your site. These are the headers `helmet()` (version 8) sets by default, checked with `curl -I`:
+Headers are instructions to the **browser**. They don't protect your API from curl or a script, but they stop a browser from being tricked into misusing your site. These are the headers `helmet()` (version 8) sets by default, checked with `curl -I` (`curl.exe -I` in PowerShell):
 
 | Header | What it tells the browser |
 |---|---|

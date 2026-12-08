@@ -23,7 +23,8 @@
     "steps": [
       {
         "text": "Create a folder for this lab",
-        "command": "mkdir sn-rbac && cd sn-rbac && npm init -y && npm pkg set type=module"
+        "command": "mkdir sn-rbac && cd sn-rbac && npm init -y && npm pkg set type=module",
+        "powershell": "mkdir sn-rbac\ncd sn-rbac\nnpm init -y\nnpm pkg set type=module"
       },
       {
         "text": "Create solution.js from the starter, and add solution.test.js"

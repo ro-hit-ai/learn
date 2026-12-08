@@ -1,4 +1,7 @@
+import { useState } from 'react';
 import { useToast } from '../context/ToastContext.jsx';
+import { commandFor, loadShell, SHELLS, storeShell } from '../lib/shell.js';
+import SegmentedControl from './SegmentedControl.jsx';
 import MarkdownView from './MarkdownView.jsx';
 import Icon from './Icon.jsx';
 
@@ -15,6 +18,12 @@ export default function LocalLab({ practice, stepsDone, onToggle }) {
   };
   const doneCount = stepsDone.length;
   const total = practice.steps.length;
+  const [shell, setShell] = useState(loadShell);
+  const chooseShell = (next) => {
+    storeShell(next);
+    setShell(next);
+  };
+  const hasVariants = practice.steps.some((s) => s.powershell || s.cmd);
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 overflow-auto">
@@ -23,20 +32,24 @@ export default function LocalLab({ practice, stepsDone, onToggle }) {
         When you're done, paste your output in the <em>Assignment</em> tab.
       </div>
       <MarkdownView>{practice.prompt}</MarkdownView>
-      <p className="text-sm font-medium">{doneCount}/{total} steps done</p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm font-medium">{doneCount}/{total} steps done</p>
+        {hasVariants && <SegmentedControl label="Shell" options={SHELLS} value={shell} onChange={chooseShell} />}
+      </div>
       <ol className="space-y-2">
         {practice.steps.map((step, i) => {
           const done = stepsDone.includes(i);
+          const command = commandFor(step, shell);
           return (
             <li key={i} className={`rounded-lg border p-3 ${done ? 'border-emerald-300 bg-emerald-50 dark:border-emerald-900 dark:bg-emerald-950/30' : 'border-slate-200 dark:border-slate-800'}`}>
               <label className="flex cursor-pointer items-start gap-3 text-sm">
                 <input type="checkbox" className="mt-1" checked={done} onChange={() => onToggle(i)} />
                 <span className="flex-1"><span className="muted mr-1">{i + 1}.</span>{step.text}</span>
               </label>
-              {step.command && (
+              {command && (
                 <div className="mt-2 flex items-center gap-2 rounded-md bg-slate-900 px-3 py-2 font-mono text-xs text-slate-100">
-                  <code className="flex-1 overflow-x-auto whitespace-pre">{step.command}</code>
-                  <button className="opacity-70 hover:opacity-100" onClick={() => copy(step.command)} aria-label="Copy command">
+                  <code className="flex-1 overflow-x-auto whitespace-pre">{command}</code>
+                  <button className="opacity-70 hover:opacity-100" onClick={() => copy(command)} aria-label="Copy command">
                     <Icon name="copy" />
                   </button>
                 </div>

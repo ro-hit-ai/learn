@@ -23,7 +23,8 @@
     "steps": [
       {
         "text": "Create a React project for this lab",
-        "command": "npm create vite@latest sr-build-undo-redo -- --template react && cd sr-build-undo-redo && npm install"
+        "command": "npm create vite@latest sr-build-undo-redo -- --template react && cd sr-build-undo-redo && npm install",
+        "powershell": "npm create vite@latest sr-build-undo-redo -- --template react\ncd sr-build-undo-redo\nnpm install"
       },
       {
         "text": "Install the test tools",

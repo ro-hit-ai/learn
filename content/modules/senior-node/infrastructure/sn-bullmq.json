@@ -23,7 +23,8 @@
     "steps": [
       {
         "text": "Create a folder for this lab",
-        "command": "mkdir sn-bullmq && cd sn-bullmq && npm init -y && npm pkg set type=module"
+        "command": "mkdir sn-bullmq && cd sn-bullmq && npm init -y && npm pkg set type=module",
+        "powershell": "mkdir sn-bullmq\ncd sn-bullmq\nnpm init -y\nnpm pkg set type=module"
       },
       {
         "text": "Optional, only if you have Redis: rebuild the lab with BullMQ and compare (not verified here)",

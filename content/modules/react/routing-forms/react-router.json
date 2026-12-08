@@ -27,7 +27,8 @@
       },
       {
         "text": "Install the router",
-        "command": "cd router-lab && npm install && npm install react-router-dom"
+        "command": "cd router-lab && npm install && npm install react-router-dom",
+        "powershell": "cd router-lab\nnpm install\nnpm install react-router-dom"
       },
       {
         "text": "Add a layout with a nav and Outlet, plus Home, Products and NotFound pages"

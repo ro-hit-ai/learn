@@ -39,7 +39,8 @@
       },
       {
         "text": "Restart the server and confirm the data is still there",
-        "command": "curl http://localhost:3000/api/notes"
+        "command": "curl http://localhost:3000/api/notes",
+        "powershell": "curl.exe http://localhost:3000/api/notes"
       },
       {
         "text": "Send an empty title and a bad id, and check both return 400"

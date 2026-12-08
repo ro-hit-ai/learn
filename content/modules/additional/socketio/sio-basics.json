@@ -23,7 +23,8 @@
     "steps": [
       {
         "text": "Create a folder and install the server and client packages",
-        "command": "mkdir sio-lab && cd sio-lab && npm init -y && npm pkg set type=module && npm install express socket.io socket.io-client"
+        "command": "mkdir sio-lab && cd sio-lab && npm init -y && npm pkg set type=module && npm install express socket.io socket.io-client",
+        "powershell": "mkdir sio-lab\ncd sio-lab\nnpm init -y\nnpm pkg set type=module\nnpm install express socket.io socket.io-client"
       },
       {
         "text": "Write server.js: Express plus Socket.IO on port 3000; send `welcome` to each new client and log disconnects with their reason",

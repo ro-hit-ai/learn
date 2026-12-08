@@ -23,7 +23,8 @@
     "steps": [
       {
         "text": "Create the project",
-        "command": "mkdir ws-lab && cd ws-lab && npm init -y && npm pkg set type=module && npm install ws"
+        "command": "mkdir ws-lab && cd ws-lab && npm init -y && npm pkg set type=module && npm install ws",
+        "powershell": "mkdir ws-lab\ncd ws-lab\nnpm init -y\nnpm pkg set type=module\nnpm install ws"
       },
       {
         "text": "Write the broadcasting server",

@@ -23,11 +23,13 @@
     "steps": [
       {
         "text": "Create the project",
-        "command": "mkdir ts-api && cd ts-api && npm init -y && npm pkg set type=module"
+        "command": "mkdir ts-api && cd ts-api && npm init -y && npm pkg set type=module",
+        "powershell": "mkdir ts-api\ncd ts-api\nnpm init -y\nnpm pkg set type=module"
       },
       {
         "text": "Install Express and the types",
-        "command": "npm install express && npm install -D typescript @types/express @types/node"
+        "command": "npm install express && npm install -D typescript @types/express @types/node",
+        "powershell": "npm install express\nnpm install -D typescript @types/express @types/node"
       },
       {
         "text": "Create tsconfig.json and server.ts, then type-check",
@@ -43,11 +45,13 @@
       },
       {
         "text": "Create a note",
-        "command": "curl -i -X POST http://localhost:3000/notes -H \"Content-Type: application/json\" -d \"{\\\"text\\\":\\\"hello\\\"}\""
+        "command": "curl -i -X POST http://localhost:3000/notes -H \"Content-Type: application/json\" -d \"{\\\"text\\\":\\\"hello\\\"}\"",
+        "powershell": "curl.exe --% -i -X POST http://localhost:3000/notes -H \"Content-Type: application/json\" -d \"{\\\"text\\\":\\\"hello\\\"}\""
       },
       {
         "text": "Send bad input and expect 400",
-        "command": "curl -i -X POST http://localhost:3000/notes -H \"Content-Type: application/json\" -d \"{\\\"text\\\":5}\""
+        "command": "curl -i -X POST http://localhost:3000/notes -H \"Content-Type: application/json\" -d \"{\\\"text\\\":5}\"",
+        "powershell": "curl.exe --% -i -X POST http://localhost:3000/notes -H \"Content-Type: application/json\" -d \"{\\\"text\\\":5}\""
       }
     ]
   },

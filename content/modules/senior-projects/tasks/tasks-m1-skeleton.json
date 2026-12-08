@@ -40,7 +40,8 @@
       },
       {
         "text": "Commit when green",
-        "command": "git add -A && git commit -m \"Milestone 1: skeleton\""
+        "command": "git add -A && git commit -m \"Milestone 1: skeleton\"",
+        "powershell": "git add -A\ngit commit -m \"Milestone 1: skeleton\""
       }
     ]
   },

@@ -23,7 +23,9 @@
     "steps": [
       {
         "text": "Create the project",
-        "command": "mkdir -p ~/vanilla-todo && cd ~/vanilla-todo && touch index.html app.js && code ."
+        "command": "mkdir -p ~/vanilla-todo && cd ~/vanilla-todo && touch index.html app.js && code .",
+        "powershell": "mkdir -Force ~/vanilla-todo\ncd ~/vanilla-todo\nNew-Item index.html, app.js\ncode .",
+        "cmd": "mkdir \"%USERPROFILE%\\vanilla-todo\"\ncd /d \"%USERPROFILE%\\vanilla-todo\"\ntype nul >> index.html\ntype nul >> app.js\ncode ."
       },
       {
         "text": "Paste the index.html from the prompt. In app.js select the form, input and list with querySelector and console.log them"
@@ -49,7 +51,8 @@
       },
       {
         "text": "Commit",
-        "command": "git init && git add . && git commit -m \"Vanilla JS todo: add, toggle, delete\""
+        "command": "git init && git add . && git commit -m \"Vanilla JS todo: add, toggle, delete\"",
+        "powershell": "git init\ngit add .\ngit commit -m \"Vanilla JS todo: add, toggle, delete\""
       }
     ]
   },

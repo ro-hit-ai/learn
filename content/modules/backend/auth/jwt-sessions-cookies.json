@@ -41,14 +41,16 @@
       },
       {
         "text": "Log in and reuse the cookie",
-        "command": "curl -c jar -X POST http://localhost:3000/api/auth/login -H \"Content-Type: application/json\" -d \"{\\\"email\\\":\\\"a@b.co\\\",\\\"password\\\":\\\"password123\\\"}\" && curl -b jar http://localhost:3000/api/notes"
+        "command": "curl -c jar -X POST http://localhost:3000/api/auth/login -H \"Content-Type: application/json\" -d \"{\\\"email\\\":\\\"a@b.co\\\",\\\"password\\\":\\\"password123\\\"}\" && curl -b jar http://localhost:3000/api/notes",
+        "powershell": "curl.exe --% -c jar -X POST http://localhost:3000/api/auth/login -H \"Content-Type: application/json\" -d \"{\\\"email\\\":\\\"a@b.co\\\",\\\"password\\\":\\\"password123\\\"}\"\ncurl.exe -b jar http://localhost:3000/api/notes"
       },
       {
         "text": "Confirm a second user cannot read the first user's note"
       },
       {
         "text": "Comment out app.use(cookieParser()) and call /api/auth/me with your cookie jar: you get 401. Put it back and get 200",
-        "command": "curl -i -b jar http://localhost:3000/api/auth/me"
+        "command": "curl -i -b jar http://localhost:3000/api/auth/me",
+        "powershell": "curl.exe -i -b jar http://localhost:3000/api/auth/me"
       }
     ]
   },

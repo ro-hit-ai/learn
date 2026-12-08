@@ -34,7 +34,8 @@
       },
       {
         "text": "Check the health route",
-        "command": "curl https://YOUR-SERVICE.onrender.com/api/health"
+        "command": "curl https://YOUR-SERVICE.onrender.com/api/health",
+        "powershell": "curl.exe https://YOUR-SERVICE.onrender.com/api/health"
       },
       {
         "text": "Deploy the client on Vercel with rewrites"
@@ -44,7 +45,8 @@
       },
       {
         "text": "Optional: build the client, serve client/dist from Express with express.static, a catch-all and compression. Check that a deep link and /api/health both work locally",
-        "command": "curl -I -H \"Accept-Encoding: gzip\" http://localhost:5050/notes"
+        "command": "curl -I -H \"Accept-Encoding: gzip\" http://localhost:5050/notes",
+        "powershell": "curl.exe -I -H \"Accept-Encoding: gzip\" http://localhost:5050/notes"
       }
     ]
   },

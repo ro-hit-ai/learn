@@ -23,7 +23,8 @@
     "steps": [
       {
         "text": "Create a React project for this lab",
-        "command": "npm create vite@latest sr-build-file-uploader -- --template react && cd sr-build-file-uploader && npm install"
+        "command": "npm create vite@latest sr-build-file-uploader -- --template react && cd sr-build-file-uploader && npm install",
+        "powershell": "npm create vite@latest sr-build-file-uploader -- --template react\ncd sr-build-file-uploader\nnpm install"
       },
       {
         "text": "Install the test tools",

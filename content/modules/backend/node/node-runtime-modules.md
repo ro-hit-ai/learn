@@ -32,6 +32,8 @@ npm install -D nodemon         # dev dependency
 npm run dev                    # run a script
 ```
 
+*CMD does not treat `#` as a comment: type only the part before it.*
+
 Version ranges: `^5.1.0` allows newer minor and patch releases. The lock file pins exact versions.
 
 ## Environment variables

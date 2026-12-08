@@ -36,11 +36,14 @@
       },
       {
         "text": "Run the concurrency test ten times",
-        "command": "for i in $(seq 1 10); do node --test acceptance/m3.test.mjs || break; done"
+        "command": "for i in $(seq 1 10); do node --test acceptance/m3.test.mjs || break; done",
+        "powershell": "foreach ($i in 1..10) {\n  node --test acceptance/m3.test.mjs\n  if ($LASTEXITCODE -ne 0) { break }\n}",
+        "cmd": "for /L %i in (1,1,10) do @node --test acceptance/m3.test.mjs || echo FAILED on run %i"
       },
       {
         "text": "Commit",
-        "command": "git add -A && git commit -m \"Milestone 3: checkout\""
+        "command": "git add -A && git commit -m \"Milestone 3: checkout\"",
+        "powershell": "git add -A\ngit commit -m \"Milestone 3: checkout\""
       }
     ]
   },

@@ -23,7 +23,8 @@
     "steps": [
       {
         "text": "Create a folder for this lab",
-        "command": "mkdir sn-event-loop && cd sn-event-loop && npm init -y && npm pkg set type=module"
+        "command": "mkdir sn-event-loop && cd sn-event-loop && npm init -y && npm pkg set type=module",
+        "powershell": "mkdir sn-event-loop\ncd sn-event-loop\nnpm init -y\nnpm pkg set type=module"
       },
       {
         "text": "Create solution.js from the starter, and add solution.test.js"

@@ -23,7 +23,8 @@
     "steps": [
       {
         "text": "Create a React project for this lab",
-        "command": "npm create vite@latest sr-build-infinite-scroll -- --template react && cd sr-build-infinite-scroll && npm install"
+        "command": "npm create vite@latest sr-build-infinite-scroll -- --template react && cd sr-build-infinite-scroll && npm install",
+        "powershell": "npm create vite@latest sr-build-infinite-scroll -- --template react\ncd sr-build-infinite-scroll\nnpm install"
       },
       {
         "text": "Install the test tools",

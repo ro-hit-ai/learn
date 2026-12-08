@@ -23,7 +23,8 @@
     "steps": [
       {
         "text": "Create a folder for this lab",
-        "command": "mkdir sn-error-handling && cd sn-error-handling && npm init -y && npm pkg set type=module"
+        "command": "mkdir sn-error-handling && cd sn-error-handling && npm init -y && npm pkg set type=module",
+        "powershell": "mkdir sn-error-handling\ncd sn-error-handling\nnpm init -y\nnpm pkg set type=module"
       },
       {
         "text": "Create solution.js from the starter, and add solution.test.js"

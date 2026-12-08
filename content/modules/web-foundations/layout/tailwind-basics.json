@@ -23,7 +23,9 @@
     "steps": [
       {
         "text": "Create a practice folder and file",
-        "command": "mkdir -p ~/tailwind-lab && cd ~/tailwind-lab && touch index.html && code ."
+        "command": "mkdir -p ~/tailwind-lab && cd ~/tailwind-lab && touch index.html && code .",
+        "powershell": "mkdir -Force ~/tailwind-lab\ncd ~/tailwind-lab\nNew-Item index.html\ncode .",
+        "cmd": "mkdir \"%USERPROFILE%\\tailwind-lab\"\ncd /d \"%USERPROFILE%\\tailwind-lab\"\ntype nul >> index.html\ncode ."
       },
       {
         "text": "Add the HTML skeleton (! then Tab) and the Play CDN script tag from the prompt above inside <head>"

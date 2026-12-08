@@ -14,7 +14,7 @@
       "title": "From local repo to merged pull request",
       "language": "bash",
       "code": "$ git remote add origin https://github.com/asha/hello-git.git\n$ git push -u origin main            # first push: links main to origin/main\n$ git switch -c update-readme\n$ echo \"Now on GitHub!\" >> README.md\n$ git commit -am \"Update README\"\n$ git push -u origin update-readme   # GitHub prints a link to open a PR\n# ...open the PR on github.com, review \"Files changed\", click Merge...\n$ git switch main\n$ git pull                           # bring the merged commit down\n$ git branch -d update-readme",
-      "explanation": "The branch goes up, the merge happens on GitHub, and `git pull` brings the result back to your machine. Deleting the merged branch keeps things tidy."
+      "explanation": "The `echo ... >>` line is bash. In PowerShell use `Add-Content README.md \"Now on GitHub!\"`; in CMD use `(echo Now on GitHub!)>> README.md`. CMD also does not treat `#` as a comment. The branch goes up, the merge happens on GitHub, and `git pull` brings the result back to your machine. Deleting the merged branch keeps things tidy."
     }
   ],
   "practice": {
@@ -29,7 +29,9 @@
       },
       {
         "text": "Connect your local repo from the Git lesson to GitHub",
-        "command": "cd ~/hello-git && git remote add origin https://github.com/YOUR-USERNAME/hello-git.git"
+        "command": "cd ~/hello-git && git remote add origin https://github.com/YOUR-USERNAME/hello-git.git",
+        "powershell": "cd ~/hello-git\ngit remote add origin https://github.com/YOUR-USERNAME/hello-git.git",
+        "cmd": "cd /d \"%USERPROFILE%\\hello-git\" && git remote add origin https://github.com/YOUR-USERNAME/hello-git.git"
       },
       {
         "text": "Check the remote",
@@ -44,22 +46,28 @@
       },
       {
         "text": "Make a change on a new branch and push the branch",
-        "command": "git switch -c update-readme && echo \"Now on GitHub!\" >> README.md && git commit -am \"Update README\" && git push -u origin update-readme"
+        "command": "git switch -c update-readme && echo \"Now on GitHub!\" >> README.md && git commit -am \"Update README\" && git push -u origin update-readme",
+        "powershell": "git switch -c update-readme\nif ($LASTEXITCODE -eq 0) {\n  Add-Content README.md \"Now on GitHub!\"\n  git commit -am \"Update README\"\n  git push -u origin update-readme\n}",
+        "cmd": "git switch -c update-readme && (echo Now on GitHub!)>> README.md && git commit -am \"Update README\" && git push -u origin update-readme"
       },
       {
         "text": "On GitHub, click Compare & pull request, create the PR, read the Files changed tab, then click Merge pull request"
       },
       {
         "text": "Bring the merged change back to your machine",
-        "command": "git switch main && git pull"
+        "command": "git switch main && git pull",
+        "powershell": "git switch main\nif ($LASTEXITCODE -eq 0) {\n  git pull\n}"
       },
       {
         "text": "Clone the repo into a new folder to see a fresh copy",
-        "command": "cd ~ && git clone https://github.com/YOUR-USERNAME/hello-git.git hello-git-copy && cd hello-git-copy && git log --oneline"
+        "command": "cd ~ && git clone https://github.com/YOUR-USERNAME/hello-git.git hello-git-copy && cd hello-git-copy && git log --oneline",
+        "powershell": "cd ~\ngit clone https://github.com/YOUR-USERNAME/hello-git.git hello-git-copy\ncd hello-git-copy\ngit log --oneline",
+        "cmd": "cd /d \"%USERPROFILE%\" && git clone https://github.com/YOUR-USERNAME/hello-git.git hello-git-copy && cd hello-git-copy && git log --oneline"
       },
       {
         "text": "Create an empty GitHub repo called mern-sprint, then push this app (run from the mern-sprint folder)",
-        "command": "git remote add origin https://github.com/YOUR-USERNAME/mern-sprint.git && git push -u origin main"
+        "command": "git remote add origin https://github.com/YOUR-USERNAME/mern-sprint.git && git push -u origin main",
+        "powershell": "git remote add origin https://github.com/YOUR-USERNAME/mern-sprint.git\ngit push -u origin main"
       }
     ]
   },

@@ -23,11 +23,13 @@
     "steps": [
       {
         "text": "Create a React project for this lab",
-        "command": "npm create vite@latest sr-redux-toolkit -- --template react && cd sr-redux-toolkit && npm install"
+        "command": "npm create vite@latest sr-redux-toolkit -- --template react && cd sr-redux-toolkit && npm install",
+        "powershell": "npm create vite@latest sr-redux-toolkit -- --template react\ncd sr-redux-toolkit\nnpm install"
       },
       {
         "text": "Install the test tools and libraries",
-        "command": "npm install -D vitest jsdom @testing-library/react @testing-library/dom @testing-library/user-event && npm install @reduxjs/toolkit react-redux"
+        "command": "npm install -D vitest jsdom @testing-library/react @testing-library/dom @testing-library/user-event && npm install @reduxjs/toolkit react-redux",
+        "powershell": "npm install -D vitest jsdom @testing-library/react @testing-library/dom @testing-library/user-event\nnpm install @reduxjs/toolkit react-redux"
       },
       {
         "text": "Replace src/App.jsx with the starter and add src/App.test.jsx"

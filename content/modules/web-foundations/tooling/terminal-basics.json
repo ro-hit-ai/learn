@@ -2,36 +2,53 @@
   "slug": "terminal-basics",
   "order": 1,
   "title": "Terminal basics",
-  "estMinutes": 90,
+  "estMinutes": 120,
   "objectives": [
-    "Move around the file system with pwd, ls and cd",
-    "Create, read, copy, move and delete files from the terminal",
-    "Explain absolute vs relative paths",
-    "Use Tab completion, history and Ctrl+C"
+    "Move around the file system in bash, CMD and PowerShell",
+    "Create, read, copy, move, delete and search files from the terminal",
+    "Explain absolute vs relative paths, quoting and text vs object pipes",
+    "Read and set environment variables in each shell"
   ],
   "examples": [
     {
-      "title": "Setting up a project folder in one go",
+      "title": "A project folder in bash (Git Bash, macOS, Linux)",
       "language": "bash",
-      "code": "$ cd ~                                  # start from home\n$ mkdir -p projects/portfolio/css      # nested folders in one command\n$ cd projects/portfolio\n$ touch index.html css/styles.css\n$ echo \"# Portfolio\" > README.md\n$ ls -R\n.:\nREADME.md  css  index.html\n\n./css:\nstyles.css\n$ pwd\n/c/Users/asha/projects/portfolio",
-      "explanation": "`-p` creates the parent folders too. `ls -R` lists folders recursively. Every path after `cd projects/portfolio` is relative to that folder."
+      "code": "cd ~\nmkdir -p projects/portfolio/css\ncd projects/portfolio\ntouch index.html css/styles.css\necho \"# Portfolio\" > README.md\nls -R\npwd",
+      "explanation": "`-p` creates the parent folders too. Every path after `cd projects/portfolio` is relative to that folder."
+    },
+    {
+      "title": "The same in PowerShell",
+      "language": "powershell",
+      "code": "cd ~\nmkdir -Force projects/portfolio/css\ncd projects/portfolio\nNew-Item index.html, css/styles.css\nSet-Content README.md \"# Portfolio\"\nls -Recurse\npwd",
+      "explanation": "`New-Item` creates several files when you separate them with commas. It complains if a file already exists."
+    },
+    {
+      "title": "The same in CMD",
+      "language": "bat",
+      "code": "cd /d %USERPROFILE%\nmkdir projects\\portfolio\\css\ncd projects\\portfolio\ntype nul >> index.html\ntype nul >> css\\styles.css\n(echo # Portfolio)> README.md\ndir /s /b\ncd",
+      "explanation": "CMD creates the parent folders by itself, wants backslashes, and prints the current folder with a bare `cd`."
     }
   ],
   "practice": {
     "mode": "local-lab",
-    "prompt": "Open **Git Bash** (Windows) or **Terminal** (macOS/Linux) and work through the steps. Type the commands yourself rather than pasting; your fingers need the practice. Use **Tab** to complete names.",
+    "prompt": "Choose your shell with the switch below, open it, and work through the steps. Type the commands yourself rather than pasting; your fingers need the practice. Use **Tab** to complete names.",
     "steps": [
       {
         "text": "Check which folder you are in",
-        "command": "pwd"
+        "command": "pwd",
+        "cmd": "cd"
       },
       {
         "text": "List everything here, including hidden files",
-        "command": "ls -la"
+        "command": "ls -la",
+        "powershell": "ls -Force",
+        "cmd": "dir /a"
       },
       {
         "text": "Go home and create a practice folder with a notes subfolder",
-        "command": "cd ~ && mkdir -p terminal-practice/notes"
+        "command": "cd ~\nmkdir -p terminal-practice/notes",
+        "powershell": "cd ~\nmkdir -Force terminal-practice/notes",
+        "cmd": "cd /d %USERPROFILE%\nmkdir terminal-practice\\notes"
       },
       {
         "text": "Move into the practice folder",
@@ -39,40 +56,74 @@
       },
       {
         "text": "Create a file with one line of text",
-        "command": "echo \"Day 1: learning the terminal\" > notes/day1.txt"
+        "command": "echo \"Day 1: learning the terminal\" > notes/day1.txt",
+        "powershell": "Set-Content notes/day1.txt \"Day 1: learning the terminal\"",
+        "cmd": "(echo Day 1: learning the terminal)> notes\\day1.txt"
       },
       {
-        "text": "Append a second line (note: >> not >)",
-        "command": "echo \"pwd, ls, cd, mkdir\" >> notes/day1.txt"
+        "text": "Append a second line (append, do not replace)",
+        "command": "echo \"pwd, ls, cd, mkdir\" >> notes/day1.txt",
+        "powershell": "Add-Content notes/day1.txt \"pwd, ls, cd, mkdir\"",
+        "cmd": "(echo pwd, ls, cd, mkdir)>> notes\\day1.txt"
       },
       {
         "text": "Print the file",
-        "command": "cat notes/day1.txt"
+        "command": "cat notes/day1.txt",
+        "powershell": "Get-Content notes/day1.txt",
+        "cmd": "type notes\\day1.txt"
       },
       {
         "text": "Copy the file, then rename the copy",
-        "command": "cp notes/day1.txt notes/day1-backup.txt && mv notes/day1-backup.txt notes/backup.txt"
+        "command": "cp notes/day1.txt notes/day1-backup.txt\nmv notes/day1-backup.txt notes/backup.txt",
+        "powershell": "Copy-Item notes/day1.txt notes/day1-backup.txt\nRename-Item notes/day1-backup.txt backup.txt",
+        "cmd": "copy notes\\day1.txt notes\\day1-backup.txt\nren notes\\day1-backup.txt backup.txt"
+      },
+      {
+        "text": "Search the notes for a word",
+        "command": "grep -rn \"mkdir\" notes",
+        "powershell": "ls notes | Select-String \"mkdir\"",
+        "cmd": "findstr /s /n \"mkdir\" notes\\*.txt"
       },
       {
         "text": "Delete the backup and check it is gone",
-        "command": "rm notes/backup.txt && ls notes"
+        "command": "rm notes/backup.txt\nls notes",
+        "powershell": "Remove-Item notes/backup.txt\nls notes",
+        "cmd": "del notes\\backup.txt\ndir notes"
+      },
+      {
+        "text": "Remember this folder, visit notes, and jump back",
+        "command": "pushd notes\npwd\npopd",
+        "cmd": "pushd notes\ncd\npopd"
+      },
+      {
+        "text": "Set an environment variable and let Node read it",
+        "command": "export GREETING=hello\nnode -p \"process.env.GREETING\"",
+        "powershell": "$env:GREETING = \"hello\"\nnode -p \"process.env.GREETING\"",
+        "cmd": "set \"GREETING=hello\"\nnode -p \"process.env.GREETING\""
+      },
+      {
+        "text": "Find where the node program lives",
+        "command": "which node",
+        "powershell": "Get-Command node",
+        "cmd": "where node"
       },
       {
         "text": "Go up one level and confirm where you are",
-        "command": "cd .. && pwd"
+        "command": "cd ..\npwd",
+        "cmd": "cd ..\ncd"
       }
     ]
   },
   "assignment": {
     "type": "written",
-    "question": "Run `cd ~/terminal-practice && pwd && ls -R` and paste the output. Then explain, in your own words:\n\n1. The difference between an absolute and a relative path, with one example of each from **your** machine.\n2. Why `rm` is more dangerous than deleting a file in File Explorer.",
-    "rubric": "Output shows the practice folder and notes/day1.txt. Both paths are real paths from your machine. The rm answer mentions that there is no Recycle Bin or undo.",
+    "question": "From your `terminal-practice` folder, print where you are and list every file inside it, then paste the output.\n\n- bash: `pwd` then `ls -R`\n- PowerShell: `pwd` then `ls -Recurse`\n- CMD: `cd` then `dir /s /b`\n\nThen explain, in your own words:\n\n1. The difference between an absolute and a relative path, with one example of each from **your** machine.\n2. Why deleting from the terminal is more dangerous than deleting in File Explorer.\n3. One command from your shell and its equivalent in one of the other two.",
+    "rubric": "Output shows the practice folder and notes/day1.txt. Both paths are real paths from your machine. The delete answer mentions no Recycle Bin or undo. The command pair is correct, for example ls and dir.",
     "hints": [
-      "`pwd` prints an absolute path; use part of it for your relative example.",
-      "A relative path depends on the folder you are standing in. From ~, what is the relative path to day1.txt?",
-      "Think about what happens after `rm`: where would you go to get the file back?"
+      "The command that prints your folder gives an absolute path; use part of it for your relative example.",
+      "A relative path depends on the folder you are standing in. From your home folder, what is the relative path to day1.txt?",
+      "Look at the tables in the theory: each row is the same task in three shells."
     ],
-    "solutionMd": "Example answer:\n\n- **Absolute:** `/c/Users/asha/terminal-practice/notes/day1.txt` works from any folder.\n- **Relative:** from `~`, the same file is `terminal-practice/notes/day1.txt`; from inside `terminal-practice` it is `notes/day1.txt`.\n- `rm` deletes immediately. There is no Recycle Bin and no undo, so a typo (or `rm -r` on the wrong folder) loses work for good. Check with `ls` first."
+    "solutionMd": "Example answer:\n\n- **Absolute:** `C:\\Users\\asha\\terminal-practice\\notes\\day1.txt` (`/c/Users/asha/...` in Git Bash) works from any folder.\n- **Relative:** from your home folder the same file is `terminal-practice/notes/day1.txt`.\n- Deleting from the terminal is immediate: no Recycle Bin and no undo, so a typo loses work for good. List the target first.\n- A pair: `cat a.txt` in bash is `type a.txt` in CMD and `Get-Content a.txt` in PowerShell."
   },
   "tags": [
     "terminal",
@@ -80,7 +131,7 @@
     "command-line"
   ],
   "teacherTip": "Type every command yourself instead of pasting. Your fingers learn faster than your eyes.",
-  "nextStep": "Run pwd, ls and cd until moving around folders feels boring.",
+  "nextStep": "Do the lab once in your main shell, then repeat three steps in another one.",
   "resources": [
     {
       "title": "The Odin Project: Command Line Basics",
@@ -89,6 +140,14 @@
     {
       "title": "MDN: Command line crash course",
       "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Environment_setup/Command_line"
+    },
+    {
+      "title": "Microsoft Learn: Windows commands",
+      "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands"
+    },
+    {
+      "title": "Microsoft Learn: PowerShell 101",
+      "url": "https://learn.microsoft.com/en-us/powershell/scripting/learn/ps101/00-introduction"
     }
   ]
 }

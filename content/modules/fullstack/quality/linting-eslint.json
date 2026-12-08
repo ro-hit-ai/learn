@@ -38,7 +38,8 @@
       },
       {
         "text": "Add Prettier and format",
-        "command": "npm install -D prettier && npx prettier --write ."
+        "command": "npm install -D prettier && npx prettier --write .",
+        "powershell": "npm install -D prettier\nnpx prettier --write ."
       },
       {
         "text": "Add lint to your CI workflow"

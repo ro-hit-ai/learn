@@ -23,11 +23,13 @@
     "steps": [
       {
         "text": "Create a React project for this lab",
-        "command": "npm create vite@latest sr-tanstack-query -- --template react && cd sr-tanstack-query && npm install"
+        "command": "npm create vite@latest sr-tanstack-query -- --template react && cd sr-tanstack-query && npm install",
+        "powershell": "npm create vite@latest sr-tanstack-query -- --template react\ncd sr-tanstack-query\nnpm install"
       },
       {
         "text": "Install the test tools and libraries",
-        "command": "npm install -D vitest jsdom @testing-library/react @testing-library/dom @testing-library/user-event && npm install @tanstack/react-query"
+        "command": "npm install -D vitest jsdom @testing-library/react @testing-library/dom @testing-library/user-event && npm install @tanstack/react-query",
+        "powershell": "npm install -D vitest jsdom @testing-library/react @testing-library/dom @testing-library/user-event\nnpm install @tanstack/react-query"
       },
       {
         "text": "Replace src/App.jsx with the starter and add src/App.test.jsx"

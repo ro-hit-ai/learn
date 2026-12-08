@@ -23,7 +23,9 @@
     "steps": [
       {
         "text": "Create the repository and README with your proposal",
-        "command": "mkdir -p ~/projects/capstone/acceptance && cd ~/projects/capstone && git init"
+        "command": "mkdir -p ~/projects/capstone/acceptance && cd ~/projects/capstone && git init",
+        "powershell": "mkdir -Force ~/projects/capstone/acceptance\ncd ~/projects/capstone\ngit init",
+        "cmd": "mkdir \"%USERPROFILE%\\projects\\capstone\\acceptance\"\ncd /d \"%USERPROFILE%\\projects\\capstone\"\ngit init"
       },
       {
         "text": "Edit capstone.config.json to match your resource"

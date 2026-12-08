@@ -23,11 +23,13 @@
     "steps": [
       {
         "text": "Create a React project for this lab",
-        "command": "npm create vite@latest sr-zustand -- --template react && cd sr-zustand && npm install"
+        "command": "npm create vite@latest sr-zustand -- --template react && cd sr-zustand && npm install",
+        "powershell": "npm create vite@latest sr-zustand -- --template react\ncd sr-zustand\nnpm install"
       },
       {
         "text": "Install the test tools and libraries",
-        "command": "npm install -D vitest jsdom @testing-library/react @testing-library/dom @testing-library/user-event && npm install zustand"
+        "command": "npm install -D vitest jsdom @testing-library/react @testing-library/dom @testing-library/user-event && npm install zustand",
+        "powershell": "npm install -D vitest jsdom @testing-library/react @testing-library/dom @testing-library/user-event\nnpm install zustand"
       },
       {
         "text": "Replace src/App.jsx with the starter and add src/App.test.jsx"

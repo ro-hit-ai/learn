@@ -23,7 +23,8 @@
     "steps": [
       {
         "text": "Create a project with ES modules",
-        "command": "mkdir node-lab && cd node-lab && npm init -y && npm pkg set type=module"
+        "command": "mkdir node-lab && cd node-lab && npm init -y && npm pkg set type=module",
+        "powershell": "mkdir node-lab\ncd node-lab\nnpm init -y\nnpm pkg set type=module"
       },
       {
         "text": "Create index.js that prints process.version and process.argv",

@@ -35,7 +35,8 @@
       },
       {
         "text": "Commit",
-        "command": "git add -A && git commit -m \"Milestone 2: cart\""
+        "command": "git add -A && git commit -m \"Milestone 2: cart\"",
+        "powershell": "git add -A\ngit commit -m \"Milestone 2: cart\""
       }
     ]
   },

@@ -23,7 +23,9 @@
     "steps": [
       {
         "text": "Open the landing page",
-        "command": "cd ~/landing-page && code ."
+        "command": "cd ~/landing-page && code .",
+        "powershell": "cd ~/landing-page\ncode .",
+        "cmd": "cd /d \"%USERPROFILE%\\landing-page\" && code ."
       },
       {
         "text": "Replace the flex rules on .features with display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;"
@@ -36,7 +38,9 @@
       },
       {
         "text": "Create a dashboard page",
-        "command": "touch dashboard.html dashboard.css"
+        "command": "touch dashboard.html dashboard.css",
+        "powershell": "New-Item dashboard.html, dashboard.css",
+        "cmd": "type nul >> dashboard.html\ntype nul >> dashboard.css"
       },
       {
         "text": "In dashboard.html add header, aside, main and footer, and build the layout with grid-template-areas (header full width, sidebar 220px + main, footer full width, min-height: 100vh)"
@@ -50,7 +54,8 @@
       },
       {
         "text": "Commit",
-        "command": "git add . && git commit -m \"Grid cards and dashboard layout\""
+        "command": "git add . && git commit -m \"Grid cards and dashboard layout\"",
+        "powershell": "git add .\ngit commit -m \"Grid cards and dashboard layout\""
       }
     ]
   },

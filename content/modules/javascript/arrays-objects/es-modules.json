@@ -23,7 +23,9 @@
     "steps": [
       {
         "text": "Create a folder and a package.json",
-        "command": "mkdir -p ~/modules-lab && cd ~/modules-lab && npm init -y"
+        "command": "mkdir -p ~/modules-lab && cd ~/modules-lab && npm init -y",
+        "powershell": "mkdir -Force ~/modules-lab\ncd ~/modules-lab\nnpm init -y",
+        "cmd": "mkdir \"%USERPROFILE%\\modules-lab\"\ncd /d \"%USERPROFILE%\\modules-lab\"\nnpm init -y"
       },
       {
         "text": "Turn on ES modules for this project",
@@ -31,7 +33,9 @@
       },
       {
         "text": "Create math.js, logger.js and index.js with the code from the prompt",
-        "command": "touch math.js logger.js index.js && code ."
+        "command": "touch math.js logger.js index.js && code .",
+        "powershell": "New-Item math.js, logger.js, index.js\ncode .",
+        "cmd": "type nul >> math.js\ntype nul >> logger.js\ntype nul >> index.js\ncode ."
       },
       {
         "text": "Run it. Notice \"math.js is running\" appears only ONCE, even though two files import it",
@@ -47,7 +51,8 @@
       },
       {
         "text": "Run npm pkg set type=commonjs and run again: read the error, then put it back with npm pkg set type=module",
-        "command": "npm pkg set type=commonjs && node index.js"
+        "command": "npm pkg set type=commonjs && node index.js",
+        "powershell": "npm pkg set type=commonjs\nnode index.js"
       }
     ]
   },

@@ -23,7 +23,8 @@
     "steps": [
       {
         "text": "Create a folder for this lab",
-        "command": "mkdir sn-realtime && cd sn-realtime && npm init -y && npm pkg set type=module"
+        "command": "mkdir sn-realtime && cd sn-realtime && npm init -y && npm pkg set type=module",
+        "powershell": "mkdir sn-realtime\ncd sn-realtime\nnpm init -y\nnpm pkg set type=module"
       },
       {
         "text": "Create solution.js from the starter, and add solution.test.js"

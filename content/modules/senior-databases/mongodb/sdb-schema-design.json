@@ -23,7 +23,8 @@
     "steps": [
       {
         "text": "Create a folder for this lab",
-        "command": "mkdir sdb-schema-design && cd sdb-schema-design && npm init -y && npm pkg set type=module"
+        "command": "mkdir sdb-schema-design && cd sdb-schema-design && npm init -y && npm pkg set type=module",
+        "powershell": "mkdir sdb-schema-design\ncd sdb-schema-design\nnpm init -y\nnpm pkg set type=module"
       },
       {
         "text": "Install the libraries",

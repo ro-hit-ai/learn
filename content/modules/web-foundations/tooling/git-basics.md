@@ -68,6 +68,8 @@ git merge add-footer       # bring add-footer's commits into the current branch 
 git branch -d add-footer   # delete the branch once it's merged
 ```
 
+*CMD does not treat `#` as a comment: type only the part before it.*
+
 (Older tutorials use `git checkout -b name`; `git switch -c name` does the same thing.)
 
 To see branches as a picture: `git log --oneline --graph --all`.

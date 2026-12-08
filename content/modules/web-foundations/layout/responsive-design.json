@@ -23,7 +23,9 @@
     "steps": [
       {
         "text": "Open the project",
-        "command": "cd ~/landing-page && code ."
+        "command": "cd ~/landing-page && code .",
+        "powershell": "cd ~/landing-page\ncode .",
+        "cmd": "cd /d \"%USERPROFILE%\\landing-page\" && code ."
       },
       {
         "text": "Check that both pages have <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />"
@@ -49,7 +51,8 @@
       },
       {
         "text": "Commit",
-        "command": "git add . && git commit -m \"Responsive landing page and dashboard\""
+        "command": "git add . && git commit -m \"Responsive landing page and dashboard\"",
+        "powershell": "git add .\ngit commit -m \"Responsive landing page and dashboard\""
       }
     ]
   },

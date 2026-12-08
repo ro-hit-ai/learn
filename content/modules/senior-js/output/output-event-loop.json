@@ -21,7 +21,9 @@
     "steps": [
       {
         "text": "Create a folder for this lab",
-        "command": "mkdir -p ~/senior-labs/output-event-loop && cd ~/senior-labs/output-event-loop"
+        "command": "mkdir -p ~/senior-labs/output-event-loop && cd ~/senior-labs/output-event-loop",
+        "powershell": "mkdir -Force ~/senior-labs/output-event-loop\ncd ~/senior-labs/output-event-loop",
+        "cmd": "mkdir \"%USERPROFILE%\\senior-labs\\output-event-loop\"\ncd /d \"%USERPROFILE%\\senior-labs\\output-event-loop\""
       },
       {
         "text": "Create solution.mjs and test.mjs with the code from the prompt",

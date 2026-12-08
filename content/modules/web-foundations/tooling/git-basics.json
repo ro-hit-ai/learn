@@ -14,7 +14,7 @@
       "title": "A feature on a branch, merged back",
       "language": "bash",
       "code": "$ git switch -c add-footer          # new branch\n$ echo \"<footer>(c) 2026</footer>\" >> index.html\n$ git status\nOn branch add-footer\nChanges not staged for commit:\n        modified:   index.html\n$ git add index.html\n$ git commit -m \"Add footer\"\n$ git switch main\n$ git merge add-footer\nUpdating 3f2a1c9..8b7d0e4\nFast-forward\n index.html | 1 +\n$ git log --oneline\n8b7d0e4 (HEAD -> main, add-footer) Add footer\n3f2a1c9 Add README",
-      "explanation": "Because main had no new commits, Git just moved the main label forward (\"fast-forward\"). `git status` at every step tells you exactly where you are."
+      "explanation": "The `echo ... >>` line is bash. In PowerShell use `Add-Content index.html \"<footer>(c) 2026</footer>\"`; in CMD use `(echo ^<footer^>(c^) 2026^</footer^>)>> index.html`. The git commands are the same everywhere. Because main had no new commits, Git just moved the main label forward (\"fast-forward\"). `git status` at every step tells you exactly where you are."
     }
   ],
   "practice": {
@@ -39,19 +39,26 @@
       },
       {
         "text": "Create a project folder and turn it into a repository",
-        "command": "mkdir ~/hello-git && cd ~/hello-git && git init"
+        "command": "mkdir ~/hello-git && cd ~/hello-git && git init",
+        "powershell": "mkdir ~/hello-git\ncd ~/hello-git\ngit init",
+        "cmd": "mkdir \"%USERPROFILE%\\hello-git\" && cd /d \"%USERPROFILE%\\hello-git\" && git init"
       },
       {
         "text": "Create a file and look at the status (untracked)",
-        "command": "echo \"# Hello Git\" > README.md && git status"
+        "command": "echo \"# Hello Git\" > README.md && git status",
+        "powershell": "Set-Content README.md \"# Hello Git\"\ngit status",
+        "cmd": "(echo # Hello Git)> README.md && git status"
       },
       {
         "text": "Stage and commit it",
-        "command": "git add README.md && git commit -m \"Add README\""
+        "command": "git add README.md && git commit -m \"Add README\"",
+        "powershell": "git add README.md\ngit commit -m \"Add README\""
       },
       {
         "text": "Change the file and see the diff",
-        "command": "echo \"Learning Git on Day 1\" >> README.md && git diff"
+        "command": "echo \"Learning Git on Day 1\" >> README.md && git diff",
+        "powershell": "Add-Content README.md \"Learning Git on Day 1\"\ngit diff",
+        "cmd": "(echo Learning Git on Day 1)>> README.md && git diff"
       },
       {
         "text": "Stage and commit the tracked change in one step",
@@ -63,11 +70,14 @@
       },
       {
         "text": "Commit a new file on the branch",
-        "command": "echo \"- commits are snapshots\" > notes.md && git add notes.md && git commit -m \"Add notes\""
+        "command": "echo \"- commits are snapshots\" > notes.md && git add notes.md && git commit -m \"Add notes\"",
+        "powershell": "Set-Content notes.md \"- commits are snapshots\"\ngit add notes.md\ngit commit -m \"Add notes\"",
+        "cmd": "(echo - commits are snapshots)> notes.md && git add notes.md && git commit -m \"Add notes\""
       },
       {
         "text": "Go back to main and merge the branch",
-        "command": "git switch main && git merge add-notes"
+        "command": "git switch main && git merge add-notes",
+        "powershell": "git switch main\nif ($LASTEXITCODE -eq 0) {\n  git merge add-notes\n}"
       },
       {
         "text": "Look at the history as a graph",

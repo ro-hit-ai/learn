@@ -26,7 +26,8 @@
       },
       {
         "text": "Add page and limit with clamping",
-        "command": "curl \"http://localhost:3000/api/notes?page=2&limit=10\""
+        "command": "curl \"http://localhost:3000/api/notes?page=2&limit=10\"",
+        "powershell": "curl.exe \"http://localhost:3000/api/notes?page=2&limit=10\""
       },
       {
         "text": "Return total and pages"

@@ -35,7 +35,8 @@
       },
       {
         "text": "Commit and push",
-        "command": "git add -A && git commit -m \"Core slice\" && git push"
+        "command": "git add -A && git commit -m \"Core slice\" && git push",
+        "powershell": "git add -A\ngit commit -m \"Core slice\"\ngit push"
       }
     ]
   },

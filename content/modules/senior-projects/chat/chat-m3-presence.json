@@ -38,7 +38,8 @@
       },
       {
         "text": "Commit",
-        "command": "git add -A && git commit -m \"Milestone 3: presence and history\""
+        "command": "git add -A && git commit -m \"Milestone 3: presence and history\"",
+        "powershell": "git add -A\ngit commit -m \"Milestone 3: presence and history\""
       }
     ]
   },

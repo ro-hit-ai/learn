@@ -22,6 +22,8 @@ npx vitest run --coverage
 npx jest --coverage
 ```
 
+*CMD does not treat `#` as a comment: type only the part before it.*
+
 Coverage shows what **never ran**, not whether assertions are meaningful.
 
 ## Regression tests

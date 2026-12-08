@@ -23,7 +23,9 @@
     "steps": [
       {
         "text": "Create the app",
-        "command": "cd ~/projects/tasks && npm create vite@latest client -- --template react && cd client && npm install"
+        "command": "cd ~/projects/tasks && npm create vite@latest client -- --template react && cd client && npm install",
+        "powershell": "cd ~/projects/tasks\nnpm create vite@latest client -- --template react\ncd client\nnpm install",
+        "cmd": "cd /d \"%USERPROFILE%\\projects\\tasks\" && npm create vite@latest client -- --template react && cd client && npm install"
       },
       {
         "text": "Install the test tools",
@@ -41,7 +43,8 @@
       },
       {
         "text": "Try it against your real server and commit",
-        "command": "git add -A && git commit -m \"Milestone 4: client\""
+        "command": "git add -A && git commit -m \"Milestone 4: client\"",
+        "powershell": "git add -A\ngit commit -m \"Milestone 4: client\""
       }
     ]
   },

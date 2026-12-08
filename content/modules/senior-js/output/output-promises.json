@@ -22,7 +22,9 @@
     "steps": [
       {
         "text": "Create a folder for this lab",
-        "command": "mkdir -p ~/senior-labs/output-promises && cd ~/senior-labs/output-promises"
+        "command": "mkdir -p ~/senior-labs/output-promises && cd ~/senior-labs/output-promises",
+        "powershell": "mkdir -Force ~/senior-labs/output-promises\ncd ~/senior-labs/output-promises",
+        "cmd": "mkdir \"%USERPROFILE%\\senior-labs\\output-promises\"\ncd /d \"%USERPROFILE%\\senior-labs\\output-promises\""
       },
       {
         "text": "Create solution.mjs and test.mjs with the code from the prompt",

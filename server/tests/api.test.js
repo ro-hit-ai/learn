@@ -85,6 +85,12 @@ test('GET /api/modules returns seeded modules with completion', async () => {
   expect(res.body.modules[0]).toHaveProperty('percent', 0);
 });
 
+test('local lab steps carry their PowerShell and CMD commands', async () => {
+  const agent = await newUser();
+  const { steps } = (await agent.get('/api/lessons/terminal-basics')).body.lesson.practice;
+  expect(steps[1]).toMatchObject({ command: 'ls -la', powershell: 'ls -Force', cmd: 'dir /a' });
+});
+
 test('lesson returns its optional study buddy tip and next step', async () => {
   const agent = await newUser();
   const withTip = (await agent.get('/api/lessons/terminal-basics')).body.lesson;

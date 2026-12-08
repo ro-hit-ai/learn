@@ -23,7 +23,8 @@
     "steps": [
       {
         "text": "Create a folder for this lab",
-        "command": "mkdir sdb-isolation && cd sdb-isolation && npm init -y && npm pkg set type=module"
+        "command": "mkdir sdb-isolation && cd sdb-isolation && npm init -y && npm pkg set type=module",
+        "powershell": "mkdir sdb-isolation\ncd sdb-isolation\nnpm init -y\nnpm pkg set type=module"
       },
       {
         "text": "Install the libraries",

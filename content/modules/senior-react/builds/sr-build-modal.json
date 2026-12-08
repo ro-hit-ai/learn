@@ -23,7 +23,8 @@
     "steps": [
       {
         "text": "Create a React project for this lab",
-        "command": "npm create vite@latest sr-build-modal -- --template react && cd sr-build-modal && npm install"
+        "command": "npm create vite@latest sr-build-modal -- --template react && cd sr-build-modal && npm install",
+        "powershell": "npm create vite@latest sr-build-modal -- --template react\ncd sr-build-modal\nnpm install"
       },
       {
         "text": "Install the test tools",

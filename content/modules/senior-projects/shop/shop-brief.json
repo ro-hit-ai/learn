@@ -23,7 +23,9 @@
     "steps": [
       {
         "text": "Create folders and initialise Git, .gitignore and npm",
-        "command": "mkdir -p ~/projects/shop/server/acceptance && cd ~/projects/shop && git init"
+        "command": "mkdir -p ~/projects/shop/server/acceptance && cd ~/projects/shop && git init",
+        "powershell": "mkdir -Force ~/projects/shop/server/acceptance\ncd ~/projects/shop\ngit init",
+        "cmd": "mkdir \"%USERPROFILE%\\projects\\shop\\server\\acceptance\"\ncd /d \"%USERPROFILE%\\projects\\shop\"\ngit init"
       },
       {
         "text": "Reuse your auth code from Project 1, typing it again rather than copying"
@@ -36,7 +38,8 @@
       },
       {
         "text": "Write the README with the contract and order state machine",
-        "command": "git add -A && git commit -m \"Shop contract\""
+        "command": "git add -A && git commit -m \"Shop contract\"",
+        "powershell": "git add -A\ngit commit -m \"Shop contract\""
       }
     ]
   },

@@ -23,7 +23,8 @@
     "steps": [
       {
         "text": "Create a folder for this lab",
-        "command": "mkdir sdb-sharding && cd sdb-sharding && npm init -y && npm pkg set type=module"
+        "command": "mkdir sdb-sharding && cd sdb-sharding && npm init -y && npm pkg set type=module",
+        "powershell": "mkdir sdb-sharding\ncd sdb-sharding\nnpm init -y\nnpm pkg set type=module"
       },
       {
         "text": "Create solution.js from the starter, and add solution.test.js"

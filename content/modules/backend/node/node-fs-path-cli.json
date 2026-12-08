@@ -23,7 +23,8 @@
     "steps": [
       {
         "text": "Create the project",
-        "command": "mkdir todo-cli && cd todo-cli && npm init -y && npm pkg set type=module"
+        "command": "mkdir todo-cli && cd todo-cli && npm init -y && npm pkg set type=module",
+        "powershell": "mkdir todo-cli\ncd todo-cli\nnpm init -y\nnpm pkg set type=module"
       },
       {
         "text": "Create todo.js that reads the command from process.argv"
@@ -41,11 +42,14 @@
       },
       {
         "text": "Print usage and exit 1 for unknown commands",
-        "command": "node todo.js nonsense; echo $?"
+        "command": "node todo.js nonsense; echo $?",
+        "powershell": "node todo.js nonsense\necho $LASTEXITCODE",
+        "cmd": "node todo.js nonsense\necho %errorlevel%"
       },
       {
         "text": "Run it from another folder and fix the path if it breaks",
-        "command": "cd .. && node todo-cli/todo.js list"
+        "command": "cd .. && node todo-cli/todo.js list",
+        "powershell": "cd ..\nnode todo-cli/todo.js list"
       }
     ]
   },

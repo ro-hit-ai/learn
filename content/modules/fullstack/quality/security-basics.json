@@ -27,7 +27,8 @@
       },
       {
         "text": "Check the new response headers",
-        "command": "curl -I http://localhost:3000/api/health"
+        "command": "curl -I http://localhost:3000/api/health",
+        "powershell": "curl.exe -I http://localhost:3000/api/health"
       },
       {
         "text": "Hit login repeatedly until you get 429"
@@ -48,7 +49,8 @@
       },
       {
         "text": "Comment out app.use(helmet()) and compare the headers with and without it. Pick three new headers and write one line each on what they stop",
-        "command": "curl -I http://localhost:3000/api/health"
+        "command": "curl -I http://localhost:3000/api/health",
+        "powershell": "curl.exe -I http://localhost:3000/api/health"
       }
     ]
   },

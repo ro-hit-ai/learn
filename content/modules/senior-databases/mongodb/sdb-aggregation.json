@@ -23,7 +23,8 @@
     "steps": [
       {
         "text": "Create a folder for this lab",
-        "command": "mkdir sdb-aggregation && cd sdb-aggregation && npm init -y && npm pkg set type=module"
+        "command": "mkdir sdb-aggregation && cd sdb-aggregation && npm init -y && npm pkg set type=module",
+        "powershell": "mkdir sdb-aggregation\ncd sdb-aggregation\nnpm init -y\nnpm pkg set type=module"
       },
       {
         "text": "Install the libraries",

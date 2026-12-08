@@ -23,7 +23,8 @@
     "steps": [
       {
         "text": "Create a folder for this lab",
-        "command": "mkdir sn-streams && cd sn-streams && npm init -y && npm pkg set type=module"
+        "command": "mkdir sn-streams && cd sn-streams && npm init -y && npm pkg set type=module",
+        "powershell": "mkdir sn-streams\ncd sn-streams\nnpm init -y\nnpm pkg set type=module"
       },
       {
         "text": "Create solution.js from the starter, and add solution.test.js"

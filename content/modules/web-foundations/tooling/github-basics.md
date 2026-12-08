@@ -20,6 +20,8 @@ git remote add origin https://github.com/asha/hello-git.git   # connect once
 git remote -v                                                  # show remotes
 ```
 
+*CMD does not treat `#` as a comment: type only the part before it.*
+
 ## Push, pull, clone
 
 | Command | Direction | What it does |

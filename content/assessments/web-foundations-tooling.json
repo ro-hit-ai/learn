@@ -10,7 +10,7 @@
       "id": "t1",
       "type": "mcq",
       "tag": "terminal",
-      "prompt": "Which command shows the folder you are currently in?",
+      "prompt": "In bash, which command shows the folder you are currently in?",
       "options": [
         "ls",
         "pwd",
@@ -24,10 +24,10 @@
       "id": "t2",
       "type": "predict-output",
       "tag": "file-system",
-      "prompt": "What does the last command print?",
-      "code": "$ pwd\n/c/Users/asha\n$ mkdir projects\n$ cd projects\n$ mkdir site\n$ cd site\n$ cd ..\n$ pwd",
-      "answer": "/c/Users/asha/projects",
-      "explanation": "You went into projects, then site, then `cd ..` went back up one level to projects."
+      "prompt": "The same commands are shown for three shells. Which folder are you in at the end? Type only the folder's name, not the whole path.",
+      "code": "# bash and PowerShell\nmkdir projects\ncd projects\nmkdir site\ncd site\ncd ..\npwd\n\nREM CMD\nmkdir projects\ncd projects\nmkdir site\ncd site\ncd ..\ncd",
+      "answer": "projects",
+      "explanation": "You went into projects, then site, then `cd ..` went back up one level to projects. `pwd` (bash, PowerShell) and a bare `cd` (CMD) print the full path, which ends in projects."
     },
     {
       "id": "t3",

@@ -23,7 +23,9 @@
     "steps": [
       {
         "text": "Open the project",
-        "command": "cd ~/landing-page && code ."
+        "command": "cd ~/landing-page && code .",
+        "powershell": "cd ~/landing-page\ncode .",
+        "cmd": "cd /d \"%USERPROFILE%\\landing-page\" && code ."
       },
       {
         "text": "In styles.css set a font-family, a color and line-height: 1.6 on body. Check that every element inherits them"
@@ -46,7 +48,8 @@
       },
       {
         "text": "Commit",
-        "command": "git add . && git commit -m \"Base styles\""
+        "command": "git add . && git commit -m \"Base styles\"",
+        "powershell": "git add .\ngit commit -m \"Base styles\""
       }
     ]
   },

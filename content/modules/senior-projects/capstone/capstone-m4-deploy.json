@@ -28,14 +28,17 @@
       },
       {
         "text": "Save m4.smoke.mjs into acceptance/ and run it",
-        "command": "BASE_URL=https://your-app.example.com node --test acceptance/m4.smoke.mjs"
+        "command": "BASE_URL=https://your-app.example.com node --test acceptance/m4.smoke.mjs",
+        "powershell": "$env:BASE_URL = \"https://your-app.example.com\"\nnode --test acceptance/m4.smoke.mjs",
+        "cmd": "set \"BASE_URL=https://your-app.example.com\"\nnode --test acceptance/m4.smoke.mjs"
       },
       {
         "text": "Roll back once on purpose and roll forward again"
       },
       {
         "text": "Write the review in README.md and tag a release",
-        "command": "git tag v1.0.0 && git push --tags"
+        "command": "git tag v1.0.0 && git push --tags",
+        "powershell": "git tag v1.0.0\ngit push --tags"
       }
     ]
   },

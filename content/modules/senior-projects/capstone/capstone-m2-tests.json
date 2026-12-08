@@ -35,7 +35,8 @@
       },
       {
         "text": "Commit",
-        "command": "git add -A && git commit -m \"Tests\""
+        "command": "git add -A && git commit -m \"Tests\"",
+        "powershell": "git add -A\ngit commit -m \"Tests\""
       }
     ]
   },

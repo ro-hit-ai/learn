@@ -36,7 +36,12 @@ export const lessonFile = z
       prompt: z.string(),
       starterFiles: z.record(z.string(), z.string()).default({}),
       tests: z.array(test).default([]),
-      steps: z.array(z.object({ text: z.string(), command: z.string().optional() })).default([]),
+      steps: z.array(z.object({
+        text: z.string(),
+        command: z.string().optional(), // bash
+        powershell: z.string().optional(), // only where it differs from bash
+        cmd: z.string().optional(),
+      })).default([]),
       // sandpack only: extra npm packages for the in-browser sandbox, e.g. { "three": "0.180.0" }
       dependencies: z.record(z.string(), z.string()).optional(),
     }),

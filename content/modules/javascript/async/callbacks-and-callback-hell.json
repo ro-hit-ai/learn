@@ -23,11 +23,15 @@
     "steps": [
       {
         "text": "Go to your async lab and add package.json with ES modules on",
-        "command": "cd ~/async-lab && npm init -y && npm pkg set type=module"
+        "command": "cd ~/async-lab && npm init -y && npm pkg set type=module",
+        "powershell": "cd ~/async-lab\nnpm init -y\nnpm pkg set type=module",
+        "cmd": "cd /d \"%USERPROFILE%\\async-lab\" && npm init -y && npm pkg set type=module"
       },
       {
         "text": "Create read.js and hell.js from the prompt and a small text file",
-        "command": "touch read.js hell.js && echo \"hello callbacks\" > notes.txt && code ."
+        "command": "touch read.js hell.js && echo \"hello callbacks\" > notes.txt && code .",
+        "powershell": "New-Item read.js, hell.js\nSet-Content notes.txt \"hello callbacks\"\ncode .",
+        "cmd": "type nul >> read.js\ntype nul >> hell.js\n(echo hello callbacks)> notes.txt\ncode ."
       },
       {
         "text": "Read an existing file. Which line prints first, and why?",

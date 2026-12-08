@@ -23,7 +23,8 @@
     "steps": [
       {
         "text": "Create the project",
-        "command": "mkdir ts-basics && cd ts-basics && npm init -y && npm pkg set type=module"
+        "command": "mkdir ts-basics && cd ts-basics && npm init -y && npm pkg set type=module",
+        "powershell": "mkdir ts-basics\ncd ts-basics\nnpm init -y\nnpm pkg set type=module"
       },
       {
         "text": "Install the compiler and Node types",

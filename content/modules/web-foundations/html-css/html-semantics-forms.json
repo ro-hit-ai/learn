@@ -23,11 +23,15 @@
     "steps": [
       {
         "text": "Create the project folder",
-        "command": "mkdir -p ~/landing-page && cd ~/landing-page"
+        "command": "mkdir -p ~/landing-page && cd ~/landing-page",
+        "powershell": "mkdir -Force ~/landing-page\ncd ~/landing-page",
+        "cmd": "mkdir \"%USERPROFILE%\\landing-page\"\ncd /d \"%USERPROFILE%\\landing-page\""
       },
       {
         "text": "Create the files and open the folder in VS Code",
-        "command": "touch index.html styles.css && code ."
+        "command": "touch index.html styles.css && code .",
+        "powershell": "New-Item index.html, styles.css\ncode .",
+        "cmd": "type nul >> index.html\ntype nul >> styles.css\ncode ."
       },
       {
         "text": "In index.html type ! and press Tab to get the skeleton. Set the title and link styles.css in the head"
@@ -53,7 +57,8 @@
       },
       {
         "text": "Commit your work",
-        "command": "git init && git add . && git commit -m \"Landing page structure and contact form\""
+        "command": "git init && git add . && git commit -m \"Landing page structure and contact form\"",
+        "powershell": "git init\ngit add .\ngit commit -m \"Landing page structure and contact form\""
       }
     ]
   },

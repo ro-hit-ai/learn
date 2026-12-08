@@ -23,7 +23,8 @@
     "steps": [
       {
         "text": "Create a React project for this lab",
-        "command": "npm create vite@latest sr-build-toasts -- --template react && cd sr-build-toasts && npm install"
+        "command": "npm create vite@latest sr-build-toasts -- --template react && cd sr-build-toasts && npm install",
+        "powershell": "npm create vite@latest sr-build-toasts -- --template react\ncd sr-build-toasts\nnpm install"
       },
       {
         "text": "Install the test tools",

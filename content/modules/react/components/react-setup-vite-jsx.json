@@ -27,7 +27,8 @@
       },
       {
         "text": "Install the packages",
-        "command": "cd hello-react && npm install"
+        "command": "cd hello-react && npm install",
+        "powershell": "cd hello-react\nnpm install"
       },
       {
         "text": "Start the dev server and open the printed URL",
@@ -42,7 +43,9 @@
       },
       {
         "text": "Look at the generated files",
-        "command": "ls dist dist/assets"
+        "command": "ls dist dist/assets",
+        "powershell": "ls dist, dist/assets",
+        "cmd": "dir dist dist\\assets"
       },
       {
         "text": "Serve the build locally",
@@ -50,7 +53,8 @@
       },
       {
         "text": "Commit it",
-        "command": "git init && git add . && git commit -m \"Vite React starter\""
+        "command": "git init && git add . && git commit -m \"Vite React starter\"",
+        "powershell": "git init\ngit add .\ngit commit -m \"Vite React starter\""
       }
     ]
   },

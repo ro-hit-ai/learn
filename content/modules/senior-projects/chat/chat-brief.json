@@ -22,7 +22,9 @@
     "steps": [
       {
         "text": "Create folders, Git, .gitignore and npm",
-        "command": "mkdir -p ~/projects/chat/server/acceptance && cd ~/projects/chat && git init"
+        "command": "mkdir -p ~/projects/chat/server/acceptance && cd ~/projects/chat && git init",
+        "powershell": "mkdir -Force ~/projects/chat/server/acceptance\ncd ~/projects/chat\ngit init",
+        "cmd": "mkdir \"%USERPROFILE%\\projects\\chat\\server\\acceptance\"\ncd /d \"%USERPROFILE%\\projects\\chat\"\ngit init"
       },
       {
         "text": "Check your Node version",
@@ -30,7 +32,8 @@
       },
       {
         "text": "Install packages",
-        "command": "cd server && npm init -y && npm pkg set type=module && npm install express ws mongoose zod bcryptjs jsonwebtoken cookie-parser"
+        "command": "cd server && npm init -y && npm pkg set type=module && npm install express ws mongoose zod bcryptjs jsonwebtoken cookie-parser",
+        "powershell": "cd server\nnpm init -y\nnpm pkg set type=module\nnpm install express ws mongoose zod bcryptjs jsonwebtoken cookie-parser"
       },
       {
         "text": "Save the helper files into acceptance/"

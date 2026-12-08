@@ -39,7 +39,8 @@
       },
       {
         "text": "Run all milestones and commit",
-        "command": "node --test --test-concurrency=1 \"acceptance/*.test.mjs\" && git add -A && git commit -m \"Milestone 4: webhooks and client\""
+        "command": "node --test --test-concurrency=1 \"acceptance/*.test.mjs\" && git add -A && git commit -m \"Milestone 4: webhooks and client\"",
+        "powershell": "node --test --test-concurrency=1 \"acceptance/*.test.mjs\"\nif ($LASTEXITCODE -eq 0) {\n  git add -A\n  git commit -m \"Milestone 4: webhooks and client\"\n}"
       }
     ]
   },

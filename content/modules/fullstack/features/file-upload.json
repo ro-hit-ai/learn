@@ -33,7 +33,8 @@
       },
       {
         "text": "Test with a small image",
-        "command": "curl -i -F \"avatar=@photo.png\" http://localhost:3000/api/avatar"
+        "command": "curl -i -F \"avatar=@photo.png\" http://localhost:3000/api/avatar",
+        "powershell": "curl.exe -i -F \"avatar=@photo.png\" http://localhost:3000/api/avatar"
       },
       {
         "text": "Test a large file and a text file"

@@ -23,7 +23,9 @@
     "steps": [
       {
         "text": "Create a lab folder and the three files from the prompt",
-        "command": "mkdir -p ~/async-lab && cd ~/async-lab && touch order.js blocking.js puzzle.js && code ."
+        "command": "mkdir -p ~/async-lab && cd ~/async-lab && touch order.js blocking.js puzzle.js && code .",
+        "powershell": "mkdir -Force ~/async-lab\ncd ~/async-lab\nNew-Item order.js, blocking.js, puzzle.js\ncode .",
+        "cmd": "mkdir \"%USERPROFILE%\\async-lab\"\ncd /d \"%USERPROFILE%\\async-lab\"\ntype nul >> order.js\ntype nul >> blocking.js\ntype nul >> puzzle.js\ncode ."
       },
       {
         "text": "Predict the order, then run order.js",

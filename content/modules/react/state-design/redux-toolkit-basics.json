@@ -27,7 +27,8 @@
       },
       {
         "text": "Install the packages",
-        "command": "cd redux-lab && npm install && npm install @reduxjs/toolkit react-redux"
+        "command": "cd redux-lab && npm install && npm install @reduxjs/toolkit react-redux",
+        "powershell": "cd redux-lab\nnpm install\nnpm install @reduxjs/toolkit react-redux"
       },
       {
         "text": "Create cartSlice.js with added, removed and cleared"

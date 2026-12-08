@@ -23,7 +23,8 @@
     "steps": [
       {
         "text": "Serve an index.html from Express that loads /socket.io/socket.io.js and connects with io()",
-        "command": "curl -I http://localhost:3000/socket.io/socket.io.js"
+        "command": "curl -I http://localhost:3000/socket.io/socket.io.js",
+        "powershell": "curl.exe -I http://localhost:3000/socket.io/socket.io.js"
       },
       {
         "text": "Send messages from a form with emitWithAck; show the server's error for empty or too-long messages"

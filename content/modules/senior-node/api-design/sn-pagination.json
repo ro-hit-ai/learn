@@ -23,7 +23,8 @@
     "steps": [
       {
         "text": "Create a folder for this lab",
-        "command": "mkdir sn-pagination && cd sn-pagination && npm init -y && npm pkg set type=module"
+        "command": "mkdir sn-pagination && cd sn-pagination && npm init -y && npm pkg set type=module",
+        "powershell": "mkdir sn-pagination\ncd sn-pagination\nnpm init -y\nnpm pkg set type=module"
       },
       {
         "text": "Create solution.js from the starter, and add solution.test.js"

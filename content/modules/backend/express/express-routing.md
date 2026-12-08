@@ -100,6 +100,12 @@ curl -i -X POST http://localhost:3000/feedback -d "name=Ada&text=hello"
 # {"from":"Ada","text":"hello"}
 ```
 
+In CMD the command is the same. In PowerShell type `curl.exe` instead of `curl`:
+
+```powershell
+curl.exe -i -X POST http://localhost:3000/feedback -d "name=Ada&text=hello"
+```
+
 - Each parser only reads its own content type. With only `express.json()`, a form post leaves `req.body` undefined (Express 5), so `req.body.text` throws and you get a 500.
 - `extended: false` keeps field names flat: `user[name]=Ada` becomes `{ "user[name]": "Ada" }`. `extended: true` builds nested objects: `{ user: { name: "Ada" } }`. Flat is enough for simple forms.
 - A React app normally sends JSON with `fetch`, so you need `urlencoded` mainly for plain HTML forms and for services that post form data to your server.

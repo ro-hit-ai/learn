@@ -23,7 +23,9 @@
     "steps": [
       {
         "text": "Create a folder for this lab",
-        "command": "mkdir -p ~/senior-labs/async-patterns-cancellation && cd ~/senior-labs/async-patterns-cancellation"
+        "command": "mkdir -p ~/senior-labs/async-patterns-cancellation && cd ~/senior-labs/async-patterns-cancellation",
+        "powershell": "mkdir -Force ~/senior-labs/async-patterns-cancellation\ncd ~/senior-labs/async-patterns-cancellation",
+        "cmd": "mkdir \"%USERPROFILE%\\senior-labs\\async-patterns-cancellation\"\ncd /d \"%USERPROFILE%\\senior-labs\\async-patterns-cancellation\""
       },
       {
         "text": "Create solution.mjs and test.mjs with the code from the prompt",

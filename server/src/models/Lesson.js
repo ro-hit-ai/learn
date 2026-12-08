@@ -20,7 +20,7 @@ const lessonSchema = new mongoose.Schema({
     prompt: String,
     starterFiles: [fileSchema],
     tests: [testSchema],
-    steps: [{ _id: false, text: String, command: String }],
+    steps: [{ _id: false, text: String, command: String, powershell: String, cmd: String }],
     dependencies: mongoose.Schema.Types.Mixed, // sandpack only: { packageName: version }
   },
   assignment: {

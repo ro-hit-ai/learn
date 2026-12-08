@@ -23,7 +23,9 @@
     "steps": [
       {
         "text": "Open the project",
-        "command": "cd ~/landing-page && code ."
+        "command": "cd ~/landing-page && code .",
+        "powershell": "cd ~/landing-page\ncode .",
+        "cmd": "cd /d \"%USERPROFILE%\\landing-page\" && code ."
       },
       {
         "text": "Give your feature articles class=\"card\" and add .card { width: 300px; padding: 20px; border: 2px solid #ddd; margin: 16px; }"
@@ -49,7 +51,8 @@
       },
       {
         "text": "Commit",
-        "command": "git add . && git commit -m \"Box model and cards\""
+        "command": "git add . && git commit -m \"Box model and cards\"",
+        "powershell": "git add .\ngit commit -m \"Box model and cards\""
       }
     ]
   },

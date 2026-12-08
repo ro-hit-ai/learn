@@ -23,7 +23,8 @@
     "steps": [
       {
         "text": "Run coverage on server and client",
-        "command": "npm install -D @vitest/coverage-v8 && npx vitest run --coverage"
+        "command": "npm install -D @vitest/coverage-v8 && npx vitest run --coverage",
+        "powershell": "npm install -D @vitest/coverage-v8\nnpx vitest run --coverage"
       },
       {
         "text": "Pick the riskiest untested code and add tests"

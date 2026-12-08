@@ -23,7 +23,9 @@
     "steps": [
       {
         "text": "Open the project",
-        "command": "cd ~/landing-page && code ."
+        "command": "cd ~/landing-page && code .",
+        "powershell": "cd ~/landing-page\ncode .",
+        "cmd": "cd /d \"%USERPROFILE%\\landing-page\" && code ."
       },
       {
         "text": "Make the header a flex row: display: flex; justify-content: space-between; align-items: center;"
@@ -49,7 +51,8 @@
       },
       {
         "text": "Commit",
-        "command": "git add . && git commit -m \"Layout with flexbox\""
+        "command": "git add . && git commit -m \"Layout with flexbox\"",
+        "powershell": "git add .\ngit commit -m \"Layout with flexbox\""
       }
     ]
   },
