@@ -35,6 +35,8 @@ const lessonSchema = new mongoose.Schema({
     solutionMd: String, // hidden until submitted
   },
   tags: [String],
+  teacherTip: String, // optional, shown by the study buddy
+  nextStep: String, // optional
   resources: [{ _id: false, title: String, url: String }],
 });
 lessonSchema.index({ topicId: 1, order: 1 });

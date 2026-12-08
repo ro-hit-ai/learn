@@ -8,7 +8,11 @@ import SandpackPlayground from '../components/SandpackPlayground.jsx';
 import SegmentedControl from '../components/SegmentedControl.jsx';
 import FontSizeControl from '../components/FontSizeControl.jsx';
 import Icon from '../components/Icon.jsx';
+import StudyBuddy from '../components/StudyBuddy.jsx';
+import ErrorCoach from '../components/ErrorCoach.jsx';
+import { react } from '../lib/assistant.js';
 import { runJs } from '../lib/runJs.js';
+import { SCRATCHPAD_TIPS, tipOfTheDay } from '../lib/studyBuddy.js';
 import { EDITOR_SIZE, useStoredNumber } from '../lib/storedNumber.js';
 import { hasUnsavedWork, loadScratch, loadSnippets, newDraft, storeScratch, storeSnippets, upsertSnippet } from '../lib/snippets.js';
 
@@ -30,6 +34,8 @@ export default function ScratchpadPage() {
   const draft = scratch[kind];
   const [output, setOutput] = useState(null);
   const [running, setRunning] = useState(false);
+  // The error the coach explains. null when there is none or it was closed.
+  const [coached, setCoached] = useState(null);
   const [runSignal, setRunSignal] = useState(0);
   const [editorSize, setEditorSize] = useStoredNumber(EDITOR_SIZE.key, EDITOR_SIZE);
   // Sandpack owns its files while you edit; it gets new ones only when it is remounted.
@@ -43,6 +49,7 @@ export default function ScratchpadPage() {
 
   function switchKind(next) {
     if (next === 'react') showInSandpack(scratch.react.code);
+    setCoached(null);
     setScratch((s) => ({ ...s, kind: next }));
   }
 
@@ -52,9 +59,27 @@ export default function ScratchpadPage() {
       return;
     }
     setRunning(true);
-    setOutput(await runJs({ code: draft.code }));
+    const result = await runJs({ code: draft.code });
+    setOutput(result);
     setRunning(false);
+    setCoached(result.error ?? null);
+    if (result.error) react('error');
   }
+
+  // Sandpack recompiles as you type, so wait until an error has stayed for a moment.
+  const reactTimer = useRef(null);
+  const onReactError = useCallback((message) => {
+    clearTimeout(reactTimer.current);
+    if (!message) {
+      setCoached(null);
+      return;
+    }
+    reactTimer.current = setTimeout(() => {
+      setCoached(message);
+      react('error');
+    }, 1500);
+  }, []);
+  useEffect(() => () => clearTimeout(reactTimer.current), []);
 
   const runRef = useRef(run);
   runRef.current = run;
@@ -89,6 +114,7 @@ export default function ScratchpadPage() {
     if (!mayReplace(target)) return;
     setScratch((s) => ({ ...s, kind: target, [target]: next }));
     setOutput(null);
+    setCoached(null);
     if (target === 'react') showInSandpack(next.code);
   }
 
@@ -118,26 +144,29 @@ export default function ScratchpadPage() {
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col gap-4 lg:flex-row">
-        <section aria-labelledby="snippets-heading" className="card flex max-h-60 flex-col p-3 lg:max-h-none lg:w-60 lg:shrink-0">
-          <h2 id="snippets-heading" className="mb-2 text-sm font-semibold">Saved snippets</h2>
-          {snippets.length === 0 ? (
-            <p className="text-sm muted">Nothing saved yet. Name your code and choose Save snippet. Snippets stay in this browser only.</p>
-          ) : (
-            <ul className="min-h-0 space-y-1 overflow-y-auto">
-              {snippets.map((s) => (
-                <li key={s.id} className={`flex items-center gap-1 rounded-control ${scratch[s.kind].id === s.id && s.kind === kind ? 'bg-indigo-50 dark:bg-indigo-950/60' : ''}`}>
-                  <button className="min-w-0 flex-1 rounded-control px-2 py-1.5 text-left hover:bg-slate-100 dark:hover:bg-slate-800"
-                    aria-current={scratch[s.kind].id === s.id && s.kind === kind ? 'true' : undefined}
-                    onClick={() => open({ id: s.id, name: s.name, code: s.code }, s.kind)}>
-                    <span className="block truncate text-sm">{s.name}</span>
-                    <span className="block text-xs muted">{kindLabel[s.kind]}</span>
-                  </button>
-                  <button className="btn-ghost px-1.5" onClick={() => remove(s)} aria-label={`Delete ${s.name}`}><Icon name="x" /></button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+        <div className="flex min-h-0 flex-col gap-4 lg:w-60 lg:shrink-0">
+          <section aria-labelledby="snippets-heading" className="card flex max-h-60 min-h-0 flex-col p-3 lg:max-h-none lg:flex-1">
+            <h2 id="snippets-heading" className="mb-2 text-sm font-semibold">Saved snippets</h2>
+            {snippets.length === 0 ? (
+              <p className="text-sm muted">Nothing saved yet. Name your code and choose Save snippet. Snippets stay in this browser only.</p>
+            ) : (
+              <ul className="min-h-0 space-y-1 overflow-y-auto">
+                {snippets.map((s) => (
+                  <li key={s.id} className={`flex items-center gap-1 rounded-control ${scratch[s.kind].id === s.id && s.kind === kind ? 'bg-indigo-50 dark:bg-indigo-950/60' : ''}`}>
+                    <button className="min-w-0 flex-1 rounded-control px-2 py-1.5 text-left hover:bg-slate-100 dark:hover:bg-slate-800"
+                      aria-current={scratch[s.kind].id === s.id && s.kind === kind ? 'true' : undefined}
+                      onClick={() => open({ id: s.id, name: s.name, code: s.code }, s.kind)}>
+                      <span className="block truncate text-sm">{s.name}</span>
+                      <span className="block text-xs muted">{kindLabel[s.kind]}</span>
+                    </button>
+                    <button className="btn-ghost px-1.5" onClick={() => remove(s)} aria-label={`Delete ${s.name}`}><Icon name="x" /></button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+          <StudyBuddy label="Scratchpad tip" tip={tipOfTheDay(SCRATCHPAD_TIPS)} />
+        </div>
 
         <section aria-label="Editor" className="sized-editor flex min-h-[560px] min-w-0 flex-1 flex-col lg:min-h-0">
           {kind === 'js' ? (
@@ -147,8 +176,9 @@ export default function ScratchpadPage() {
               <JsRunner output={output} running={running} consoleOnly />
             </div>
           ) : (
-            <SandpackPlayground key={sandpack.key} files={sandpack.files} onChange={onReactChange} runSignal={runSignal} />
+            <SandpackPlayground key={sandpack.key} files={sandpack.files} onChange={onReactChange} runSignal={runSignal} onError={onReactError} />
           )}
+          <ErrorCoach message={coached} onClose={() => setCoached(null)} />
         </section>
       </div>
     </div>

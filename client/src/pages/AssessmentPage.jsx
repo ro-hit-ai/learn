@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { endpoints } from '../api/client.js';
+import { react } from '../lib/assistant.js';
 import { useApi } from '../hooks/useApi.js';
 import { useToast } from '../context/ToastContext.jsx';
 import { useCurriculum } from '../context/CurriculumContext.jsx';
@@ -50,6 +51,7 @@ function Runner({ assessment, access }) {
     try {
       const result = await endpoints.submitAttempt(assessment.id, answersRef.current);
       refreshCurriculum(); // a passed topic test can complete lessons
+      if (result.attempt.passed) react('test');
       navigate(`/assessments/${assessment.id}/attempts/${result.attempt.id}`, { state: result, replace: true });
     } catch (err) {
       const when = err.details?.retakeAt ? ` (after ${formatDateTime(err.details.retakeAt)})` : '';

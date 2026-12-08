@@ -62,6 +62,8 @@
   "tags": [
     "promises"
   ],
+  "teacherTip": "Always return inside .then, or the next step will not wait.",
+  "nextStep": "Wrap setTimeout in a promise and chain three delays.",
   "resources": [
     {
       "title": "Namaste JavaScript (free, YouTube): Season 2 Ep 2, Promises",

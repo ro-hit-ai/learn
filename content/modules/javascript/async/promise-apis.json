@@ -57,6 +57,8 @@
   "tags": [
     "promise-apis"
   ],
+  "teacherTip": "all fails fast, allSettled waits for everyone, race takes the first, any takes the first success.",
+  "nextStep": "Fetch three URLs with Promise.all and handle one failing.",
   "resources": [
     {
       "title": "Namaste JavaScript (free, YouTube): Season 2 Ep 5, Promise APIs (all, allSettled, race, any)",

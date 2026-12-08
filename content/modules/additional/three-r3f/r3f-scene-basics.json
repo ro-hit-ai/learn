@@ -45,6 +45,8 @@
     "react-three-fiber",
     "3d"
   ],
+  "teacherTip": "If a mesh is black, check the lights first.",
+  "nextStep": "Finish the solar system, then move on to loading a real model.",
   "resources": [
     {
       "title": "React Three Fiber: Your first scene",

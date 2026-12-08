@@ -5,6 +5,7 @@ import AppHeader, { TrackSwitch } from './AppHeader.jsx';
 import ThemeSwitch from './ThemeSwitch.jsx';
 import Splitter from './Splitter.jsx';
 import CommandPalette from './CommandPalette.jsx';
+import AssistantDock from './AssistantDock.jsx';
 import { buildIndex } from '../lib/search.js';
 import { SIDEBAR, useStoredNumber } from '../lib/storedNumber.js';
 import { CurriculumProvider, useCurriculum } from '../context/CurriculumContext.jsx';
@@ -98,10 +99,11 @@ function Shell() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {!focus && <AppHeader track={track} onTrackChange={chooseTrack} onOpenMenu={() => setOpen(true)} onOpenSearch={() => setSearching(true)} />}
-        <main id="main" tabIndex={-1} className={`min-w-0 flex-1 p-4 focus:outline-none ${focus ? '' : 'lg:p-8'}`}>
+        <main id="main" tabIndex={-1} className={`min-w-0 flex-1 p-4 pb-20 focus:outline-none ${focus ? '' : 'lg:p-8 lg:pb-8'}`}>
           <Outlet context={{ focus, setFocus }} />
         </main>
       </div>
+      <AssistantDock onSearch={() => setSearching(true)} />
       {searching && <CommandPalette items={index} loading={!modules} onChoose={jump} onClose={() => setSearching(false)} />}
     </div>
   );

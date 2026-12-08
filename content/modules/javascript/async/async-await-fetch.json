@@ -63,6 +63,8 @@
     "async-await",
     "fetch"
   ],
+  "teacherTip": "await is .then with nicer syntax. Wrap it in try/catch and check response.ok.",
+  "nextStep": "Fetch a public API, show loading, success and error states.",
   "resources": [
     {
       "title": "Namaste JavaScript (free, YouTube): Season 2 Ep 4, async await",

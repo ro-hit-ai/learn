@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer } from 'react';
 import { endpoints, setUnauthorizedHandler } from '../api/client.js';
+import { react } from '../lib/assistant.js';
 
 const AuthContext = createContext(null);
 
@@ -29,11 +30,13 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(async (body) => {
     const r = await endpoints.login(body);
+    react('login');
     dispatch({ type: 'loaded', user: r.user });
   }, []);
 
   const register = useCallback(async (body) => {
     const r = await endpoints.register(body);
+    react('login');
     dispatch({ type: 'loaded', user: r.user });
   }, []);
 

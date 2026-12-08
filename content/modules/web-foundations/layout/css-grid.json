@@ -70,6 +70,8 @@
     "css-grid",
     "layout"
   ],
+  "teacherTip": "Use grid for two-dimensional layouts and flexbox for one row or column.",
+  "nextStep": "Rebuild a simple page layout with grid-template-areas.",
   "resources": [
     {
       "title": "The Odin Project: Introduction to Grid",

@@ -60,6 +60,8 @@
     "websockets",
     "real-time"
   ],
+  "teacherTip": "Save the message first, then emit it.",
+  "nextStep": "Pick Socket.IO, WebSockets or SSE for each of the three cases in the assignment.",
   "resources": [
     {
       "title": "Socket.IO: Tutorial (chat)",

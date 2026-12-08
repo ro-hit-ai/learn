@@ -58,6 +58,8 @@
     "shadowing",
     "lexical-environment"
   ],
+  "teacherTip": "Scope is decided by where code is written, not where it is called.",
+  "nextStep": "Nest three functions and say which variables each can see.",
   "resources": [
     {
       "title": "Namaste JavaScript (free, YouTube): Ep 7, Scope chain and lexical environment",

@@ -44,6 +44,8 @@
     "accessibility",
     "reduced-motion"
   ],
+  "teacherTip": "Replace movement with a fade when motion is reduced. Do not remove the feedback.",
+  "nextStep": "Test your page with reduced motion turned on in DevTools.",
   "resources": [
     {
       "title": "Motion: Accessibility",

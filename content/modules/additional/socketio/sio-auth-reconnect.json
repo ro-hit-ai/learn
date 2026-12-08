@@ -60,6 +60,8 @@
     "real-time",
     "auth"
   ],
+  "teacherTip": "Verify the token once in io.use, then trust socket.data.",
+  "nextStep": "Restart your server while a client is connected and watch it reconnect.",
   "resources": [
     {
       "title": "Socket.IO: Middlewares",

@@ -81,6 +81,8 @@
     "functions",
     "equality"
   ],
+  "teacherTip": "Use const by default and let only when the value must change.",
+  "nextStep": "Write five small functions and call each one from the console.",
   "resources": [
     {
       "title": "The Odin Project: Data Types and Conditionals",

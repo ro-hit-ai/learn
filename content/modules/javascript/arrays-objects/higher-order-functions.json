@@ -92,6 +92,8 @@
     "higher-order-functions",
     "map-filter-reduce"
   ],
+  "teacherTip": "map changes each item, filter keeps some, reduce combines them into one value.",
+  "nextStep": "Solve one problem three times: with a loop, with map and filter, then with reduce.",
   "resources": [
     {
       "title": "Namaste JavaScript (free, YouTube): Ep 18, Higher-order functions",

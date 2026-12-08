@@ -9,9 +9,12 @@ import { useTheme } from '../context/ThemeContext.jsx';
 
 // Reports edits of the lesson's own files back to the page (for autosave),
 // and re-runs the preview when the Run button is pressed.
-function Bridge({ paths, onChange, runSignal }) {
+function Bridge({ paths, onChange, runSignal, onError }) {
   const { sandpack } = useSandpack();
   const last = useRef(null);
+  const errorMessage = sandpack.error?.message ?? null;
+
+  useEffect(() => onError?.(errorMessage), [errorMessage, onError]);
 
   useEffect(() => {
     const current = Object.fromEntries(paths.map((p) => [p, sandpack.files[p]?.code ?? '']));
@@ -29,7 +32,7 @@ function Bridge({ paths, onChange, runSignal }) {
 }
 
 // React live preview that runs fully in the browser.
-export default function SandpackPlayground({ files, tests, dependencies, onChange, runSignal }) {
+export default function SandpackPlayground({ files, tests, dependencies, onChange, runSignal, onError }) {
   const { theme } = useTheme();
   const paths = Object.keys(files);
   // The test files are hidden: they are not in `paths`, so they are never shown or saved.
@@ -49,7 +52,7 @@ export default function SandpackPlayground({ files, tests, dependencies, onChang
     <div className="sandpack-fill flex min-h-0 flex-1 flex-col">
     <SandpackProvider template="react" files={allFiles} customSetup={customSetup} theme={sandpackTheme(theme)}
       options={{ visibleFiles: paths, activeFile: paths[0], recompileDelay: 500 }}>
-      <Bridge paths={paths} onChange={onChange} runSignal={runSignal} />
+      <Bridge paths={paths} onChange={onChange} runSignal={runSignal} onError={onError} />
       <div className="flex h-full min-h-0 flex-1 flex-col gap-2">
         <SandpackLayout style={{ flex: '7 1 0', minHeight: 220 }}>
           <SandpackCodeEditor showTabs showLineNumbers style={{ height: '100%' }} />

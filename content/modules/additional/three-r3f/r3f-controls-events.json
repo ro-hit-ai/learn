@@ -47,6 +47,8 @@
     "events",
     "accessibility"
   ],
+  "teacherTip": "Every 3D action should also have an HTML button for keyboard users.",
+  "nextStep": "Finish the chair colour picker with keyboard support.",
   "resources": [
     {
       "title": "React Three Fiber: Events",

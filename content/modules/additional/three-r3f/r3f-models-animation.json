@@ -47,6 +47,8 @@
     "gltf",
     "animation"
   ],
+  "teacherTip": "Check every model licence before you use it, and keep files small.",
+  "nextStep": "Make the robot wave once and go back to idle.",
   "resources": [
     {
       "title": "drei: useGLTF",

@@ -79,6 +79,8 @@
     "remotes",
     "pull-requests"
   ],
+  "teacherTip": "Push at the end of every study session, so your work is safe and visible.",
+  "nextStep": "Create a repository for this course and push your first commit.",
   "resources": [
     {
       "title": "Pro Git: Working with remotes",

@@ -44,6 +44,8 @@
     "animation",
     "react"
   ],
+  "teacherTip": "Animate transform and opacity. Leave width and top alone.",
+  "nextStep": "Make the notification card slide in and the bell wiggle.",
   "resources": [
     {
       "title": "Motion for React: Get started",

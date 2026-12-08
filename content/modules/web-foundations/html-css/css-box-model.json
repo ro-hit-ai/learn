@@ -68,6 +68,8 @@
     "css",
     "box-model"
   ],
+  "teacherTip": "Set box-sizing: border-box early. It makes widths behave the way you expect.",
+  "nextStep": "Outline every element in a page and look at the boxes.",
   "resources": [
     {
       "title": "The Odin Project: The Box Model",

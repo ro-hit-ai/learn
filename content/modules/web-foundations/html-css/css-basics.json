@@ -66,6 +66,8 @@
     "css-cascade",
     "selectors"
   ],
+  "teacherTip": "When a style does not apply, check the Styles panel in DevTools: it shows which rule won and why.",
+  "nextStep": "Change one property at a time and watch the result.",
   "resources": [
     {
       "title": "The Odin Project: Intro to CSS",

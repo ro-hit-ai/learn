@@ -79,6 +79,8 @@
     "file-system",
     "command-line"
   ],
+  "teacherTip": "Type every command yourself instead of pasting. Your fingers learn faster than your eyes.",
+  "nextStep": "Run pwd, ls and cd until moving around folders feels boring.",
   "resources": [
     {
       "title": "The Odin Project: Command Line Basics",

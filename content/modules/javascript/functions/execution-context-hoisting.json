@@ -67,6 +67,8 @@
     "call-stack",
     "execution-context"
   ],
+  "teacherTip": "Draw the creation phase and the execution phase on paper. Hoisting stops being magic.",
+  "nextStep": "Predict the output of two hoisting puzzles before running them.",
   "resources": [
     {
       "title": "Namaste JavaScript (free, YouTube): Ep 1, How JavaScript works and execution context",

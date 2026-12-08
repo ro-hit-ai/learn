@@ -69,6 +69,8 @@
     "flexbox",
     "layout"
   ],
+  "teacherTip": "Ask two questions: which direction is the main axis, and who is the flex container?",
+  "nextStep": "Lay out a navigation bar with flexbox and space the links evenly.",
   "resources": [
     {
       "title": "The Odin Project: Introduction to Flexbox",

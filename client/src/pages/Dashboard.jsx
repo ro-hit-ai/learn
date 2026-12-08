@@ -7,9 +7,11 @@ import { useCurriculum } from '../context/CurriculumContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { ErrorState, Loading } from '../components/PageState.jsx';
 import DayStrip from '../components/DayStrip.jsx';
+import StudyBuddy from '../components/StudyBuddy.jsx';
 import Icon from '../components/Icon.jsx';
 import { lessonStatus } from '../components/LessonCard.jsx';
 import { formatDate, formatDateTime } from '../lib/format.js';
+import { MOTIVATION_TIPS, tipOfTheDay } from '../lib/studyBuddy.js';
 import { formatMinutes, lessonIndex, nextLesson, pace, splitTracks, totals } from '../lib/dashboard.js';
 
 const textLink = 'font-medium text-indigo-700 hover:underline dark:text-indigo-300';
@@ -141,6 +143,16 @@ function TodayPanel({ day, index, onTick, reviewsDue }) {
   );
 }
 
+// The study buddy shows the next lesson's tip (loaded from the lesson) plus a motivational tip.
+// While it loads, or if the lesson has no tip, the motivational tip is shown on its own.
+function DashboardBuddy({ lesson }) {
+  const motivation = tipOfTheDay(MOTIVATION_TIPS);
+  const { data } = useApi(() => (lesson ? endpoints.lesson(lesson.slug) : Promise.resolve(null)), [lesson?.slug]);
+  const tip = data?.lesson?.teacherTip;
+  if (!tip) return <StudyBuddy tip={motivation} />;
+  return <StudyBuddy label={`Tip for ${lesson.title}`} tip={tip} nextStep={data.lesson.nextStep} extra={motivation} />;
+}
+
 export default function Dashboard() {
   const { user } = useAuth();
   const toast = useToast();
@@ -199,6 +211,8 @@ export default function Dashboard() {
       ) : (
         <section className="card p-5"><h2 className="text-lg font-semibold">Every lesson is complete. Time for your capstone.</h2></section>
       )}
+
+      <DashboardBuddy lesson={next} />
 
       <div className="grid gap-5 lg:grid-cols-5">
         {today && <TodayPanel day={today} index={index} onTick={tick} reviewsDue={review.due.length} />}

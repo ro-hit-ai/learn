@@ -44,6 +44,8 @@
     "animation",
     "layout"
   ],
+  "teacherTip": "Put the condition inside AnimatePresence, and use stable ids as keys.",
+  "nextStep": "Animate the flashcards in and out as you filter them.",
   "resources": [
     {
       "title": "Motion: Layout animations",

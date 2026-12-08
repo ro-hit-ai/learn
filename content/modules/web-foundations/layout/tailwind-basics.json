@@ -64,6 +64,8 @@
     "css",
     "tailwind"
   ],
+  "teacherTip": "Read Tailwind classes as sentences: p-4 is padding 1rem, md:flex is flex from medium screens up.",
+  "nextStep": "Restyle one of your earlier pages with Tailwind.",
   "resources": [
     {
       "title": "Tailwind CSS docs: Styling with utility classes",

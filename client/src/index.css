@@ -188,3 +188,9 @@
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Desktop: keep a strip free for the assistant dock, so it never covers buttons or output. */
+@media (min-width: 1024px) {
+  #main { padding-right: 4rem; }
+  body:has([data-assistant-robot]) #main { padding-right: 7.5rem; }
+}

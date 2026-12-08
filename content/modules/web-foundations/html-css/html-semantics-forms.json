@@ -74,6 +74,8 @@
     "forms",
     "accessibility"
   ],
+  "teacherTip": "Pick the element that says what the content is. A button is a <button>, never a clickable <div>.",
+  "nextStep": "Build the contact form and try it with only the keyboard.",
   "resources": [
     {
       "title": "The Odin Project: HTML Boilerplate",

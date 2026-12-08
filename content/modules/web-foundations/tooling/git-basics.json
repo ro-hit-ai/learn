@@ -92,6 +92,8 @@
     "commits",
     "branches"
   ],
+  "teacherTip": "Commit small and often. A message like \"add login form\" beats \"stuff\".",
+  "nextStep": "Make three commits in a practice folder and read them back with git log --oneline.",
   "resources": [
     {
       "title": "The Odin Project: Git Basics",

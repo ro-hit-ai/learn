@@ -85,6 +85,17 @@ test('GET /api/modules returns seeded modules with completion', async () => {
   expect(res.body.modules[0]).toHaveProperty('percent', 0);
 });
 
+test('lesson returns its optional study buddy tip and next step', async () => {
+  const agent = await newUser();
+  const withTip = (await agent.get('/api/lessons/terminal-basics')).body.lesson;
+  expect(withTip.teacherTip).toEqual(expect.any(String));
+  expect(withTip.nextStep).toEqual(expect.any(String));
+
+  const withoutTip = (await agent.get('/api/lessons/use-state')).body.lesson;
+  expect(withoutTip.teacherTip).toBeNull();
+  expect(withoutTip.nextStep).toBeNull();
+});
+
 test('lesson hides the solution until the assignment is submitted', async () => {
   const agent = await newUser();
   const before = await agent.get('/api/lessons/use-state');

@@ -33,7 +33,7 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className="fixed bottom-4 right-4 z-50 flex w-80 flex-col gap-2" aria-live="polite">
+      <div className="fixed bottom-20 right-4 z-50 flex w-80 flex-col gap-2" aria-live="polite">
         {toasts.map((t) => (
           <Toast key={t.id} {...t} onClose={() => dismiss(t.id)} />
         ))}

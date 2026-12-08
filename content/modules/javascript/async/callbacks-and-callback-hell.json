@@ -62,6 +62,8 @@
   "tags": [
     "callbacks"
   ],
+  "teacherTip": "When callbacks nest more than twice, it is time for promises.",
+  "nextStep": "Rewrite a nested callback example as a flat sequence of named functions.",
   "resources": [
     {
       "title": "Namaste JavaScript (free, YouTube): Ep 14, Callback functions and event listeners",

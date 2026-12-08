@@ -60,6 +60,8 @@
   "tags": [
     "event-loop"
   ],
+  "teacherTip": "Synchronous code first, then microtasks (promises), then the next task (timers).",
+  "nextStep": "Predict the order of five console.log lines before you run them.",
   "resources": [
     {
       "title": "Namaste JavaScript (free, YouTube): Ep 15, Asynchronous JavaScript and the event loop",

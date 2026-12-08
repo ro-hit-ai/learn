@@ -44,6 +44,8 @@
     "animation",
     "gestures"
   ],
+  "teacherTip": "Give keyboard users whileFocus wherever mouse users get whileHover.",
+  "nextStep": "Stagger the menu items and keep the note inside its box.",
   "resources": [
     {
       "title": "Motion: Animation (variants)",

@@ -45,6 +45,8 @@
     "react-three-fiber",
     "performance"
   ],
+  "teacherTip": "Measure draw calls before and after a change. Numbers beat guesses.",
+  "nextStep": "Turn 2000 meshes into one instancedMesh.",
   "resources": [
     {
       "title": "React Three Fiber: Scaling performance",

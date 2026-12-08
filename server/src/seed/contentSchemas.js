@@ -52,6 +52,9 @@ export const lessonFile = z
       solutionMd: z.string().optional(),
     }),
     tags: z.array(z.string()).default([]),
+    // Optional, shown by the study buddy: a short tip and what to do after this lesson.
+    teacherTip: z.string().max(200).optional(),
+    nextStep: z.string().max(200).optional(),
     resources: z.array(z.object({ title: z.string(), url: z.string() })).default([]),
   })
   .refine((l) => l.assignment.type !== 'mcq' || (l.assignment.options?.length && typeof l.assignment.answer === 'number'), {

@@ -65,6 +65,8 @@
   "tags": [
     "es-modules"
   ],
+  "teacherTip": "One file, one job. Export what other files need and nothing more.",
+  "nextStep": "Split a script into three modules and import them in the browser.",
   "resources": [
     {
       "title": "The Odin Project: ES6 Modules",

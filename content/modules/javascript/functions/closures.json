@@ -81,6 +81,8 @@
     "scope",
     "functions"
   ],
+  "teacherTip": "A closure is a function plus the variables it remembers. Look for functions returned from functions.",
+  "nextStep": "Build a counter with a closure, then explain why count stays private.",
   "resources": [
     {
       "title": "Namaste JavaScript (free, YouTube): Ep 10, Closures",

@@ -65,6 +65,8 @@ export async function getLesson(req, res) {
       assignment: publicAssignment(lesson.assignment, Boolean(progress?.assignmentSubmitted)),
       tags: lesson.tags,
       resources: lesson.resources,
+      teacherTip: lesson.teacherTip ?? null,
+      nextStep: lesson.nextStep ?? null,
     },
     module: mod && { slug: mod.slug, title: mod.title },
     topic: topic && { slug: topic.slug, title: topic.title },

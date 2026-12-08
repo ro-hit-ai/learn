@@ -69,6 +69,8 @@
     "dom",
     "events"
   ],
+  "teacherTip": "Add one listener to the parent and use event.target: event delegation saves work.",
+  "nextStep": "Build a to-do list where clicks are handled by a single listener on the list.",
   "resources": [
     {
       "title": "The Odin Project: DOM Manipulation and Events",

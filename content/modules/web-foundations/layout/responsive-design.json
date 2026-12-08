@@ -68,6 +68,8 @@
     "css",
     "responsive"
   ],
+  "teacherTip": "Design for the phone first, then add space as the screen grows.",
+  "nextStep": "Check your page at 375, 768 and 1280 pixels wide.",
   "resources": [
     {
       "title": "The Odin Project: Introduction to Responsive Design",

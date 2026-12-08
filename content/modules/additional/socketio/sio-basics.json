@@ -61,6 +61,8 @@
     "real-time",
     "node"
   ],
+  "teacherTip": "Name events like area:action, for example chat:message.",
+  "nextStep": "Run two clients and watch one message reach both.",
   "resources": [
     {
       "title": "Socket.IO: Get started (chat tutorial)",

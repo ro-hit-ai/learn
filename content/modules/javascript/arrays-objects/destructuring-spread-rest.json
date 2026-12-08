@@ -84,6 +84,8 @@
     "destructuring",
     "spread"
   ],
+  "teacherTip": "Destructure in the function parameters to see at a glance what a function needs.",
+  "nextStep": "Refactor an old function to use destructuring and default values.",
   "resources": [
     {
       "title": "MDN: Destructuring",

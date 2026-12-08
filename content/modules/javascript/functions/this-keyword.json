@@ -72,6 +72,8 @@
     "this",
     "call-apply-bind"
   ],
+  "teacherTip": "Ask \"how was this function called?\" to know what this is.",
+  "nextStep": "Call one method in four ways and log this each time.",
   "resources": [
     {
       "title": "Namaste JavaScript (free, YouTube): Season 2 Ep 6, this keyword",

@@ -66,6 +66,8 @@
     "dns",
     "web"
   ],
+  "teacherTip": "Open DevTools, Network tab, and reload any site: every request you see is this lesson in action.",
+  "nextStep": "Explain to yourself, out loud, what happens when you press Enter in the address bar.",
   "resources": [
     {
       "title": "The Odin Project: How Does the Web Work?",

@@ -86,6 +86,8 @@
     "references",
     "json"
   ],
+  "teacherTip": "Copy before you change: spread makes new objects and arrays without touching the old ones.",
+  "nextStep": "Model a small shopping cart with objects and arrays.",
   "resources": [
     {
       "title": "The Odin Project: Object Basics",
