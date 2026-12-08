@@ -26,7 +26,7 @@ You need Node 20+ and MongoDB (local, or a free Atlas cluster).
 ```bash
 npm install
 cp server/.env.example server/.env     # then edit it (see below)
-npm run dev                            # database on :27018, API on :5050, app on :5173
+npm run dev                            # API on :5050, app on :5173 (MongoDB must be running on :27017)
 ```
 
 Open the URL Vite prints (if 5173 is busy it picks the next port), create an account, and that day is Day 1.
@@ -38,19 +38,21 @@ Run only **one** `npm run dev` per project: stop it with Ctrl+C before starting 
 | Variable | Meaning |
 |---|---|
 | `PORT` | API port (default 5050) |
-| `MONGO_URL` | `mongodb://127.0.0.1:27018/mern-sprint` (the app's own local database), or your Atlas connection string |
+| `MONGO_URL` | `mongodb://127.0.0.1:27017/mern-sprint` (your local MongoDB), or your Atlas connection string |
 | `JWT_SECRET` | long random string: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
 | `CLIENT_ORIGIN` | URL of the React app (used for CORS) |
 | `NODE_ENV` | `development` or `production` |
 
 ### The local database
 
-`npm run dev` starts MERN Sprint's **own** MongoDB on port **27018**, with its data in `.mongo-data/` (git-ignored),
-using the `mongod` you installed with MongoDB Community Server. It is separate from the system-wide
-"MongoDB" Windows service on port 27017 on purpose: that service may be shared with other projects, and if it
-stops or crashes this app would lose its database. If `mongod` exits, the script restarts it.
+The app uses the MongoDB already running on port **27017** (on Windows, the "MongoDB" service). `npm run dev`
+does not start or restart it. If the app says "The database is not connected", check that the service is running.
+Other projects on this computer may share that service.
 
-Set `MONGOD_PATH` if `mongod` isn't found automatically, or point `MONGO_URL` at a free Atlas cluster instead.
+To give the app its **own** database instead, set `MONGO_URL=mongodb://127.0.0.1:27018/mern-sprint` in
+`server/.env`. `npm run dev` then starts `mongod` on that port, keeps its data in `.mongo-data/` (git-ignored) and
+restarts it if it exits. The two databases hold separate accounts and progress. Set `MONGOD_PATH` if `mongod`
+isn't found automatically.
 
 ### Forgot your password?
 

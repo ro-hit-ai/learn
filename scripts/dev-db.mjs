@@ -1,12 +1,10 @@
-// Starts MERN Sprint's own MongoDB for development, so `npm run dev` works without any setup.
+// Checks the development database that `npm run dev` needs.
 //
-// Why a separate port (27018)? Port 27017 is usually taken by a system-wide MongoDB service
-// (on Windows, the "MongoDB" service). Sharing it meant this app depended on that service:
-// if it crashed or was stopped, the API reported "The database is not connected", and if it
-// was down at startup we started a *different* database on the same port, so data seemed to vanish.
-// Our own instance, on our own port, with our own data folder (.mongo-data), avoids all of that.
+// By default the app uses the MongoDB already running on port 27017 (on Windows, the "MongoDB" service),
+// and this script starts nothing. Set MONGO_URL to another local port, for example 27018, to have it run
+// a separate MongoDB with its own data folder (.mongo-data), independent of that service.
 //
-// - If MONGO_URL (server/.env) is not a local address, this does nothing and stays alive.
+// - If MONGO_URL (server/.env) is not a local address, or uses port 27017, this does nothing and stays alive.
 // - If something already answers on MONGO_URL's port, it's assumed to be ours from a previous run.
 // - Otherwise it finds your installed mongod and starts it, and restarts it if it ever exits.
 //
@@ -19,7 +17,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DEFAULT_URL = 'mongodb://127.0.0.1:27018/mern-sprint';
+const DEFAULT_URL = 'mongodb://127.0.0.1:27017/mern-sprint';
 const log = (msg) => console.log(`[db] ${msg}`);
 
 function readMongoUrl() {
@@ -76,8 +74,7 @@ if (!isLocal) {
   log(`MONGO_URL points to ${url.hostname}, not starting a local database.`);
   keepAlive();
 } else if (port === 27017) {
-  log('MONGO_URL uses port 27017, which is shared with any system-wide MongoDB.');
-  log('Using whatever runs there. For a dedicated, stable database set MONGO_URL to ' + DEFAULT_URL);
+  log('Using the MongoDB on port 27017 (shared with other projects). This script does not start it.');
   keepAlive();
 } else if (await isPortOpen(port)) {
   log(`MongoDB is already running on port ${port} (from a previous run), using it.`);
