@@ -16,9 +16,11 @@ export default function TopicMeta({ progress }) {
       {total > 0 && (
         <>
           <span className="tabular-nums">{done} of {total} {total === 1 ? 'lesson' : 'lessons'} · {percent}%</span>
-          <span aria-hidden="true" className="block h-1.5 w-28 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
-            <span className="block h-full bg-indigo-600 dark:bg-indigo-400" style={{ width: `${percent}%` }} />
-          </span>
+          {percent > 0 && (
+            <span aria-hidden="true" className="block h-2 w-48 max-w-full overflow-hidden rounded-full bg-slate-300 dark:bg-slate-700">
+              <span className="block h-full bg-indigo-600 dark:bg-indigo-400" style={{ width: `${percent}%` }} />
+            </span>
+          )}
         </>
       )}
     </span>

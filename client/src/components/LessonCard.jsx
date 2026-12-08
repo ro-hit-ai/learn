@@ -19,12 +19,14 @@ export default function LessonCard({ lesson }) {
     >
       <Icon name={status.icon} className={`h-5 w-5 shrink-0 ${status.className}`} />
       <span className="min-w-0 flex-1">
-        <span className="block font-medium text-slate-900 dark:text-white">{lesson.title}</span>
+        <span className="flex flex-wrap items-baseline gap-x-2">
+          <span className="font-medium text-slate-900 dark:text-white">{lesson.title}</span>
+          <span className={`text-xs font-semibold ${status.className}`}>{status.label}{lesson.testedOut ? ' (tested out)' : ''}</span>
+        </span>
         <span className="block text-xs text-slate-600 dark:text-slate-300">
           {[lesson.estMinutes && `${lesson.estMinutes} min`, modeLabel[lesson.mode]].filter(Boolean).join(' · ')}
         </span>
       </span>
-      <span className={`shrink-0 text-xs font-semibold ${status.className}`}>{status.label}{lesson.testedOut ? ' (tested out)' : ''}</span>
     </Link>
   );
 }

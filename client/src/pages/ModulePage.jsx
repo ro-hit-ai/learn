@@ -26,7 +26,7 @@ function AssessmentRow({ a, lockedReason }) {
   if (!a) return <p className="px-3 text-sm text-slate-600 dark:text-slate-300">No assessment for this topic yet.</p>;
 
   const locked = !a.unlocked;
-  const status = locked ? 'locked' : a.passed ? 'passed' : a.attempts > 0 ? 'failed' : 'available';
+  const status = a.passed ? 'passed' : a.attempts > 0 ? 'failed' : 'available';
   const actionLabel = a.passed ? 'Retake' : a.attempts ? 'Try again' : 'Start';
 
   return (
@@ -49,7 +49,7 @@ function AssessmentRow({ a, lockedReason }) {
           <p className="text-xs text-amber-800 dark:text-amber-200">Retake available at {formatDateTime(a.retakeAt)}</p>
         )}
       </div>
-      <StatusBadge status={status} />
+      {!locked && <StatusBadge status={status} />}
       {locked ? (
         <span
           role="link"
