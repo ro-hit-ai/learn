@@ -110,6 +110,25 @@ test('lessons marked "can review later" say so on the lesson and in the module l
   expect(lessons.find((l) => l.slug === 'redux-toolkit-basics').canReviewLater).toBe(true);
 });
 
+test('a learner can mark a lesson "review later" without starting it', async () => {
+  const agent = await newUser();
+  const url = '/api/lessons/redux-toolkit-basics';
+  expect((await agent.put(`${url}/review-later`).send({ reviewLater: 'yes' })).status).toBe(400);
+  expect((await agent.put(`${url}/review-later`).send({ reviewLater: true })).status).toBe(200);
+
+  const marked = (await agent.get(url)).body;
+  expect(marked.reviewLater).toBe(true);
+  expect(marked.progress.status).toBe('not_started');
+  const inModule = async () => (await agent.get('/api/modules/react')).body.topics.flatMap((t) => t.lessons).find((l) => l.slug === 'redux-toolkit-basics');
+  expect((await inModule()).reviewLater).toBe(true);
+
+  const other = await newUser();
+  expect((await other.get(url)).body.reviewLater).toBe(false);
+
+  await agent.put(`${url}/review-later`).send({ reviewLater: false });
+  expect((await inModule()).reviewLater).toBe(false);
+});
+
 test('lesson hides the solution until the assignment is submitted', async () => {
   const agent = await newUser();
   const before = await agent.get('/api/lessons/use-state');

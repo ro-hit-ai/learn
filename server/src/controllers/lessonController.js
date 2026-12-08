@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Lesson, Module, Topic, Progress, Submission } from '../models/index.js';
+import { Lesson, Module, Topic, Progress, Submission, User } from '../models/index.js';
 import { AppError, notFound } from '../errors.js';
 import { applyStatus, getOrCreateProgress, shapeProgress } from '../services/progress.js';
 import { toFileList, toFileMap } from '../services/files.js';
@@ -11,6 +11,8 @@ export const progressSchema = z.object({
   notes: z.string().max(20_000).optional(),
   stepsDone: z.array(z.number().int().min(0)).max(100).optional(),
 });
+
+export const reviewLaterSchema = z.object({ reviewLater: z.boolean() });
 
 export const submitSchema = z.object({
   code: z.string().max(100_000).optional(),
@@ -44,12 +46,13 @@ function publicAssignment(assignment, revealed) {
 
 export async function getLesson(req, res) {
   const lesson = await findLesson(req.params.slug);
-  const [mod, topic, progress, lastSubmission, nav] = await Promise.all([
+  const [mod, topic, progress, lastSubmission, nav, marked] = await Promise.all([
     Module.findById(lesson.moduleId).select('slug title').lean(),
     Topic.findById(lesson.topicId).select('slug title').lean(),
     Progress.findOne({ userId: req.userId, lessonId: lesson._id }).lean(),
     Submission.findOne({ userId: req.userId, lessonId: lesson._id }).sort('-createdAt').lean(),
     neighbours(lesson),
+    User.exists({ _id: req.userId, reviewLater: lesson._id }),
   ]);
 
   res.json({
@@ -72,6 +75,7 @@ export async function getLesson(req, res) {
     module: mod && { slug: mod.slug, title: mod.title },
     topic: topic && { slug: topic.slug, title: topic.title },
     progress: shapeProgress(progress),
+    reviewLater: Boolean(marked),
     savedCode: progress?.savedCode?.length ? toFileMap(progress.savedCode) : null,
     lastSubmission,
     ...nav,
@@ -98,6 +102,13 @@ export async function updateProgress(req, res) {
   applyStatus(p);
   await p.save();
   res.json({ progress: shapeProgress(p) });
+}
+
+export async function setReviewLater(req, res) {
+  const lesson = await findLesson(req.params.slug);
+  const { reviewLater } = req.body;
+  await User.updateOne({ _id: req.userId }, { [reviewLater ? '$addToSet' : '$pull']: { reviewLater: lesson._id } });
+  res.json({ reviewLater });
 }
 
 export async function submitAssignment(req, res) {

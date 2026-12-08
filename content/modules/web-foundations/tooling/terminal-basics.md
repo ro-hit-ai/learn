@@ -121,11 +121,14 @@ or close the window. In CMD, keep the quotes: `set PORT=4000 && node app.js` sto
 
 | Task | bash | CMD | PowerShell |
 |---|---|---|---|
-| List processes | `ps aux` | `tasklist` | `Get-Process` |
+| List processes | `ps aux` (in Git Bash: `ps -W`) | `tasklist` | `Get-Process` |
 | Stop one by id | `kill 1234` | `taskkill /PID 1234 /F` | `Stop-Process -Id 1234` |
 | Who is using port 3000? | `lsof -i :3000` (macOS/Linux) | `netstat -ano \| findstr :3000` | `Get-NetTCPConnection -LocalPort 3000` |
 | Open a file or folder | `open .` (macOS), `xdg-open .` (Linux), `start .` (Git Bash) | `start .` | `ii .` (`Invoke-Item`) |
 | Fetch a web page | `curl https://example.com` | `curl https://example.com` | `curl.exe https://example.com` |
+
+In **Git Bash**, plain `ps aux` lists only programs started from Git Bash, so a Node server started elsewhere
+is missing. `ps -W` includes all Windows processes.
 
 **`curl` vs `curl.exe`:** in Windows PowerShell 5.1, `curl` is an alias for `Invoke-WebRequest`, a different
 command with different options. Type `curl.exe` to get real curl. (PowerShell 7 removed the alias.)
@@ -192,10 +195,10 @@ Get-Process | Where-Object ProcessName -eq node | Select-Object Id, CPU
 
 ## Tested on
 
-The CMD and PowerShell file, folder, search, environment, process and `curl.exe` commands were run on
-Windows 11 with Windows PowerShell 5.1 and CMD; bash commands with Git Bash.
-**Not run:** `taskkill` on a real process, PowerShell 7 (`cd -`, `&&`), macOS, Linux and WSL (`open`, `xdg-open`, `lsof`, `ps aux`), and
-opening windows with `start` or `ii`.
+The file, folder, search, environment, process and `curl` commands were run on Windows 11 in Git Bash,
+CMD and Windows PowerShell 5.1.
+**Not run:** `taskkill` on a real process, PowerShell 7 (`cd -`, `&&`), macOS, Linux and WSL (including `open`,
+`xdg-open` and `lsof`, which Git Bash does not have), and opening windows with `start` or `ii`.
 
 ## Interview questions
 

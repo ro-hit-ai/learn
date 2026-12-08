@@ -56,6 +56,7 @@ export const endpoints = {
   module: (slug) => api(`/api/modules/${enc(slug)}`),
 
   lesson: (slug) => api(`/api/lessons/${enc(slug)}`),
+  setReviewLater: (slug, reviewLater) => api(`/api/lessons/${enc(slug)}/review-later`, { method: 'PUT', body: { reviewLater } }),
   saveProgress: (slug, body) => api(`/api/lessons/${enc(slug)}/progress`, { method: 'PATCH', body }),
   submitAssignment: (slug, body) => api(`/api/lessons/${enc(slug)}/submit`, { method: 'POST', body }),
 

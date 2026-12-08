@@ -1,4 +1,4 @@
-import { Topic, Lesson, Assessment, Progress, Attempt, Module } from '../models/index.js';
+import { Topic, Lesson, Assessment, Progress, Attempt, Module, User } from '../models/index.js';
 
 const same = (a, b) => String(a) === String(b);
 export const RETAKE_COOLDOWN_MS = 60 * 60 * 1000;
@@ -45,12 +45,15 @@ export async function getModuleState(userId, mod) {
     .sort('-takenAt')
     .lean();
 
+  const user = await User.findById(userId).select('reviewLater').lean();
+  const marked = new Set((user?.reviewLater ?? []).map(String));
+
   const progressOf = (lessonId) => progress.find((p) => same(p.lessonId, lessonId));
 
   const topicsOut = topics.map((t) => {
     const topicLessons = lessons
       .filter((l) => same(l.topicId, t._id))
-      .map((l) => ({ id: l._id, slug: l.slug, title: l.title, estMinutes: l.estMinutes, canReviewLater: Boolean(l.canReviewLater), mode: l.practice?.mode, status: progressOf(l._id)?.status ?? 'not_started', testedOut: Boolean(progressOf(l._id)?.testedOut) }));
+      .map((l) => ({ id: l._id, slug: l.slug, title: l.title, estMinutes: l.estMinutes, canReviewLater: Boolean(l.canReviewLater), reviewLater: marked.has(String(l._id)), mode: l.practice?.mode, status: progressOf(l._id)?.status ?? 'not_started', testedOut: Boolean(progressOf(l._id)?.testedOut) }));
     const a = assessments.find((x) => x.scope === 'topic' && same(x.refId, t._id));
     return {
       id: t._id,

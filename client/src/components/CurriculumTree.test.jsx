@@ -65,3 +65,13 @@ it('labels only the lessons that can be reviewed later', () => {
   expect(screen.getByRole('link', { name: /Redux.*Can review later/ })).toBeInTheDocument();
   expect(screen.getByRole('link', { name: /useState/ })).not.toHaveTextContent('Can review later');
 });
+
+it('shows your own mark instead of the course label', () => {
+  const marked = [mod('react', 'React', [{ slug: 'redux', title: 'Redux', status: 'not_started', canReviewLater: true, reviewLater: true }])];
+  render(
+    <MemoryRouter initialEntries={['/lessons/redux']}>
+      <CurriculumTree modules={marked} pathname="/lessons/redux" />
+    </MemoryRouter>,
+  );
+  expect(screen.getByRole('link', { name: /Redux.*Review later/ })).not.toHaveTextContent('Can review later');
+});

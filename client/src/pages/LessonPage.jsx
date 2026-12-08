@@ -87,6 +87,16 @@ function LessonView({ data, setData }) {
     refreshCurriculum();
   }, [progress.status, refreshCurriculum]);
 
+  async function toggleReviewLater() {
+    try {
+      const { reviewLater } = await endpoints.setReviewLater(lesson.slug, !data.reviewLater);
+      setData((d) => ({ ...d, reviewLater }));
+      refreshCurriculum(); // the sidebar shows the mark
+    } catch (err) {
+      toast(`Could not save: ${err.message}`, 'error');
+    }
+  }
+
   const setProgress = useCallback((p) => setData((d) => ({ ...d, progress: p })), [setData]);
 
   const saveProgress = useCallback(
@@ -202,6 +212,10 @@ function LessonView({ data, setData }) {
           <StatusBadge status={progress.status} />
           {lesson.canReviewLater && <ReviewLaterBadge />}
           {progress.testedOut && <span className="text-xs muted">Tested out</span>}
+          <button type="button" className={data.reviewLater ? 'btn-primary' : 'btn-secondary'} aria-pressed={data.reviewLater}
+            onClick={toggleReviewLater} title="Mark this lesson to come back to">
+            <Icon name="flag" /> Review later
+          </button>
           {/* Focus mode only changes the wide layout, so phones don't get the button. */}
           <span className="hidden lg:contents">
             <button type="button" className="btn-secondary" aria-pressed={focus} onClick={() => setFocus(!focus)}

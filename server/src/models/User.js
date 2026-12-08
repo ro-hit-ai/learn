@@ -7,6 +7,8 @@ const userSchema = new mongoose.Schema(
     passwordHash: { type: String, required: true },
     // Which checklist items are ticked for each plan day, e.g. { "4": [0, 2] }
     dayChecks: { type: Map, of: [Number], default: {} },
+    // Lessons the learner marked to come back to
+    reviewLater: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Lesson' }],
   },
   { timestamps: true },
 );

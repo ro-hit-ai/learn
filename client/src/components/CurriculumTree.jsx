@@ -46,7 +46,7 @@ function TopicBranch({ moduleSlug, topic, open, onToggle }) {
                 <Icon name={status.icon} className={`mt-px h-3.5 w-3.5 shrink-0 ${status.className}`} />
                 <span className="flex-1">
                   {lesson.title}
-                  {lesson.canReviewLater && <ReviewLaterBadge className="mt-0.5 block w-fit" />}
+                  {(lesson.reviewLater || lesson.canReviewLater) && <ReviewLaterBadge mine={lesson.reviewLater} className="mt-0.5 block w-fit" />}
                 </span>
                 <span className="sr-only">: {status.label}</span>
               </NavLink>
