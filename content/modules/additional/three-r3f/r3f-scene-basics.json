@@ -3,6 +3,7 @@
   "order": 1,
   "title": "Three.js scenes with React Three Fiber",
   "estMinutes": 90,
+  "canReviewLater": true,
   "objectives": [
     "Explain scene, camera, mesh, material and light",
     "Build a scene with React Three Fiber components",

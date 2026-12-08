@@ -57,6 +57,8 @@ export const lessonFile = z
       solutionMd: z.string().optional(),
     }),
     tags: z.array(z.string()).default([]),
+    // A label only. Defaults to false so that removing it from a file clears it on the next seed.
+    canReviewLater: z.boolean().default(false),
     // Optional, shown by the study buddy: a short tip and what to do after this lesson.
     teacherTip: z.string().max(200).optional(),
     nextStep: z.string().max(200).optional(),

@@ -3,6 +3,7 @@
   "order": 2,
   "title": "STRETCH: WebSockets introduction",
   "estMinutes": 90,
+  "canReviewLater": true,
   "objectives": [
     "Compare HTTP and WebSockets",
     "Open a connection and exchange messages",

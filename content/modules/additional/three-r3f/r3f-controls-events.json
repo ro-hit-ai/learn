@@ -3,6 +3,7 @@
   "order": 3,
   "title": "OrbitControls, pointer events and React state",
   "estMinutes": 90,
+  "canReviewLater": true,
   "objectives": [
     "Add and limit OrbitControls",
     "Handle clicks and hovers on meshes",

@@ -3,6 +3,7 @@
   "order": 3,
   "title": "Lazy loading and Suspense",
   "estMinutes": 60,
+  "canReviewLater": true,
   "objectives": [
     "Explain code splitting",
     "Load components with React.lazy",

@@ -3,6 +3,7 @@
   "order": 4,
   "title": "Reduced motion and accessible animation",
   "estMinutes": 60,
+  "canReviewLater": true,
   "objectives": [
     "Explain prefers-reduced-motion and who needs it",
     "Respect it app-wide with MotionConfig",

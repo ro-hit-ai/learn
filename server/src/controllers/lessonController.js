@@ -58,6 +58,7 @@ export async function getLesson(req, res) {
       slug: lesson.slug,
       title: lesson.title,
       estMinutes: lesson.estMinutes,
+      canReviewLater: Boolean(lesson.canReviewLater),
       objectives: lesson.objectives,
       theoryMd: lesson.theoryMd,
       examples: lesson.examples,

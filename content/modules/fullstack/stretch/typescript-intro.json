@@ -3,6 +3,7 @@
   "order": 1,
   "title": "STRETCH: TypeScript introduction",
   "estMinutes": 90,
+  "canReviewLater": true,
   "objectives": [
     "Explain static types",
     "Annotate variables and functions",

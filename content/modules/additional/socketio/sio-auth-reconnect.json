@@ -3,6 +3,7 @@
   "order": 3,
   "title": "Authentication and reconnection",
   "estMinutes": 100,
+  "canReviewLater": true,
   "objectives": [
     "Authenticate connections in middleware",
     "Handle connect_error on the client",

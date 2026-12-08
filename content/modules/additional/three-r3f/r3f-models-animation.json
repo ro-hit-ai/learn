@@ -3,6 +3,7 @@
   "order": 2,
   "title": "Loading glTF models and playing animations",
   "estMinutes": 100,
+  "canReviewLater": true,
   "objectives": [
     "Load a glTF model with useGLTF and Suspense",
     "Play and crossfade animation clips",

@@ -3,6 +3,7 @@
   "order": 1,
   "title": "Socket.IO: server, client and events",
   "estMinutes": 90,
+  "canReviewLater": true,
   "objectives": [
     "Run a Socket.IO server next to Express",
     "Connect a client and exchange events",

@@ -3,6 +3,7 @@
   "order": 1,
   "title": "TypeScript: types and interfaces",
   "estMinutes": 100,
+  "canReviewLater": true,
   "objectives": [
     "Annotate values and functions",
     "Describe object shapes",

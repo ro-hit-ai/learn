@@ -3,6 +3,7 @@
   "order": 6,
   "title": "Server state with React Query",
   "estMinutes": 90,
+  "canReviewLater": true,
   "objectives": [
     "Explain server state versus client state",
     "Fetch with useQuery",

@@ -3,6 +3,7 @@
   "order": 3,
   "title": "Layout animations and AnimatePresence",
   "estMinutes": 80,
+  "canReviewLater": true,
   "objectives": [
     "Animate size and position changes with layout",
     "Build a shared-element transition with layoutId",

@@ -3,6 +3,7 @@
   "order": 3,
   "title": "TypeScript: typing Express handlers",
   "estMinutes": 110,
+  "canReviewLater": true,
   "objectives": [
     "Type request and response",
     "Describe params, query and body",

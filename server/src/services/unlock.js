@@ -28,7 +28,7 @@ function summarizeAssessment(a, unlocked, attempts) {
 export async function getModuleState(userId, mod) {
   const topics = await Topic.find({ moduleId: mod._id }).sort('order').lean();
   const lessons = await Lesson.find({ moduleId: mod._id })
-    .select('slug title order estMinutes topicId practice.mode')
+    .select('slug title order estMinutes topicId practice.mode canReviewLater')
     .sort('order')
     .lean();
   const assessments = await Assessment.find({
@@ -50,7 +50,7 @@ export async function getModuleState(userId, mod) {
   const topicsOut = topics.map((t) => {
     const topicLessons = lessons
       .filter((l) => same(l.topicId, t._id))
-      .map((l) => ({ id: l._id, slug: l.slug, title: l.title, estMinutes: l.estMinutes, mode: l.practice?.mode, status: progressOf(l._id)?.status ?? 'not_started', testedOut: Boolean(progressOf(l._id)?.testedOut) }));
+      .map((l) => ({ id: l._id, slug: l.slug, title: l.title, estMinutes: l.estMinutes, canReviewLater: Boolean(l.canReviewLater), mode: l.practice?.mode, status: progressOf(l._id)?.status ?? 'not_started', testedOut: Boolean(progressOf(l._id)?.testedOut) }));
     const a = assessments.find((x) => x.scope === 'topic' && same(x.refId, t._id));
     return {
       id: t._id,

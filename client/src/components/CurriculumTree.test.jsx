@@ -51,3 +51,17 @@ it('works from the keyboard', async () => {
   await user.keyboard('{Home}');
   expect(toggle('JavaScript')).toHaveFocus();
 });
+
+it('labels only the lessons that can be reviewed later', () => {
+  const marked = [mod('react', 'React', [
+    { slug: 'use-state', title: 'useState', status: 'not_started' },
+    { slug: 'redux', title: 'Redux', status: 'not_started', canReviewLater: true },
+  ])];
+  render(
+    <MemoryRouter initialEntries={['/lessons/use-state']}>
+      <CurriculumTree modules={marked} pathname="/lessons/use-state" />
+    </MemoryRouter>,
+  );
+  expect(screen.getByRole('link', { name: /Redux.*Can review later/ })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: /useState/ })).not.toHaveTextContent('Can review later');
+});

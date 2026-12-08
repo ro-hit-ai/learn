@@ -3,6 +3,7 @@
   "order": 2,
   "title": "TypeScript: React props and hooks",
   "estMinutes": 110,
+  "canReviewLater": true,
   "objectives": [
     "Type component props",
     "Type children and callbacks",

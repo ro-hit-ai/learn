@@ -35,6 +35,7 @@ const lessonSchema = new mongoose.Schema({
     solutionMd: String, // hidden until submitted
   },
   tags: [String],
+  canReviewLater: Boolean, // less important: shown as a badge, changes nothing else
   teacherTip: String, // optional, shown by the study buddy
   nextStep: String, // optional
   resources: [{ _id: false, title: String, url: String }],

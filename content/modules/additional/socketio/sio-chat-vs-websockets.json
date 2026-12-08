@@ -3,6 +3,7 @@
   "order": 4,
   "title": "A chat example, and when to use plain WebSockets",
   "estMinutes": 110,
+  "canReviewLater": true,
   "objectives": [
     "Build a small chat with history, validation and acks",
     "Render untrusted messages safely",

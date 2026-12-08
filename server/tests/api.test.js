@@ -102,6 +102,14 @@ test('lesson returns its optional study buddy tip and next step', async () => {
   expect(withoutTip.nextStep).toBeNull();
 });
 
+test('lessons marked "can review later" say so on the lesson and in the module list', async () => {
+  const agent = await newUser();
+  expect((await agent.get('/api/lessons/redux-toolkit-basics')).body.lesson.canReviewLater).toBe(true);
+  expect((await agent.get('/api/lessons/terminal-basics')).body.lesson.canReviewLater).toBe(false);
+  const lessons = (await agent.get('/api/modules/react')).body.topics.flatMap((t) => t.lessons);
+  expect(lessons.find((l) => l.slug === 'redux-toolkit-basics').canReviewLater).toBe(true);
+});
+
 test('lesson hides the solution until the assignment is submitted', async () => {
   const agent = await newUser();
   const before = await agent.get('/api/lessons/use-state');

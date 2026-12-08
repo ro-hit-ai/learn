@@ -3,6 +3,7 @@
   "order": 1,
   "title": "Framer Motion: animate, initial and transition",
   "estMinutes": 75,
+  "canReviewLater": true,
   "objectives": [
     "Animate elements with initial, animate and transition",
     "Drive animations from React state",

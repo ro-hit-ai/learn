@@ -3,6 +3,7 @@
   "order": 4,
   "title": "3D performance basics",
   "estMinutes": 90,
+  "canReviewLater": true,
   "objectives": [
     "Explain draw calls and measure them",
     "Use instancing for many copies",

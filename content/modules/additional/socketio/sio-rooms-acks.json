@@ -3,6 +3,7 @@
   "order": 2,
   "title": "Rooms and acknowledgements",
   "estMinutes": 90,
+  "canReviewLater": true,
   "objectives": [
     "Group sockets in rooms and emit to them",
     "Send a private message with a socket id",

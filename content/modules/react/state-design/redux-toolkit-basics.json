@@ -3,6 +3,7 @@
   "order": 3,
   "title": "Redux Toolkit basics",
   "estMinutes": 120,
+  "canReviewLater": true,
   "objectives": [
     "Explain store, action, reducer and selector",
     "Create a slice with Redux Toolkit",

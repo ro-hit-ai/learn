@@ -3,6 +3,7 @@
   "order": 2,
   "title": "Variants and gestures",
   "estMinutes": 75,
+  "canReviewLater": true,
   "objectives": [
     "Name animation states with variants",
     "Orchestrate children with stagger",

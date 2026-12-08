@@ -3,6 +3,7 @@
   "order": 4,
   "title": "TypeScript: generics introduction",
   "estMinutes": 100,
+  "canReviewLater": true,
   "objectives": [
     "Write generic functions",
     "Constrain type parameters",

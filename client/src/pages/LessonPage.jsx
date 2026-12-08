@@ -8,6 +8,7 @@ import { useCurriculum } from '../context/CurriculumContext.jsx';
 import { runJs } from '../lib/runJs.js';
 import { ErrorState, Loading } from '../components/PageState.jsx';
 import MarkdownView from '../components/MarkdownView.jsx';
+import ReviewLaterBadge from '../components/ReviewLaterBadge.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 import CodeEditor from '../components/CodeEditor.jsx';
 import SandpackPlayground from '../components/SandpackPlayground.jsx';
@@ -199,6 +200,7 @@ function LessonView({ data, setData }) {
           <Check done={progress.practiceRun} label="Practice" />
           <Check done={progress.assignmentSubmitted} label="Assignment" />
           <StatusBadge status={progress.status} />
+          {lesson.canReviewLater && <ReviewLaterBadge />}
           {progress.testedOut && <span className="text-xs muted">Tested out</span>}
           {/* Focus mode only changes the wide layout, so phones don't get the button. */}
           <span className="hidden lg:contents">

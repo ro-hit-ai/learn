@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import Icon from './Icon.jsx';
 import { lessonStatus } from './LessonCard.jsx';
+import ReviewLaterBadge from './ReviewLaterBadge.jsx';
 import { findLocation, loadSidebarOpen, saveSidebarOpen } from '../lib/sidebarState.js';
 
 const focusRing =
@@ -43,7 +44,10 @@ function TopicBranch({ moduleSlug, topic, open, onToggle }) {
               <NavLink to={`/lessons/${lesson.slug}`}
                 className={({ isActive }) => `flex items-start gap-1.5 rounded-md px-1.5 py-1 text-xs ${focusRing} ${rowLink(isActive)}`}>
                 <Icon name={status.icon} className={`mt-px h-3.5 w-3.5 shrink-0 ${status.className}`} />
-                <span className="flex-1">{lesson.title}</span>
+                <span className="flex-1">
+                  {lesson.title}
+                  {lesson.canReviewLater && <ReviewLaterBadge className="mt-0.5 block w-fit" />}
+                </span>
                 <span className="sr-only">: {status.label}</span>
               </NavLink>
             </li>
