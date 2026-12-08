@@ -16,7 +16,7 @@ export default function PracticeBar({ prompt, children }) {
     <div className="card shrink-0 text-sm">
       <div className="flex items-center gap-2 px-1.5 py-1">
         <button type="button" aria-expanded={open} aria-controls={panel} onClick={() => setOpenValue(open ? 0 : 1)}
-          className="flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded-control px-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800">
+          className="flex min-h-9 max-md:min-h-11 min-w-0 flex-1 items-center gap-2 rounded-control px-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800">
           <Icon name="chevronDown" className={`h-4 w-4 shrink-0 transition-transform motion-reduce:transition-none ${open ? '' : '-rotate-90'}`} />
           <span className="shrink-0 font-semibold">Task</span>
           {!open && <span className="truncate muted">{firstLine(prompt)}</span>}

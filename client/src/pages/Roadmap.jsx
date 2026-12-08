@@ -5,13 +5,13 @@ import { useApi } from '../hooks/useApi.js';
 import { useToast } from '../context/ToastContext.jsx';
 import { ErrorState, Loading } from '../components/PageState.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
-import Icon from '../components/Icon.jsx';
+import { states } from '../components/DayStrip.jsx';
 import { useWideScreen } from '../hooks/useMediaQuery.js';
 
 const cellStyle = {
   done: 'border-emerald-400 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/40',
   today: 'border-indigo-500 bg-indigo-50 ring-2 ring-indigo-500/30 dark:bg-indigo-950/50',
-  behind: 'border-amber-300 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/30',
+  behind: 'border-dashed border-amber-600 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/30',
   upcoming: 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900',
 };
 const statusText = { done: 'Done', today: 'Today', behind: 'Behind', upcoming: 'Upcoming' };
@@ -53,18 +53,25 @@ export default function Roadmap() {
         <p className="muted">A day is done when you tick everything on its checklist.</p>
       </div>
 
+      <ul aria-label="Key" className="flex flex-wrap gap-4 text-xs muted">
+        {Object.entries(statusText).map(([key, label]) => (
+          <li key={key}><span aria-hidden="true" className="font-semibold">{states[key].mark || '○'}</span> {label}</li>
+        ))}
+      </ul>
+
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
       <div className="order-2 space-y-4 lg:order-1">
         {weeks.map(([from, to], w) => (
           <div key={w}>
             <h2 className="mb-2 text-sm font-semibold muted">Week {w + 1}</h2>
-            <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 md:grid-cols-7">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-2">
               {data.days.filter((d) => d.day >= from && d.day <= to).map((d) => (
                 <button key={d.day} type="button" aria-pressed={day.day === d.day} onClick={() => choose(d.day)}
                   className={`rounded-lg border p-2 text-left transition hover:shadow ${cellStyle[d.status]} ${day.day === d.day ? 'outline-2 outline-offset-2 outline-indigo-500' : ''}`}>
                   <span className="flex items-center justify-between text-xs font-semibold">
                     Day {d.day}
-                    {d.status === 'done' && <Icon name="check" className="h-3.5 w-3.5 text-emerald-600" />}
+                    <span aria-hidden="true">{states[d.status].mark || '○'}</span>
+                    <span className="sr-only">, {statusText[d.status]}</span>
                   </span>
                   <span className="mt-1 line-clamp-2 block text-xs [overflow-wrap:anywhere] muted">{d.title}</span>
                 </button>
@@ -95,7 +102,7 @@ export default function Roadmap() {
                 {day.lessons.map((l) => (
                   <li key={l.slug} className="flex items-center justify-between gap-2 text-sm">
                     {l.available
-                      ? <Link className="text-indigo-600 hover:underline dark:text-indigo-400" to={`/lessons/${l.slug}`}>{l.title}</Link>
+                      ? <Link className="tap text-indigo-600 hover:underline dark:text-indigo-400" to={`/lessons/${l.slug}`}>{l.title}</Link>
                       : <span className="muted">{l.title} (not written yet)</span>}
                     {l.available && <StatusBadge status={l.status} />}
                   </li>

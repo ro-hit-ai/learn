@@ -26,7 +26,7 @@ export default function CodeEditor({ files, activePath, onSelect, onChange, onRu
         <div className="flex gap-1 border-b border-slate-200 bg-slate-100 px-2 pt-1 dark:border-slate-800 dark:bg-slate-900" role="tablist">
           {paths.map((p) => (
             <button key={p} role="tab" aria-selected={p === activePath} onClick={() => onSelect?.(p)}
-              className={`rounded-t-md px-3 py-1 font-mono text-xs ${p === activePath
+              className={`min-h-6 rounded-t-md px-3 py-1 font-mono max-md:min-h-11 text-xs ${p === activePath
                 ? 'bg-surface dark:bg-[#1e1e1e]' : 'muted hover:text-slate-900 dark:hover:text-white'}`}>
               {p.replace(/^\//, '')}
             </button>

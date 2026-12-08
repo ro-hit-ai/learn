@@ -49,7 +49,7 @@ export default function LocalLab({ practice, stepsDone, onToggle }) {
               {command && (
                 <div className="mt-2 flex items-center gap-2 rounded-md bg-slate-900 px-3 py-2 font-mono text-xs text-slate-100">
                   <code className="flex-1 overflow-x-auto whitespace-pre">{command}</code>
-                  <button className="opacity-70 hover:opacity-100" onClick={() => copy(command)} aria-label="Copy command">
+                  <button className="tap shrink-0 justify-center opacity-70 hover:opacity-100 max-md:min-w-11" onClick={() => copy(command)} aria-label="Copy command">
                     <Icon name="copy" />
                   </button>
                 </div>

@@ -8,7 +8,7 @@ export default function SegmentedControl({ label, options, value, onChange }) {
         return (
           <button key={o.value} type="button" aria-pressed={pressed} aria-label={o.name} title={o.name}
             onClick={() => onChange(o.value)}
-            className={`flex h-7 min-w-8 items-center justify-center gap-1.5 rounded-md px-2.5 text-sm ${pressed
+            className={`flex h-7 min-w-8 max-md:h-11 max-md:min-w-11 items-center justify-center gap-1.5 rounded-md px-2.5 text-sm ${pressed
               ? 'bg-surface font-semibold text-ink shadow-sm ring-1 ring-line' : 'text-ink-soft hover:text-ink'}`}>
             {o.content ?? o.label}
           </button>

@@ -14,7 +14,7 @@ import { formatDate, formatDateTime } from '../lib/format.js';
 import { MOTIVATION_TIPS, tipOfTheDay } from '../lib/studyBuddy.js';
 import { formatMinutes, lessonIndex, nextLesson, pace, splitTracks, totals } from '../lib/dashboard.js';
 
-const textLink = 'font-medium text-indigo-700 hover:underline dark:text-indigo-300';
+const textLink = 'tap font-medium text-indigo-700 hover:underline dark:text-indigo-300';
 const soft = 'text-slate-600 dark:text-slate-300';
 
 function Section({ title, action, children, className = '' }) {

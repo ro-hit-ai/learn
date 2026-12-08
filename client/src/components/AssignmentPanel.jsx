@@ -85,7 +85,7 @@ export default function AssignmentPanel({ slug, assignment, progress, lastSubmis
             );
           })}
           {mcqResult !== null && (
-            <p className={`text-sm font-medium ${mcqResult ? 'text-emerald-600' : 'text-red-600'}`}>
+            <p className={`text-sm font-medium ${mcqResult ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}`}>
               {mcqResult ? 'You got it right.' : 'Not quite. Read the solution below.'}
             </p>
           )}
@@ -126,7 +126,7 @@ export default function AssignmentPanel({ slug, assignment, progress, lastSubmis
         <button className="btn-primary" onClick={submit} disabled={busy}>
           {busy ? 'Submitting...' : submitted ? 'Submit again' : 'Submit assignment'}
         </button>
-        {submitted && <span className="text-sm text-emerald-600 dark:text-emerald-400"><Icon name="check" className="inline h-4 w-4" /> Submitted</span>}
+        {submitted && <span className="text-sm text-emerald-700 dark:text-emerald-300"><Icon name="check" className="inline h-4 w-4" /> Submitted</span>}
       </div>
 
       {submitted && assignment.solutionMd && (

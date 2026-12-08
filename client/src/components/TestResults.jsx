@@ -5,7 +5,7 @@ export default function TestResults({ results = [], passed, total }) {
   const allPassed = passed === total;
   return (
     <div>
-      <p className={`mb-2 text-sm font-semibold ${allPassed ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
+      <p className={`mb-2 text-sm font-semibold ${allPassed ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}`}>
         {passed}/{total} tests passed{allPassed ? '. Nice work!' : ''}
       </p>
       <ul className="space-y-1">

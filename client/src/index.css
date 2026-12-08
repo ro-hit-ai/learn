@@ -10,6 +10,9 @@
   --radius-control: 0.5rem;
   --radius-card: 0.875rem;
   --spacing-header: 3.5rem;
+  /* The smallest text in the app is 13px (Tailwind's default is 12px). */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: calc(1.125 / 0.8125);
 }
 /* Colour tokens point at variables that each theme sets below. */
 @theme inline {
@@ -95,7 +98,7 @@
   @apply rounded-card border border-line bg-surface;
 }
 @utility btn {
-  @apply inline-flex items-center justify-center gap-1.5 rounded-control px-3 py-1.5 text-sm font-medium transition
+  @apply inline-flex min-h-6 min-w-6 items-center justify-center gap-1.5 rounded-control px-3 py-1.5 text-sm font-medium transition max-md:min-h-11
     focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500
     disabled:cursor-not-allowed disabled:opacity-50;
 }
@@ -119,6 +122,25 @@
 }
 @utility muted {
   @apply text-ink-soft;
+}
+/* For links and small controls: a tap area of at least 24px, and 44px on phones. */
+@utility tap {
+  @apply inline-flex min-h-6 min-w-6 items-center max-md:min-h-11;
+}
+
+/* Checkboxes and radios: a bigger box, and the whole label row is the tap target. */
+input:is([type="checkbox"], [type="radio"]) {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
+}
+label:has(> input:is([type="checkbox"], [type="radio"])) {
+  min-height: 1.5rem;
+}
+@media (max-width: 767px) {
+  label:has(> input:is([type="checkbox"], [type="radio"])) {
+    min-height: 2.75rem;
+  }
 }
 
 /* Code blocks in markdown keep a dark background in every theme. */

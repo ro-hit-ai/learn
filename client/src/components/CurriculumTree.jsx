@@ -57,7 +57,7 @@ function TopicBranch({ moduleSlug, topic, open, onToggle }) {
           <li className="px-1.5 py-1 text-xs">
             {a.unlocked ? (
               <Link to={`/assessments/${a.id}`}
-                className={`flex items-center gap-1.5 rounded font-medium text-indigo-700 hover:underline dark:text-indigo-300 ${focusRing}`}>
+                className={`tap gap-1.5 rounded font-medium text-indigo-700 hover:underline dark:text-indigo-300 ${focusRing}`}>
                 <Icon name={a.passed ? 'checkCircle' : 'flag'} className="h-3.5 w-3.5" />
                 {a.passed ? 'Assessment: passed' : done === topic.lessons.length ? 'Assessment: ready' : 'Test out of this topic'}
               </Link>

@@ -19,7 +19,7 @@ export default function JsRunner({ output, running, consoleOnly = false }) {
       <div className="flex items-center gap-1 border-b border-slate-200 bg-slate-100 px-2 py-1 dark:border-slate-800 dark:bg-slate-900" role="tablist">
         {(consoleOnly ? ['console'] : ['console', 'tests']).map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-            className={`rounded px-2 py-0.5 text-xs font-medium capitalize ${tab === t ? 'bg-white shadow-sm dark:bg-slate-800' : 'muted'}`}>
+            className={`min-h-6 rounded px-2 py-0.5 text-xs max-md:min-h-11 font-medium capitalize ${tab === t ? 'bg-white shadow-sm dark:bg-slate-800' : 'muted'}`}>
             {t === 'tests' && output ? `Tests ${output.passed}/${output.total}` : t}
           </button>
         ))}

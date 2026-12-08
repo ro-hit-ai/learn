@@ -41,8 +41,8 @@ export default function LessonPage() {
 
 function Check({ done, label }) {
   return (
-    <span className={`inline-flex items-center gap-1 text-xs ${done ? 'text-emerald-600 dark:text-emerald-400' : 'muted'}`}>
-      <span className={`flex h-4 w-4 items-center justify-center rounded-full ${done ? 'bg-emerald-500 text-white' : 'border border-slate-300 dark:border-slate-600'}`}>
+    <span className={`inline-flex items-center gap-1 text-xs ${done ? 'text-emerald-800 dark:text-emerald-300' : 'muted'}`}>
+      <span className={`flex h-4 w-4 items-center justify-center rounded-full ${done ? 'bg-emerald-700 text-white dark:bg-emerald-500' : 'border border-slate-300 dark:border-slate-600'}`}>
         {done && <Icon name="check" className="h-3 w-3" />}
       </span>
       {label}

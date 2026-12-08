@@ -56,7 +56,7 @@ export default function TabList({ label, idBase, tabs, value, onChange, classNam
         <button key={t} ref={(el) => { buttons.current[t] = el; }} type="button" role="tab" id={tabId(idBase, t)}
           aria-selected={value === t} aria-controls={panelId(idBase, t)} tabIndex={value === t ? 0 : -1}
           onClick={() => onChange(t)}
-          className={`shrink-0 border-b-2 px-2.5 py-2 text-sm sm:px-3 font-medium capitalize focus-visible:-outline-offset-2 ${value === t
+          className={`min-w-11 shrink-0 border-b-2 px-2.5 py-2 max-md:min-h-11 text-sm sm:px-3 font-medium capitalize focus-visible:-outline-offset-2 ${value === t
             ? 'border-indigo-600 text-indigo-700 dark:text-indigo-300' : 'border-transparent muted hover:text-slate-900 dark:hover:text-white'}`}>
           {t}
         </button>

@@ -26,7 +26,7 @@ export default function ResultsPage() {
         <ProgressRing percent={attempt.score} size={96} stroke={8} label="Score" />
         <div className="flex-1">
           <p className="text-sm muted">{assessment.title}</p>
-          <h1 className={`text-2xl font-bold ${attempt.passed ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
+          <h1 className={`text-2xl font-bold ${attempt.passed ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}`}>
             {attempt.passed ? 'Passed!' : 'Not passed yet'}
           </h1>
           <p className="text-sm muted">

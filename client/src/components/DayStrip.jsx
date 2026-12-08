@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 // Each state differs by symbol and border style, not just colour.
-const states = {
+export const states = {
   done: { mark: '✓', label: 'Done', className: 'border-emerald-700 bg-emerald-700 text-white dark:border-emerald-300 dark:bg-emerald-300 dark:text-slate-950' },
   today: { mark: '●', label: 'Today', className: 'border-2 border-indigo-600 bg-indigo-50 text-indigo-800 dark:border-indigo-300 dark:bg-indigo-950 dark:text-indigo-100' },
   behind: { mark: '!', label: 'Not ticked off', className: 'border-dashed border-amber-700 bg-amber-50 text-amber-900 dark:border-amber-300 dark:bg-amber-950 dark:text-amber-100' },
@@ -29,7 +29,7 @@ export default function DayStrip({ days, today }) {
                 className={`flex h-11 flex-col items-center justify-center rounded-md border text-xs font-semibold leading-tight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${s.className}`}
               >
                 <span>{d.day}</span>
-                <span aria-hidden="true" className="h-3.5 text-[11px]">{s.mark}</span>
+                <span aria-hidden="true" className="h-4 text-xs">{s.mark}</span>
               </Link>
             </li>
           );
@@ -47,7 +47,7 @@ export default function DayStrip({ days, today }) {
       <ul className="mt-2 flex flex-wrap gap-4 text-xs text-slate-600 dark:text-slate-300">
         {Object.entries(states).map(([key, s]) => (
           <li key={key} className="flex items-center gap-1.5">
-            <span aria-hidden="true" className={`flex h-5 w-5 items-center justify-center rounded border text-[11px] font-semibold ${s.className}`}>{s.mark}</span>
+            <span aria-hidden="true" className={`flex h-5 w-5 items-center justify-center rounded border text-xs font-semibold ${s.className}`}>{s.mark}</span>
             {s.label}
           </li>
         ))}
