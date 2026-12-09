@@ -1,16 +1,22 @@
 // The 3D assistant. Loaded with React.lazy, so three.js and the VRM reader only download when the avatar is on.
 // Model: a generic character made with VRM Avatar Maker. See CREDITS.md.
+// Head and shoulders, turning at most 30 degrees each way, so the back of the head is never shown.
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { Box3, MathUtils, Object3D, Vector3 } from 'three';
+import { Object3D, Vector3 } from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, useGLTF } from '@react-three/drei';
 import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
+import { onWord } from '../lib/assistant.js';
 import { blinkWeight, breathing, ease, FACE_MS, FACES, gaze, headSway, nextBlink } from '../lib/avatarMotion.js';
+import { createMouth, VISEMES } from '../lib/lipSync.js';
 
 const MODEL = '/models/study-guide.vrm';
 // 30 pictures a second is smooth enough for idle movement and half the work of 60.
 const FRAME_MS = 1000 / 30;
 const ARMS_DOWN = 1.25; // radians; the model's rest pose has its arms held out sideways
+const DISTANCE = 1.25; // metres from the head
+const TURN = Math.PI / 6; // 30 degrees
+const TILT = 0.17; // about 10 degrees up or down
 
 const withVrm = (loader) => loader.register((parser) => new VRMLoaderPlugin(parser));
 
@@ -50,17 +56,24 @@ function Person({ face, talking, still }) {
   const [target] = useState(() => new Object3D());
   const head = useMemo(() => new Vector3(), []);
   const state = useRef({ time: 0, blinkAt: nextBlink(0), shown: null, weights: {} });
+  const mouth = useRef(createMouth()).current;
 
-  // Frame the whole body, head to toe, however tall this model is.
+  // The mouth follows the words Read aloud reports; with no word events it moves on a pattern.
+  useEffect(() => onWord((word) => mouth.word(word, state.current.time)), [mouth]);
+  useEffect(() => {
+    mouth.talking(talking, state.current.time);
+    invalidate();
+  }, [talking, mouth, invalidate]);
+
+  // Aim the camera at the head bone, a little below it so the shoulders show too.
   useEffect(() => {
     vrm.scene.updateMatrixWorld(true);
     vrm.humanoid.getRawBoneNode('head').getWorldPosition(head);
-    const height = new Box3().setFromObject(vrm.scene).max.y;
-    const distance = (height * 1.08) / 2 / Math.tan(MathUtils.degToRad(camera.fov / 2));
-    camera.position.set(0, height / 2, distance);
-    camera.lookAt(0, height / 2, 0);
+    const y = head.y - 0.09;
+    camera.position.set(0, y, DISTANCE);
+    camera.lookAt(0, y, 0);
     if (controls) {
-      controls.target.set(0, height / 2, 0);
+      controls.target.set(0, y, 0);
       controls.update();
     }
     target.position.set(0, head.y, 1.5);
@@ -96,6 +109,8 @@ function Person({ face, talking, still }) {
       s.time += seconds;
       if (s.time > s.blinkAt + 0.2) s.blinkAt = nextBlink(s.time);
       faces.setValue('blink', blinkWeight(s.time, s.blinkAt));
+      const speech = mouth.weights(s.time);
+      for (const v of VISEMES) faces.setValue(v, speech[v]);
 
       humanoid.getNormalizedBoneNode('chest').rotation.x = breathing(s.time);
       const sway = headSway(s.time);
@@ -104,7 +119,7 @@ function Person({ face, talking, still }) {
 
       if (cursor.current) {
         const box = gl.domElement.getBoundingClientRect();
-        const aim = gaze(cursor.current, { x: box.x + box.width / 2, y: box.y + box.height / 8 },
+        const aim = gaze(cursor.current, { x: box.x + box.width / 2, y: box.y + box.height / 3 },
           { width: window.innerWidth, height: window.innerHeight });
         target.position.set(aim.x * 1.5, head.y + aim.y, 1.5);
       }
@@ -118,7 +133,7 @@ function Person({ face, talking, still }) {
 // Shown while the model downloads.
 function Placeholder() {
   return (
-    <mesh position={[0, 0.85, 0]}>
+    <mesh position={[0, 1.45, 0]}>
       <capsuleGeometry args={[0.12, 0.2, 4, 12]} />
       <meshBasicMaterial color="#818cf8" wireframe />
     </mesh>
@@ -159,13 +174,14 @@ function useResting(face) {
 export default function Avatar3D({ face = null, talking = false, still = false }) {
   const resting = useResting(face);
   return (
-    <Canvas aria-hidden="true" frameloop="demand" dpr={[1, 1.5]} camera={{ position: [0, 0.85, 3.6], fov: 28, near: 0.1, far: 20 }}>
+    <Canvas aria-hidden="true" frameloop="demand" dpr={[1, 1.5]} camera={{ position: [0, 1.45, DISTANCE], fov: 28, near: 0.1, far: 20 }}>
       <hemisphereLight args={['#ffffff', '#8888aa', 1.6]} />
       <directionalLight position={[1, 2, 3]} intensity={1.4} />
       <Suspense fallback={<Placeholder />}>
         <Person face={face} talking={talking} still={still} />
       </Suspense>
-      <OrbitControls makeDefault enablePan={false} minDistance={1} maxDistance={6} />
+      <OrbitControls makeDefault enablePan={false} minDistance={0.8} maxDistance={1.8}
+        minAzimuthAngle={-TURN} maxAzimuthAngle={TURN} minPolarAngle={Math.PI / 2 - TILT} maxPolarAngle={Math.PI / 2 + TILT} />
       <Ticker running={!still && !resting} />
     </Canvas>
   );

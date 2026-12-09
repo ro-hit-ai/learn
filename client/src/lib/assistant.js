@@ -18,6 +18,7 @@ export const IDLE_MS = 10 * 60_000;
 
 const REACT = 'buddy:react';
 const TALK = 'buddy:talk';
+const WORD = 'buddy:word';
 let pending = null; // for reactions sent before the dock is on screen (login)
 
 export function react(name, now = Date.now()) {
@@ -40,13 +41,22 @@ export function onReaction(handler) {
   return () => window.removeEventListener(REACT, listener);
 }
 
-// The tip card tells the dock when it is reading aloud, so the avatar can nod along.
+// The tip card tells the dock when it is reading aloud, so the avatar can talk along.
 export const setTalking = (on) => window.dispatchEvent(new CustomEvent(TALK, { detail: on }));
 
 export function onTalking(handler) {
   const listener = (e) => handler(e.detail);
   window.addEventListener(TALK, listener);
   return () => window.removeEventListener(TALK, listener);
+}
+
+// Read aloud reports each word as it starts, so the avatar can move its mouth.
+export const onWordSpoken = (word) => window.dispatchEvent(new CustomEvent(WORD, { detail: word }));
+
+export function onWord(handler) {
+  const listener = (e) => handler(e.detail);
+  window.addEventListener(WORD, listener);
+  return () => window.removeEventListener(WORD, listener);
 }
 
 // Should `name` replace the reaction that started at `current.at`?

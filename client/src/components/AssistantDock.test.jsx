@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -146,8 +146,8 @@ describe('moving and sizing', () => {
     await userEvent.keyboard('{ArrowLeft}{ArrowUp}');
     screen.getByRole('button', { name: /resize the assistant/i }).focus();
     await userEvent.keyboard('{ArrowLeft}');
-    expect(JSON.parse(localStorage.getItem('mern-sprint:assistant-layout-2'))).toEqual({
-      right: 28, bottom: 28, size: { width: 240, height: 220 },
+    expect(JSON.parse(localStorage.getItem('mern-sprint:assistant-layout-3'))).toEqual({
+      right: 28, bottom: 28, size: { width: 240, height: 190 },
     });
     first.unmount();
 
@@ -155,7 +155,7 @@ describe('moving and sizing', () => {
     await open();
     screen.getByRole('button', { name: /move the assistant/i }).focus();
     await userEvent.keyboard('{Home}');
-    expect(JSON.parse(localStorage.getItem('mern-sprint:assistant-layout-2'))).toEqual({ size: { width: 224, height: 220 } });
+    expect(JSON.parse(localStorage.getItem('mern-sprint:assistant-layout-3'))).toEqual({ size: { width: 224, height: 190 } });
   });
 
   it('can be minimised', async () => {
@@ -180,5 +180,76 @@ describe('dock position rules', () => {
     expect(floor).toBe(68);
     expect(clampPosition({ right: 12, bottom: 12 }, box, view, floor).bottom).toBe(68);
     expect(footerFloor(view.height, { top: 900, bottom: 950, height: 50 })).toBe(8);
+  });
+});
+
+describe("suggestions and voice", () => {
+  const zira = { name: "Microsoft Zira - English (United States)", lang: "en-US" };
+  const david = { name: "Microsoft David - English (United States)", lang: "en-US" };
+  let spoken;
+
+  beforeEach(() => {
+    spoken = [];
+    window.SpeechSynthesisUtterance = function Utterance(text) { this.text = text; };
+    window.speechSynthesis = { speak: vi.fn((u) => spoken.push(u)), cancel: vi.fn(), getVoices: () => [david, zira] };
+    vi.spyOn(endpoints, "plan").mockResolvedValue({ today: 1, days: [] });
+    vi.spyOn(endpoints, "review").mockResolvedValue({
+      due: [{ id: "1", tag: "closures", lessons: [{ slug: "closures", title: "Closures" }] }],
+    });
+  });
+  afterEach(() => {
+    delete window.speechSynthesis;
+    delete window.SpeechSynthesisUtterance;
+  });
+
+  const openPanel = () => userEvent.click(screen.getByRole("button", { name: "Assistant" }));
+
+  it("shows one suggestion at a time as text, with a link, and moves on", async () => {
+    renderDock();
+    await openPanel();
+    const bubble = await screen.findByRole("region", { name: "Suggestion" });
+    expect(bubble).toHaveTextContent("You have 1 review card due.");
+    expect(screen.getByRole("link", { name: "Open reviews" })).toHaveAttribute("href", "/review");
+
+    await userEvent.click(screen.getByRole("button", { name: "Next suggestion" }));
+    expect(bubble).toHaveTextContent("Weak topic from an assessment: closures.");
+    expect(screen.getByRole("link", { name: "Open lesson" })).toHaveAttribute("href", "/lessons/closures");
+    expect(bubble).toHaveTextContent("2 of 2");
+  });
+
+  it("reads the suggestion aloud in a female voice, and the avatar is told it is talking", async () => {
+    renderDock();
+    await openPanel();
+    await screen.findByRole("region", { name: "Suggestion" });
+    await userEvent.click(screen.getByRole("button", { name: "Read aloud" }));
+    expect(spoken[0].text).toMatch(/^You have 1 review card due/);
+    expect(spoken[0].voice).toBe(zira);
+    expect(screen.getByRole("button", { name: "Stop" })).toBeInTheDocument();
+    act(() => spoken[0].onend());
+    expect(screen.getByRole("button", { name: "Read aloud" })).toBeInTheDocument();
+  });
+
+  it("lets you choose the voice and the speed, and remembers both", async () => {
+    renderDock();
+    await openPanel();
+    await userEvent.click(screen.getByRole("button", { name: "Voice" }));
+    const select = screen.getByLabelText("Voice");
+    expect(select).toHaveDisplayValue("Automatic: Microsoft Zira - English (United States)");
+    await userEvent.selectOptions(select, david.name);
+    fireEvent.change(screen.getByLabelText(/Speed/), { target: { value: "1.3" } });
+    expect(JSON.parse(localStorage.getItem("mern-sprint:assistant-settings"))).toMatchObject({ voice: david.name, rate: 1.3 });
+    await userEvent.click(screen.getByRole("button", { name: "Read aloud" }));
+    expect(spoken.at(-1).voice).toBe(david);
+    expect(spoken.at(-1).rate).toBe(1.3);
+  });
+
+  it("can turn suggestions off", async () => {
+    renderDock();
+    await openPanel();
+    await screen.findByRole("region", { name: "Suggestion" });
+    await userEvent.click(screen.getByRole("button", { name: "Voice" }));
+    await userEvent.click(screen.getByRole("switch", { name: "Suggestions" }));
+    expect(screen.queryByRole("region", { name: "Suggestion" })).not.toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem("mern-sprint:assistant-settings")).suggestions).toBe(false);
   });
 });

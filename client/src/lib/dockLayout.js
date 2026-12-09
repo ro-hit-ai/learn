@@ -1,10 +1,10 @@
 // Where the assistant dock sits and how big its panel is. Remembered in this browser.
 // Position is the distance from the bottom-right corner, so it survives a window resize.
-// Version 2: the panel became compact, so sizes saved for the old one are ignored.
-const KEY = 'mern-sprint:assistant-layout-2';
+// Version 3: the avatar view became head and shoulders, so sizes saved for the old one are ignored.
+const KEY = 'mern-sprint:assistant-layout-3';
 export const GAP = 8;
 export const HOME = { right: 12, bottom: 12 };
-export const SIZE = { width: 224, height: 220 }; // panel width and avatar view height
+export const SIZE = { width: 224, height: 190 }; // panel width and avatar view height
 const LIMITS = { width: [208, 320], height: [140, 340] };
 
 const between = (value, min, max) => Math.min(Math.max(value, min), Math.max(min, max));

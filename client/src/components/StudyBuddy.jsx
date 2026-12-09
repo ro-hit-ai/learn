@@ -2,7 +2,7 @@
 // (The 3D avatar lives in the assistant dock; it nods while this card is read out.)
 import { useEffect, useId, useState } from 'react';
 import { setTalking as tellAssistant } from '../lib/assistant.js';
-import { speakAsWoman } from '../lib/speech.js';
+import { speak, stopSpeaking } from '../lib/speech.js';
 import Icon from './Icon.jsx';
 
 const canSpeak = () => typeof window !== 'undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
@@ -23,24 +23,20 @@ export default function StudyBuddy({ tip, nextStep, extra, label = 'Study tip' }
 
   // Stop speaking when the tip changes or the card goes away.
   useEffect(() => () => {
-    if (canSpeak()) window.speechSynthesis.cancel();
+    stopSpeaking();
     setTalking(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tip, nextStep, extra]);
 
   function readAloud() {
-    const synth = window.speechSynthesis;
-    synth.cancel();
     if (talking) {
+      stopSpeaking();
       setTalking(false);
       return;
     }
     const text = [tip, nextStep && `Next step: ${nextStep}`, extra].filter(Boolean).join(' ');
-    const u = speakAsWoman(new window.SpeechSynthesisUtterance(text), synth);
-    u.onend = () => setTalking(false);
-    u.onerror = () => setTalking(false);
     setTalking(true);
-    synth.speak(u);
+    speak(text, { onEnd: () => setTalking(false) });
   }
 
   if (!tip) return null;

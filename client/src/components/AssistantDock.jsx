@@ -13,7 +13,10 @@ import {
 } from '../lib/assistant.js';
 import { formatClock } from '../lib/sessionTimer.js';
 import { loadAvatarOn, storeAvatarOn } from '../lib/studyBuddy.js';
+import { loadSettings, storeSettings } from '../lib/assistantSettings.js';
+import AssistantSettings from './AssistantSettings.jsx';
 import Icon from './Icon.jsx';
+import Suggestions from './Suggestions.jsx';
 
 const Avatar3D = lazy(() => import('./Avatar3D.jsx'));
 const MESSAGE_MS = 8000;
@@ -147,6 +150,13 @@ export default function AssistantDock({ onSearch }) {
     (on) => localStorage.setItem(MINIMISED_KEY, on ? 'yes' : 'no'),
   );
   const [talking, setTalking] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settings, setSettings] = useState(loadSettings);
+  const changeSettings = (patch) => setSettings((s) => {
+    const next = { ...s, ...patch };
+    storeSettings(next);
+    return next;
+  });
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const { message, face, say } = useReactions();
   const focus = useFocusSession();
@@ -238,7 +248,7 @@ export default function AssistantDock({ onSearch }) {
           </div>
 
           {showAvatar && (
-            <div style={{ height: open ? layout.size.height : 160 }}
+            <div style={{ height: open ? layout.size.height : 120 }}
               className="shrink-0 cursor-grab touch-none overflow-hidden rounded-lg bg-indigo-50 active:cursor-grabbing dark:bg-indigo-950/40"
               title="Drag to turn, scroll to zoom. The eyes follow your cursor.">
               <AvatarBoundary>
@@ -251,6 +261,7 @@ export default function AssistantDock({ onSearch }) {
 
           {open && (
             <div id="assistant-panel" role="group" aria-label="Assistant quick actions" className="mt-1 grid grid-cols-2 gap-1">
+              {settings.suggestions && <Suggestions onNavigate={() => setOpen(false)} />}
               <Action icon="play" label="Continue my lesson" onClick={continueLesson}>Continue</Action>
               <Action icon="calendar" label="Due today: what is due?" onClick={dueToday}>Due today</Action>
               <Action icon="refresh" label="Review cards due" onClick={() => go('/review')}>Review</Action>
@@ -259,14 +270,21 @@ export default function AssistantDock({ onSearch }) {
               </Action>
               <Action icon="code" label="Open the scratchpad" onClick={() => go('/scratchpad')}>Scratchpad</Action>
               <Action icon="search" label="Search lessons" onClick={() => { setOpen(false); onSearch(); }}>Search</Action>
-              <button type="button" role="switch" aria-checked={avatarOn}
-                onClick={() => { setAvatarOn(!avatarOn); setMinimised(false); }}
-                className="col-span-2 flex w-full items-center gap-2 border-t border-line px-2 pt-2 text-xs muted">
-                <span aria-hidden="true" className={`relative h-4 w-7 rounded-full transition-colors ${avatarOn ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-600'}`}>
-                  <span className={`absolute top-0.5 h-3 w-3 rounded-full bg-white transition-all ${avatarOn ? 'left-3.5' : 'left-0.5'}`} />
-                </span>
-                3D avatar
-              </button>
+              <div className="col-span-2 flex items-center gap-1 border-t border-line pt-2">
+                <button type="button" role="switch" aria-checked={avatarOn}
+                  onClick={() => { setAvatarOn(!avatarOn); setMinimised(false); }}
+                  className="tap flex flex-1 items-center gap-2 px-1 text-xs muted">
+                  <span aria-hidden="true" className={`relative h-4 w-7 rounded-full transition-colors ${avatarOn ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-600'}`}>
+                    <span className={`absolute top-0.5 h-3 w-3 rounded-full bg-white transition-all ${avatarOn ? 'left-3.5' : 'left-0.5'}`} />
+                  </span>
+                  3D avatar
+                </button>
+                <button type="button" className="btn-ghost px-1.5 text-xs" aria-expanded={settingsOpen} aria-controls="assistant-settings"
+                  onClick={() => setSettingsOpen((o) => !o)}>
+                  <Icon name="sliders" className="h-3.5 w-3.5" /> Voice
+                </button>
+              </div>
+              {settingsOpen && <div id="assistant-settings" className="col-span-2"><AssistantSettings settings={settings} onChange={changeSettings} /></div>}
             </div>
           )}
         </div>

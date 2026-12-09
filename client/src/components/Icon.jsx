@@ -25,6 +25,8 @@ const paths = {
   logout: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11',
   search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM16.5 16.5L21 21',
   code: 'M8 7l-5 5 5 5M16 7l5 5-5 5',
+  sliders: 'M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1M15 4v4M9 10v4M17 16v4',
+  volume: 'M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 010 6',
   // Status icons: different shapes, so status never depends on colour alone.
   circle: 'M12 3a9 9 0 100 18 9 9 0 000-18z',
   circleDot: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 10.5a1.5 1.5 0 100 3 1.5 1.5 0 000-3z',
