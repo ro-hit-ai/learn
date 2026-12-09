@@ -337,7 +337,7 @@ function LessonView({ data, setData }) {
       </div>
 
       {/* Footer bar */}
-      <div className="card flex flex-wrap items-center gap-2 p-2">
+      <div data-assistant-avoid className="card flex flex-wrap items-center gap-2 p-2">
         <button className="btn-secondary" onClick={() => saveProgress({ theoryRead: !progress.theoryRead })}>
           <Icon name="check" /> {progress.theoryRead ? 'Theory read' : 'Mark theory read'}
         </button>

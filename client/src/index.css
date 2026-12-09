@@ -214,5 +214,5 @@ label:has(> input:is([type="checkbox"], [type="radio"])) {
 /* Desktop: keep a strip free for the assistant dock, so it never covers buttons or output. */
 @media (min-width: 1024px) {
   #main { padding-right: 4rem; }
-  body:has([data-assistant-robot]) #main { padding-right: 7.5rem; }
+  body:has([data-assistant-avatar]) #main { padding-right: 7.5rem; }
 }

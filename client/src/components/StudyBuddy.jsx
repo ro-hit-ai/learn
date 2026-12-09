@@ -1,7 +1,8 @@
 // The study tip card: plain text with an optional Read aloud button.
-// (The 3D robot lives in the assistant dock; it nods while this card is read out.)
+// (The 3D avatar lives in the assistant dock; it nods while this card is read out.)
 import { useEffect, useId, useState } from 'react';
 import { setTalking as tellAssistant } from '../lib/assistant.js';
+import { speakAsWoman } from '../lib/speech.js';
 import Icon from './Icon.jsx';
 
 const canSpeak = () => typeof window !== 'undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
@@ -11,6 +12,9 @@ export default function StudyBuddy({ tip, nextStep, extra, label = 'Study tip' }
   const [talking, setTalkingState] = useState(false);
   const headingId = useId();
   const speech = canSpeak();
+
+  // Some browsers load their voice list only after it is first asked for.
+  useEffect(() => { if (canSpeak()) window.speechSynthesis.getVoices?.(); }, []);
 
   function setTalking(on) {
     setTalkingState(on);
@@ -32,7 +36,7 @@ export default function StudyBuddy({ tip, nextStep, extra, label = 'Study tip' }
       return;
     }
     const text = [tip, nextStep && `Next step: ${nextStep}`, extra].filter(Boolean).join(' ');
-    const u = new window.SpeechSynthesisUtterance(text);
+    const u = speakAsWoman(new window.SpeechSynthesisUtterance(text), synth);
     u.onend = () => setTalking(false);
     u.onerror = () => setTalking(false);
     setTalking(true);

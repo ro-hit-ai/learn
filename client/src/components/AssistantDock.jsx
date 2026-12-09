@@ -1,9 +1,10 @@
-// The assistant dock, bottom-right on every page: quick actions, reactions and the optional 3D robot.
-// Every reaction is also one line of plain text in a live region, so it works without the robot.
+// The assistant dock, bottom-right on every page: quick actions, reactions and the optional 3D avatar.
+// Every reaction is also one line of plain text in a live region, so it works without the avatar.
 import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { endpoints } from '../api/client.js';
 import { useCurriculum } from '../context/CurriculumContext.jsx';
+import { useDockLayout } from '../hooks/useDockLayout.js';
 import { useMediaQuery } from '../hooks/useMediaQuery.js';
 import { formatMinutes, lessonIndex, nextLesson, pace, splitTracks } from '../lib/dashboard.js';
 import {
@@ -18,7 +19,7 @@ const Avatar3D = lazy(() => import('./Avatar3D.jsx'));
 const MESSAGE_MS = 8000;
 const MINIMISED_KEY = 'mern-sprint:assistant-minimised';
 
-// If WebGL or the model fails, the dock keeps working without the robot.
+// If WebGL or the model fails, the dock keeps working without the avatar.
 // (Error boundaries must be class components; React has no hook for this.)
 class AvatarBoundary extends Component {
   state = { failed: false };
@@ -26,14 +27,14 @@ class AvatarBoundary extends Component {
     return { failed: true };
   }
   render() {
-    return this.state.failed ? <p className="p-2 text-center text-xs muted">The 3D robot could not load here.</p> : this.props.children;
+    return this.state.failed ? <p className="p-2 text-center text-xs muted">The 3D avatar could not load here.</p> : this.props.children;
   }
 }
 
-// The current line of text and the robot's current animation.
+// The current line of text and the avatar's current face.
 function useReactions() {
   const [message, setMessage] = useState('');
-  const [clip, setClip] = useState(null);
+  const [face, setFace] = useState(null);
   const current = useRef(null);
   const timer = useRef(null);
 
@@ -47,7 +48,7 @@ function useReactions() {
     const show = (name) => {
       if (!wins(name, current.current)) return;
       current.current = { name, at: Date.now() };
-      setClip({ name: REACTIONS[name].clip, id: current.current.at });
+      setFace({ name: REACTIONS[name].face, id: current.current.at });
       say(REACTIONS[name].text);
     };
     const first = takePending();
@@ -59,14 +60,14 @@ function useReactions() {
     };
   }, [say]);
 
-  // Sit down after 10 quiet minutes; stand up again at the next sign of life.
+  // Rest after 10 quiet minutes; wake up again at the next sign of life.
   useEffect(() => {
     let idle;
     const wake = () => {
       clearTimeout(idle);
       if (current.current?.name === 'idle') {
         current.current = null;
-        setClip(null);
+        setFace(null);
         setMessage('');
       }
       idle = setTimeout(() => react('idle'), IDLE_MS);
@@ -80,7 +81,7 @@ function useReactions() {
     };
   }, []);
 
-  return { message, clip, say };
+  return { message, face, say };
 }
 
 // React when a lesson or a module becomes complete.
@@ -129,9 +130,10 @@ function useStored(initial, store) {
   return [value, update];
 }
 
-const Action = ({ icon, children, ...props }) => (
-  <button type="button" className="btn-ghost w-full justify-start gap-2 px-2 text-left text-sm" {...props}>
-    <Icon name={icon} /> {children}
+// A short label on screen; the full sentence is what screen readers and the tooltip say.
+const Action = ({ icon, label, children, ...props }) => (
+  <button type="button" className="btn-ghost min-w-0 justify-start gap-1.5 px-1.5 text-left text-xs" aria-label={label} title={label} {...props}>
+    <Icon name={icon} className="h-3.5 w-3.5 shrink-0" /> {children}
   </button>
 );
 
@@ -146,13 +148,25 @@ export default function AssistantDock({ onSearch }) {
   );
   const [talking, setTalking] = useState(false);
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
-  const { message, clip, say } = useReactions();
+  const { message, face, say } = useReactions();
   const focus = useFocusSession();
   const toggleRef = useRef(null);
+  const dockRef = useRef(null);
+  const layout = useDockLayout(dockRef);
   useCompletionReactions();
+
+  // A click anywhere else closes the panel, so it doesn't stay over the page.
+  useEffect(() => {
+    if (!open) return undefined;
+    const outside = (e) => {
+      if (!dockRef.current.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', outside);
+    return () => document.removeEventListener('pointerdown', outside);
+  }, [open]);
   useEffect(() => onTalking(setTalking), []);
 
-  const showRobot = avatarOn && (open || !minimised);
+  const showAvatar = avatarOn && (open || !minimised);
 
   function close() {
     setOpen(false);
@@ -185,49 +199,73 @@ export default function AssistantDock({ onSearch }) {
     say(dueLine({ ...p, day: plan.today, todayMinutesText: formatMinutes(p.todayMinutes), reviews: review.due.length }));
   });
 
+  function minimise() {
+    setMinimised(true);
+    close();
+  }
+
+  // Panel and avatar never grow past the space above the footer (the toggle button needs about 56px).
+  const cardStyle = {
+    width: open ? layout.size.width : undefined,
+    maxHeight: layout.room ? Math.max(120, layout.room - 56) : undefined,
+  };
+
   return (
-    <div className="pointer-events-none fixed bottom-3 right-3 z-30 flex flex-col items-end gap-2"
+    <div ref={dockRef} style={layout.style} className="pointer-events-none fixed z-30 flex flex-col items-end gap-2"
       onKeyDown={(e) => e.key === 'Escape' && open && close()}>
       {/* Always in the page, so screen readers hear new lines. */}
       <div role="status" className="max-w-64">
         {message && <p className="card pointer-events-auto px-3 py-2 text-sm shadow-lg">{message}</p>}
       </div>
 
-      {(open || showRobot) && (
-        <div data-assistant-robot={showRobot && !open ? '' : undefined} className={`card pointer-events-auto shadow-lg ${open ? 'w-64 p-2' : 'relative w-24 p-1'}`}>
-          {showRobot && (
-            <div className={`cursor-grab touch-none overflow-hidden rounded-lg bg-indigo-50 active:cursor-grabbing dark:bg-indigo-950/40 ${open ? 'h-40' : 'h-28'}`}
-              title="Drag to turn, scroll to zoom">
+      {(open || showAvatar) && (
+        <div data-assistant-avatar={showAvatar && !open && !layout.moved ? '' : undefined} style={cardStyle}
+          className={`card pointer-events-auto flex flex-col overflow-y-auto shadow-lg ${open ? 'max-w-[calc(100vw-1rem)] p-2' : 'w-24 p-1'}`}>
+          <div className="mb-1 flex shrink-0 items-center gap-1">
+            {open && (
+              <button type="button" className="btn-ghost cursor-nwse-resize touch-none px-1" {...layout.resizeHandle}
+                aria-label="Resize the assistant (drag, or use the arrow keys)" title="Drag to resize">
+                <span aria-hidden="true">&#8598;</span>
+              </button>
+            )}
+            <button type="button" className="btn-ghost min-w-0 flex-1 cursor-move touch-none justify-center px-1 text-xs muted" {...layout.moveHandle}
+              aria-label="Move the assistant (drag, or use the arrow keys; Home resets)" title="Drag to move, double-click to reset">
+              <span aria-hidden="true">&#8942;&#8942;</span>
+            </button>
+            <button type="button" className="btn-ghost px-1" onClick={minimise} aria-label="Minimise the assistant">
+              <Icon name="x" className="h-3 w-3" />
+            </button>
+          </div>
+
+          {showAvatar && (
+            <div style={{ height: open ? layout.size.height : 160 }}
+              className="shrink-0 cursor-grab touch-none overflow-hidden rounded-lg bg-indigo-50 active:cursor-grabbing dark:bg-indigo-950/40"
+              title="Drag to turn, scroll to zoom. The eyes follow your cursor.">
               <AvatarBoundary>
                 <Suspense fallback={<div className="h-full w-full animate-pulse bg-indigo-100 dark:bg-indigo-900/40" />}>
-                  <Avatar3D clip={clip} talking={talking} still={reduceMotion} />
+                  <Avatar3D face={face} talking={talking} still={reduceMotion} />
                 </Suspense>
               </AvatarBoundary>
             </div>
           )}
-          {showRobot && !open && (
-            <button type="button" className="btn-ghost absolute right-1 top-1 px-1" onClick={() => setMinimised(true)} aria-label="Minimise the robot">
-              <Icon name="x" className="h-3 w-3" />
-            </button>
-          )}
 
           {open && (
-            <div id="assistant-panel" role="group" aria-label="Assistant quick actions" className="mt-1">
-              <Action icon="play" onClick={continueLesson}>Continue my lesson</Action>
-              <Action icon="calendar" onClick={dueToday}>What&rsquo;s due today?</Action>
-              <Action icon="refresh" onClick={() => go('/review')}>Review cards due</Action>
-              <Action icon="clock" onClick={focus.toggle}>
-                {focus.left ? `Stop focus session (${focus.left})` : 'Start a 25-minute focus session'}
+            <div id="assistant-panel" role="group" aria-label="Assistant quick actions" className="mt-1 grid grid-cols-2 gap-1">
+              <Action icon="play" label="Continue my lesson" onClick={continueLesson}>Continue</Action>
+              <Action icon="calendar" label="Due today: what is due?" onClick={dueToday}>Due today</Action>
+              <Action icon="refresh" label="Review cards due" onClick={() => go('/review')}>Review</Action>
+              <Action icon="clock" label={focus.left ? `Stop focus session (${focus.left})` : 'Focus: start a 25-minute focus session'} onClick={focus.toggle}>
+                {focus.left ? `Stop ${focus.left}` : 'Focus 25m'}
               </Action>
-              <Action icon="code" onClick={() => go('/scratchpad')}>Open the scratchpad</Action>
-              <Action icon="search" onClick={() => { setOpen(false); onSearch(); }}>Search lessons</Action>
+              <Action icon="code" label="Open the scratchpad" onClick={() => go('/scratchpad')}>Scratchpad</Action>
+              <Action icon="search" label="Search lessons" onClick={() => { setOpen(false); onSearch(); }}>Search</Action>
               <button type="button" role="switch" aria-checked={avatarOn}
                 onClick={() => { setAvatarOn(!avatarOn); setMinimised(false); }}
-                className="mt-1 flex w-full items-center gap-2 border-t border-line px-2 pt-2 text-xs muted">
+                className="col-span-2 flex w-full items-center gap-2 border-t border-line px-2 pt-2 text-xs muted">
                 <span aria-hidden="true" className={`relative h-4 w-7 rounded-full transition-colors ${avatarOn ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-600'}`}>
                   <span className={`absolute top-0.5 h-3 w-3 rounded-full bg-white transition-all ${avatarOn ? 'left-3.5' : 'left-0.5'}`} />
                 </span>
-                3D robot
+                3D avatar
               </button>
             </div>
           )}
@@ -238,7 +276,7 @@ export default function AssistantDock({ onSearch }) {
         onClick={() => { setOpen((o) => !o); setMinimised(false); }}
         className="btn-primary pointer-events-auto rounded-full px-3 py-2 shadow-lg">
         <Icon name={open ? 'chevronDown' : 'bulb'} />
-        <span className={open || showRobot || focus.left ? '' : 'sr-only'}>{focus.left && !open ? focus.left : 'Assistant'}</span>
+        <span className={open || showAvatar || focus.left ? '' : 'sr-only'}>{focus.left && !open ? focus.left : 'Assistant'}</span>
       </button>
     </div>
   );

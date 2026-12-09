@@ -7,10 +7,11 @@ import ErrorCoach from './ErrorCoach.jsx';
 import { endpoints } from '../api/client.js';
 import { react, takePending, wins, completion, newlyFinished } from '../lib/assistant.js';
 import { explainError } from '../lib/errorCoach.js';
+import { clampPosition, footerFloor } from '../lib/dockLayout.js';
 
 // three.js does not run in jsdom: replace the 3D part with a marker.
 vi.mock('./Avatar3D.jsx', () => ({
-  default: ({ clip }) => <div data-testid="avatar">{clip?.name ?? 'Idle'}</div>,
+  default: ({ face }) => <div data-testid="avatar">{face?.name ?? 'neutral'}</div>,
 }));
 vi.mock('../context/CurriculumContext.jsx', () => ({ useCurriculum: () => ({ modules: [] }) }));
 
@@ -31,7 +32,7 @@ afterEach(() => {
 });
 
 describe('<AssistantDock>', () => {
-  it('does not load the robot on a phone or with reduced motion, but still announces reactions', () => {
+  it('does not load the avatar on a phone or with reduced motion, but still announces reactions', () => {
     for (const q of ['(max-width: 767px)', '(prefers-reduced-motion: reduce)']) {
       mockMedia([q]);
       const { unmount } = renderDock();
@@ -42,14 +43,14 @@ describe('<AssistantDock>', () => {
     }
   });
 
-  it('plays the matching clip, and remembers when the robot is switched off', async () => {
+  it('shows the matching face, and remembers when the avatar is switched off', async () => {
     renderDock();
     await screen.findByTestId('avatar');
     act(() => react('error'));
-    expect(screen.getByTestId('avatar')).toHaveTextContent('No');
+    expect(screen.getByTestId('avatar')).toHaveTextContent('sad');
 
     await userEvent.click(screen.getByRole('button', { name: 'Assistant' }));
-    await userEvent.click(screen.getByRole('switch', { name: '3D robot' }));
+    await userEvent.click(screen.getByRole('switch', { name: '3D avatar' }));
     expect(screen.queryByTestId('avatar')).not.toBeInTheDocument();
     expect(localStorage.getItem('mern-sprint:study-buddy')).toBe('off');
   });
@@ -58,7 +59,7 @@ describe('<AssistantDock>', () => {
     react('login');
     renderDock();
     expect(screen.getByRole('status')).toHaveTextContent('Welcome back');
-    expect(await screen.findByTestId('avatar')).toHaveTextContent('Wave');
+    expect(await screen.findByTestId('avatar')).toHaveTextContent('happy');
   });
 
   it('answers "what is due today" in text', async () => {
@@ -117,5 +118,67 @@ describe('error coach', () => {
     expect(screen.getByRole('region', { name: 'Error coach: Unknown name' })).toHaveTextContent('Hint:');
     rerender(<ErrorCoach message={null} onClose={() => {}} />);
     expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe('closing the panel', () => {
+  it('closes on a click outside the dock, but not on a click inside it', async () => {
+    render(<MemoryRouter><p>page text</p><AssistantDock onSearch={() => {}} /></MemoryRouter>);
+    await userEvent.click(screen.getByRole('button', { name: 'Assistant' }));
+    await userEvent.click(screen.getByRole('group', { name: 'Assistant quick actions' }));
+    expect(screen.getByRole('group', { name: 'Assistant quick actions' })).toBeInTheDocument();
+    await userEvent.click(screen.getByText('page text'));
+    expect(screen.queryByRole('group', { name: 'Assistant quick actions' })).not.toBeInTheDocument();
+  });
+});
+
+describe('moving and sizing', () => {
+  const open = async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'Assistant' }));
+    return screen.getByRole('group', { name: 'Assistant quick actions' });
+  };
+
+  it('moves and resizes with the keyboard, remembers it, and Home resets', async () => {
+    const first = renderDock();
+    await open();
+    const move = screen.getByRole('button', { name: /move the assistant/i });
+    move.focus();
+    await userEvent.keyboard('{ArrowLeft}{ArrowUp}');
+    screen.getByRole('button', { name: /resize the assistant/i }).focus();
+    await userEvent.keyboard('{ArrowLeft}');
+    expect(JSON.parse(localStorage.getItem('mern-sprint:assistant-layout-2'))).toEqual({
+      right: 28, bottom: 28, size: { width: 240, height: 220 },
+    });
+    first.unmount();
+
+    renderDock();
+    await open();
+    screen.getByRole('button', { name: /move the assistant/i }).focus();
+    await userEvent.keyboard('{Home}');
+    expect(JSON.parse(localStorage.getItem('mern-sprint:assistant-layout-2'))).toEqual({ size: { width: 224, height: 220 } });
+  });
+
+  it('can be minimised', async () => {
+    renderDock();
+    await open();
+    await userEvent.click(screen.getByRole('button', { name: 'Minimise the assistant' }));
+    expect(screen.queryByRole('group', { name: 'Assistant quick actions' })).not.toBeInTheDocument();
+    expect(screen.queryByTestId('avatar')).not.toBeInTheDocument();
+  });
+});
+
+describe('dock position rules', () => {
+  const view = { width: 1000, height: 800 };
+  const box = { width: 256, height: 300 };
+
+  it('stays on the screen', () => {
+    expect(clampPosition({ right: 5000, bottom: -40 }, box, view)).toEqual({ right: 736, bottom: 8 });
+  });
+
+  it('stays above the footer bar', () => {
+    const floor = footerFloor(view.height, { top: 740, bottom: 790, height: 50 });
+    expect(floor).toBe(68);
+    expect(clampPosition({ right: 12, bottom: 12 }, box, view, floor).bottom).toBe(68);
+    expect(footerFloor(view.height, { top: 900, bottom: 950, height: 50 })).toBe(8);
   });
 });

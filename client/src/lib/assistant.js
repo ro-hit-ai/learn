@@ -1,15 +1,15 @@
 // The assistant's reactions, and the small bit of logic behind its quick actions.
 // Pages announce what happened with react(); the dock listens. Nothing here calls any service.
 
-// Each reaction: the model's animation clip, one line of plain text, and a priority.
+// Each reaction: the avatar's face, one line of plain text, and a priority.
 export const REACTIONS = {
-  login: { clip: 'Wave', priority: 1, text: 'Welcome back! Click me if you need a shortcut.' },
-  lesson: { clip: 'ThumbsUp', priority: 2, text: 'Lesson complete. Nice work.' },
-  test: { clip: 'Yes', priority: 3, text: 'You passed the test.' },
-  module: { clip: 'Dance', priority: 4, text: 'You finished a whole module!' },
-  error: { clip: 'No', priority: 1, text: 'Your code threw an error. The error coach explains it.' },
-  idle: { clip: 'Sitting', priority: 0, text: 'No activity for 10 minutes, so I sat down.' },
-  focus: { clip: 'ThumbsUp', priority: 2, text: 'Focus session finished. Take a short break.' },
+  login: { face: 'happy', priority: 1, text: 'Welcome back! Click me if you need a shortcut.' },
+  lesson: { face: 'happy', priority: 2, text: 'Lesson complete. Nice work.' },
+  test: { face: 'happy', priority: 3, text: 'You passed the test.' },
+  module: { face: 'surprised', priority: 4, text: 'You finished a whole module!' },
+  error: { face: 'sad', priority: 1, text: 'Your code threw an error. The error coach explains it.' },
+  idle: { face: 'relaxed', priority: 0, text: 'No activity for 10 minutes, so I am taking a rest.' },
+  focus: { face: 'happy', priority: 2, text: 'Focus session finished. Take a short break.' },
 };
 
 // A reaction holds the stage this long before a less important one may replace it.
@@ -40,7 +40,7 @@ export function onReaction(handler) {
   return () => window.removeEventListener(REACT, listener);
 }
 
-// The tip card tells the dock when it is reading aloud, so the robot can nod along.
+// The tip card tells the dock when it is reading aloud, so the avatar can nod along.
 export const setTalking = (on) => window.dispatchEvent(new CustomEvent(TALK, { detail: on }));
 
 export function onTalking(handler) {

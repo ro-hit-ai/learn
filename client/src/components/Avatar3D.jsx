@@ -1,98 +1,172 @@
-// The 3D assistant. Loaded with React.lazy, so three.js only downloads when the avatar is on.
-// Model: RobotExpressive by Tomás Laulhé (Quaternius), CC0 1.0. See CREDITS.md.
-import { Suspense, useEffect, useState } from 'react';
-import { LoopOnce, LoopRepeat } from 'three';
-import { Canvas } from '@react-three/fiber';
-import { OrbitControls, useAnimations, useGLTF } from '@react-three/drei';
+// The 3D assistant. Loaded with React.lazy, so three.js and the VRM reader only download when the avatar is on.
+// Model: a generic character made with VRM Avatar Maker. See CREDITS.md.
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Box3, MathUtils, Object3D, Vector3 } from 'three';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { OrbitControls, useGLTF } from '@react-three/drei';
+import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
+import { blinkWeight, breathing, ease, FACE_MS, FACES, gaze, headSway, nextBlink } from '../lib/avatarMotion.js';
 
-const MODEL = '/models/robot-expressive.glb';
-// How long the robot keeps moving after something happens. Then it holds its pose and stops drawing.
-const AWAKE_MS = 8000;
+const MODEL = '/models/study-guide.vrm';
+// 30 pictures a second is smooth enough for idle movement and half the work of 60.
+const FRAME_MS = 1000 / 30;
+const ARMS_DOWN = 1.25; // radians; the model's rest pose has its arms held out sideways
 
-// Plays a clip by name, if the model has it.
-function play(actions, name, once) {
-  const action = actions[name];
-  if (!action) return;
-  action.reset();
-  action.setLoop(once ? LoopOnce : LoopRepeat, once ? 1 : Infinity);
-  action.clampWhenFinished = once;
-  action.fadeIn(0.3).play();
+const withVrm = (loader) => loader.register((parser) => new VRMLoaderPlugin(parser));
+
+function useVrm() {
+  const gltf = useGLTF(MODEL, false, false, withVrm);
+  return useMemo(() => {
+    const { vrm } = gltf.userData;
+    // Skinned meshes can be wrongly treated as off screen once the bones move.
+    vrm.scene.traverse((o) => { o.frustumCulled = false; });
+    VRMUtils.rotateVRM0(vrm);
+    const bone = (name) => vrm.humanoid.getNormalizedBoneNode(name);
+    bone('leftUpperArm').rotation.z = -ARMS_DOWN;
+    bone('rightUpperArm').rotation.z = ARMS_DOWN;
+    return vrm;
+  }, [gltf]);
 }
 
-// clip: { name, id } for a one-off reaction. A new id plays it again.
-function Robot({ clip, talking, still }) {
-  const { scene, animations } = useGLTF(MODEL);
-  const { actions, mixer } = useAnimations(animations, scene);
-
+// The cursor anywhere on the page, not only over the picture.
+function useCursor(invalidate) {
+  const cursor = useRef(null);
   useEffect(() => {
-    if (still) return undefined;
-    const name = talking ? 'Yes' : clip?.name ?? 'Idle';
-    const once = !talking && name !== 'Idle';
-    play(actions, name, once);
-
-    // After a one-off clip go back to idling. "Sitting" stays sat down.
-    const onFinished = (e) => {
-      if (!once || name === 'Sitting' || e.action !== actions[name]) return;
-      actions[name].fadeOut(0.3);
-      play(actions, 'Idle', false);
+    const move = (e) => {
+      cursor.current = { x: e.clientX, y: e.clientY };
+      invalidate();
     };
-    mixer.addEventListener('finished', onFinished);
-    return () => {
-      mixer.removeEventListener('finished', onFinished);
-      for (const action of Object.values(actions)) action?.fadeOut(0.3);
-    };
-  }, [actions, mixer, clip, talking, still]);
+    window.addEventListener('pointermove', move, { passive: true });
+    return () => window.removeEventListener('pointermove', move);
+  }, [invalidate]);
+  return cursor;
+}
 
-  return <primitive object={scene} position={[0, -1.05, 0]} scale={0.42} />;
+// face: { name, id } for a reaction. A new id shows it again.
+function Person({ face, talking, still }) {
+  const vrm = useVrm();
+  const { camera, gl, invalidate, controls } = useThree();
+  const cursor = useCursor(invalidate);
+  const [target] = useState(() => new Object3D());
+  const head = useMemo(() => new Vector3(), []);
+  const state = useRef({ time: 0, blinkAt: nextBlink(0), shown: null, weights: {} });
+
+  // Frame the whole body, head to toe, however tall this model is.
+  useEffect(() => {
+    vrm.scene.updateMatrixWorld(true);
+    vrm.humanoid.getRawBoneNode('head').getWorldPosition(head);
+    const height = new Box3().setFromObject(vrm.scene).max.y;
+    const distance = (height * 1.08) / 2 / Math.tan(MathUtils.degToRad(camera.fov / 2));
+    camera.position.set(0, height / 2, distance);
+    camera.lookAt(0, height / 2, 0);
+    if (controls) {
+      controls.target.set(0, height / 2, 0);
+      controls.update();
+    }
+    target.position.set(0, head.y, 1.5);
+    vrm.lookAt.target = target;
+    invalidate();
+  }, [vrm, camera, controls, head, target, invalidate]);
+
+  // Show the reaction's face for a few seconds. "relaxed" (idle) stays until the next sign of life.
+  useEffect(() => {
+    state.current.shown = face?.name ?? null;
+    invalidate();
+    if (!face || face.name === 'relaxed') return undefined;
+    const id = setTimeout(() => {
+      state.current.shown = null;
+      invalidate();
+    }, FACE_MS);
+    return () => clearTimeout(id);
+  }, [face, invalidate]);
+
+  useFrame((_, delta) => {
+    const s = state.current;
+    const seconds = Math.min(delta, 0.1); // after a pause, don't jump
+    const { expressionManager: faces, humanoid } = vrm;
+
+    for (const name of FACES) {
+      const goal = s.shown === name ? 1 : 0;
+      s.weights[name] = still ? goal : ease(s.weights[name] ?? 0, goal, seconds);
+      faces.setValue(name, s.weights[name]);
+    }
+
+    // With reduced motion there is no movement at all, only the change of face.
+    if (!still) {
+      s.time += seconds;
+      if (s.time > s.blinkAt + 0.2) s.blinkAt = nextBlink(s.time);
+      faces.setValue('blink', blinkWeight(s.time, s.blinkAt));
+
+      humanoid.getNormalizedBoneNode('chest').rotation.x = breathing(s.time);
+      const sway = headSway(s.time);
+      const nod = talking ? Math.sin(s.time * 5) * 0.04 : 0;
+      humanoid.getNormalizedBoneNode('neck').rotation.set(sway.x + nod, sway.y, sway.z);
+
+      if (cursor.current) {
+        const box = gl.domElement.getBoundingClientRect();
+        const aim = gaze(cursor.current, { x: box.x + box.width / 2, y: box.y + box.height / 8 },
+          { width: window.innerWidth, height: window.innerHeight });
+        target.position.set(aim.x * 1.5, head.y + aim.y, 1.5);
+      }
+    }
+    vrm.update(seconds);
+  });
+
+  return <primitive object={vrm.scene} />;
 }
 
 // Shown while the model downloads.
 function Placeholder() {
   return (
-    <mesh>
-      <capsuleGeometry args={[0.5, 0.8, 4, 12]} />
+    <mesh position={[0, 0.85, 0]}>
+      <capsuleGeometry args={[0.12, 0.2, 4, 12]} />
       <meshBasicMaterial color="#818cf8" wireframe />
     </mesh>
   );
 }
 
-function usePageVisible() {
-  const [visible, setVisible] = useState(!document.hidden);
+// Asks for a new picture 30 times a second, and not at all while the tab is hidden or the avatar rests.
+function Ticker({ running }) {
+  const invalidate = useThree((s) => s.invalidate);
   useEffect(() => {
-    const update = () => setVisible(!document.hidden);
-    document.addEventListener('visibilitychange', update);
-    return () => document.removeEventListener('visibilitychange', update);
-  }, []);
-  return visible;
+    let id = null;
+    const sync = () => {
+      clearInterval(id);
+      if (running && !document.hidden) id = setInterval(invalidate, FRAME_MS);
+    };
+    sync();
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', sync);
+    };
+  }, [running, invalidate]);
+  return null;
 }
 
-// True for a few seconds after a reaction, a hover or reading aloud.
-function useAwake(clip, talking, hovered) {
-  const [awake, setAwake] = useState(true);
+// After the "idle" reaction the face settles for a moment, then drawing stops.
+function useResting(face) {
+  const [resting, setResting] = useState(false);
   useEffect(() => {
-    setAwake(true);
-    if (talking || hovered) return undefined;
-    const id = setTimeout(() => setAwake(false), AWAKE_MS);
+    setResting(false);
+    if (face?.name !== 'relaxed') return undefined;
+    const id = setTimeout(() => setResting(true), 2000);
     return () => clearTimeout(id);
-  }, [clip, talking, hovered]);
-  return awake;
+  }, [face]);
+  return resting;
 }
 
-export default function Avatar3D({ clip = null, talking = false, still = false }) {
-  const [hovered, setHovered] = useState(false);
-  const visible = usePageVisible();
-  const awake = useAwake(clip, talking, hovered);
-  // 'demand' draws only when something changes (dragging, model loaded).
-  const frameloop = !visible ? 'never' : !still && awake ? 'always' : 'demand';
+export default function Avatar3D({ face = null, talking = false, still = false }) {
+  const resting = useResting(face);
   return (
-    <Canvas aria-hidden="true" frameloop={frameloop} dpr={[1, 1.5]} camera={{ position: [0, 0.2, 4.5], fov: 35 }}
-      onPointerEnter={() => setHovered(true)} onPointerLeave={() => setHovered(false)}>
-      <hemisphereLight args={['#ffffff', '#8888aa', 2]} />
-      <directionalLight position={[3, 5, 4]} intensity={1.5} />
+    <Canvas aria-hidden="true" frameloop="demand" dpr={[1, 1.5]} camera={{ position: [0, 0.85, 3.6], fov: 28, near: 0.1, far: 20 }}>
+      <hemisphereLight args={['#ffffff', '#8888aa', 1.6]} />
+      <directionalLight position={[1, 2, 3]} intensity={1.4} />
       <Suspense fallback={<Placeholder />}>
-        <Robot clip={clip} talking={talking} still={still} />
+        <Person face={face} talking={talking} still={still} />
       </Suspense>
-      <OrbitControls enablePan={false} minDistance={2.5} maxDistance={7} target={[0, 0, 0]} />
+      <OrbitControls makeDefault enablePan={false} minDistance={1} maxDistance={6} />
+      <Ticker running={!still && !resting} />
     </Canvas>
   );
 }
