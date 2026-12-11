@@ -1,0 +1,118 @@
+{
+  "slug": "py-functions",
+  "order": 1,
+  "title": "Functions: parameters, defaults, *args, **kwargs and scope",
+  "estMinutes": 90,
+  "objectives": [
+    "Define functions with positional, default and keyword-only parameters",
+    "Accept any number of arguments with *args and **kwargs",
+    "Avoid the mutable default argument trap",
+    "Explain scope, closures and functions as values"
+  ],
+  "examples": [
+    {
+      "title": "Sorting search results with a key function",
+      "language": "python",
+      "code": "results = [{\"doc\": \"a\", \"score\": 0.42}, {\"doc\": \"b\", \"score\": 0.91}, {\"doc\": \"c\", \"score\": 0.77}]\nbest = sorted(results, key=lambda r: r[\"score\"], reverse=True)\nprint([r[\"doc\"] for r in best])   # ['b', 'c', 'a']\n",
+      "explanation": "Passing a function as `key` is how you rank retrieved documents by similarity score later in the RAG module."
+    }
+  ],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Write two functions:\n\n- `greet(name, greeting=\"Hello\", *, shout=False)` returns `\"Hello, Asha!\"`. When `shout=True`, the whole result is uppercase.\n- `apply_steps(text, *steps)` passes `text` through each step function in order and returns the result. With no steps it returns `text` unchanged.",
+    "starterFiles": {
+      "main.py": "def greet(name, greeting=\"Hello\", *, shout=False):\n    # TODO\n    pass\n\n\ndef apply_steps(text, *steps):\n    # TODO\n    return text\n\n\nprint(greet(\"Asha\"))\nprint(greet(\"Asha\", \"Hi\", shout=True))\nprint(apply_steps(\"  Hi There \", str.strip, str.lower))\n"
+    },
+    "tests": [
+      {
+        "name": "default greeting",
+        "code": "assert greet(\"Asha\") == \"Hello, Asha!\""
+      },
+      {
+        "name": "custom greeting",
+        "code": "assert greet(\"Ravi\", \"Hi\") == \"Hi, Ravi!\""
+      },
+      {
+        "name": "shout",
+        "code": "assert greet(\"Ravi\", \"Hi\", shout=True) == \"HI, RAVI!\""
+      },
+      {
+        "name": "shout is keyword-only",
+        "code": "with pytest.raises(TypeError):\n    greet(\"Ravi\", \"Hi\", True)"
+      },
+      {
+        "name": "steps in order",
+        "code": "assert apply_steps(\"  Hi There \", str.strip, str.lower) == \"hi there\""
+      },
+      {
+        "name": "order matters",
+        "code": "assert apply_steps(\"ab\", lambda t: t + \"!\", str.upper) == \"AB!\""
+      },
+      {
+        "name": "no steps",
+        "code": "assert apply_steps(\"same\") == \"same\""
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write `build_messages(user_text, *, system=None, history=None)` for a chat model.\n\nIt returns a **new** list of message dicts in this order:\n\n1. `{\"role\": \"system\", \"content\": system}`, only if `system` is given;\n2. every message from `history` (a list of message dicts), if given;\n3. `{\"role\": \"user\", \"content\": user_text}`.\n\nIt must never change the `history` list it was given, and two calls must never share a list.",
+    "starterCode": "def build_messages(user_text, *, system=None, history=None):\n    # your code\n    pass\n",
+    "tests": [
+      {
+        "name": "just the user message",
+        "code": "assert build_messages(\"hi\") == [{\"role\": \"user\", \"content\": \"hi\"}]"
+      },
+      {
+        "name": "system first",
+        "code": "msgs = build_messages(\"hi\", system=\"Be brief.\")\nassert msgs[0] == {\"role\": \"system\", \"content\": \"Be brief.\"}\nassert msgs[-1] == {\"role\": \"user\", \"content\": \"hi\"}"
+      },
+      {
+        "name": "history in the middle",
+        "code": "h = [{\"role\": \"user\", \"content\": \"a\"}, {\"role\": \"assistant\", \"content\": \"b\"}]\nmsgs = build_messages(\"c\", system=\"S\", history=h)\nassert [m[\"content\"] for m in msgs] == [\"S\", \"a\", \"b\", \"c\"]"
+      },
+      {
+        "name": "does not change history",
+        "code": "h = [{\"role\": \"user\", \"content\": \"a\"}]\nbuild_messages(\"b\", history=h)\nassert h == [{\"role\": \"user\", \"content\": \"a\"}]"
+      },
+      {
+        "name": "calls don't share a list",
+        "code": "build_messages(\"one\")\nassert build_messages(\"two\") == [{\"role\": \"user\", \"content\": \"two\"}]"
+      },
+      {
+        "name": "options are keyword-only",
+        "code": "with pytest.raises(TypeError):\n    build_messages(\"hi\", \"system text\")"
+      }
+    ],
+    "rubric": "All 6 tests pass. Uses keyword-only parameters with None defaults, builds a fresh list, and copies history instead of appending to it.",
+    "hints": [
+      "Start with `messages = []` inside the function, never in the parameter list.",
+      "`messages.extend(history)` copies the items into your new list; `history.append(...)` would change the caller's list.",
+      "The bare `*` in the signature is what makes `system` and `history` keyword-only. Keep it."
+    ],
+    "solutionMd": "```python\ndef build_messages(user_text, *, system=None, history=None):\n    messages = []\n    if system:\n        messages.append({\"role\": \"system\", \"content\": system})\n    if history:\n        messages.extend(history)\n    messages.append({\"role\": \"user\", \"content\": user_text})\n    return messages\n```\n\nThis is the exact shape most chat APIs expect, so you'll reuse it in the LLM module. `extend` copies the\n**references** to the history dicts into a new list. That's enough here because we don't edit the dicts;\nif you did, you'd copy each dict too."
+  },
+  "tags": [
+    "python",
+    "functions",
+    "args",
+    "kwargs",
+    "closures"
+  ],
+  "resources": [
+    {
+      "title": "Python tutorial: defining functions",
+      "url": "https://docs.python.org/3/tutorial/controlflow.html#defining-functions"
+    },
+    {
+      "title": "Python tutorial: more on defining functions (defaults, *args, keyword-only)",
+      "url": "https://docs.python.org/3/tutorial/controlflow.html#more-on-defining-functions"
+    },
+    {
+      "title": "Python FAQ: why are default values shared between objects?",
+      "url": "https://docs.python.org/3/faq/programming.html#why-are-default-values-shared-between-objects"
+    }
+  ],
+  "teacherTip": "Read every function signature out loud: required, optional, keyword-only. If it's hard to say, it's hard to call.",
+  "nextStep": "Rewrite one function from an earlier lesson so its options are keyword-only."
+}

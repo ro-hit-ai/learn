@@ -1,0 +1,113 @@
+{
+  "slug": "py-classes",
+  "order": 1,
+  "title": "Classes and dataclasses: objects that hold state",
+  "estMinutes": 100,
+  "objectives": [
+    "Write a class with __init__, methods and a readable __repr__",
+    "Tell instance attributes from class attributes",
+    "Use @property, @classmethod and inheritance with super()",
+    "Replace boilerplate with @dataclass"
+  ],
+  "examples": [
+    {
+      "title": "A frozen dataclass can go in a set",
+      "language": "python",
+      "code": "from dataclasses import dataclass\n\n@dataclass(frozen=True)\nclass Citation:\n    doc_id: str\n    page: int\n\nseen = {Citation(\"guide\", 3), Citation(\"guide\", 3), Citation(\"faq\", 1)}\nprint(len(seen))          # 2\ntry:\n    Citation(\"x\", 1).page = 2\nexcept Exception as e:\n    print(type(e).__name__)   # FrozenInstanceError\n",
+      "explanation": "Frozen dataclasses are read-only and hashable, which makes them good for de-duplicating citations."
+    }
+  ],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Build a `Conversation` class:\n\n- `Conversation(system=None)` starts with a system message if one is given.\n- `add(role, content)` appends `{\"role\": ..., \"content\": ...}`. It raises `ValueError` for a role other than `system`, `user` or `assistant`.\n- `last_reply` is a **property**: the content of the latest `assistant` message, or `None`.\n- `len(chat)` returns the number of messages.\n- Two conversations must never share their messages.",
+    "starterFiles": {
+      "main.py": "class Conversation:\n    def __init__(self, system=None):\n        # TODO\n        pass\n\n    def add(self, role, content):\n        # TODO\n        pass\n\n    @property\n    def last_reply(self):\n        # TODO: content of the latest assistant message, or None\n        return None\n\n    def __len__(self):\n        # TODO\n        return 0\n\n\nchat = Conversation(\"Be brief.\")\nchat.add(\"user\", \"Hi\")\nchat.add(\"assistant\", \"Hello!\")\nprint(len(chat), chat.last_reply)\n"
+    },
+    "tests": [
+      {
+        "name": "system message",
+        "code": "c = Conversation(\"S\")\nassert c.messages == [{\"role\": \"system\", \"content\": \"S\"}]"
+      },
+      {
+        "name": "no system",
+        "code": "assert Conversation().messages == []"
+      },
+      {
+        "name": "add and len",
+        "code": "c = Conversation()\nc.add(\"user\", \"a\")\nc.add(\"assistant\", \"b\")\nassert len(c) == 2"
+      },
+      {
+        "name": "bad role",
+        "code": "with pytest.raises(ValueError):\n    Conversation().add(\"robot\", \"x\")"
+      },
+      {
+        "name": "last_reply is a property",
+        "code": "c = Conversation()\nassert c.last_reply is None\nc.add(\"assistant\", \"one\")\nc.add(\"user\", \"q\")\nc.add(\"assistant\", \"two\")\nassert c.last_reply == \"two\"\nassert isinstance(type(c).last_reply, property)"
+      },
+      {
+        "name": "separate objects",
+        "code": "a, b = Conversation(), Conversation()\na.add(\"user\", \"x\")\nassert b.messages == []"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write a dataclass `Document` with the fields `id` (str), `text` (str) and `metadata` (dict, defaulting to a\nfresh empty dict), plus:\n\n- a property `word_count`: the number of whitespace-separated words in `text`;\n- a method `chunks(size)` that returns a list of `Document`s, each holding at most `size` words of the text\n  (joined with single spaces), with ids `\"<id>#0\"`, `\"<id>#1\"`, ... and a **copy** of the metadata with an extra\n  key `\"parent\": <id>`. It raises `ValueError` if `size < 1`.",
+    "starterCode": "from dataclasses import dataclass, field\n\n\n@dataclass\nclass Document:\n    # your fields\n\n    # your property and method\n    pass\n",
+    "tests": [
+      {
+        "name": "fields and default",
+        "code": "d = Document(\"a\", \"hello world\")\nassert d.metadata == {}\nassert Document(\"b\", \"x\").metadata is not d.metadata"
+      },
+      {
+        "name": "dataclass equality",
+        "code": "assert Document(\"a\", \"t\", {\"k\": 1}) == Document(\"a\", \"t\", {\"k\": 1})"
+      },
+      {
+        "name": "word_count",
+        "code": "assert Document(\"a\", \"  one two\\nthree \").word_count == 3"
+      },
+      {
+        "name": "chunks",
+        "code": "parts = Document(\"d\", \"a b c d e\", {\"src\": \"x\"}).chunks(2)\nassert [p.text for p in parts] == [\"a b\", \"c d\", \"e\"]\nassert [p.id for p in parts] == [\"d#0\", \"d#1\", \"d#2\"]\nassert parts[0].metadata == {\"src\": \"x\", \"parent\": \"d\"}"
+      },
+      {
+        "name": "metadata is copied",
+        "code": "doc = Document(\"d\", \"a b\", {\"src\": \"x\"})\ndoc.chunks(1)\nassert doc.metadata == {\"src\": \"x\"}"
+      },
+      {
+        "name": "bad size",
+        "code": "with pytest.raises(ValueError):\n    Document(\"d\", \"a\").chunks(0)"
+      }
+    ],
+    "rubric": "All 6 tests pass. Uses @dataclass with field(default_factory=dict), a @property for word_count, and builds new Documents with copied metadata instead of mutating the parent's.",
+    "hints": [
+      "`metadata: dict = field(default_factory=dict)`. A plain `= {}` is rejected by dataclasses.",
+      "`words = self.text.split()` then slice `words[i:i + size]` in a `range(0, len(words), size)` loop.",
+      "`{**self.metadata, \"parent\": self.id}` builds a new dict, leaving the original alone."
+    ],
+    "solutionMd": "```python\nfrom dataclasses import dataclass, field\n\n\n@dataclass\nclass Document:\n    id: str\n    text: str\n    metadata: dict = field(default_factory=dict)\n\n    @property\n    def word_count(self):\n        return len(self.text.split())\n\n    def chunks(self, size):\n        if size < 1:\n            raise ValueError(\"size must be at least 1\")\n        words = self.text.split()\n        return [\n            Document(f\"{self.id}#{n}\", \" \".join(words[start:start + size]), {**self.metadata, \"parent\": self.id})\n            for n, start in enumerate(range(0, len(words), size))\n        ]\n```\n\nThis is a first, word-based chunker. In the RAG module you'll chunk by tokens with overlap, but the shape\n(a parent id and copied metadata on every chunk) stays the same, because it lets you cite the source of an answer."
+  },
+  "tags": [
+    "python",
+    "classes",
+    "oop",
+    "dataclasses"
+  ],
+  "resources": [
+    {
+      "title": "Python tutorial: classes",
+      "url": "https://docs.python.org/3/tutorial/classes.html"
+    },
+    {
+      "title": "Python docs: dataclasses",
+      "url": "https://docs.python.org/3/library/dataclasses.html"
+    },
+    {
+      "title": "Python docs: data model (special methods)",
+      "url": "https://docs.python.org/3/reference/datamodel.html#special-method-names"
+    }
+  ],
+  "teacherTip": "Start with a dataclass. Add methods when behaviour clearly belongs to the data, and stop there.",
+  "nextStep": "Turn the dicts in one of your earlier exercises into a dataclass and see how the code reads."
+}

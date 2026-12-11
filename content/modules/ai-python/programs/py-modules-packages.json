@@ -1,0 +1,108 @@
+{
+  "slug": "py-modules-packages",
+  "order": 1,
+  "title": "Modules, packages, imports and environment variables",
+  "estMinutes": 90,
+  "objectives": [
+    "Split code into modules and a package with __init__.py",
+    "Use if __name__ == \"__main__\" and python -m correctly",
+    "Avoid shadowed and circular imports",
+    "Read settings and secrets from environment variables, never from code"
+  ],
+  "examples": [
+    {
+      "title": "Where did that module come from?",
+      "language": "python",
+      "code": "import json\nimport sys\n\nprint(json.__name__)\nprint(json.__file__.replace(\"\\\\\", \"/\").split(\"/\")[-2:])   # the folder and file it was loaded from\nprint(sys.path[0] == \"\" or \"search starts with the script's folder\")\n",
+      "explanation": "When an import behaves strangely, `module.__file__` tells you which file was actually loaded."
+    }
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build the `textkit` package from the lesson on your machine, run it, test it, and pass it a setting\nthrough an environment variable. Pick **pip** or **uv** and your shell above the steps.\nDownloads: pytest is about 1 MB with its dependencies. No API key needed.",
+    "steps": [
+      {
+        "text": "Check your Python version (3.12 or newer)",
+        "py": "version"
+      },
+      {
+        "text": "Make the project folder and go into it",
+        "command": "mkdir textkit-project && cd textkit-project"
+      },
+      {
+        "text": "Create the project's environment",
+        "py": "project-init"
+      },
+      {
+        "text": "Activate it (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Create textkit/__init__.py, textkit/cleaning.py, main.py and tests/test_cleaning.py with the code from the lesson. Watch the folder names."
+      },
+      {
+        "text": "Run the program",
+        "py": "run",
+        "args": "main.py"
+      },
+      {
+        "text": "Install pytest",
+        "py": "install",
+        "args": "pytest"
+      },
+      {
+        "text": "Run the tests (expect 2 passed)",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Set APP_MODE for this terminal only",
+        "py": "env",
+        "args": "APP_MODE=demo"
+      },
+      {
+        "text": "Run the program again and check the first line now starts with [demo]",
+        "py": "run",
+        "args": "main.py"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste the output of both `main.py` runs and of the test run. Then answer in 3 to 6 sentences:\n\n1. Why did the demo line at the bottom of `cleaning.py` not print when `main.py` ran?\n2. You need an API key in this project next week. Where will it live, and which files will you add to `.gitignore`?",
+    "rubric": "Shows '[dev] ...' then '[demo] ...', 'words: 7' and '2 passed'. Explains that __name__ is 'textkit.cleaning' on import so the main block is skipped. Says the key goes in an environment variable (or an ignored .env) and never in code, with .env and .venv in .gitignore.",
+    "hints": [
+      "Print `__name__` at the top of `cleaning.py` and run `main.py` again. What does it show?",
+      "Which part of the lesson sets a value 'for this terminal only'?",
+      "A teammate needs to know the variable's name but not its value. Which example file helps them?"
+    ],
+    "solutionMd": "A good answer:\n\n```text\n[dev] Large language models predict the next token.\nwords: 7\n..                                                   [100%]\n2 passed in 0.07s\n[demo] Large language models predict the next token.\nwords: 7\n```\n\n1. When `main.py` imports `textkit`, `cleaning.py` runs with `__name__ == \"textkit.cleaning\"`, so the\n   `if __name__ == \"__main__\":` block is skipped. It only runs when that file is the program itself, for\n   example `python textkit/cleaning.py` (this file has no package imports, so running it directly works).\n2. The key goes into an environment variable such as `LLM_API_KEY`, set in my terminal or in a `.env` file that\n   a loader reads. `.gitignore` gets `.env` and `.venv/`; I commit `.env.example` with `LLM_API_KEY=` and no value."
+  },
+  "tags": [
+    "python",
+    "modules",
+    "packages",
+    "imports",
+    "environment-variables"
+  ],
+  "resources": [
+    {
+      "title": "Python tutorial: modules and packages",
+      "url": "https://docs.python.org/3/tutorial/modules.html"
+    },
+    {
+      "title": "Python docs: the __main__ module",
+      "url": "https://docs.python.org/3/library/__main__.html"
+    },
+    {
+      "title": "Python docs: os.environ",
+      "url": "https://docs.python.org/3/library/os.html#os.environ"
+    },
+    {
+      "title": "pytest: get started",
+      "url": "https://docs.pytest.org/en/stable/getting-started.html"
+    }
+  ],
+  "teacherTip": "If an import works in one folder and fails in another, run from the project root with python -m and check module.__file__.",
+  "nextStep": "Move the helper functions from an earlier exercise into a small package and import them from main.py."
+}

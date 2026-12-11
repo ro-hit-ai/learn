@@ -1,0 +1,106 @@
+{
+  "slug": "py-lists-tuples",
+  "order": 4,
+  "title": "Lists and tuples: slicing, unpacking and sorting",
+  "estMinutes": 90,
+  "objectives": [
+    "Create, change and slice lists",
+    "Use tuples and unpacking",
+    "Sort with key functions",
+    "Avoid aliasing bugs by copying"
+  ],
+  "examples": [
+    {
+      "title": "Sort records by two keys",
+      "language": "python",
+      "code": "runs = [{\"model\": \"small\", \"ms\": 420}, {\"model\": \"large\", \"ms\": 900}, {\"model\": \"small\", \"ms\": 380}]\nfor r in sorted(runs, key=lambda r: (r[\"model\"], r[\"ms\"])):\n    print(r[\"model\"], r[\"ms\"])\n",
+      "explanation": "A tuple key sorts by model name first, then by time within each model."
+    }
+  ],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Write two functions:\n\n- `chunk(items, size)` splits a list into lists of at most `size` items: `chunk([1, 2, 3, 4, 5], 2)` → `[[1, 2], [3, 4], [5]]`. Use slicing.\n- `top_n(scores, n)` takes a list of `(name, score)` tuples and returns the `n` highest, highest first. Ties keep their original order.",
+    "starterFiles": {
+      "main.py": "def chunk(items, size):\n    # TODO: range with a step, then slice\n    return []\n\n\ndef top_n(scores, n):\n    # TODO: sorted with key= and reverse=True, then slice\n    return []\n\n\nprint(chunk([1, 2, 3, 4, 5], 2))\nprint(top_n([(\"asha\", 90), (\"ben\", 75), (\"chen\", 90)], 2))\n"
+    },
+    "tests": [
+      {
+        "name": "splits evenly",
+        "code": "assert chunk([1, 2, 3, 4], 2) == [[1, 2], [3, 4]]"
+      },
+      {
+        "name": "keeps the remainder",
+        "code": "assert chunk([1, 2, 3, 4, 5], 2) == [[1, 2], [3, 4], [5]]"
+      },
+      {
+        "name": "empty input",
+        "code": "assert chunk([], 3) == []"
+      },
+      {
+        "name": "highest first",
+        "code": "assert top_n([(\"a\", 1), (\"b\", 3), (\"c\", 2)], 2) == [(\"b\", 3), (\"c\", 2)]"
+      },
+      {
+        "name": "ties keep order",
+        "code": "assert top_n([(\"asha\", 90), (\"ben\", 75), (\"chen\", 90)], 2) == [(\"asha\", 90), (\"chen\", 90)]"
+      },
+      {
+        "name": "does not change the input",
+        "code": "s = [(\"a\", 1), (\"b\", 2)]\ntop_n(s, 1)\nassert s == [(\"a\", 1), (\"b\", 2)]"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write `rotate(items, k)`. It returns a **new** list with the items moved `k` places to the right:\n`rotate([1, 2, 3, 4, 5], 2)` → `[4, 5, 1, 2, 3]`.\n\n- `k` can be larger than the list (`rotate([1, 2, 3], 4)` is the same as rotating by 1).\n- An empty list returns `[]`.\n- The original list must not change.",
+    "starterCode": "def rotate(items, k):\n    # your code\n    pass\n",
+    "tests": [
+      {
+        "name": "rotates right",
+        "code": "assert rotate([1, 2, 3, 4, 5], 2) == [4, 5, 1, 2, 3]"
+      },
+      {
+        "name": "k larger than length",
+        "code": "assert rotate([1, 2, 3], 4) == [3, 1, 2]"
+      },
+      {
+        "name": "zero and full turns",
+        "code": "assert rotate([1, 2, 3], 0) == [1, 2, 3] and rotate([1, 2, 3], 3) == [1, 2, 3]"
+      },
+      {
+        "name": "empty list",
+        "code": "assert rotate([], 5) == []"
+      },
+      {
+        "name": "original unchanged",
+        "code": "a = [1, 2, 3]\nrotate(a, 1)\nassert a == [1, 2, 3]"
+      }
+    ],
+    "rubric": "All 5 tests pass. Uses `k % len(items)` and two slices; returns early for an empty list (to avoid dividing by zero).",
+    "hints": [
+      "Rotating by the list's length changes nothing, so reduce k with `%`.",
+      "`k % 0` raises ZeroDivisionError. Handle the empty list first.",
+      "The last k items come first: `items[-k:] + items[:-k]`. Check what happens when k is 0."
+    ],
+    "solutionMd": "```python\ndef rotate(items, k):\n    if not items:\n        return []\n    k %= len(items)\n    if k == 0:\n        return items[:]\n    return items[-k:] + items[:-k]\n```\n\nThe `k == 0` case matters: `items[-0:]` is the whole list and `items[:-0]` is empty, which happens to give the\nright answer here, but returning a copy explicitly is clearer. Slices always build new lists, so the input never changes."
+  },
+  "tags": [
+    "python",
+    "lists",
+    "tuples",
+    "sorting",
+    "slicing"
+  ],
+  "resources": [
+    {
+      "title": "Python tutorial: data structures",
+      "url": "https://docs.python.org/3/tutorial/datastructures.html"
+    },
+    {
+      "title": "Python docs: sorting techniques",
+      "url": "https://docs.python.org/3/howto/sorting.html"
+    }
+  ],
+  "teacherTip": "If a list changed and you don't know why, look for an assignment without a copy: b = a.",
+  "nextStep": "Write recent(messages, n) from the worked example and test it with n = 0."
+}

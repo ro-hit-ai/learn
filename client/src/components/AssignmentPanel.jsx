@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { endpoints } from '../api/client.js';
 import { useToast } from '../context/ToastContext.jsx';
 import { runJs } from '../lib/runJs.js';
+import { runPython } from '../lib/runPython.js';
 import CodeEditor from './CodeEditor.jsx';
 import MarkdownView from './MarkdownView.jsx';
 import TestResults from './TestResults.jsx';
 import Icon from './Icon.jsx';
 
-export default function AssignmentPanel({ slug, assignment, progress, lastSubmission, hintsShown, onShowHint, onSubmitted }) {
+// language: 'python' for lessons whose practice is Python; their assignment tests are plain asserts.
+export default function AssignmentPanel({ slug, language = 'javascript', assignment, progress, lastSubmission, hintsShown, onShowHint, onSubmitted }) {
   const toast = useToast();
   const [code, setCode] = useState(lastSubmission?.code ?? assignment.starterCode ?? '');
   const [answerText, setAnswerText] = useState(
@@ -20,9 +22,11 @@ export default function AssignmentPanel({ slug, assignment, progress, lastSubmis
   const [busy, setBusy] = useState(false);
   const submitted = progress.assignmentSubmitted;
   const hasTests = assignment.type === 'code' && assignment.tests?.length > 0;
+  const file = language === 'python' ? 'assignment.py' : 'assignment.js';
 
   async function runTests() {
-    const out = await runJs({ code, tests: assignment.tests });
+    const run = language === 'python' ? runPython : runJs;
+    const out = await run({ code, tests: assignment.tests });
     setTestOutput(out);
     return out;
   }
@@ -60,7 +64,7 @@ export default function AssignmentPanel({ slug, assignment, progress, lastSubmis
       {assignment.type === 'code' && (
         <div className="space-y-3">
           <div className="h-64">
-            <CodeEditor files={{ 'assignment.js': code }} activePath="assignment.js"
+            <CodeEditor files={{ [file]: code }} activePath={file}
               onChange={(_, v) => setCode(v)} onRun={hasTests ? runTests : undefined} />
           </div>
           {hasTests && (

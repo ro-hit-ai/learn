@@ -1,0 +1,105 @@
+{
+  "slug": "py-values-types",
+  "order": 2,
+  "title": "Values and types: numbers, strings, None and truthiness",
+  "estMinutes": 90,
+  "objectives": [
+    "Use int, float, str, bool and None correctly",
+    "Format text with f-strings",
+    "Predict truthiness and the difference between == and is",
+    "Explain which types are mutable"
+  ],
+  "examples": [
+    {
+      "title": "f-string format specs",
+      "language": "python",
+      "code": "total = 1234.5\nrate = 0.0725\nprint(f\"{total:,.2f}\")    # 1,234.50\nprint(f\"{rate:.1%}\")      # 7.2%\nprint(f\"{'id':>6}|\")      #     id|\n",
+      "explanation": "After the colon: `,` adds separators, `.2f` fixes decimals, `%` multiplies by 100, `>6` right-aligns."
+    }
+  ],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Write two small functions:\n\n- `format_price(amount, currency=\"USD\")` returns text like `\"USD 1,234.50\"`: the currency, a space, the amount with a thousands separator and exactly 2 decimals.\n- `is_blank(text)` returns `True` when `text` is `None`, empty, or only spaces; otherwise `False`.\n\nPress **Run** (Ctrl+Enter) to see your output and the tests.",
+    "starterFiles": {
+      "main.py": "def format_price(amount, currency=\"USD\"):\n    # TODO: use an f-string with a format spec\n    pass\n\n\ndef is_blank(text):\n    # TODO: handle None first, then strip\n    pass\n\n\nprint(format_price(1234.5))\nprint(format_price(3, \"INR\"))\nprint(is_blank(\"   \"), is_blank(\"hi\"), is_blank(None))\n"
+    },
+    "tests": [
+      {
+        "name": "formats with separator and 2 decimals",
+        "code": "assert format_price(1234.5) == \"USD 1,234.50\""
+      },
+      {
+        "name": "uses the given currency",
+        "code": "assert format_price(3, \"INR\") == \"INR 3.00\""
+      },
+      {
+        "name": "handles big numbers",
+        "code": "assert format_price(1000000) == \"USD 1,000,000.00\""
+      },
+      {
+        "name": "None is blank",
+        "code": "assert is_blank(None) is True"
+      },
+      {
+        "name": "spaces are blank",
+        "code": "assert is_blank(\"   \") is True"
+      },
+      {
+        "name": "text is not blank",
+        "code": "assert is_blank(\" hi \") is False"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write `parse_bool(text)`. It turns user input into a `bool`:\n\n- `\"yes\"`, `\"true\"`, `\"1\"`, `\"on\"` → `True`\n- `\"no\"`, `\"false\"`, `\"0\"`, `\"off\"` → `False`\n- Ignore case and surrounding spaces (`\" YES \"` is `True`).\n- Anything else raises `ValueError` with a message that includes the original text.",
+    "starterCode": "def parse_bool(text):\n    # your code\n    pass\n",
+    "tests": [
+      {
+        "name": "true words",
+        "code": "assert all(parse_bool(t) is True for t in [\"yes\", \"true\", \"1\", \"on\"])"
+      },
+      {
+        "name": "false words",
+        "code": "assert all(parse_bool(t) is False for t in [\"no\", \"false\", \"0\", \"off\"])"
+      },
+      {
+        "name": "ignores case and spaces",
+        "code": "assert parse_bool(\"  YeS \") is True and parse_bool(\"OFF\") is False"
+      },
+      {
+        "name": "rejects other text",
+        "code": "with pytest.raises(ValueError, match=\"maybe\"):\n    parse_bool(\"maybe\")"
+      }
+    ],
+    "rubric": "All 4 tests pass. Normalises once with strip().lower(), checks membership in two sets, and raises ValueError with the original text.",
+    "hints": [
+      "Normalise first: `cleaned = text.strip().lower()`.",
+      "Keep the accepted words in two sets and use `in`.",
+      "End with `raise ValueError(f\"not a yes/no value: {text!r}\")`."
+    ],
+    "solutionMd": "```python\nTRUE_WORDS = {\"yes\", \"true\", \"1\", \"on\"}\nFALSE_WORDS = {\"no\", \"false\", \"0\", \"off\"}\n\n\ndef parse_bool(text):\n    cleaned = text.strip().lower()\n    if cleaned in TRUE_WORDS:\n        return True\n    if cleaned in FALSE_WORDS:\n        return False\n    raise ValueError(f\"not a yes/no value: {text!r}\")\n```\n\nNote that `bool(text)` would be wrong: `bool(\"false\")` is `True` because the string isn't empty.\n`{text!r}` shows the value with quotes, so a blank input is visible in the error message."
+  },
+  "tags": [
+    "python",
+    "types",
+    "strings",
+    "truthiness"
+  ],
+  "resources": [
+    {
+      "title": "Python tutorial: an informal introduction",
+      "url": "https://docs.python.org/3/tutorial/introduction.html"
+    },
+    {
+      "title": "Python docs: format specification mini-language",
+      "url": "https://docs.python.org/3/library/string.html#format-specification-mini-language"
+    },
+    {
+      "title": "Python docs: truth value testing",
+      "url": "https://docs.python.org/3/library/stdtypes.html#truth-value-testing"
+    }
+  ],
+  "teacherTip": "When a value can be 0 or empty but still valid, test for None explicitly instead of relying on truthiness.",
+  "nextStep": "Write three f-strings that format money, a percentage and a padded column."
+}

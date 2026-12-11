@@ -1,0 +1,87 @@
+{
+  "slug": "ai-python-basics",
+  "title": "Python basics",
+  "scope": "topic",
+  "ref": "ai-python/basics",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "setup",
+      "prompt": "You installed httpx, but `import httpx` fails with ModuleNotFoundError. What's the most likely cause?",
+      "options": [
+        "httpx doesn't support your OS",
+        "You installed it into a different Python than the one running your script",
+        "Imports must be lowercase",
+        "You need to restart the computer"
+      ],
+      "answer": 1,
+      "explanation": "Activate the project's .venv (or use `uv run`) and install with `python -m pip`, so the package lands in the interpreter you run."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "types",
+      "prompt": "What does this print?",
+      "code": "print(7 // 2, 7 / 2, -7 // 2)\nprint(bool(\"\"), bool(\"0\"), bool([]))",
+      "answer": "3 3.5 -4\nFalse True False",
+      "explanation": "`//` floors (towards minus infinity), `/` always gives a float, and only empty strings and empty containers are falsy."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "collections",
+      "prompt": "Which of these can be dict keys? (choose all)",
+      "options": [
+        "\"model\"",
+        "(1, 2)",
+        "[1, 2]",
+        "None",
+        "{\"a\": 1}"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Keys must be hashable. Lists and dicts can change, so they can't be keys; tuples of hashable items can."
+    },
+    {
+      "id": "q4",
+      "type": "predict-output",
+      "tag": "collections",
+      "prompt": "What does this print?",
+      "code": "nums = [5, 1, 4]\nout = nums.sort()\nprint(out, nums)\nprint(sorted(\"cab\"), nums[::-1])",
+      "answer": "None [1, 4, 5]\n['a', 'b', 'c'] [5, 4, 1]",
+      "explanation": "`list.sort()` sorts in place and returns None. `sorted()` returns a new list; `[::-1]` is a reversed copy."
+    },
+    {
+      "id": "q5",
+      "type": "short",
+      "tag": "comprehensions",
+      "prompt": "Write a dict comprehension that maps each word in `words` to its length.",
+      "answer": [
+        "{w: len(w) for w in words}",
+        "{w:len(w) for w in words}",
+        "{word: len(word) for word in words}"
+      ],
+      "explanation": "The shape is {key_expr: value_expr for item in iterable}."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "control-flow",
+      "prompt": "What does `for i, item in enumerate(items, start=1):` give you?",
+      "options": [
+        "Only the items",
+        "Pairs of (position starting at 1, item)",
+        "Pairs of (item, position)",
+        "The items in reverse"
+      ],
+      "answer": 1,
+      "explanation": "enumerate yields (index, item) pairs; `start=1` makes the count begin at 1."
+    }
+  ]
+}

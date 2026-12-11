@@ -1,0 +1,118 @@
+{
+  "slug": "py-decorators-context",
+  "order": 3,
+  "title": "Decorators and context managers",
+  "estMinutes": 90,
+  "objectives": [
+    "Write a decorator with functools.wraps",
+    "Write a decorator that takes arguments",
+    "Cache results with functools.cache and lru_cache",
+    "Write context managers with a class and with contextlib"
+  ],
+  "examples": [
+    {
+      "title": "Patch something only inside a with block",
+      "language": "python",
+      "code": "from unittest import mock\nimport random\n\nwith mock.patch(\"random.random\", return_value=0.5):\n    print(random.random(), random.random())   # 0.5 0.5\nprint(0 <= random.random() < 1)               # True: the real function is back\n",
+      "explanation": "`mock.patch` is a context manager. In the LLM module you'll patch the model client the same way so tests never call a real API."
+    }
+  ],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Write:\n\n- a decorator `count_calls` that counts how many times the function was called, in an attribute `calls`, and keeps the original `__name__`;\n- a context manager `temporary_value(settings, key, value)` (use `contextlib.contextmanager`) that sets `settings[key] = value` for the `with` block and then restores the old value, or removes the key if it wasn't there before, **even if the block raises**.",
+    "starterFiles": {
+      "main.py": "import functools\nfrom contextlib import contextmanager\n\n\ndef count_calls(func):\n    # TODO\n    return func\n\n\n@contextmanager\ndef temporary_value(settings, key, value):\n    # TODO\n    yield\n\n\n@count_calls\ndef ping():\n    return \"pong\"\n\nping(); ping()\nprint(ping.calls if hasattr(ping, \"calls\") else \"no calls attribute yet\")\n"
+    },
+    "tests": [
+      {
+        "name": "counts calls",
+        "code": "@count_calls\ndef f(x):\n    return x * 2\nassert f(2) == 4\nf(3)\nassert f.calls == 2"
+      },
+      {
+        "name": "starts at zero and keeps the name",
+        "code": "@count_calls\ndef my_func():\n    pass\nassert my_func.calls == 0\nassert my_func.__name__ == \"my_func\""
+      },
+      {
+        "name": "passes keyword arguments",
+        "code": "@count_calls\ndef g(a, *, b=1):\n    return a + b\nassert g(1, b=5) == 6"
+      },
+      {
+        "name": "sets then restores",
+        "code": "s = {\"model\": \"small\"}\nwith temporary_value(s, \"model\", \"large\"):\n    assert s[\"model\"] == \"large\"\nassert s == {\"model\": \"small\"}"
+      },
+      {
+        "name": "removes a new key",
+        "code": "s = {}\nwith temporary_value(s, \"debug\", True):\n    assert s[\"debug\"] is True\nassert s == {}"
+      },
+      {
+        "name": "restores after an error",
+        "code": "s = {\"t\": 0.2}\nwith pytest.raises(RuntimeError):\n    with temporary_value(s, \"t\", 1.5):\n        raise RuntimeError(\"boom\")\nassert s == {\"t\": 0.2}"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write a decorator `memoize` that caches a function's results by its **positional** arguments (you can assume\nthey're hashable), so repeated calls with the same arguments don't run the function again.\n\n- The decorated function keeps its `__name__` (use `functools.wraps`).\n- It gets a method-like attribute `cache_clear()` that empties the cache.\n- It gets an attribute `hits`: how many calls were answered from the cache.\n\nDon't use `functools.cache` or `lru_cache`: the point is to build it yourself.",
+    "starterCode": "import functools\n\n\ndef memoize(func):\n    # your code\n    return func\n",
+    "tests": [
+      {
+        "name": "caches results",
+        "code": "runs = []\n@memoize\ndef slow(x):\n    runs.append(x)\n    return x * 10\nassert slow(2) == 20\nassert slow(2) == 20\nassert runs == [2]"
+      },
+      {
+        "name": "different arguments run again",
+        "code": "runs = []\n@memoize\ndef f(a, b):\n    runs.append((a, b))\n    return a + b\nf(1, 2); f(2, 1); f(1, 2)\nassert runs == [(1, 2), (2, 1)]"
+      },
+      {
+        "name": "counts hits",
+        "code": "@memoize\ndef f(x):\n    return x\nf(1); f(1); f(1); f(2)\nassert f.hits == 2"
+      },
+      {
+        "name": "cache_clear",
+        "code": "runs = []\n@memoize\ndef f(x):\n    runs.append(x)\n    return x\nf(1); f.cache_clear(); f(1)\nassert runs == [1, 1]"
+      },
+      {
+        "name": "keeps the name",
+        "code": "@memoize\ndef embed(text):\n    return len(text)\nassert embed.__name__ == \"embed\""
+      },
+      {
+        "name": "doesn't use functools caches",
+        "code": "@memoize\ndef f(x):\n    return x\nassert not hasattr(f, \"cache_info\")"
+      }
+    ],
+    "rubric": "All 6 tests pass. Uses a dict keyed by the args tuple inside the decorator, functools.wraps, and attaches hits and cache_clear to the wrapper.",
+    "hints": [
+      "Make `cache = {}` inside `memoize`, so each decorated function gets its own.",
+      "In the wrapper: `if args in cache: wrapper.hits += 1; return cache[args]`. Otherwise compute, store, return.",
+      "Attributes on functions work: `wrapper.hits = 0` and `wrapper.cache_clear = cache.clear`."
+    ],
+    "solutionMd": "```python\nimport functools\n\n\ndef memoize(func):\n    cache = {}\n\n    @functools.wraps(func)\n    def wrapper(*args):\n        if args in cache:\n            wrapper.hits += 1\n            return cache[args]\n        result = func(*args)\n        cache[args] = result\n        return result\n\n    wrapper.hits = 0\n    wrapper.cache_clear = cache.clear\n    return wrapper\n```\n\n`args` is already a tuple, so it can be a dict key as long as every argument is hashable. `cache.clear` is\na bound method of that particular dict, so assigning it gives each function its own `cache_clear`.\n`functools.lru_cache` does the same with a size limit and thread safety, which is what you'd use in real code."
+  },
+  "tags": [
+    "python",
+    "decorators",
+    "context-managers",
+    "functools",
+    "caching"
+  ],
+  "resources": [
+    {
+      "title": "Python glossary: decorator",
+      "url": "https://docs.python.org/3/glossary.html#term-decorator"
+    },
+    {
+      "title": "Python docs: functools (wraps, cache, lru_cache)",
+      "url": "https://docs.python.org/3/library/functools.html"
+    },
+    {
+      "title": "Python docs: contextlib",
+      "url": "https://docs.python.org/3/library/contextlib.html"
+    },
+    {
+      "title": "Python docs: the with statement",
+      "url": "https://docs.python.org/3/reference/compound_stmts.html#the-with-statement"
+    }
+  ],
+  "teacherTip": "Every decorator is the same three lines: wraps, wrapper(*args, **kwargs), return func(...). Learn that shape by heart.",
+  "nextStep": "Write a @timed decorator and put it on one slow function from your own code."
+}

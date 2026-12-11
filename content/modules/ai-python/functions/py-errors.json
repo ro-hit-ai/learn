@@ -1,0 +1,109 @@
+{
+  "slug": "py-errors",
+  "order": 2,
+  "title": "Errors and exceptions: try, except, raise and retries",
+  "estMinutes": 90,
+  "objectives": [
+    "Catch specific exceptions with try / except / else / finally",
+    "Raise your own errors with clear messages, and define custom exception classes",
+    "Chain exceptions with raise ... from",
+    "Write a small retry loop for flaky calls"
+  ],
+  "examples": [
+    {
+      "title": "Turning a low-level error into a clear one",
+      "language": "python",
+      "code": "import json\n\nclass BadReplyError(Exception):\n    pass\n\ndef read_answer(raw):\n    try:\n        return json.loads(raw)[\"answer\"]\n    except (json.JSONDecodeError, KeyError) as e:\n        raise BadReplyError(f\"expected JSON with an 'answer' key, got: {raw[:40]!r}\") from e\n\nprint(read_answer('{\"answer\": \"42\"}'))\ntry:\n    read_answer(\"Sure! The answer is 42.\")\nexcept BadReplyError as e:\n    print(\"handled:\", e)\n",
+      "explanation": "LLMs sometimes ignore 'reply in JSON'. Catching that at one place and raising your own error keeps the rest of the program simple."
+    }
+  ],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Write two functions:\n\n- `safe_int(text, default=None)` returns `int(text)`, or `default` if the text isn't a whole number. Spaces around the number are fine.\n- `parse_age(text)` returns the age as an int. It raises `ValueError` with a message containing `\"whole number\"` if the text isn't a number, and a `ValueError` containing `\"between 0 and 150\"` if it's out of range.",
+    "starterFiles": {
+      "main.py": "def safe_int(text, default=None):\n    # TODO: try int(text), except ValueError\n    pass\n\n\ndef parse_age(text):\n    # TODO\n    pass\n\n\nprint(safe_int(\"42\"), safe_int(\"4.2\"), safe_int(\"x\", 0))\nprint(parse_age(\" 31 \"))\n"
+    },
+    "tests": [
+      {
+        "name": "parses ints",
+        "code": "assert safe_int(\"42\") == 42"
+      },
+      {
+        "name": "spaces are fine",
+        "code": "assert safe_int(\" 7 \") == 7"
+      },
+      {
+        "name": "default on bad text",
+        "code": "assert safe_int(\"abc\") is None\nassert safe_int(\"4.2\", 0) == 0"
+      },
+      {
+        "name": "valid age",
+        "code": "assert parse_age(\" 31 \") == 31"
+      },
+      {
+        "name": "not a number",
+        "code": "with pytest.raises(ValueError, match=\"whole number\"):\n    parse_age(\"thirty\")"
+      },
+      {
+        "name": "out of range",
+        "code": "with pytest.raises(ValueError, match=\"between 0 and 150\"):\n    parse_age(\"200\")\nwith pytest.raises(ValueError, match=\"between 0 and 150\"):\n    parse_age(\"-1\")"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write `retry(func, attempts=3, retry_on=(TimeoutError, ConnectionError))`.\n\n- Call `func()` (no arguments) and return its result as soon as a call succeeds.\n- If it raises one of the `retry_on` exceptions, try again, up to `attempts` calls in total.\n- If the last attempt still fails, re-raise **that** exception.\n- Any other exception must be raised straight away, without retrying.\n\nDon't sleep between attempts (the tests would be slow). You'd add a wait in real code.",
+    "starterCode": "def retry(func, attempts=3, retry_on=(TimeoutError, ConnectionError)):\n    # your code\n    pass\n",
+    "tests": [
+      {
+        "name": "returns the first success",
+        "code": "assert retry(lambda: \"ok\") == \"ok\""
+      },
+      {
+        "name": "retries transient errors",
+        "code": "calls = []\ndef flaky():\n    calls.append(1)\n    if len(calls) < 3:\n        raise TimeoutError(\"slow\")\n    return \"done\"\nassert retry(flaky) == \"done\"\nassert len(calls) == 3"
+      },
+      {
+        "name": "gives up after attempts",
+        "code": "calls = []\ndef down():\n    calls.append(1)\n    raise ConnectionError(\"down\")\nwith pytest.raises(ConnectionError):\n    retry(down, attempts=4)\nassert len(calls) == 4"
+      },
+      {
+        "name": "doesn't retry other errors",
+        "code": "calls = []\ndef broken():\n    calls.append(1)\n    raise ValueError(\"bad input\")\nwith pytest.raises(ValueError):\n    retry(broken)\nassert len(calls) == 1"
+      },
+      {
+        "name": "custom retry_on",
+        "code": "calls = []\ndef f():\n    calls.append(1)\n    if len(calls) == 1:\n        raise KeyError(\"x\")\n    return 5\nassert retry(f, retry_on=(KeyError,)) == 5"
+      }
+    ],
+    "rubric": "All 5 tests pass. Loops a fixed number of times, catches only retry_on, re-raises the last error with a bare raise, and lets other errors through untouched.",
+    "hints": [
+      "`for attempt in range(attempts):` with `return func()` inside a `try`.",
+      "`except retry_on:` works directly, because `retry_on` is already a tuple of exception classes.",
+      "On the last attempt, a bare `raise` inside the `except` block re-raises the error you just caught."
+    ],
+    "solutionMd": "```python\ndef retry(func, attempts=3, retry_on=(TimeoutError, ConnectionError)):\n    for attempt in range(1, attempts + 1):\n        try:\n            return func()\n        except retry_on:\n            if attempt == attempts:\n                raise\n```\n\nErrors not in `retry_on` never match the `except`, so they leave the function on the first call.\nIn real code you would also `time.sleep(...)` between attempts, ideally with a growing wait and a bit of randomness,\nso many clients don't all retry at the same moment."
+  },
+  "tags": [
+    "python",
+    "exceptions",
+    "errors",
+    "retries"
+  ],
+  "resources": [
+    {
+      "title": "Python tutorial: errors and exceptions",
+      "url": "https://docs.python.org/3/tutorial/errors.html"
+    },
+    {
+      "title": "Python docs: built-in exceptions (with the class tree)",
+      "url": "https://docs.python.org/3/library/exceptions.html"
+    },
+    {
+      "title": "Python glossary: EAFP",
+      "url": "https://docs.python.org/3/glossary.html#term-EAFP"
+    }
+  ],
+  "teacherTip": "When you write except, ask: what will I do here that's better than crashing? If nothing, don't catch it.",
+  "nextStep": "Find one place in your earlier code that could crash on bad input and give it a clear error message."
+}

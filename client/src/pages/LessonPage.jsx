@@ -289,6 +289,7 @@ function LessonView({ data, setData }) {
             {tab === 'assignment' && (
               <AssignmentPanel
                 slug={lesson.slug}
+                language={practice.mode === 'py-worker' ? 'python' : 'javascript'}
                 assignment={lesson.assignment}
                 progress={progress}
                 lastSubmission={data.lastSubmission}

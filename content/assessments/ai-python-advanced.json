@@ -1,0 +1,95 @@
+{
+  "slug": "ai-python-advanced",
+  "title": "Classes, generators, decorators and typing",
+  "scope": "topic",
+  "ref": "ai-python/advanced",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "predict-output",
+      "tag": "classes",
+      "prompt": "What does this print?",
+      "code": "from dataclasses import dataclass, field\n\n@dataclass\nclass Chunk:\n    text: str\n    tags: list[str] = field(default_factory=list)\n\na, b = Chunk(\"x\"), Chunk(\"x\")\na.tags.append(\"t\")\nprint(a == b, b.tags)\nprint(a)",
+      "answer": "False []\nChunk(text='x', tags=['t'])",
+      "explanation": "default_factory gives each object its own list; dataclasses compare field by field and write a readable repr."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "generators",
+      "prompt": "What does this print?",
+      "code": "def gen():\n    yield 1\n    yield 2\n\ng = gen()\nprint(list(g), list(g))",
+      "answer": "[1, 2] []",
+      "explanation": "A generator is used up after one pass, so the second list is empty."
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "tag": "generators",
+      "prompt": "Why stream an LLM reply through a generator?",
+      "options": [
+        "It makes the model faster",
+        "You can show each piece as it arrives instead of waiting for the full reply",
+        "Generators use less API quota",
+        "It's required by Python"
+      ],
+      "answer": 1,
+      "explanation": "The total time is similar, but the user sees progress immediately."
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "tag": "decorators",
+      "prompt": "What does `@functools.wraps(func)` on a wrapper do?",
+      "options": [
+        "Caches the results",
+        "Copies the original function's name and docstring onto the wrapper",
+        "Makes the function async",
+        "Retries on errors"
+      ],
+      "answer": 1,
+      "explanation": "Without it, logs and tracebacks show `wrapper` instead of the real function name."
+    },
+    {
+      "id": "q5",
+      "type": "multi",
+      "tag": "context-managers",
+      "prompt": "Which statements about context managers are true? (choose all)",
+      "options": [
+        "`__exit__` runs even if the block raises",
+        "`@contextmanager` functions use one `yield`",
+        "They only work with files",
+        "`unittest.mock.patch` can be used as one"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Any setup/clean-up pair can be a context manager: files, locks, timers, patches."
+    },
+    {
+      "id": "q6",
+      "type": "predict-output",
+      "tag": "typing",
+      "prompt": "What does this print?",
+      "code": "def double(n: int) -> int:\n    return n * 2\n\nprint(double(\"ab\"))",
+      "answer": "abab",
+      "explanation": "Type hints aren't enforced at runtime; a checker such as mypy or pyright would flag this call."
+    },
+    {
+      "id": "q7",
+      "type": "short",
+      "tag": "typing",
+      "prompt": "Write the modern hint for \"a string or nothing\".",
+      "answer": [
+        "str | None",
+        "str|None",
+        "Optional[str]"
+      ],
+      "explanation": "`str | None` (Python 3.10+) means the same as `Optional[str]`."
+    }
+  ]
+}

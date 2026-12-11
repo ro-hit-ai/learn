@@ -1,0 +1,105 @@
+{
+  "slug": "py-dicts-sets",
+  "order": 5,
+  "title": "Dicts and sets: lookups, counting and grouping",
+  "estMinutes": 90,
+  "objectives": [
+    "Read, add and loop over dict items safely",
+    "Count and group with Counter and defaultdict",
+    "Use sets for membership and set maths",
+    "Know what can be a dict key"
+  ],
+  "examples": [
+    {
+      "title": "Counter on model outputs",
+      "language": "python",
+      "code": "from collections import Counter\nlabels = [\"spam\", \"ham\", \"spam\", \"spam\", \"ham\"]\ncounts = Counter(labels)\nprint(counts)                 # Counter({'spam': 3, 'ham': 2})\nprint(counts.most_common(1))  # [('spam', 3)]\n",
+      "explanation": "Counting labels is a common first step when you check how a classifier or an LLM behaves on a dataset."
+    }
+  ],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Write two functions:\n\n- `word_counts(text)` returns a dict of how often each word appears. Lowercase the words; split on whitespace.\n- `common_tags(a, b)` takes two lists of tags and returns the tags that appear in **both**, as a sorted list without duplicates.",
+    "starterFiles": {
+      "main.py": "def word_counts(text):\n    counts = {}\n    # TODO\n    return counts\n\n\ndef common_tags(a, b):\n    # TODO: sets\n    return []\n\n\nprint(word_counts(\"The cat saw the other cat\"))\nprint(common_tags([\"ai\", \"python\", \"ai\"], [\"web\", \"ai\", \"python\"]))\n"
+    },
+    "tests": [
+      {
+        "name": "counts words",
+        "code": "assert word_counts(\"a b a\") == {\"a\": 2, \"b\": 1}"
+      },
+      {
+        "name": "lowercases",
+        "code": "assert word_counts(\"The the THE\") == {\"the\": 3}"
+      },
+      {
+        "name": "empty text",
+        "code": "assert word_counts(\"\") == {}"
+      },
+      {
+        "name": "common tags sorted",
+        "code": "assert common_tags([\"b\", \"a\", \"c\"], [\"c\", \"a\"]) == [\"a\", \"c\"]"
+      },
+      {
+        "name": "no duplicates",
+        "code": "assert common_tags([\"ai\", \"ai\"], [\"ai\"]) == [\"ai\"]"
+      },
+      {
+        "name": "nothing in common",
+        "code": "assert common_tags([\"x\"], [\"y\"]) == []"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write `group_by_first_letter(words)`. It returns a dict that maps each **lowercase** first letter to a\n**sorted** list of the words starting with it (words keep their original spelling). Skip empty strings.\n\n`group_by_first_letter([\"banana\", \"Apple\", \"avocado\", \"\"])` → `{\"b\": [\"banana\"], \"a\": [\"Apple\", \"avocado\"]}`",
+    "starterCode": "from collections import defaultdict\n\n\ndef group_by_first_letter(words):\n    # your code\n    pass\n",
+    "tests": [
+      {
+        "name": "groups by letter",
+        "code": "assert group_by_first_letter([\"bob\", \"amy\", \"ann\"]) == {\"b\": [\"bob\"], \"a\": [\"amy\", \"ann\"]}"
+      },
+      {
+        "name": "lowercase keys, original words",
+        "code": "assert group_by_first_letter([\"Apple\", \"avocado\"]) == {\"a\": [\"Apple\", \"avocado\"]}"
+      },
+      {
+        "name": "lists are sorted",
+        "code": "assert group_by_first_letter([\"cz\", \"ca\", \"cb\"])[\"c\"] == [\"ca\", \"cb\", \"cz\"]"
+      },
+      {
+        "name": "skips empty strings",
+        "code": "assert group_by_first_letter([\"\", \"x\"]) == {\"x\": [\"x\"]}"
+      },
+      {
+        "name": "returns a plain dict",
+        "code": "assert type(group_by_first_letter([\"a\"])) is dict"
+      }
+    ],
+    "rubric": "All 5 tests pass. Uses defaultdict(list) or setdefault to group, sorts each list, and returns a plain dict.",
+    "hints": [
+      "`word[0].lower()` is the key. Skip the word if it's empty.",
+      "`groups = defaultdict(list)` then `groups[key].append(word)`.",
+      "Sort at the end and convert: `{k: sorted(v) for k, v in groups.items()}`."
+    ],
+    "solutionMd": "```python\nfrom collections import defaultdict\n\n\ndef group_by_first_letter(words):\n    groups = defaultdict(list)\n    for word in words:\n        if not word:\n            continue\n        groups[word[0].lower()].append(word)\n    return {letter: sorted(items) for letter, items in groups.items()}\n```\n\nReturning a plain dict matters: a `defaultdict` silently creates keys when someone reads a missing one, which surprises callers.\nNote that `sorted` puts `\"Apple\"` before `\"avocado\"` because uppercase letters sort before lowercase ones."
+  },
+  "tags": [
+    "python",
+    "dicts",
+    "sets",
+    "collections"
+  ],
+  "resources": [
+    {
+      "title": "Python tutorial: dictionaries and sets",
+      "url": "https://docs.python.org/3/tutorial/datastructures.html#dictionaries"
+    },
+    {
+      "title": "Python docs: collections (Counter, defaultdict)",
+      "url": "https://docs.python.org/3/library/collections.html"
+    }
+  ],
+  "teacherTip": "Most Python data problems are a dict, a set and one loop. Reach for Counter and defaultdict early.",
+  "nextStep": "Parse a small JSON-like dict of an API response and print one nested field."
+}

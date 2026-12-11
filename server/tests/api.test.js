@@ -297,7 +297,7 @@ test('each track has its own plan, start day and checklist ticks', async () => {
   expect(ai.days.length).toBeGreaterThan(30);
   expect(ai.today).toBe(1);
   // AI lessons that aren't written yet are listed, but marked unavailable.
-  expect(ai.days[1].lessons.some((l) => !l.available)).toBe(true);
+  expect(ai.days.some((d) => d.lessons.some((l) => !l.available))).toBe(true);
 
   // Ticking AI day 1 doesn't tick Web day 1, and the reverse.
   await agent.patch('/api/plan/1?track=ai').send({ checked: [0, 1] });

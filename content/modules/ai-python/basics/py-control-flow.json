@@ -1,0 +1,101 @@
+{
+  "slug": "py-control-flow",
+  "order": 3,
+  "title": "Control flow: if, loops, range, enumerate, zip and match",
+  "estMinutes": 90,
+  "objectives": [
+    "Write if/elif/else and conditional expressions",
+    "Loop with for, range, enumerate and zip",
+    "Use break, continue and the loop else clause",
+    "Match values and shapes with match/case"
+  ],
+  "examples": [
+    {
+      "title": "enumerate and zip together",
+      "language": "python",
+      "code": "questions = [\"2+2?\", \"Capital of France?\"]\nanswers = [\"4\", \"Paris\"]\nfor number, (q, a) in enumerate(zip(questions, answers), start=1):\n    print(f\"Q{number}: {q} -> {a}\")\n",
+      "explanation": "`zip` pairs the lists; `enumerate` numbers the pairs; the parentheses unpack each pair."
+    }
+  ],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Write two functions:\n\n- `fizzbuzz(n)` returns a **list** for the numbers 1 to n: `\"FizzBuzz\"` for multiples of 15, `\"Fizz\"` for multiples of 3, `\"Buzz\"` for multiples of 5, otherwise the number as a string.\n- `find_index(items, target)` returns the index of the first `target` in `items`, or `-1` if it isn't there. Don't use `items.index`; use a loop.",
+    "starterFiles": {
+      "main.py": "def fizzbuzz(n):\n    result = []\n    # TODO\n    return result\n\n\ndef find_index(items, target):\n    # TODO: enumerate\n    return -1\n\n\nprint(fizzbuzz(15))\nprint(find_index([\"a\", \"b\", \"c\"], \"c\"))\n"
+    },
+    "tests": [
+      {
+        "name": "first five",
+        "code": "assert fizzbuzz(5) == [\"1\", \"2\", \"Fizz\", \"4\", \"Buzz\"]"
+      },
+      {
+        "name": "fifteen is FizzBuzz",
+        "code": "assert fizzbuzz(15)[-1] == \"FizzBuzz\""
+      },
+      {
+        "name": "zero gives empty list",
+        "code": "assert fizzbuzz(0) == []"
+      },
+      {
+        "name": "finds the first match",
+        "code": "assert find_index([\"a\", \"b\", \"a\"], \"a\") == 0 and find_index([\"a\", \"b\"], \"b\") == 1"
+      },
+      {
+        "name": "missing gives -1",
+        "code": "assert find_index([], \"x\") == -1 and find_index([1, 2], 3) == -1"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write `status_text(code)` using `match`:\n\n- 200 → `\"OK\"`, 201 → `\"Created\"`\n- 301 or 302 → `\"Redirect\"`\n- 404 → `\"Not Found\"`, 429 → `\"Too Many Requests\"`\n- any code from 500 to 599 → `\"Server Error\"`\n- anything else → `\"Unknown\"`",
+    "starterCode": "def status_text(code):\n    match code:\n        # your cases\n        case _:\n            return \"Unknown\"\n",
+    "tests": [
+      {
+        "name": "success codes",
+        "code": "assert status_text(200) == \"OK\" and status_text(201) == \"Created\""
+      },
+      {
+        "name": "redirects",
+        "code": "assert status_text(301) == status_text(302) == \"Redirect\""
+      },
+      {
+        "name": "client errors",
+        "code": "assert status_text(404) == \"Not Found\" and status_text(429) == \"Too Many Requests\""
+      },
+      {
+        "name": "server errors use a range",
+        "code": "assert status_text(500) == status_text(503) == status_text(599) == \"Server Error\""
+      },
+      {
+        "name": "everything else",
+        "code": "assert status_text(418) == \"Unknown\" and status_text(600) == \"Unknown\""
+      }
+    ],
+    "rubric": "All 5 tests pass. Uses `case 301 | 302` for alternatives and a guard (`case c if 500 <= c <= 599`) for the range.",
+    "hints": [
+      "Literal values can be cases directly: `case 200: return \"OK\"`.",
+      "Two values in one case: `case 301 | 302:`.",
+      "A range needs a capture plus a guard: `case c if 500 <= c <= 599:`."
+    ],
+    "solutionMd": "```python\ndef status_text(code):\n    match code:\n        case 200:\n            return \"OK\"\n        case 201:\n            return \"Created\"\n        case 301 | 302:\n            return \"Redirect\"\n        case 404:\n            return \"Not Found\"\n        case 429:\n            return \"Too Many Requests\"\n        case c if 500 <= c <= 599:\n            return \"Server Error\"\n        case _:\n            return \"Unknown\"\n```\n\n429 matters for AI work: it's what LLM APIs return when you hit a rate limit."
+  },
+  "tags": [
+    "python",
+    "control-flow",
+    "loops",
+    "match"
+  ],
+  "resources": [
+    {
+      "title": "Python tutorial: more control flow tools",
+      "url": "https://docs.python.org/3/tutorial/controlflow.html"
+    },
+    {
+      "title": "PEP 636: structural pattern matching tutorial",
+      "url": "https://peps.python.org/pep-0636/"
+    }
+  ],
+  "teacherTip": "Reach for enumerate and zip before range(len(...)). Most index bugs disappear.",
+  "nextStep": "Rewrite one of your old JavaScript loops in Python using enumerate or zip."
+}

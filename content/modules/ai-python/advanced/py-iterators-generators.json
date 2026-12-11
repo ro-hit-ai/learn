@@ -1,0 +1,118 @@
+{
+  "slug": "py-iterators-generators",
+  "order": 2,
+  "title": "Iterators and generators: lazy data and streaming",
+  "estMinutes": 90,
+  "objectives": [
+    "Explain iterables, iterators, iter() and next()",
+    "Write generator functions with yield",
+    "Process big or endless data lazily with generators and itertools",
+    "Connect generators to streaming LLM replies"
+  ],
+  "examples": [
+    {
+      "title": "Batch texts for an embedding API",
+      "language": "python",
+      "code": "from itertools import batched\n\ntexts = [f\"document {n}\" for n in range(1, 8)]\nfor batch in batched(texts, 3):\n    print(len(batch), \"texts:\", batch[0], \"...\", batch[-1])\n",
+      "explanation": "Embedding APIs limit how many texts you send at once. `batched` groups them without building extra lists."
+    }
+  ],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Write two generator functions (use `yield`, don't build and return a list):\n\n- `take(iterable, n)` yields at most the first `n` items of any iterable, even an endless one.\n- `running_total(numbers)` yields the running sum after each number: `[1, 2, 3]` gives `1, 3, 6`.",
+    "starterFiles": {
+      "main.py": "def take(iterable, n):\n    # TODO\n    yield from ()\n\n\ndef running_total(numbers):\n    # TODO\n    yield from ()\n\n\nfrom itertools import count\nprint(list(take(count(10), 3)))\nprint(list(running_total([1, 2, 3])))\n"
+    },
+    "tests": [
+      {
+        "name": "take from a list",
+        "code": "assert list(take([5, 6, 7, 8], 2)) == [5, 6]"
+      },
+      {
+        "name": "take from an endless iterator",
+        "code": "from itertools import count\nassert list(take(count(1), 4)) == [1, 2, 3, 4]"
+      },
+      {
+        "name": "take more than there is",
+        "code": "assert list(take(\"ab\", 5)) == [\"a\", \"b\"]"
+      },
+      {
+        "name": "take zero",
+        "code": "assert list(take([1, 2], 0)) == []"
+      },
+      {
+        "name": "running total",
+        "code": "assert list(running_total([1, 2, 3, 4])) == [1, 3, 6, 10]"
+      },
+      {
+        "name": "they are generators",
+        "code": "import types\nassert isinstance(take([1], 1), types.GeneratorType)\nassert isinstance(running_total([1]), types.GeneratorType)"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write a generator `sliding_chunks(words, size, overlap)` for splitting text before embedding it.\n\nIt yields lists of `size` words. Each chunk starts `size - overlap` words after the previous one, so\nneighbouring chunks share `overlap` words. Stop after the chunk that reaches the last word (the last chunk\nmay be shorter). An empty list yields nothing. If `size < 1` or `overlap` isn't between `0` and `size - 1`,\nraise `ValueError` (it's fine if this only happens when iteration starts).\n\n`sliding_chunks(\"a b c d e\".split(), 3, 1)` yields `[\"a\",\"b\",\"c\"]`, then `[\"c\",\"d\",\"e\"]`.",
+    "starterCode": "def sliding_chunks(words, size, overlap):\n    # your code\n    yield from ()\n",
+    "tests": [
+      {
+        "name": "basic overlap",
+        "code": "assert list(sliding_chunks(\"a b c d e\".split(), 3, 1)) == [[\"a\", \"b\", \"c\"], [\"c\", \"d\", \"e\"]]"
+      },
+      {
+        "name": "short last chunk",
+        "code": "assert list(sliding_chunks(list(\"abcdef\"), 4, 1)) == [list(\"abcd\"), list(\"def\")]"
+      },
+      {
+        "name": "no overlap",
+        "code": "assert list(sliding_chunks([1, 2, 3, 4, 5], 2, 0)) == [[1, 2], [3, 4], [5]]"
+      },
+      {
+        "name": "shorter than one chunk",
+        "code": "assert list(sliding_chunks([\"x\", \"y\"], 5, 2)) == [[\"x\", \"y\"]]"
+      },
+      {
+        "name": "empty input",
+        "code": "assert list(sliding_chunks([], 3, 1)) == []"
+      },
+      {
+        "name": "bad settings",
+        "code": "with pytest.raises(ValueError):\n    list(sliding_chunks([\"a\"], 3, 3))\nwith pytest.raises(ValueError):\n    list(sliding_chunks([\"a\"], 0, 0))"
+      },
+      {
+        "name": "is lazy",
+        "code": "import types\nassert isinstance(sliding_chunks([\"a\"], 1, 0), types.GeneratorType)"
+      }
+    ],
+    "rubric": "All 7 tests pass. Validates settings, steps by size - overlap, yields slices, and stops once a chunk reaches the end (no duplicate tail chunk).",
+    "hints": [
+      "`step = size - overlap`, then `for start in range(0, len(words), step):`.",
+      "Yield `words[start:start + size]`, then `break` if `start + size >= len(words)`.",
+      "Check the settings at the top of the function, before the loop."
+    ],
+    "solutionMd": "```python\ndef sliding_chunks(words, size, overlap):\n    if size < 1 or not 0 <= overlap < size:\n        raise ValueError(\"need size >= 1 and 0 <= overlap < size\")\n    step = size - overlap\n    for start in range(0, len(words), step):\n        yield words[start:start + size]\n        if start + size >= len(words):\n            break\n```\n\nWithout the `break`, `\"a b c d e\"` with size 3 and overlap 1 would also yield `[\"e\"]`, a chunk that adds\nnothing new. Overlap matters in RAG because a sentence cut in half at a chunk border still appears whole in\none of the two chunks."
+  },
+  "tags": [
+    "python",
+    "iterators",
+    "generators",
+    "itertools",
+    "streaming"
+  ],
+  "resources": [
+    {
+      "title": "Python tutorial: iterators and generators",
+      "url": "https://docs.python.org/3/tutorial/classes.html#iterators"
+    },
+    {
+      "title": "Python docs: itertools",
+      "url": "https://docs.python.org/3/library/itertools.html"
+    },
+    {
+      "title": "Python glossary: generator",
+      "url": "https://docs.python.org/3/glossary.html#term-generator"
+    }
+  ],
+  "teacherTip": "If you only ever loop over a result once, make the function a generator. Your memory use will thank you.",
+  "nextStep": "Turn one function from an earlier exercise that returns a list into a generator and loop over it."
+}

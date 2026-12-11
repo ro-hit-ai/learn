@@ -1,0 +1,98 @@
+{
+  "slug": "py-typing",
+  "order": 4,
+  "title": "Type hints: list[str], X | None, TypedDict, Literal and Protocol",
+  "estMinutes": 90,
+  "objectives": [
+    "Annotate functions with built-in generic types and X | None",
+    "Describe dict shapes with TypedDict and fixed choices with Literal",
+    "Use Protocol to describe 'anything with this method', such as a fake LLM client",
+    "Know that hints aren't checked at runtime, and what checks them"
+  ],
+  "examples": [
+    {
+      "title": "A Protocol lets a fake client stand in for a real one",
+      "language": "python",
+      "code": "from typing import Protocol\n\nclass Embedder(Protocol):\n    def embed(self, text: str) -> list[float]: ...\n\nclass FakeEmbedder:\n    def embed(self, text: str) -> list[float]:\n        return [float(len(text)), float(text.count(\" \"))]\n\ndef embed_all(embedder: Embedder, texts: list[str]) -> list[list[float]]:\n    return [embedder.embed(t) for t in texts]\n\nprint(embed_all(FakeEmbedder(), [\"hi there\", \"ok\"]))\n",
+      "explanation": "Code typed against a Protocol accepts the fake in tests and the real SDK wrapper in production."
+    }
+  ],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Add type hints **and** implement these two functions. The tests check both the behaviour and the hints.\n\n- `average(values)` takes a list of floats and returns their mean, or `None` for an empty list. Hint: `list[float]` in, `float | None` out.\n- `find_user(users, name)` takes a list of `dict[str, str]` and a `str`, and returns the first user whose `\"name\"` matches, or `None`. Hint the return as `dict[str, str] | None`.",
+    "starterFiles": {
+      "main.py": "def average(values):\n    # TODO: hints and body\n    pass\n\n\ndef find_user(users, name):\n    # TODO: hints and body\n    pass\n\n\nprint(average([1.0, 2.0, 4.5]), average([]))\nprint(find_user([{\"name\": \"Asha\"}], \"Asha\"))\n"
+    },
+    "tests": [
+      {
+        "name": "average works",
+        "code": "assert average([1.0, 2.0, 3.0]) == 2.0\nassert average([]) is None"
+      },
+      {
+        "name": "find_user works",
+        "code": "users = [{\"name\": \"a\", \"role\": \"x\"}, {\"name\": \"b\", \"role\": \"y\"}]\nassert find_user(users, \"b\") == {\"name\": \"b\", \"role\": \"y\"}\nassert find_user(users, \"z\") is None"
+      },
+      {
+        "name": "average is hinted",
+        "code": "import typing, types\nh = typing.get_type_hints(average)\nassert h[\"values\"] == list[float]\nassert set(typing.get_args(h[\"return\"])) == {float, types.NoneType}"
+      },
+      {
+        "name": "find_user is hinted",
+        "code": "import typing, types\nh = typing.get_type_hints(find_user)\nassert h[\"users\"] == list[dict[str, str]]\nassert h[\"name\"] is str\nassert set(typing.get_args(h[\"return\"])) == {dict[str, str], types.NoneType}"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Define:\n\n- `Role = Literal[\"system\", \"user\", \"assistant\"]`\n- a `TypedDict` called `Message` with `role: Role` and `content: str`\n- `count_by_role(messages: list[Message]) -> dict[str, int]`, which counts messages per role and includes only roles that appear.\n- `total_chars(messages: list[Message], role: Role | None = None) -> int`, which adds up the length of `content`, only for one role if `role` is given.",
+    "starterCode": "from typing import Literal, TypedDict\n\n# your code\n",
+    "tests": [
+      {
+        "name": "count_by_role",
+        "code": "msgs = [{\"role\": \"user\", \"content\": \"a\"}, {\"role\": \"assistant\", \"content\": \"bb\"}, {\"role\": \"user\", \"content\": \"c\"}]\nassert count_by_role(msgs) == {\"user\": 2, \"assistant\": 1}"
+      },
+      {
+        "name": "total_chars",
+        "code": "msgs = [{\"role\": \"user\", \"content\": \"abc\"}, {\"role\": \"assistant\", \"content\": \"de\"}]\nassert total_chars(msgs) == 5\nassert total_chars(msgs, \"assistant\") == 2\nassert total_chars([], \"user\") == 0"
+      },
+      {
+        "name": "Role and Message",
+        "code": "import typing\nassert set(typing.get_args(Role)) == {\"system\", \"user\", \"assistant\"}\nassert typing.is_typeddict(Message)\nassert typing.get_type_hints(Message) == {\"role\": Role, \"content\": str}"
+      },
+      {
+        "name": "functions are hinted",
+        "code": "import typing\nassert typing.get_type_hints(count_by_role) == {\"messages\": list[Message], \"return\": dict[str, int]}\nh = typing.get_type_hints(total_chars)\nassert h[\"return\"] is int and h[\"messages\"] == list[Message]"
+      }
+    ],
+    "rubric": "All 4 tests pass. Role is a Literal, Message a TypedDict, both functions are fully hinted, and the role filter treats None as 'all roles'.",
+    "hints": [
+      "`class Message(TypedDict):` with two annotated lines and nothing else.",
+      "`Counter(m[\"role\"] for m in messages)` counts; wrap it in `dict(...)` for a plain dict.",
+      "`sum(len(m[\"content\"]) for m in messages if role is None or m[\"role\"] == role)`."
+    ],
+    "solutionMd": "```python\nfrom collections import Counter\nfrom typing import Literal, TypedDict\n\nRole = Literal[\"system\", \"user\", \"assistant\"]\n\n\nclass Message(TypedDict):\n    role: Role\n    content: str\n\n\ndef count_by_role(messages: list[Message]) -> dict[str, int]:\n    return dict(Counter(m[\"role\"] for m in messages))\n\n\ndef total_chars(messages: list[Message], role: Role | None = None) -> int:\n    return sum(len(m[\"content\"]) for m in messages if role is None or m[\"role\"] == role)\n```\n\n`total_chars` is a rough stand-in for counting tokens per role. Real token counts come from the model's\ntokenizer, which you'll meet in the LLM module, but the shape of the function stays the same."
+  },
+  "tags": [
+    "python",
+    "typing",
+    "type-hints",
+    "protocol",
+    "typeddict"
+  ],
+  "resources": [
+    {
+      "title": "Python docs: typing",
+      "url": "https://docs.python.org/3/library/typing.html"
+    },
+    {
+      "title": "Typing documentation (guides and reference)",
+      "url": "https://typing.python.org/en/latest/"
+    },
+    {
+      "title": "mypy: getting started",
+      "url": "https://mypy.readthedocs.io/en/stable/getting_started.html"
+    }
+  ],
+  "teacherTip": "Hint every function signature you write from now on. It takes seconds and your editor starts catching bugs for you.",
+  "nextStep": "Add hints to three functions from earlier lessons and look at what your editor shows when you misuse them."
+}

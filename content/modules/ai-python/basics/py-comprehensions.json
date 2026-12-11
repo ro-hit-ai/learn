@@ -1,0 +1,84 @@
+{
+  "slug": "py-comprehensions",
+  "order": 6,
+  "title": "Comprehensions and generator expressions",
+  "estMinutes": 75,
+  "objectives": [
+    "Write list, dict and set comprehensions with filters",
+    "Use generator expressions with sum, any, all and max",
+    "Know when a plain loop reads better"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Write three one-line functions, each using a comprehension or generator:\n\n- `squares_of_evens(nums)` → list of squares of the even numbers.\n- `invert(d)` → a new dict with keys and values swapped.\n- `flatten(matrix)` → one list with every item of a list of lists, row by row.",
+    "starterFiles": {
+      "main.py": "def squares_of_evens(nums):\n    return []  # TODO\n\n\ndef invert(d):\n    return {}  # TODO\n\n\ndef flatten(matrix):\n    return []  # TODO: two for clauses\n\n\nprint(squares_of_evens([1, 2, 3, 4]))\nprint(invert({\"a\": 1, \"b\": 2}))\nprint(flatten([[1, 2], [3], []]))\n"
+    },
+    "tests": [
+      {
+        "name": "squares even numbers",
+        "code": "assert squares_of_evens([1, 2, 3, 4, 6]) == [4, 16, 36]"
+      },
+      {
+        "name": "no evens",
+        "code": "assert squares_of_evens([1, 3]) == []"
+      },
+      {
+        "name": "swaps keys and values",
+        "code": "assert invert({\"a\": 1, \"b\": 2}) == {1: \"a\", 2: \"b\"}"
+      },
+      {
+        "name": "flattens rows in order",
+        "code": "assert flatten([[1, 2], [3], [], [4, 5]]) == [1, 2, 3, 4, 5]"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "You get a list of document records like `{\"id\": \"d1\", \"active\": True, \"text\": \"...\"}`.\n\nWrite `active_index(records)` that returns a dict mapping `id` to `text` for **active** records only,\nand `word_total(records)` that returns the total number of words (split on whitespace) across **all** records,\nusing a generator expression (no list).",
+    "starterCode": "def active_index(records):\n    pass\n\n\ndef word_total(records):\n    pass\n",
+    "tests": [
+      {
+        "name": "indexes active records",
+        "code": "r = [{\"id\": \"a\", \"active\": True, \"text\": \"x\"}, {\"id\": \"b\", \"active\": False, \"text\": \"y\"}]\nassert active_index(r) == {\"a\": \"x\"}"
+      },
+      {
+        "name": "missing active means inactive",
+        "code": "assert active_index([{\"id\": \"a\", \"text\": \"x\"}]) == {}"
+      },
+      {
+        "name": "counts all words",
+        "code": "r = [{\"id\": \"a\", \"active\": True, \"text\": \"one two\"}, {\"id\": \"b\", \"active\": False, \"text\": \"three\"}]\nassert word_total(r) == 3"
+      },
+      {
+        "name": "empty input",
+        "code": "assert active_index([]) == {} and word_total([]) == 0"
+      }
+    ],
+    "rubric": "All 4 tests pass. A dict comprehension with a filter, and sum() over a generator expression. Uses .get(\"active\") so a missing flag counts as inactive.",
+    "hints": [
+      "The dict comprehension shape is `{key: value for r in records if condition}`.",
+      "`r.get(\"active\")` returns None when the key is missing, which is falsy.",
+      "`sum(len(r[\"text\"].split()) for r in records)`: no square brackets."
+    ],
+    "solutionMd": "```python\ndef active_index(records):\n    return {r[\"id\"]: r[\"text\"] for r in records if r.get(\"active\")}\n\n\ndef word_total(records):\n    return sum(len(r[\"text\"].split()) for r in records)\n```\n\nYou'll build indexes like this in module D, when you map chunk ids to their text after a vector search."
+  },
+  "tags": [
+    "python",
+    "comprehensions",
+    "generators"
+  ],
+  "resources": [
+    {
+      "title": "Python tutorial: list comprehensions",
+      "url": "https://docs.python.org/3/tutorial/datastructures.html#list-comprehensions"
+    },
+    {
+      "title": "Python docs: generator expressions",
+      "url": "https://docs.python.org/3/reference/expressions.html#generator-expressions"
+    }
+  ],
+  "teacherTip": "Read a comprehension right to left in your head: from where, keep which, make what.",
+  "nextStep": "Find three loops in your notes that build a list, and rewrite each as a comprehension."
+}

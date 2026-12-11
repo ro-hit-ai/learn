@@ -1,0 +1,111 @@
+{
+  "slug": "py-files-json",
+  "order": 2,
+  "title": "Files, paths, JSON, JSONL and CSV",
+  "estMinutes": 90,
+  "objectives": [
+    "Read and write text files safely with with-blocks and an explicit encoding",
+    "Build paths with pathlib",
+    "Convert between Python data and JSON, JSONL and CSV",
+    "Process a large file line by line instead of all at once"
+  ],
+  "examples": [
+    {
+      "title": "Count words across many files",
+      "language": "python",
+      "code": "from pathlib import Path\n\nfolder = Path(\"docs_demo\")\nfolder.mkdir(exist_ok=True)\n(folder / \"a.txt\").write_text(\"retrieval augmented generation\", encoding=\"utf-8\")\n(folder / \"b.txt\").write_text(\"vector search finds similar text\", encoding=\"utf-8\")\n\nfor path in sorted(folder.glob(\"*.txt\")):\n    words = len(path.read_text(encoding=\"utf-8\").split())\n    print(path.name, words)\n",
+      "explanation": "Looping over `folder.glob(\"*.txt\")` is how you'll load a folder of documents before splitting and embedding them in the RAG module."
+    }
+  ],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "This runs in your browser, which has its own small file system, so writing files is safe here.\n\nWrite two functions:\n\n- `save_jsonl(path, records)` writes each dict in `records` as one JSON line (UTF-8, non-ASCII kept as is) and returns how many it wrote.\n- `load_jsonl(path)` returns the list of dicts in the file, skipping blank lines.",
+    "starterFiles": {
+      "main.py": "import json\n\n\ndef save_jsonl(path, records):\n    # TODO: open with \"w\" and encoding=\"utf-8\", one json.dumps(...) + \"\\n\" per record\n    return 0\n\n\ndef load_jsonl(path):\n    # TODO\n    return []\n\n\nn = save_jsonl(\"demo.jsonl\", [{\"q\": \"hi\", \"a\": \"hello\"}, {\"q\": \"naïve?\", \"a\": \"oui\"}])\nprint(n, load_jsonl(\"demo.jsonl\"))\n"
+    },
+    "tests": [
+      {
+        "name": "round trip",
+        "code": "import os, tempfile\np = os.path.join(tempfile.mkdtemp(), \"a.jsonl\")\nrows = [{\"q\": \"1\"}, {\"q\": \"2\", \"tags\": [\"x\"]}]\nassert save_jsonl(p, rows) == 2\nassert load_jsonl(p) == rows"
+      },
+      {
+        "name": "one record per line",
+        "code": "import os, tempfile\np = os.path.join(tempfile.mkdtemp(), \"b.jsonl\")\nsave_jsonl(p, [{\"a\": 1}, {\"a\": 2}, {\"a\": 3}])\nwith open(p, encoding=\"utf-8\") as f:\n    assert len(f.read().splitlines()) == 3"
+      },
+      {
+        "name": "keeps non-ASCII text",
+        "code": "import os, tempfile\np = os.path.join(tempfile.mkdtemp(), \"c.jsonl\")\nsave_jsonl(p, [{\"w\": \"café\"}])\nwith open(p, encoding=\"utf-8\") as f:\n    assert \"café\" in f.read()"
+      },
+      {
+        "name": "skips blank lines",
+        "code": "import os, tempfile\np = os.path.join(tempfile.mkdtemp(), \"d.jsonl\")\nwith open(p, \"w\", encoding=\"utf-8\") as f:\n    f.write('{\"a\": 1}\\n\\n{\"a\": 2}\\n  \\n')\nassert load_jsonl(p) == [{\"a\": 1}, {\"a\": 2}]"
+      },
+      {
+        "name": "overwrites, doesn't append",
+        "code": "import os, tempfile\np = os.path.join(tempfile.mkdtemp(), \"e.jsonl\")\nsave_jsonl(p, [{\"a\": 1}])\nsave_jsonl(p, [{\"a\": 2}])\nassert load_jsonl(p) == [{\"a\": 2}]"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write `csv_to_jsonl(csv_path, jsonl_path)`.\n\nThe CSV has a header row with the columns `question`, `answer` and `score`. For every row:\n\n- skip it if `question` is empty after stripping spaces;\n- convert `score` to a float, or `None` if the cell is empty;\n- strip spaces around `question` and `answer`.\n\nWrite each remaining row to `jsonl_path` as one JSON line with the keys `question`, `answer`, `score`.\nReturn the number of rows written.",
+    "starterCode": "import csv\nimport json\n\n\ndef csv_to_jsonl(csv_path, jsonl_path):\n    # your code\n    pass\n",
+    "tests": [
+      {
+        "name": "converts rows",
+        "code": "import os, tempfile, json\nd = tempfile.mkdtemp()\nsrc, out = os.path.join(d, \"in.csv\"), os.path.join(d, \"out.jsonl\")\nwith open(src, \"w\", encoding=\"utf-8\", newline=\"\") as f:\n    f.write(\"question,answer,score\\nWhat is 2+2?,4,1\\nCapital of Peru?,Lima,0.5\\n\")\nassert csv_to_jsonl(src, out) == 2\nwith open(out, encoding=\"utf-8\") as f:\n    rows = [json.loads(l) for l in f]\nassert rows[0] == {\"question\": \"What is 2+2?\", \"answer\": \"4\", \"score\": 1.0}\nassert rows[1][\"score\"] == 0.5"
+      },
+      {
+        "name": "empty score is None",
+        "code": "import os, tempfile, json\nd = tempfile.mkdtemp()\nsrc, out = os.path.join(d, \"in.csv\"), os.path.join(d, \"out.jsonl\")\nwith open(src, \"w\", encoding=\"utf-8\", newline=\"\") as f:\n    f.write(\"question,answer,score\\nq,a,\\n\")\ncsv_to_jsonl(src, out)\nwith open(out, encoding=\"utf-8\") as f:\n    assert json.loads(f.readline())[\"score\"] is None"
+      },
+      {
+        "name": "skips blank questions and strips",
+        "code": "import os, tempfile, json\nd = tempfile.mkdtemp()\nsrc, out = os.path.join(d, \"in.csv\"), os.path.join(d, \"out.jsonl\")\nwith open(src, \"w\", encoding=\"utf-8\", newline=\"\") as f:\n    f.write(\"question,answer,score\\n  ,x,1\\n  Why?  ,  Because  ,0\\n\")\nassert csv_to_jsonl(src, out) == 1\nwith open(out, encoding=\"utf-8\") as f:\n    row = json.loads(f.readline())\nassert row == {\"question\": \"Why?\", \"answer\": \"Because\", \"score\": 0.0}"
+      },
+      {
+        "name": "quoted commas survive",
+        "code": "import os, tempfile, json\nd = tempfile.mkdtemp()\nsrc, out = os.path.join(d, \"in.csv\"), os.path.join(d, \"out.jsonl\")\nwith open(src, \"w\", encoding=\"utf-8\", newline=\"\") as f:\n    f.write('question,answer,score\\n\"Red, green or blue?\",blue,1\\n')\ncsv_to_jsonl(src, out)\nwith open(out, encoding=\"utf-8\") as f:\n    assert json.loads(f.readline())[\"question\"] == \"Red, green or blue?\""
+      }
+    ],
+    "rubric": "All 4 tests pass. Uses csv.DictReader (so quoted commas work), with-blocks with utf-8, strips and skips correctly, writes one json.dumps line per row.",
+    "hints": [
+      "`csv.DictReader(f)` gives you each row as a dict keyed by the header.",
+      "`float(cell) if cell.strip() else None` handles the empty score.",
+      "Open both files in one `with`: `with open(a, ...) as src, open(b, \"w\", ...) as out:`."
+    ],
+    "solutionMd": "```python\nimport csv\nimport json\n\n\ndef csv_to_jsonl(csv_path, jsonl_path):\n    written = 0\n    with open(csv_path, newline=\"\", encoding=\"utf-8\") as src, \\\n         open(jsonl_path, \"w\", encoding=\"utf-8\") as out:\n        for row in csv.DictReader(src):\n            question = (row.get(\"question\") or \"\").strip()\n            if not question:\n                continue\n            score = (row.get(\"score\") or \"\").strip()\n            record = {\n                \"question\": question,\n                \"answer\": (row.get(\"answer\") or \"\").strip(),\n                \"score\": float(score) if score else None,\n            }\n            out.write(json.dumps(record, ensure_ascii=False) + \"\\n\")\n            written += 1\n    return written\n```\n\nSplitting lines on `\",\"` by hand would break on `\"Red, green or blue?\"`; `DictReader` understands the quotes.\n`row.get(...) or \"\"` also copes with short rows, where a missing cell comes back as `None`."
+  },
+  "tags": [
+    "python",
+    "files",
+    "pathlib",
+    "json",
+    "jsonl",
+    "csv"
+  ],
+  "resources": [
+    {
+      "title": "Python tutorial: reading and writing files",
+      "url": "https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files"
+    },
+    {
+      "title": "Python docs: pathlib",
+      "url": "https://docs.python.org/3/library/pathlib.html"
+    },
+    {
+      "title": "Python docs: json",
+      "url": "https://docs.python.org/3/library/json.html"
+    },
+    {
+      "title": "Python docs: csv",
+      "url": "https://docs.python.org/3/library/csv.html"
+    },
+    {
+      "title": "JSON Lines format",
+      "url": "https://jsonlines.org/"
+    }
+  ],
+  "teacherTip": "Always pass encoding=\"utf-8\". It costs nothing and saves you from bugs that only show up on someone else's machine.",
+  "nextStep": "Save the results of one of your earlier exercises to a JSONL file and load them back."
+}

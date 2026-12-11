@@ -1,0 +1,91 @@
+{
+  "slug": "py-setup-venv",
+  "order": 1,
+  "title": "Python setup: the REPL, scripts, venv, pip and uv",
+  "estMinutes": 90,
+  "objectives": [
+    "Run Python in the REPL and as a script",
+    "Create and activate a virtual environment in your shell",
+    "Install packages with pip or uv and record them",
+    "Explain why every project gets its own environment"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Set up a Python project on your machine. Choose **pip** or **uv** and your shell above the steps.\nEverything here is free and runs offline after the first install.",
+    "steps": [
+      {
+        "text": "Check that Python 3.12 or newer is installed (install it from python.org if not)",
+        "py": "version"
+      },
+      {
+        "text": "Make a project folder and go into it",
+        "command": "mkdir hello-py && cd hello-py"
+      },
+      {
+        "text": "Create the project's environment",
+        "py": "project-init"
+      },
+      {
+        "text": "Activate it (uv users can skip this: uv run activates for you)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Install httpx",
+        "py": "install",
+        "args": "httpx"
+      },
+      {
+        "text": "Create main.py with the code from the worked example, then run it",
+        "py": "run",
+        "args": "main.py"
+      },
+      {
+        "text": "Record your packages",
+        "py": "freeze"
+      },
+      {
+        "text": "Add .venv to .gitignore",
+        "command": "echo .venv/ >> .gitignore"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste the output of `main.py` from the lab, then answer in 3 to 5 sentences:\nwhy should `.venv/` be ignored by Git, and what file lets a teammate recreate your environment?",
+    "rubric": "Output shows a Python 3.12+ version and a sys.prefix inside .venv. Explains that the venv is machine-specific and large, and names requirements.txt or pyproject.toml/uv.lock as what gets committed.",
+    "hints": [
+      "Look at the last line your script printed: does the path end in .venv?",
+      "Think about what is inside .venv: compiled files for your operating system.",
+      "Your teammate runs one install command. Which file does that command read?"
+    ],
+    "solutionMd": "A good answer:\n\n```text\nPython 3.14.0\nhttpx 0.28.1\nrunning from /home/me/hello-py/.venv\n```\n\n`.venv/` holds a copy of Python and packages built for *my* operating system, often thousands of files.\nIt is recreated in seconds, so committing it only adds noise and breaks on other machines. What I commit is\nthe list: `requirements.txt` (teammate runs `python -m pip install -r requirements.txt`) or\n`pyproject.toml` + `uv.lock` (teammate runs `uv sync`)."
+  },
+  "tags": [
+    "python",
+    "setup",
+    "venv",
+    "pip",
+    "uv"
+  ],
+  "resources": [
+    {
+      "title": "Python docs: venv",
+      "url": "https://docs.python.org/3/library/venv.html"
+    },
+    {
+      "title": "Python Packaging User Guide: installing packages",
+      "url": "https://packaging.python.org/en/latest/tutorials/installing-packages/"
+    },
+    {
+      "title": "uv documentation",
+      "url": "https://docs.astral.sh/uv/"
+    },
+    {
+      "title": "Python docs: using the interpreter",
+      "url": "https://docs.python.org/3/tutorial/interpreter.html"
+    }
+  ],
+  "teacherTip": "If an import fails after installing, you installed into a different Python. Check sys.prefix first.",
+  "nextStep": "Make the hello-py project in your main shell, then try the same steps in a second shell."
+}
