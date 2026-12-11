@@ -16,11 +16,16 @@ export function TrackSwitch({ track, onTrackChange }) {
 
 // The slim bar above every signed-in page. Always one row: on phones the track and theme
 // switches live in the menu drawer instead (see AppShell).
-export default function AppHeader({ track, onTrackChange, onOpenMenu, onOpenSearch }) {
+export default function AppHeader({ track, onTrackChange, onOpenMenu, onOpenSearch, sidebarShown, onToggleSidebar }) {
+  const sidebarLabel = sidebarShown ? 'Hide sidebar' : 'Show sidebar';
   return (
     <header className="sticky top-0 z-30 flex h-header items-center gap-1 border-b border-line bg-surface px-2 sm:gap-3 sm:px-3 lg:px-8">
       <button type="button" className="btn-ghost px-2 lg:hidden" onClick={onOpenMenu}>
         <Icon name="menu" className="h-5 w-5" /> Menu
+      </button>
+      <button type="button" className="btn-ghost hidden px-2 lg:inline-flex" onClick={onToggleSidebar}
+        aria-label={sidebarLabel} title={sidebarLabel} aria-expanded={sidebarShown}>
+        <Icon name="layoutSidebar" />
       </button>
       <span className="hidden sm:contents"><TrackSwitch track={track} onTrackChange={onTrackChange} /></span>
       <div className="ml-auto flex items-center gap-1 sm:gap-2">

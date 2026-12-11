@@ -33,7 +33,19 @@ const paths = {
   checkCircle: 'M12 3a9 9 0 100 18 9 9 0 000-18zM8 12.5l2.5 2.5L16 9.5',
 };
 
+// Filled icons drawn on a 16px grid. layoutSidebar is Bootstrap Icons' "bi-layout-sidebar" (MIT).
+const filled = {
+  layoutSidebar: 'M0 3a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm5-1v12h9a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1zM4 2H2a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h2z',
+};
+
 export default function Icon({ name, className = 'h-4 w-4' }) {
+  if (filled[name]) {
+    return (
+      <svg className={className} viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+        <path d={filled[name]} />
+      </svg>
+    );
+  }
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
       strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

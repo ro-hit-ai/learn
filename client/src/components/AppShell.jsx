@@ -43,6 +43,15 @@ function useTrack() {
   return [track, setTrack];
 }
 
+const SIDEBAR_HIDDEN = 'mern-sprint:sidebar-hidden';
+
+// Whether the desktop sidebar is showing, remembered for next time.
+function useSidebarShown() {
+  const [shown, setShown] = useState(() => localStorage.getItem(SIDEBAR_HIDDEN) !== '1');
+  useEffect(() => localStorage.setItem(SIDEBAR_HIDDEN, shown ? '0' : '1'), [shown]);
+  return [shown, () => setShown((value) => !value)];
+}
+
 function Shell() {
   const [open, setOpen] = useState(false);
   const [track, setTrack] = useTrack();
@@ -56,6 +65,7 @@ function Shell() {
   // Focus mode belongs to the lesson workspace: it hides the outline and the header.
   const [focusWanted, setFocus] = useState(false);
   const focus = inLesson && focusWanted;
+  const [sidebarShown, toggleSidebar] = useSidebarShown();
   const [searching, setSearching] = usePalette();
   const { modules } = useCurriculum();
   const index = useMemo(() => buildIndex(modules ?? []), [modules]);
@@ -72,7 +82,7 @@ function Shell() {
         Skip to content
       </a>
       {/* Desktop sidebar */}
-      {!focus && (
+      {!focus && sidebarShown && (
         <>
           <aside style={{ width: sidebarWidth }} className="hidden shrink-0 border-r border-line bg-surface lg:block">
             <div className="sticky top-0 h-screen"><Sidebar /></div>
@@ -98,7 +108,8 @@ function Shell() {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        {!focus && <AppHeader track={track} onTrackChange={chooseTrack} onOpenMenu={() => setOpen(true)} onOpenSearch={() => setSearching(true)} />}
+        {!focus && <AppHeader track={track} onTrackChange={chooseTrack} onOpenMenu={() => setOpen(true)} onOpenSearch={() => setSearching(true)}
+          sidebarShown={sidebarShown} onToggleSidebar={toggleSidebar} />}
         <main id="main" tabIndex={-1} className={`min-w-0 flex-1 p-4 pb-20 focus:outline-none ${focus ? '' : 'lg:p-8 lg:pb-8'}`}>
           <Outlet context={{ focus, setFocus }} />
         </main>
