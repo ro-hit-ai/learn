@@ -4,14 +4,10 @@ import SessionTimer from './SessionTimer.jsx';
 import StreakBadge from './StreakBadge.jsx';
 import ThemeSwitch from './ThemeSwitch.jsx';
 import Icon from './Icon.jsx';
-
-const tracks = [
-  { value: 'core', label: 'Core' },
-  { value: 'senior', label: 'Senior' },
-];
+import { TRACKS } from '../lib/track.js';
 
 export function TrackSwitch({ track, onTrackChange }) {
-  return <SegmentedControl label="Track" options={tracks} value={track} onChange={onTrackChange} />;
+  return <SegmentedControl label="Track" options={TRACKS} value={track} onChange={onTrackChange} />;
 }
 
 // The slim bar above every signed-in page. Always one row: on phones the track and theme

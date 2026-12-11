@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Assessment, DayPlan, Lesson, Module, Topic } from '../models/index.js';
 import { toFileList } from '../services/files.js';
+import { PLAN_FILES } from '../services/tracks.js';
 import { assessmentFile, lessonFile, moduleFile, planFile } from './contentSchemas.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -91,10 +92,20 @@ export async function seedContent(contentDir = CONTENT_DIR, log = console.log) {
     counts.assessments += 1;
   }
 
-  const planPath = path.join(contentDir, 'plan', '30-day-plan.json');
-  for (const d of await readJson(planPath, planFile)) {
-    await DayPlan.findOneAndUpdate({ day: d.day }, d, { upsert: true });
-    counts.days += 1;
+  // Plan days from before tracks existed belong to the Web track. Then replace the old
+  // "day is unique" index with "track + day is unique".
+  await DayPlan.updateMany({ track: { $exists: false } }, { $set: { track: 'core' } });
+  await DayPlan.syncIndexes();
+  for (const { track, file } of PLAN_FILES) {
+    const planPath = path.join(contentDir, 'plan', file);
+    if (!(await exists(planPath))) continue;
+    const days = await readJson(planPath, planFile);
+    for (const d of days) {
+      await DayPlan.findOneAndUpdate({ track, day: d.day }, { ...d, track }, { upsert: true });
+      counts.days += 1;
+    }
+    // A plan that got shorter loses its extra days.
+    await DayPlan.deleteMany({ track, day: { $gt: days.length } });
   }
 
   log(`Seeded ${counts.modules} modules, ${counts.topics} topics, ${counts.lessons} lessons, ${counts.assessments} assessments, ${counts.days} plan days`);

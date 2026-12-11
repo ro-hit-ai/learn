@@ -1,0 +1,35 @@
+{
+  "slug": "ai-production",
+  "title": "AI · Evaluation and production",
+  "order": 106,
+  "track": "ai",
+  "summary": "Evals, tracing, guardrails, prompt injection, caching, cost control, Docker, deploy and CI.",
+  "estimatedHours": 19,
+  "topics": [
+    {
+      "slug": "evals",
+      "title": "Evaluation",
+      "order": 1
+    },
+    {
+      "slug": "observability",
+      "title": "Tracing and guardrails",
+      "order": 2
+    },
+    {
+      "slug": "security",
+      "title": "Security",
+      "order": 3
+    },
+    {
+      "slug": "cost",
+      "title": "Cost and reliability",
+      "order": 4
+    },
+    {
+      "slug": "delivery",
+      "title": "Docker, deploy and CI",
+      "order": 5
+    }
+  ]
+}

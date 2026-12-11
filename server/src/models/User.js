@@ -7,6 +7,8 @@ const userSchema = new mongoose.Schema(
     passwordHash: { type: String, required: true },
     // Which checklist items are ticked for each plan day, e.g. { "4": [0, 2] }
     dayChecks: { type: Map, of: [Number], default: {} },
+    // When the learner first opened each track's plan, e.g. { ai: Date }. The Web track uses createdAt.
+    trackStarts: { type: Map, of: Date, default: {} },
     // Lessons the learner marked to come back to
     reviewLater: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Lesson' }],
   },

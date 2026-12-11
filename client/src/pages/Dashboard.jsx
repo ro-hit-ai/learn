@@ -1,9 +1,9 @@
-import { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { endpoints } from '../api/client.js';
 import { useApi } from '../hooks/useApi.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCurriculum } from '../context/CurriculumContext.jsx';
+import { useTrack } from '../context/TrackContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { ErrorState, Loading } from '../components/PageState.jsx';
 import DayStrip from '../components/DayStrip.jsx';
@@ -12,7 +12,8 @@ import Icon from '../components/Icon.jsx';
 import { lessonStatus } from '../components/LessonCard.jsx';
 import { formatDate, formatDateTime } from '../lib/format.js';
 import { MOTIVATION_TIPS, tipOfTheDay } from '../lib/studyBuddy.js';
-import { formatMinutes, lessonIndex, nextLesson, pace, splitTracks, totals } from '../lib/dashboard.js';
+import { formatMinutes, nextLesson, pace, totals, trackIndex } from '../lib/dashboard.js';
+import { modulesOfTrack, trackTitle } from '../lib/track.js';
 
 const textLink = 'tap font-medium text-indigo-700 hover:underline dark:text-indigo-300';
 const soft = 'text-slate-600 dark:text-slate-300';
@@ -59,35 +60,11 @@ function ModuleProgress({ modules }) {
               aria-label={`${m.module.title} progress`} aria-valuenow={m.percent} aria-valuemin={0} aria-valuemax={100}>
               <div className="h-full rounded-r-full bg-indigo-600 dark:bg-indigo-400" style={{ width: `${m.percent}%` }} />
             </div>
-            <p className={`mt-1 text-xs ${soft}`}>{next ? `Next topic: ${next.title}` : 'All lessons complete'}</p>
+            <p className={`mt-1 text-xs ${soft}`}>{m.lessonCount === 0 ? 'No lessons yet' : next ? `Next topic: ${next.title}` : 'All lessons complete'}</p>
           </li>
         );
       })}
     </ul>
-  );
-}
-
-// The Senior Track as one folded card: the totals, with the per-module list behind a button.
-function SeniorTrack({ modules }) {
-  const panel = useId();
-  const [open, setOpen] = useState(false);
-  const done = modules.reduce((n, m) => n + m.completedCount, 0);
-  const total = modules.reduce((n, m) => n + m.lessonCount, 0);
-  const percent = total ? Math.round((done / total) * 100) : 0;
-  return (
-    <section className="card p-5" aria-labelledby="senior-heading">
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="min-w-0 flex-1">
-          <h2 id="senior-heading" className="text-lg font-semibold">Senior Track</h2>
-          <p className={`text-sm ${soft}`}>{modules.length} modules · {done} of {total} lessons · {percent}% · long-term, not part of the 30 days</p>
-        </div>
-        <button type="button" className="btn-secondary" aria-expanded={open} aria-controls={panel} onClick={() => setOpen(!open)}>
-          {open ? 'Hide modules' : 'Show modules'}
-          <Icon name="chevronDown" className={`h-4 w-4 transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} />
-        </button>
-      </div>
-      <div id={panel} hidden={!open} className="mt-4"><ModuleProgress modules={modules} /></div>
-    </section>
   );
 }
 
@@ -116,7 +93,9 @@ function TodayPanel({ day, index, onTick, reviewsDue }) {
             return (
               <li key={l.slug} className="flex items-center gap-2 py-1.5 text-sm">
                 <Icon name={s.icon} className={`h-4 w-4 shrink-0 ${s.className}`} />
-                <Link className={`min-w-0 flex-1 ${textLink}`} to={`/lessons/${l.slug}`}>{l.title}</Link>
+                {l.available === false
+                  ? <span className={`min-w-0 flex-1 ${soft}`}>{l.title} (not written yet)</span>
+                  : <Link className={`min-w-0 flex-1 ${textLink}`} to={`/lessons/${l.slug}`}>{l.title}</Link>}
                 {minutes && <span className={`hidden text-xs sm:inline ${soft}`}>{formatMinutes(minutes)}</span>}
                 <span className={`w-20 shrink-0 text-right text-xs font-semibold ${s.className}`}>{s.label}</span>
               </li>
@@ -157,29 +136,32 @@ export default function Dashboard() {
   const { user } = useAuth();
   const toast = useToast();
   const { modules, error: curriculumError, refresh } = useCurriculum();
+  const { track } = useTrack();
+  // Plan, progress and study time follow the chosen track; reviews and notes are shared.
   const { data, loading, error, reload } = useApi(
-    () => Promise.all([endpoints.plan(), endpoints.stats(), endpoints.review(), endpoints.notes()])
-      .then(([plan, stats, review, notes]) => ({ plan, stats, review, notes: notes.notes })),
-    [],
+    () => Promise.all([endpoints.plan(track), endpoints.stats(track), endpoints.review(), endpoints.notes()])
+      .then(([plan, stats, review, notes]) => ({ track, plan, stats, review, notes: notes.notes })),
+    [track],
   );
 
   if (error || (curriculumError && !modules)) {
     return <ErrorState error={error ?? curriculumError} onRetry={() => { reload(); refresh(); }} />;
   }
-  if ((loading && !data) || !data || !modules) return <Loading />;
+  if (!data || data.track !== track || !modules) return <Loading />;
 
   const { plan, stats, review, notes } = data;
   const today = plan.days.find((d) => d.day === plan.today);
-  const { core, senior } = splitTracks(modules);
-  const index = lessonIndex(core);
+  const mods = modulesOfTrack(modules, track);
+  const hasPlan = plan.days.length > 0;
+  const index = trackIndex(modules, mods, plan.days);
   const next = nextLesson(plan.days, index);
-  const t = totals(core);
+  const t = totals(mods);
   const p = pace(plan.days, plan.today, index);
 
   async function tick(i) {
     const checked = today.checked.includes(i) ? today.checked.filter((x) => x !== i) : [...today.checked, i];
     try {
-      await endpoints.checkDay(today.day, checked);
+      await endpoints.checkDay(today.day, checked, track);
       reload();
     } catch (err) {
       toast(err.message, 'error');
@@ -189,15 +171,31 @@ export default function Dashboard() {
   return (
     <div className="mx-auto max-w-6xl space-y-5">
       <header>
-        <h1 className="text-2xl font-bold">Hi {user.name.split(' ')[0]}, this is Day {plan.today} of 30</h1>
-        <p className={soft}>
-          Started {formatDate(plan.startedAt)}.{' '}
-          {p.behind > 0 ? `${p.behind} ${p.behind === 1 ? 'lesson' : 'lessons'} from earlier days still open.` : 'You are up to date with earlier days.'}{' '}
-          {p.todayOpen > 0 ? `Today: ${p.todayOpen} to finish, about ${formatMinutes(p.todayMinutes)}.` : 'No lessons left for today.'}
-        </p>
+        <p className={`text-xs font-semibold uppercase tracking-wide ${soft}`}>{trackTitle(track)} track</p>
+        {hasPlan ? (
+          <>
+            <h1 className="text-2xl font-bold">Hi {user.name.split(' ')[0]}, this is Day {plan.today} of {plan.length}</h1>
+            <p className={soft}>
+              Started {formatDate(plan.startedAt)}.{' '}
+              {p.behind > 0 ? `${p.behind} ${p.behind === 1 ? 'lesson' : 'lessons'} from earlier days still open.` : 'You are up to date with earlier days.'}{' '}
+              {p.todayOpen > 0 ? `Today: ${p.todayOpen} to finish, about ${formatMinutes(p.todayMinutes)}.` : 'No lessons left for today.'}
+            </p>
+          </>
+        ) : (
+          <>
+            <h1 className="text-2xl font-bold">Hi {user.name.split(' ')[0]}</h1>
+            <p className={soft}>This track has no day plan. Work through its modules in any order.</p>
+          </>
+        )}
       </header>
 
-      {next ? (
+      {t.lessons === 0 ? (
+        <section className="card p-5">
+          <h2 className="text-lg font-semibold">The {trackTitle(track)} lessons are being written</h2>
+          <p className={`text-sm ${soft}`}>The modules and the day-by-day plan are ready. Lessons appear here as each module is added.</p>
+          {hasPlan && <Link className={`mt-2 inline-flex text-sm ${textLink}`} to="/roadmap">See the plan</Link>}
+        </section>
+      ) : next ? (
         <section className="card flex flex-wrap items-center gap-4 border-indigo-300 p-5 dark:border-indigo-800" aria-labelledby="next-heading">
           <div className="min-w-0 flex-1">
             <p className={`text-xs font-semibold uppercase tracking-wide ${soft}`}>{next.status === 'in_progress' ? 'Continue where you left off' : 'Up next'}</p>
@@ -216,8 +214,8 @@ export default function Dashboard() {
 
       <div className="grid gap-5 lg:grid-cols-5">
         {today && <TodayPanel day={today} index={index} onTick={tick} reviewsDue={review.due.length} />}
-        <Section title="Module progress" className="lg:col-span-2">
-          <ModuleProgress modules={core} />
+        <Section title="Module progress" className={today ? 'lg:col-span-2' : 'lg:col-span-5'}>
+          <ModuleProgress modules={mods} />
         </Section>
       </div>
 
@@ -229,11 +227,11 @@ export default function Dashboard() {
         <StatTile label="Reviews due" icon="refresh" value={review.due.length} detail={review.upcoming.length ? `${review.upcoming.length} coming up` : 'Queue is clear'} to="/review" />
       </div>
 
-      <Section title="Your 30 days" action={<Link to="/roadmap" className={`text-sm ${textLink}`}>Full roadmap</Link>}>
-        <DayStrip days={plan.days} today={plan.today} />
-      </Section>
-
-      {senior.length > 0 && <SeniorTrack modules={senior} />}
+      {hasPlan && (
+        <Section title={`Your ${plan.length} days`} action={<Link to="/roadmap" className={`text-sm ${textLink}`}>Full roadmap</Link>}>
+          <DayStrip days={plan.days} today={plan.today} />
+        </Section>
+      )}
 
       <div className="grid gap-5 md:grid-cols-3">
         <Section title="Assessments ready">

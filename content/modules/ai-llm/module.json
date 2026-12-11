@@ -1,0 +1,30 @@
+{
+  "slug": "ai-llm",
+  "title": "AI · LLM fundamentals",
+  "order": 103,
+  "track": "ai",
+  "summary": "Tokens, sampling, prompting, structured outputs, tool calling, streaming, cost, errors and safety. Every lab works with a free fake client.",
+  "estimatedHours": 19,
+  "topics": [
+    {
+      "slug": "models",
+      "title": "How models work",
+      "order": 1
+    },
+    {
+      "slug": "calling",
+      "title": "Calling models",
+      "order": 2
+    },
+    {
+      "slug": "outputs",
+      "title": "Structured outputs and tools",
+      "order": 3
+    },
+    {
+      "slug": "operations",
+      "title": "Cost, limits and safety",
+      "order": 4
+    }
+  ]
+}

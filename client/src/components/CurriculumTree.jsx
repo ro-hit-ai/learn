@@ -4,6 +4,7 @@ import Icon from './Icon.jsx';
 import { lessonStatus } from './LessonCard.jsx';
 import ReviewLaterBadge from './ReviewLaterBadge.jsx';
 import { findLocation, loadSidebarOpen, saveSidebarOpen } from '../lib/sidebarState.js';
+import { trackOf, trackTitle } from '../lib/track.js';
 
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-600 dark:focus-visible:outline-indigo-400';
@@ -110,7 +111,8 @@ export default function CurriculumTree({ modules, pathname }) {
     toggles.current[target]?.focus();
   }
 
-  const firstSenior = modules.findIndex((m) => m.module.track === 'senior');
+  // A heading above the first module of each track (modules arrive grouped by track).
+  const startsTrack = (i) => i === 0 || trackOf(modules[i].module) !== trackOf(modules[i - 1].module);
 
   return (
     <ul className="space-y-0.5">
@@ -120,9 +122,9 @@ export default function CurriculumTree({ modules, pathname }) {
         const panelId = `${baseId}-p${i}`;
         return (
           <li key={mod.slug}>
-            {i > 0 && i === firstSenior && (
-              <h2 data-track-heading="senior" className={`mb-1 mt-3 border-t border-slate-200 px-2 pt-3 text-xs font-semibold uppercase tracking-wide dark:border-slate-700 ${soft}`}>
-                Senior Track
+            {startsTrack(i) && (
+              <h2 data-track-heading={trackOf(mod)} className={`mb-1 px-2 text-xs font-semibold uppercase tracking-wide ${soft} ${i > 0 ? 'mt-3 border-t border-slate-200 pt-3 dark:border-slate-700' : ''}`}>
+                {trackTitle(trackOf(mod))}
               </h2>
             )}
             <div className="flex items-center gap-1">

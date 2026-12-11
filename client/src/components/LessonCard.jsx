@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import Icon from './Icon.jsx';
 
-const modeLabel = { sandpack: 'React playground', 'js-worker': 'JS exercise', 'local-lab': 'Local lab' };
+const modeLabel = { sandpack: 'React playground', 'js-worker': 'JS exercise', 'py-worker': 'Python exercise', 'local-lab': 'Local lab' };
 
 // Status uses an icon shape AND a text label, never colour alone.
 export const lessonStatus = {

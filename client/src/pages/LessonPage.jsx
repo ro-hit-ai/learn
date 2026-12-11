@@ -6,6 +6,8 @@ import { useDebouncedCallback } from '../hooks/useDebouncedCallback.js';
 import { useToast } from '../context/ToastContext.jsx';
 import { useCurriculum } from '../context/CurriculumContext.jsx';
 import { runJs } from '../lib/runJs.js';
+import { runPython } from '../lib/runPython.js';
+import PythonStatus from '../components/PythonStatus.jsx';
 import { ErrorState, Loading } from '../components/PageState.jsx';
 import MarkdownView from '../components/MarkdownView.jsx';
 import ReviewLaterBadge from '../components/ReviewLaterBadge.jsx';
@@ -67,6 +69,7 @@ function LessonView({ data, setData }) {
   const [runSignal, setRunSignal] = useState(0);
   const [output, setOutput] = useState(null);
   const [running, setRunning] = useState(false);
+  const [pyStatus, setPyStatus] = useState(null);
   const [hintsShown, setHintsShown] = useState(0);
   const [notes, setNotes] = useState(progress.notes);
   const [saveState, setSaveState] = useState('saved');
@@ -142,8 +145,15 @@ function LessonView({ data, setData }) {
       return;
     }
     setRunning(true);
-    const code = Object.values(files).join('\n;\n');
-    setOutput(await runJs({ code, tests: practice.tests }));
+    if (practice.mode === 'py-worker') {
+      setOutput(null);
+      const out = await runPython({ code: Object.values(files).join('\n'), tests: practice.tests }, { onStatus: setPyStatus });
+      setOutput(out);
+      if (out.loadFailed) setPyStatus({ state: 'failed' });
+    } else {
+      const code = Object.values(files).join('\n;\n');
+      setOutput(await runJs({ code, tests: practice.tests }));
+    }
     setRunning(false);
   }
 
@@ -320,11 +330,13 @@ function LessonView({ data, setData }) {
             {practice.mode === 'sandpack' && (
               <SandpackPlayground key={editorKey} files={sandpackFiles} tests={practice.tests} dependencies={practice.dependencies} onChange={onFilesChange} runSignal={runSignal} />
             )}
-            {practice.mode === 'js-worker' && (
+            {practice.mode === 'py-worker' && <div className="mb-3"><PythonStatus status={pyStatus} /></div>}
+            {(practice.mode === 'js-worker' || practice.mode === 'py-worker') && (
               <div className={`grid min-h-0 flex-1 gap-3 ${output || running ? 'grid-rows-[minmax(0,3fr)_minmax(9rem,1fr)]' : 'grid-rows-[minmax(0,1fr)_auto]'}`}>
                 <CodeEditor key={editorKey} files={files} activePath={activePath} onSelect={setActivePath}
                   onChange={(path, code) => onFilesChange({ ...files, [path]: code })} onRun={run} />
-                <JsRunner output={output} running={running} />
+                <JsRunner output={output} running={running}
+                  runningText={practice.mode === 'py-worker' && pyStatus?.state === 'loading' ? 'Loading Python...' : pyStatus?.state === 'packages' ? 'Downloading packages...' : 'Running...'} />
               </div>
             )}
             {practice.mode === 'local-lab' && (

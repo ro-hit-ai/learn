@@ -1,0 +1,1322 @@
+[
+  {
+    "day": 1,
+    "title": "Setup: terminal and Git",
+    "goals": [
+      "Terminal basics",
+      "Git basics",
+      "GitHub basics"
+    ],
+    "lessonSlugs": [
+      "terminal-basics",
+      "git-basics",
+      "github-basics"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 2,
+    "title": "Python setup and values",
+    "goals": [
+      "Python setup, venv, pip and uv",
+      "Values and types"
+    ],
+    "lessonSlugs": [
+      "py-setup-venv",
+      "py-values-types"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 3,
+    "title": "Control flow and lists",
+    "goals": [
+      "Control flow",
+      "Lists and tuples"
+    ],
+    "lessonSlugs": [
+      "py-control-flow",
+      "py-lists-tuples"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 4,
+    "title": "Dicts, sets and comprehensions",
+    "goals": [
+      "Dicts and sets",
+      "Comprehensions"
+    ],
+    "lessonSlugs": [
+      "py-dicts-sets",
+      "py-comprehensions"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 5,
+    "title": "Functions",
+    "goals": [
+      "Functions"
+    ],
+    "lessonSlugs": [
+      "py-functions"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 6,
+    "title": "Errors",
+    "goals": [
+      "Errors and exceptions"
+    ],
+    "lessonSlugs": [
+      "py-errors"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 7,
+    "title": "Modules and files",
+    "goals": [
+      "Modules and packages",
+      "Files, paths and JSON"
+    ],
+    "lessonSlugs": [
+      "py-modules-packages",
+      "py-files-json"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 8,
+    "title": "Classes",
+    "goals": [
+      "Classes and dataclasses"
+    ],
+    "lessonSlugs": [
+      "py-classes"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 9,
+    "title": "Iterators and generators",
+    "goals": [
+      "Iterators and generators"
+    ],
+    "lessonSlugs": [
+      "py-iterators-generators"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 10,
+    "title": "Decorators and context managers",
+    "goals": [
+      "Decorators and context managers"
+    ],
+    "lessonSlugs": [
+      "py-decorators-context"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 11,
+    "title": "Type hints",
+    "goals": [
+      "Type hints"
+    ],
+    "lessonSlugs": [
+      "py-typing"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note",
+      "Passed the Python foundations module test"
+    ]
+  },
+  {
+    "day": 12,
+    "title": "asyncio basics",
+    "goals": [
+      "asyncio basics"
+    ],
+    "lessonSlugs": [
+      "pyb-async-basics"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 13,
+    "title": "Async patterns",
+    "goals": [
+      "Async patterns"
+    ],
+    "lessonSlugs": [
+      "pyb-async-patterns"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 14,
+    "title": "HTTP calls and secrets",
+    "goals": [
+      "HTTP calls with httpx",
+      "Settings and secrets"
+    ],
+    "lessonSlugs": [
+      "pyb-httpx",
+      "pyb-settings-secrets"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 15,
+    "title": "Pydantic",
+    "goals": [
+      "Pydantic models"
+    ],
+    "lessonSlugs": [
+      "pyb-pydantic"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 16,
+    "title": "Mini project: first LLM call",
+    "goals": [
+      "Mini project: your first LLM call"
+    ],
+    "lessonSlugs": [
+      "proj-first-llm-call"
+    ],
+    "practiceTasks": [
+      "Call an LLM from a Python script using the fake client, then optionally your own key or Ollama"
+    ],
+    "checklist": [
+      "Finished the milestone",
+      "Tests pass with the fake LLM client",
+      "Committed my work",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 17,
+    "title": "FastAPI basics",
+    "goals": [
+      "FastAPI basics"
+    ],
+    "lessonSlugs": [
+      "pyb-fastapi-basics"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 18,
+    "title": "FastAPI dependencies and errors",
+    "goals": [
+      "FastAPI dependencies and errors"
+    ],
+    "lessonSlugs": [
+      "pyb-fastapi-deps-errors"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 19,
+    "title": "FastAPI async and streaming",
+    "goals": [
+      "FastAPI async and streaming"
+    ],
+    "lessonSlugs": [
+      "pyb-fastapi-streaming"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 20,
+    "title": "SQL refresher",
+    "goals": [
+      "SQL joins",
+      "SQL indexes"
+    ],
+    "lessonSlugs": [
+      "sdb-joins",
+      "sdb-sql-indexes"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 21,
+    "title": "SQL from Python",
+    "goals": [
+      "SQL from Python"
+    ],
+    "lessonSlugs": [
+      "pyb-sql-python"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 22,
+    "title": "pytest",
+    "goals": [
+      "pytest"
+    ],
+    "lessonSlugs": [
+      "pyb-pytest"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 23,
+    "title": "Testing APIs and tools",
+    "goals": [
+      "Testing APIs",
+      "Jupyter, CLIs and logging"
+    ],
+    "lessonSlugs": [
+      "pyb-pytest-apis",
+      "pyb-jupyter-cli-logging"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 24,
+    "title": "NumPy",
+    "goals": [
+      "NumPy"
+    ],
+    "lessonSlugs": [
+      "pyb-numpy"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 25,
+    "title": "pandas",
+    "goals": [
+      "pandas"
+    ],
+    "lessonSlugs": [
+      "pyb-pandas"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note",
+      "Passed the Python for APIs and data module test"
+    ]
+  },
+  {
+    "day": 26,
+    "title": "How LLMs work",
+    "goals": [
+      "How LLMs work",
+      "Tokens and context windows"
+    ],
+    "lessonSlugs": [
+      "llm-how-models-work",
+      "llm-tokens-context"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 27,
+    "title": "Sampling and your first API call",
+    "goals": [
+      "Sampling",
+      "Calling an LLM API"
+    ],
+    "lessonSlugs": [
+      "llm-sampling",
+      "llm-first-call"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 28,
+    "title": "Prompting",
+    "goals": [
+      "Prompting"
+    ],
+    "lessonSlugs": [
+      "llm-prompting"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 29,
+    "title": "Structured outputs",
+    "goals": [
+      "Structured outputs"
+    ],
+    "lessonSlugs": [
+      "llm-structured-outputs"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 30,
+    "title": "Tool calling",
+    "goals": [
+      "Tool calling"
+    ],
+    "lessonSlugs": [
+      "llm-tool-calling"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 31,
+    "title": "Streaming",
+    "goals": [
+      "Streaming"
+    ],
+    "lessonSlugs": [
+      "llm-streaming"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 32,
+    "title": "Project P1: CLI summarizer",
+    "goals": [
+      "P1 summarizer, milestone 1",
+      "P1 summarizer, milestone 2"
+    ],
+    "lessonSlugs": [
+      "proj-summarizer-m1",
+      "proj-summarizer-m2"
+    ],
+    "practiceTasks": [
+      "Build the CLI summarizer"
+    ],
+    "checklist": [
+      "Finished the milestone",
+      "Tests pass with the fake LLM client",
+      "Committed my work",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 33,
+    "title": "Conversations, cost and latency",
+    "goals": [
+      "Conversations and multimodal input",
+      "Cost and latency"
+    ],
+    "lessonSlugs": [
+      "llm-conversations-multimodal",
+      "llm-cost-latency"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 34,
+    "title": "Errors, limits and safety",
+    "goals": [
+      "Errors and rate limits",
+      "Safety basics"
+    ],
+    "lessonSlugs": [
+      "llm-errors-limits",
+      "llm-safety-basics"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note",
+      "Passed the LLM fundamentals module test"
+    ]
+  },
+  {
+    "day": 35,
+    "title": "Project P2: FastAPI LLM service (1)",
+    "goals": [
+      "P2 LLM API, milestone 1"
+    ],
+    "lessonSlugs": [
+      "proj-llm-api-m1"
+    ],
+    "practiceTasks": [
+      "Endpoints with structured outputs and tests"
+    ],
+    "checklist": [
+      "Finished the milestone",
+      "Tests pass with the fake LLM client",
+      "Committed my work",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 36,
+    "title": "Project P2: FastAPI LLM service (2)",
+    "goals": [
+      "P2 LLM API, milestone 2"
+    ],
+    "lessonSlugs": [
+      "proj-llm-api-m2"
+    ],
+    "practiceTasks": [
+      "Streaming, retries and a rate limit"
+    ],
+    "checklist": [
+      "Finished the milestone",
+      "Tests pass with the fake LLM client",
+      "Committed my work",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 37,
+    "title": "Embeddings and why RAG",
+    "goals": [
+      "Embeddings",
+      "Why RAG"
+    ],
+    "lessonSlugs": [
+      "rag-embeddings",
+      "rag-why-rag"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 38,
+    "title": "Loading and chunking",
+    "goals": [
+      "Loading and chunking"
+    ],
+    "lessonSlugs": [
+      "rag-loading-chunking"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 39,
+    "title": "Vector search",
+    "goals": [
+      "Vector search from scratch",
+      "ANN indexes"
+    ],
+    "lessonSlugs": [
+      "rag-search-from-scratch",
+      "rag-ann-indexes"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 40,
+    "title": "Docker and pgvector",
+    "goals": [
+      "Docker",
+      "pgvector"
+    ],
+    "lessonSlugs": [
+      "sn-docker",
+      "rag-pgvector"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 41,
+    "title": "The RAG pipeline",
+    "goals": [
+      "The RAG pipeline"
+    ],
+    "lessonSlugs": [
+      "rag-pipeline"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 42,
+    "title": "Hybrid search",
+    "goals": [
+      "Hybrid search"
+    ],
+    "lessonSlugs": [
+      "rag-hybrid-search"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 43,
+    "title": "Reranking and query transformation",
+    "goals": [
+      "Reranking",
+      "Query transformation"
+    ],
+    "lessonSlugs": [
+      "rag-reranking",
+      "rag-query-transform"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 44,
+    "title": "Evaluating RAG",
+    "goals": [
+      "Evaluating RAG"
+    ],
+    "lessonSlugs": [
+      "rag-evaluation"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 45,
+    "title": "RAG in production",
+    "goals": [
+      "RAG in production"
+    ],
+    "lessonSlugs": [
+      "rag-production"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note",
+      "Passed the RAG module test"
+    ]
+  },
+  {
+    "day": 46,
+    "title": "Project P3: RAG over documents (1)",
+    "goals": [
+      "P3 RAG, milestone 1"
+    ],
+    "lessonSlugs": [
+      "proj-rag-m1"
+    ],
+    "practiceTasks": [
+      "Ingest, pgvector and answers with citations"
+    ],
+    "checklist": [
+      "Finished the milestone",
+      "Tests pass with the fake LLM client",
+      "Committed my work",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 47,
+    "title": "Project P3: RAG over documents (2)",
+    "goals": [
+      "P3 RAG, milestone 2"
+    ],
+    "lessonSlugs": [
+      "proj-rag-m2"
+    ],
+    "practiceTasks": [
+      "Hybrid search, reranking and an eval set"
+    ],
+    "checklist": [
+      "Finished the milestone",
+      "Tests pass with the fake LLM client",
+      "Committed my work",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 48,
+    "title": "Catch-up and review",
+    "goals": [
+      "Clear the review queue",
+      "Finish anything still open from this week"
+    ],
+    "lessonSlugs": [],
+    "practiceTasks": [
+      "Clear the review queue",
+      "Finish anything still open from this week"
+    ],
+    "checklist": [
+      "Done",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 49,
+    "title": "What an agent is, and a loop from scratch",
+    "goals": [
+      "What an agent is",
+      "An agent loop from scratch"
+    ],
+    "lessonSlugs": [
+      "ag-what-is-an-agent",
+      "ag-loop-from-scratch"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 50,
+    "title": "Designing tools",
+    "goals": [
+      "Designing tools"
+    ],
+    "lessonSlugs": [
+      "ag-tool-design"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 51,
+    "title": "Workflow patterns",
+    "goals": [
+      "Workflow patterns"
+    ],
+    "lessonSlugs": [
+      "ag-workflow-patterns"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 52,
+    "title": "Planning, reflection and memory",
+    "goals": [
+      "Planning and reflection",
+      "Memory and state"
+    ],
+    "lessonSlugs": [
+      "ag-planning-reflection",
+      "ag-memory-state"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 53,
+    "title": "MCP concepts",
+    "goals": [
+      "MCP concepts"
+    ],
+    "lessonSlugs": [
+      "ag-mcp-concepts"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 54,
+    "title": "Build an MCP server",
+    "goals": [
+      "Build an MCP server"
+    ],
+    "lessonSlugs": [
+      "ag-mcp-server"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 55,
+    "title": "Agent safety and approvals",
+    "goals": [
+      "Agent safety and approvals"
+    ],
+    "lessonSlugs": [
+      "ag-safety-human-in-loop"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 56,
+    "title": "LangGraph and frameworks",
+    "goals": [
+      "LangGraph",
+      "Agent frameworks overview"
+    ],
+    "lessonSlugs": [
+      "ag-langgraph",
+      "ag-frameworks-overview"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note",
+      "Passed the agents module test"
+    ]
+  },
+  {
+    "day": 57,
+    "title": "Project P4: tool-using agent (1)",
+    "goals": [
+      "P4 agent, milestone 1"
+    ],
+    "lessonSlugs": [
+      "proj-agent-m1"
+    ],
+    "practiceTasks": [
+      "Agent loop with three tools and traces"
+    ],
+    "checklist": [
+      "Finished the milestone",
+      "Tests pass with the fake LLM client",
+      "Committed my work",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 58,
+    "title": "Project P4: tool-using agent (2)",
+    "goals": [
+      "P4 agent, milestone 2"
+    ],
+    "lessonSlugs": [
+      "proj-agent-m2"
+    ],
+    "practiceTasks": [
+      "Tools through your MCP server, approvals and a budget"
+    ],
+    "checklist": [
+      "Finished the milestone",
+      "Tests pass with the fake LLM client",
+      "Committed my work",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 59,
+    "title": "Why evals, and eval methods",
+    "goals": [
+      "Why evals",
+      "Eval methods"
+    ],
+    "lessonSlugs": [
+      "prod-evals-intro",
+      "prod-eval-methods"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 60,
+    "title": "Evals in CI",
+    "goals": [
+      "Evals in CI"
+    ],
+    "lessonSlugs": [
+      "prod-evals-in-ci"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 61,
+    "title": "Tracing and guardrails",
+    "goals": [
+      "Observability",
+      "Tracing LLM calls",
+      "Guardrails"
+    ],
+    "lessonSlugs": [
+      "sd-observability",
+      "prod-tracing",
+      "prod-guardrails"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 62,
+    "title": "Prompt injection",
+    "goals": [
+      "Security basics",
+      "Prompt injection"
+    ],
+    "lessonSlugs": [
+      "security-basics",
+      "prod-prompt-injection"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 63,
+    "title": "Caching and cost",
+    "goals": [
+      "Caching",
+      "Caching and cost control"
+    ],
+    "lessonSlugs": [
+      "sd-caching",
+      "prod-caching-cost"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 64,
+    "title": "Rate limits and prompt management",
+    "goals": [
+      "Rate limiting",
+      "Rate limits and fallbacks",
+      "Prompt management"
+    ],
+    "lessonSlugs": [
+      "sd-rate-limiting",
+      "prod-rate-limits-fallbacks",
+      "prod-prompt-management"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 65,
+    "title": "Docker and CI for Python",
+    "goals": [
+      "Docker for Python",
+      "CI/CD",
+      "CI for Python"
+    ],
+    "lessonSlugs": [
+      "prod-docker-python",
+      "sn-cicd",
+      "prod-ci-python"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 66,
+    "title": "Deploy",
+    "goals": [
+      "Deploy"
+    ],
+    "lessonSlugs": [
+      "prod-deploy"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note",
+      "Passed the evaluation and production module test"
+    ]
+  },
+  {
+    "day": 67,
+    "title": "Capstone: design",
+    "goals": [
+      "System design template",
+      "P5 capstone, milestone 1"
+    ],
+    "lessonSlugs": [
+      "sd-design-template",
+      "proj-capstone-m1"
+    ],
+    "practiceTasks": [
+      "Write the design doc for your capstone"
+    ],
+    "checklist": [
+      "Finished the milestone",
+      "Tests pass with the fake LLM client",
+      "Committed my work",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 68,
+    "title": "Capstone: build (1)",
+    "goals": [
+      "P5 capstone, milestone 1"
+    ],
+    "lessonSlugs": [
+      "proj-capstone-m1"
+    ],
+    "practiceTasks": [
+      "Build the core of your capstone"
+    ],
+    "checklist": [
+      "Finished the milestone",
+      "Tests pass with the fake LLM client",
+      "Committed my work",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 69,
+    "title": "Capstone: build (2)",
+    "goals": [
+      "P5 capstone, milestone 1"
+    ],
+    "lessonSlugs": [
+      "proj-capstone-m1"
+    ],
+    "practiceTasks": [
+      "Finish milestone 1"
+    ],
+    "checklist": [
+      "Finished the milestone",
+      "Tests pass with the fake LLM client",
+      "Committed my work",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 70,
+    "title": "Capstone: evals and Docker",
+    "goals": [
+      "P5 capstone, milestone 2"
+    ],
+    "lessonSlugs": [
+      "proj-capstone-m2"
+    ],
+    "practiceTasks": [
+      "Evals in CI and a Dockerfile"
+    ],
+    "checklist": [
+      "Finished the milestone",
+      "Tests pass with the fake LLM client",
+      "Committed my work",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 71,
+    "title": "Capstone: deploy",
+    "goals": [
+      "P5 capstone, milestone 2"
+    ],
+    "lessonSlugs": [
+      "proj-capstone-m2"
+    ],
+    "practiceTasks": [
+      "Deploy it and record cost numbers"
+    ],
+    "checklist": [
+      "Finished the milestone",
+      "Tests pass with the fake LLM client",
+      "Committed my work",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 72,
+    "title": "Demo day",
+    "goals": [
+      "Polish the README with cost and eval numbers",
+      "Record a 3-minute demo",
+      "Write your retrospective"
+    ],
+    "lessonSlugs": [],
+    "practiceTasks": [
+      "Polish the README with cost and eval numbers",
+      "Record a 3-minute demo",
+      "Write your retrospective"
+    ],
+    "checklist": [
+      "Done",
+      "Wrote my explain-back note"
+    ]
+  }
+]

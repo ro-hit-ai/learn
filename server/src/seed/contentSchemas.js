@@ -5,13 +5,16 @@ import { z } from 'zod';
 
 const test = z.object({ name: z.string(), code: z.string() });
 
+// The Python command presets a Local Lab step can name (kept in step with client/src/lib/shell.js).
+export const PY_PRESETS = ['version', 'project-init', 'venv-create', 'venv-activate', 'deactivate', 'install', 'install-requirements', 'freeze', 'run', 'test', 'env'];
+
 export const moduleFile = z.object({
   slug: z.string(),
   title: z.string(),
   order: z.number(),
   summary: z.string().optional(),
   estimatedHours: z.number().optional(),
-  track: z.enum(['core', 'senior']).default('core'),
+  track: z.enum(['ai', 'core', 'senior']).default('core'),
   projectBrief: z
     .object({ title: z.string(), description: z.string(), milestones: z.array(z.string()) })
     .optional(),
@@ -32,7 +35,8 @@ export const lessonFile = z
       .array(z.object({ title: z.string(), language: z.string(), code: z.string(), explanation: z.string().optional() }))
       .default([]),
     practice: z.object({
-      mode: z.enum(['sandpack', 'js-worker', 'local-lab']),
+      // py-worker: Python in the browser (Pyodide). Tests are plain `assert` lines, like pytest.
+      mode: z.enum(['sandpack', 'js-worker', 'py-worker', 'local-lab']),
       prompt: z.string(),
       starterFiles: z.record(z.string(), z.string()).default({}),
       tests: z.array(test).default([]),
@@ -41,6 +45,9 @@ export const lessonFile = z
         command: z.string().optional(), // bash
         powershell: z.string().optional(), // only where it differs from bash
         cmd: z.string().optional(),
+        // Python preset instead of commands, e.g. { "py": "install", "args": "httpx" }. See client/src/lib/shell.js.
+        py: z.enum(PY_PRESETS).optional(),
+        args: z.string().optional(),
       })).default([]),
       // sandpack only: extra npm packages for the in-browser sandbox, e.g. { "three": "0.180.0" }
       dependencies: z.record(z.string(), z.string()).optional(),
@@ -103,10 +110,12 @@ export const assessmentFile = z.object({
     .min(1),
 });
 
+// One track's day plan. Days must run 1, 2, 3... with no gaps.
+export const MAX_PLAN_DAYS = 120;
 export const planFile = z
   .array(
     z.object({
-      day: z.number().int().min(1).max(30),
+      day: z.number().int().min(1).max(MAX_PLAN_DAYS),
       title: z.string(),
       goals: z.array(z.string()).default([]),
       lessonSlugs: z.array(z.string()).default([]),
@@ -114,4 +123,5 @@ export const planFile = z
       checklist: z.array(z.string()).default([]),
     }),
   )
-  .length(30);
+  .min(1)
+  .refine((days) => days.every((d, i) => d.day === i + 1), { message: 'days must be numbered 1, 2, 3... in order' });

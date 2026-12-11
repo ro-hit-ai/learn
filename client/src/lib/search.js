@@ -1,7 +1,9 @@
+import { trackOf, trackTitle } from './track.js';
+
 // What the Ctrl+K search can jump to, built from the curriculum the sidebar already has.
 export const PAGES = [
   { type: 'Page', title: 'Dashboard', context: 'Your progress', to: '/' },
-  { type: 'Page', title: 'Roadmap', context: '30-day plan', to: '/roadmap' },
+  { type: 'Page', title: 'Roadmap', context: 'Day-by-day plan', to: '/roadmap' },
   { type: 'Page', title: 'Review queue', context: 'Questions to revisit', to: '/review' },
   { type: 'Page', title: 'Notes', context: 'Your lesson notes', to: '/notes' },
   { type: 'Page', title: 'Scratchpad', context: 'Try JavaScript or React', to: '/scratchpad' },
@@ -10,7 +12,7 @@ export const PAGES = [
 export function buildIndex(modules = []) {
   const items = [...PAGES];
   for (const { module: mod, topics } of modules) {
-    items.push({ type: 'Module', title: mod.title, context: mod.track === 'senior' ? 'Senior Track' : 'Core', to: `/modules/${mod.slug}` });
+    items.push({ type: 'Module', title: mod.title, context: trackTitle(trackOf(mod)), to: `/modules/${mod.slug}` });
     for (const topic of topics) {
       items.push({ type: 'Topic', title: topic.title, context: mod.title, to: `/modules/${mod.slug}?topic=${topic.slug}` });
       for (const lesson of topic.lessons) {

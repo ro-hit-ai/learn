@@ -1,0 +1,30 @@
+{
+  "slug": "ai-rag",
+  "title": "AI · Embeddings, vector search and RAG",
+  "order": 104,
+  "track": "ai",
+  "summary": "Embeddings, chunking, vector search with NumPy, FAISS and pgvector, hybrid search, reranking and RAG evaluation.",
+  "estimatedHours": 19.5,
+  "topics": [
+    {
+      "slug": "embeddings",
+      "title": "Embeddings and chunking",
+      "order": 1
+    },
+    {
+      "slug": "search",
+      "title": "Vector search",
+      "order": 2
+    },
+    {
+      "slug": "pipeline",
+      "title": "The RAG pipeline",
+      "order": 3
+    },
+    {
+      "slug": "quality",
+      "title": "Retrieval quality and evaluation",
+      "order": 4
+    }
+  ]
+}

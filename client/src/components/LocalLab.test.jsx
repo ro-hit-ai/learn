@@ -52,3 +52,44 @@ describe('<LocalLab> shell choice', () => {
     expect(screen.queryByRole('button', { name: 'PowerShell' })).not.toBeInTheDocument();
   });
 });
+
+describe('<LocalLab> Python steps', () => {
+  const python = {
+    prompt: 'Set up Python.',
+    steps: [
+      { text: 'Make a virtual environment', py: 'venv-create' },
+      { text: 'Activate it', py: 'venv-activate' },
+      { text: 'Install httpx', py: 'install', args: 'httpx' },
+      { text: 'Set your key for this terminal only', py: 'env', args: 'OPENAI_API_KEY=your-key' },
+    ],
+  };
+
+  it('shows each Python command for the chosen shell and package tool, and remembers the tool', async () => {
+    const first = renderLab(python);
+    expect(screen.getByText('python3 -m venv .venv 2>/dev/null || python -m venv .venv')).toBeInTheDocument();
+    expect(screen.getByText('python -m pip install httpx')).toBeInTheDocument();
+    expect(screen.getByText('export OPENAI_API_KEY=your-key')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'PowerShell' }));
+    expect(screen.getByText('py -m venv .venv')).toBeInTheDocument();
+    expect(screen.getByText('.venv\\Scripts\\Activate.ps1')).toBeInTheDocument();
+    expect(screen.getByText('$env:OPENAI_API_KEY = "your-key"')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'uv' }));
+    expect(screen.getByText('uv venv')).toBeInTheDocument();
+    expect(screen.getByText('uv add httpx')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'CMD' }));
+    expect(screen.getByText('.venv\\Scripts\\activate.bat')).toBeInTheDocument();
+    expect(screen.getByText('set OPENAI_API_KEY=your-key')).toBeInTheDocument();
+
+    first.unmount();
+    renderLab(python);
+    expect(screen.getByText('uv add httpx')).toBeInTheDocument();
+  });
+
+  it('shows no pip/uv switch for lessons without Python steps', () => {
+    renderLab();
+    expect(screen.queryByRole('group', { name: 'Python package tool' })).not.toBeInTheDocument();
+  });
+});

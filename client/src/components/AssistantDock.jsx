@@ -4,9 +4,11 @@ import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { endpoints } from '../api/client.js';
 import { useCurriculum } from '../context/CurriculumContext.jsx';
+import { useTrack } from '../context/TrackContext.jsx';
 import { useDockLayout } from '../hooks/useDockLayout.js';
 import { useMediaQuery } from '../hooks/useMediaQuery.js';
-import { formatMinutes, lessonIndex, nextLesson, pace, splitTracks } from '../lib/dashboard.js';
+import { formatMinutes, nextLesson, pace, trackIndex } from '../lib/dashboard.js';
+import { modulesOfTrack } from '../lib/track.js';
 import {
   completion, dueLine, FOCUS_MS, IDLE_MS, loadFocusEnd, newlyFinished, onReaction, onTalking,
   react, REACTIONS, saveFocusEnd, takePending, wins,
@@ -143,6 +145,7 @@ const Action = ({ icon, label, children, ...props }) => (
 export default function AssistantDock({ onSearch }) {
   const navigate = useNavigate();
   const { modules } = useCurriculum();
+  const { track } = useTrack();
   const [open, setOpen] = useState(false);
   const [avatarOn, setAvatarOn] = useStored(loadAvatarOn, storeAvatarOn);
   const [minimised, setMinimised] = useStored(
@@ -191,8 +194,8 @@ export default function AssistantDock({ onSearch }) {
   // The quick actions that need data ask for it only when clicked.
   async function withPlan(fn) {
     try {
-      const [plan, review] = await Promise.all([endpoints.plan(), endpoints.review()]);
-      fn(plan, review, lessonIndex(splitTracks(modules ?? []).core));
+      const [plan, review] = await Promise.all([endpoints.plan(track), endpoints.review()]);
+      fn(plan, review, trackIndex(modules ?? [], modulesOfTrack(modules ?? [], track), plan.days));
     } catch (error) {
       say(error.message);
     }

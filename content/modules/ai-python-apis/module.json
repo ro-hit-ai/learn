@@ -1,0 +1,35 @@
+{
+  "slug": "ai-python-apis",
+  "title": "AI · Python for APIs and data",
+  "order": 102,
+  "track": "ai",
+  "summary": "Async Python, httpx, Pydantic, FastAPI, SQL from Python, pytest, NumPy and pandas.",
+  "estimatedHours": 25.5,
+  "topics": [
+    {
+      "slug": "async",
+      "title": "Async and HTTP",
+      "order": 1
+    },
+    {
+      "slug": "validation",
+      "title": "Validation and settings",
+      "order": 2
+    },
+    {
+      "slug": "fastapi",
+      "title": "FastAPI",
+      "order": 3
+    },
+    {
+      "slug": "data",
+      "title": "Data and SQL",
+      "order": 4
+    },
+    {
+      "slug": "testing",
+      "title": "Testing and tools",
+      "order": 5
+    }
+  ]
+}

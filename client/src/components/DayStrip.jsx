@@ -14,7 +14,7 @@ export default function DayStrip({ days, today }) {
   const shown = days.find((d) => d.day === (active ?? today));
   return (
     <div>
-      <ol className="grid grid-cols-6 gap-1 sm:grid-cols-10 xl:grid-cols-15" aria-label="30-day plan">
+      <ol className="grid grid-cols-6 gap-1 sm:grid-cols-10 xl:grid-cols-15" aria-label={`${days.length}-day plan`}>
         {days.map((d) => {
           const s = states[d.status] ?? states.upcoming;
           return (

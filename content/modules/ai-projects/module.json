@@ -1,0 +1,40 @@
+{
+  "slug": "ai-projects",
+  "title": "AI · Guided projects",
+  "order": 107,
+  "track": "ai",
+  "summary": "A mini project and five guided build-from-scratch projects, ending with a deployed capstone.",
+  "estimatedHours": 40,
+  "topics": [
+    {
+      "slug": "mini",
+      "title": "Mini project: first LLM call",
+      "order": 1
+    },
+    {
+      "slug": "summarizer",
+      "title": "P1 CLI summarizer",
+      "order": 2
+    },
+    {
+      "slug": "llm-api",
+      "title": "P2 FastAPI LLM service",
+      "order": 3
+    },
+    {
+      "slug": "rag",
+      "title": "P3 RAG over documents",
+      "order": 4
+    },
+    {
+      "slug": "agent",
+      "title": "P4 Tool-using agent",
+      "order": 5
+    },
+    {
+      "slug": "capstone",
+      "title": "P5 Deployed capstone",
+      "order": 6
+    }
+  ]
+}

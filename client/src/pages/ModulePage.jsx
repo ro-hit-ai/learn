@@ -14,6 +14,7 @@ import TestOutRow from '../components/TestOutRow.jsx';
 import TopicMeta from '../components/TopicMeta.jsx';
 import { topicProgress } from '../lib/moduleProgress.js';
 import { formatDateTime } from '../lib/format.js';
+import { trackOf, trackTitle } from '../lib/track.js';
 import { loadOpenTopics, saveOpenTopics } from '../lib/topicAccordionState.js';
 
 const focusRing =
@@ -159,9 +160,7 @@ export default function ModulePage() {
       <div className="flex items-center gap-4">
         <ProgressRing percent={data.percent} size={72} label={mod.title} />
         <div>
-          {mod.track === 'senior' && (
-            <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700 dark:text-indigo-300">Senior Track</p>
-          )}
+          <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700 dark:text-indigo-300">{trackTitle(trackOf(mod))}</p>
           <h1 className="text-2xl font-bold">{mod.title}</h1>
           <p className="text-slate-600 dark:text-slate-300">{mod.summary}</p>
           <p className="text-sm text-slate-600 dark:text-slate-300">

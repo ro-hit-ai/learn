@@ -9,7 +9,7 @@ import AssistantDock from './AssistantDock.jsx';
 import { buildIndex } from '../lib/search.js';
 import { SIDEBAR, useStoredNumber } from '../lib/storedNumber.js';
 import { CurriculumProvider, useCurriculum } from '../context/CurriculumContext.jsx';
-import { loadTrack, saveTrack, scrollToTrack, trackOfPath } from '../lib/track.js';
+import { TrackProvider, useTrack } from '../context/TrackContext.jsx';
 
 // Ctrl/Cmd+K opens the search from anywhere. It listens before the code editors do,
 // because they would otherwise keep the shortcut for themselves.
@@ -28,21 +28,6 @@ function usePalette() {
   return [open, setOpen];
 }
 
-// The current track. Opening a module or lesson from the other track switches to it.
-function useTrack() {
-  const { modules } = useCurriculum();
-  const { pathname } = useLocation();
-  const [track, setTrack] = useState(loadTrack);
-  const here = modules ? trackOfPath(modules, pathname) : null;
-
-  useEffect(() => {
-    if (here) setTrack(here);
-  }, [here, pathname]);
-  useEffect(() => saveTrack(track), [track]);
-
-  return [track, setTrack];
-}
-
 const SIDEBAR_HIDDEN = 'mern-sprint:sidebar-hidden';
 
 // Whether the desktop sidebar is showing, remembered for next time.
@@ -54,11 +39,7 @@ function useSidebarShown() {
 
 function Shell() {
   const [open, setOpen] = useState(false);
-  const [track, setTrack] = useTrack();
-  const chooseTrack = (next) => {
-    setTrack(next);
-    scrollToTrack(next);
-  };
+  const { track, chooseTrack } = useTrack();
   const [sidebarWidth, setSidebarWidth] = useStoredNumber(SIDEBAR.key, SIDEBAR);
   const { pathname } = useLocation();
   const inLesson = pathname.startsWith('/lessons/');
@@ -123,7 +104,9 @@ function Shell() {
 export default function AppShell() {
   return (
     <CurriculumProvider>
-      <Shell />
+      <TrackProvider>
+        <Shell />
+      </TrackProvider>
     </CurriculumProvider>
   );
 }

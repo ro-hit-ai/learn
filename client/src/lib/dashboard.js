@@ -1,13 +1,5 @@
 // Pure calculations for the dashboard (no React), so they are easy to test.
 
-// The 30-day modules and the Senior Track are measured separately.
-export function splitTracks(modules) {
-  return {
-    core: modules.filter((m) => m.module.track !== 'senior'),
-    senior: modules.filter((m) => m.module.track === 'senior'),
-  };
-}
-
 // Every lesson with where it lives: slug -> { ...lesson, moduleTitle, moduleSlug, topicTitle }
 export function lessonIndex(modules) {
   const index = new Map();
@@ -21,7 +13,18 @@ export function lessonIndex(modules) {
   return index;
 }
 
-// Lesson slugs in the order the 30-day plan teaches them, then anything not in the plan.
+// The lessons a track's dashboard looks at: the track's own lessons, plus lessons from other
+// tracks that its plan reuses (the AI plan starts with the Web track's terminal and Git lessons).
+export function trackIndex(modules, trackModules, days = []) {
+  const all = lessonIndex(modules);
+  const index = lessonIndex(trackModules);
+  for (const slug of days.flatMap((d) => d.lessons.map((l) => l.slug))) {
+    if (!index.has(slug) && all.has(slug)) index.set(slug, all.get(slug));
+  }
+  return index;
+}
+
+// Lesson slugs in the order the track's plan teaches them, then anything not in the plan.
 function planOrder(days, index) {
   const ordered = days.flatMap((d) => d.lessons.map((l) => l.slug)).filter((s) => index.has(s));
   return [...new Set([...ordered, ...index.keys()])];

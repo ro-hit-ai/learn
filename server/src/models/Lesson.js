@@ -16,11 +16,12 @@ const lessonSchema = new mongoose.Schema({
   theoryMd: String,
   examples: [{ _id: false, title: String, language: String, code: String, explanation: String }],
   practice: {
-    mode: { type: String, enum: ['sandpack', 'js-worker', 'local-lab'], required: true },
+    mode: { type: String, enum: ['sandpack', 'js-worker', 'py-worker', 'local-lab'], required: true },
     prompt: String,
     starterFiles: [fileSchema],
     tests: [testSchema],
-    steps: [{ _id: false, text: String, command: String, powershell: String, cmd: String }],
+    // py + args: a Python command preset (see client/src/lib/shell.js), shown per shell and per pip/uv.
+    steps: [{ _id: false, text: String, command: String, powershell: String, cmd: String, py: String, args: String }],
     dependencies: mongoose.Schema.Types.Mixed, // sandpack only: { packageName: version }
   },
   assignment: {

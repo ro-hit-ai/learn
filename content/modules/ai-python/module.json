@@ -1,0 +1,30 @@
+{
+  "slug": "ai-python",
+  "title": "AI · Python foundations",
+  "order": 101,
+  "track": "ai",
+  "summary": "Python for people who know JavaScript: values, collections, functions, errors, classes, generators, decorators and type hints.",
+  "estimatedHours": 23,
+  "topics": [
+    {
+      "slug": "basics",
+      "title": "Basics",
+      "order": 1
+    },
+    {
+      "slug": "functions",
+      "title": "Functions and errors",
+      "order": 2
+    },
+    {
+      "slug": "programs",
+      "title": "Programs and files",
+      "order": 3
+    },
+    {
+      "slug": "advanced",
+      "title": "Advanced Python",
+      "order": 4
+    }
+  ]
+}

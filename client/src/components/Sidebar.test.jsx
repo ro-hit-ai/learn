@@ -8,10 +8,12 @@ const mod = (slug, title, track) => ({ module: { slug, title, track }, percent: 
 
 vi.mock('../context/AuthContext.jsx', () => ({ useAuth: () => ({ user: { name: 'Learner' }, logout: () => {} }) }));
 vi.mock('../context/CurriculumContext.jsx', () => ({
-  useCurriculum: () => ({ modules: [mod('js', 'JavaScript'), mod('sr', 'Senior React', 'senior')] }),
+  useCurriculum: () => ({
+    modules: [mod('js', 'JavaScript'), mod('sr', 'Senior React', 'senior'), mod('ai-python', 'AI · Python', 'ai')],
+  }),
 }));
 
-it('lists core and senior modules together, and can scroll to either', () => {
+it('lists every track under its own heading, AI first, and can scroll to any of them', () => {
   render(
     <MemoryRouter>
       <Sidebar />
@@ -20,7 +22,10 @@ it('lists core and senior modules together, and can scroll to either', () => {
   expect(screen.getByRole('link', { name: /JavaScript/ })).toBeInTheDocument();
   expect(screen.getByRole('link', { name: /Senior React/ })).toBeInTheDocument();
 
-  const heading = screen.getByRole('heading', { name: 'Senior Track' });
+  const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+  expect(headings).toEqual(['AI Engineer', 'Web (MERN)', 'Senior Web']);
+
+  const heading = screen.getByRole('heading', { name: 'Senior Web' });
   heading.scrollIntoView = vi.fn();
   scrollToTrack('senior');
   expect(heading.scrollIntoView).toHaveBeenCalled();

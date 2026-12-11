@@ -3,8 +3,8 @@ import TestResults from './TestResults.jsx';
 
 const levelColor = { error: 'text-red-500', warn: 'text-amber-500', info: 'text-sky-500', log: '' };
 
-// Output panel for JS exercises: console output and test results from the worker.
-export default function JsRunner({ output, running, consoleOnly = false }) {
+// Output panel for JS and Python exercises: console output and test results from the worker.
+export default function JsRunner({ output, running, consoleOnly = false, runningText = 'Running...' }) {
   const [tab, setTab] = useState('console');
   if (!output && !running) {
     return (
@@ -23,11 +23,11 @@ export default function JsRunner({ output, running, consoleOnly = false }) {
             {t === 'tests' && output ? `Tests ${output.passed}/${output.total}` : t}
           </button>
         ))}
-        {running && <span className="ml-auto text-xs muted">Running...</span>}
+        {running && <span className="ml-auto text-xs muted">{runningText}</span>}
       </div>
       <div className="min-h-0 flex-1 overflow-auto p-3 font-mono text-sm">
         {!output ? (
-          <p className="muted font-sans">Running...</p>
+          <p className="muted font-sans">{runningText}</p>
         ) : tab === 'console' ? (
           <>
             {output.logs.length === 0 && !output.error && <p className="muted">(no console output)</p>}

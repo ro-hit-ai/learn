@@ -78,10 +78,13 @@ test('GET /api/modules returns seeded modules with completion', async () => {
   expect(res.status).toBe(200);
   const core = res.body.modules.filter((m) => m.track === 'core');
   expect(core.map((m) => m.slug)).toEqual(['web-foundations', 'javascript', 'react', 'backend', 'fullstack', 'additional']);
-  // Senior Track modules come after the core ones and are labelled.
-  const senior = res.body.modules.slice(core.length);
+  // Senior Web modules come after the core ones and are labelled; the AI track comes last.
+  const senior = res.body.modules.slice(core.length).filter((m) => m.track !== 'ai');
   expect(senior.every((m) => m.track === 'senior')).toBe(true);
   expect(senior.map((m) => m.slug)).toContain('senior-js');
+  const ai = res.body.modules.filter((m) => m.track === 'ai');
+  expect(ai.map((m) => m.slug)).toEqual(['ai-python', 'ai-python-apis', 'ai-llm', 'ai-rag', 'ai-agents', 'ai-production', 'ai-projects']);
+  expect(res.body.modules.slice(-ai.length)).toEqual(ai);
   expect(res.body.modules[0]).toHaveProperty('percent', 0);
 });
 
@@ -284,6 +287,44 @@ test('plan returns 30 days and saves checklist ticks', async () => {
   expect(tick.body.checked).toEqual([0, 1, 2, 3]);
   const again = await agent.get('/api/plan');
   expect(again.body.days[0].status).toBe('done');
+});
+
+test('each track has its own plan, start day and checklist ticks', async () => {
+  const agent = await newUser();
+  const ai = (await agent.get('/api/plan?track=ai&tz=-330')).body;
+  expect(ai.track).toBe('ai');
+  expect(ai.length).toBe(ai.days.length);
+  expect(ai.days.length).toBeGreaterThan(30);
+  expect(ai.today).toBe(1);
+  // AI lessons that aren't written yet are listed, but marked unavailable.
+  expect(ai.days[1].lessons.some((l) => !l.available)).toBe(true);
+
+  // Ticking AI day 1 doesn't tick Web day 1, and the reverse.
+  await agent.patch('/api/plan/1?track=ai').send({ checked: [0, 1] });
+  expect((await agent.get('/api/plan?track=ai')).body.days[0].checked).toEqual([0, 1]);
+  expect((await agent.get('/api/plan?track=core')).body.days[0].checked).toEqual([]);
+  // No track means the Web plan, as before tracks existed.
+  expect((await agent.get('/api/plan')).body.days).toHaveLength(30);
+
+  // Senior Web has no day plan.
+  const senior = (await agent.get('/api/plan?track=senior')).body;
+  expect(senior).toMatchObject({ track: 'senior', today: null, length: 0, days: [] });
+  expect((await agent.patch('/api/plan/1?track=senior').send({ checked: [0] })).status).toBe(404);
+});
+
+test('stats can be limited to one track', async () => {
+  const agent = await newUser();
+  const a = await Assessment.findOne({ slug: 'react-hooks' }).lean();
+  await agent.post(`/api/assessments/${a._id}/attempt`).send({ answers: rightAnswers(a) });
+  const all = (await agent.get('/api/stats')).body;
+  const web = (await agent.get('/api/stats?track=core')).body;
+  const ai = (await agent.get('/api/stats?track=ai')).body;
+  expect(all.lessonsCompleted).toBeGreaterThan(0);
+  expect(web.lessonsCompleted).toBe(all.lessonsCompleted);
+  expect(ai.lessonsCompleted).toBe(0);
+  expect(ai.modules.every((m) => m.slug.startsWith('ai-'))).toBe(true);
+  // The streak is about you, not a track.
+  expect(ai.streak).toBe(all.streak);
 });
 
 test('unknown routes return 404 in the standard shape', async () => {

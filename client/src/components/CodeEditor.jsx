@@ -7,7 +7,7 @@ import { EDITOR_SIZE, useStoredNumber } from '../lib/storedNumber.js';
 
 const languageOf = (path) =>
   /\.(jsx?|mjs)$/.test(path) ? 'javascript' : /\.tsx?$/.test(path) ? 'typescript'
-    : /\.css$/.test(path) ? 'css' : /\.html$/.test(path) ? 'html' : /\.json$/.test(path) ? 'json' : 'plaintext';
+    : /\.css$/.test(path) ? 'css' : /\.html$/.test(path) ? 'html' : /\.json$/.test(path) ? 'json' : /\.py$/.test(path) ? 'python' : 'plaintext';
 
 // Monaco (the VS Code editor) with file tabs.
 // files: { path: code }. onRun is bound to Ctrl/Cmd+Enter inside the editor.

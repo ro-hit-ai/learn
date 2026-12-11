@@ -1,6 +1,7 @@
 import { Attempt, Lesson, Module, Progress, ReviewItem, Submission } from '../models/index.js';
 import { getModuleState } from '../services/unlock.js';
 import { dayKey, daysBetween, parseTz } from '../services/dates.js';
+import { TRACKS } from '../services/tracks.js';
 
 // Streak = consecutive days with any activity, ending today (or yesterday if nothing yet today).
 export function computeStreak(activityDates, tz, now = new Date()) {
@@ -18,13 +19,15 @@ export function computeStreak(activityDates, tz, now = new Date()) {
 export async function getStats(req, res) {
   const tz = parseTz(req.query.tz);
   const userId = req.userId;
+  // With ?track=, lessons, hours and modules count only that track. Streak and active days are overall.
+  const track = TRACKS.includes(req.query.track) ? req.query.track : null;
 
   const [progress, submissions, attempts, reviewDue, modules] = await Promise.all([
     Progress.find({ userId }).select('updatedAt status lessonId testedOut').lean(),
     Submission.find({ userId }).select('createdAt').lean(),
     Attempt.find({ userId }).select('takenAt passed').lean(),
     ReviewItem.countDocuments({ userId, dueAt: { $lte: new Date() } }),
-    Module.find().sort('order').lean(),
+    Module.find(track ? { track } : {}).sort('order').lean(),
   ]);
 
   const activity = [
@@ -33,9 +36,13 @@ export async function getStats(req, res) {
     ...attempts.map((a) => a.takenAt),
   ].filter(Boolean);
 
-  const completedIds = progress.filter((p) => p.status === 'complete').map((p) => p.lessonId);
+  // Only lessons of the chosen track (all lessons when no track is given).
+  const scopedLessons = await Lesson.find({ moduleId: { $in: modules.map((m) => m._id) } }).select('_id').lean();
+  const inScope = new Set(scopedLessons.map((l) => String(l._id)));
+  const scoped = progress.filter((p) => inScope.has(String(p.lessonId)));
+  const completedIds = scoped.filter((p) => p.status === 'complete').map((p) => p.lessonId);
   // Lessons you tested out of count as complete, but not as time studied.
-  const studiedIds = progress.filter((p) => p.status === 'complete' && !p.testedOut).map((p) => p.lessonId);
+  const studiedIds = scoped.filter((p) => p.status === 'complete' && !p.testedOut).map((p) => p.lessonId);
   const completedLessons = await Lesson.find({ _id: { $in: studiedIds } }).select('estMinutes').lean();
   const minutes = completedLessons.reduce((sum, l) => sum + (l.estMinutes ?? 0), 0);
 
@@ -43,6 +50,7 @@ export async function getStats(req, res) {
   const activeDays = new Set(activity.map((d) => dayKey(d, tz))).size;
 
   res.json({
+    track,
     streak: computeStreak(activity, tz),
     activeDays,
     hoursStudied: Math.round((minutes / 60) * 10) / 10,

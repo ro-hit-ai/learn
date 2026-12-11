@@ -65,11 +65,13 @@ export const endpoints = {
   attempts: (id) => api(`/api/assessments/${enc(id)}/attempts`),
   attempt: (id, attemptId) => api(`/api/assessments/${enc(id)}/attempts/${enc(attemptId)}`),
 
-  plan: () => api(`/api/plan?tz=${tz()}`),
-  checkDay: (day, checked) => api(`/api/plan/${day}`, { method: 'PATCH', body: { checked } }),
+  // Each track has its own plan. Without a track the server uses the Web plan.
+  plan: (track = 'core') => api(`/api/plan?tz=${tz()}&track=${enc(track)}`),
+  checkDay: (day, checked, track = 'core') => api(`/api/plan/${day}?track=${enc(track)}`, { method: 'PATCH', body: { checked } }),
   review: () => api('/api/review'),
   answerReview: (id, answers) => api(`/api/review/${enc(id)}/answer`, { method: 'POST', body: { answers } }),
-  stats: () => api(`/api/stats?tz=${tz()}`),
+  // With a track, lesson counts and study time cover only that track. The streak is always overall.
+  stats: (track) => api(`/api/stats?tz=${tz()}${track ? `&track=${enc(track)}` : ''}`),
 
   project: (slug) => api(`/api/projects/${enc(slug)}`),
   saveProject: (slug, body) => api(`/api/projects/${enc(slug)}`, { method: 'PUT', body }),

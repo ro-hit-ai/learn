@@ -8,7 +8,7 @@ export default function RegisterPage() {
   return (
     <AuthForm
       title="Create your account"
-      subtitle="The day you sign up becomes Day 1 of your 30-day plan."
+      subtitle="Day 1 of your plan is the day you start it."
       submitLabel="Start Day 1"
       fields={[
         { name: 'name', label: 'Name', autoComplete: 'name', validate: rules.required('Name') },

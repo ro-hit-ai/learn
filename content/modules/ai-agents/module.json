@@ -1,0 +1,30 @@
+{
+  "slug": "ai-agents",
+  "title": "AI · Agents",
+  "order": 105,
+  "track": "ai",
+  "summary": "Agent loops and tools in plain Python first, then MCP, then LangGraph.",
+  "estimatedHours": 17.5,
+  "topics": [
+    {
+      "slug": "primitives",
+      "title": "Agent primitives",
+      "order": 1
+    },
+    {
+      "slug": "patterns",
+      "title": "Patterns, planning and memory",
+      "order": 2
+    },
+    {
+      "slug": "mcp",
+      "title": "Model Context Protocol",
+      "order": 3
+    },
+    {
+      "slug": "frameworks",
+      "title": "Safety and frameworks",
+      "order": 4
+    }
+  ]
+}

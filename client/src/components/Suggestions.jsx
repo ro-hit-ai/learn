@@ -4,8 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { endpoints } from '../api/client.js';
 import { useCurriculum } from '../context/CurriculumContext.jsx';
+import { useTrack } from '../context/TrackContext.jsx';
 import { setTalking } from '../lib/assistant.js';
-import { lessonIndex, splitTracks } from '../lib/dashboard.js';
+import { trackIndex } from '../lib/dashboard.js';
+import { modulesOfTrack } from '../lib/track.js';
 import { elapsed, loadTimer } from '../lib/sessionTimer.js';
 import { speak, stopSpeaking } from '../lib/speech.js';
 import { buildSuggestions } from '../lib/suggestions.js';
@@ -17,6 +19,9 @@ export default function Suggestions({ onNavigate }) {
   const { modules } = useCurriculum();
   const modulesRef = useRef(modules);
   modulesRef.current = modules;
+  // The track when the panel opened: suggestions follow that track's plan.
+  const { track } = useTrack();
+  const trackRef = useRef(track);
   const [list, setList] = useState(null);
   const [position, setPosition] = useState(0);
   const [speaking, setSpeaking] = useState(false);
@@ -25,11 +30,11 @@ export default function Suggestions({ onNavigate }) {
   // Ask for the plan and the review queue each time the panel opens (this component only exists while it is open).
   useEffect(() => {
     let live = true;
-    Promise.all([endpoints.plan(), endpoints.review()])
+    Promise.all([endpoints.plan(trackRef.current), endpoints.review()])
       .then(([plan, review]) => {
         if (!live) return;
         const minutes = Math.floor(elapsed(loadTimer()) / 60_000);
-        setList(buildSuggestions({ minutes, plan, review, index: lessonIndex(splitTracks(modulesRef.current ?? []).core) }));
+        setList(buildSuggestions({ minutes, plan, review, index: trackIndex(modulesRef.current ?? [], modulesOfTrack(modulesRef.current ?? [], trackRef.current), plan.days) }));
         setPosition(0);
       })
       .catch(() => live && setList(UNAVAILABLE));

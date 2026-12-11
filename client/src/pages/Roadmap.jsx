@@ -7,6 +7,8 @@ import { ErrorState, Loading } from '../components/PageState.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 import { states } from '../components/DayStrip.jsx';
 import { useWideScreen } from '../hooks/useMediaQuery.js';
+import { useTrack } from '../context/TrackContext.jsx';
+import { trackTitle } from '../lib/track.js';
 
 const cellStyle = {
   done: 'border-emerald-400 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/40',
@@ -15,23 +17,37 @@ const cellStyle = {
   upcoming: 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900',
 };
 const statusText = { done: 'Done', today: 'Today', behind: 'Behind', upcoming: 'Upcoming' };
-const weeks = [[1, 7], [8, 14], [15, 21], [22, 30]];
+// The Web plan keeps its four weeks (the last one 9 days long). Longer plans have 6 study days a week.
+export function weeksOf(length) {
+  if (length === 30) return [[1, 7], [8, 14], [15, 21], [22, 30]];
+  return Array.from({ length: Math.ceil(length / 6) }, (_, w) => [w * 6 + 1, Math.min(w * 6 + 6, length)]);
+}
 
 export default function Roadmap() {
   const toast = useToast();
-  const { data, loading, error, reload, setData } = useApi(() => endpoints.plan(), []);
+  const { track } = useTrack();
+  const { data, loading, error, reload, setData } = useApi(() => endpoints.plan(track), [track]);
   const [selected, setSelected] = useState(null);
   const details = useRef(null);
   const wide = useWideScreen();
-  if (loading && !data) return <Loading />;
   if (error) return <ErrorState error={error} onRetry={reload} />;
+  if (!data || data.track !== track) return <Loading />;
+  if (data.days.length === 0) {
+    return (
+      <div className="mx-auto max-w-6xl space-y-2">
+        <h1 className="text-2xl font-bold">{trackTitle(track)} roadmap</h1>
+        <p className="muted">This track has no day plan. Work through its modules in any order, from the sidebar.</p>
+      </div>
+    );
+  }
+  const weeks = weeksOf(data.days.length);
 
   const day = data.days.find((d) => d.day === (selected ?? data.today));
 
   async function toggle(i) {
     const checked = day.checked.includes(i) ? day.checked.filter((x) => x !== i) : [...day.checked, i];
     try {
-      await endpoints.checkDay(day.day, checked);
+      await endpoints.checkDay(day.day, checked, track);
       reload(); // the server decides the new status
       setData((d) => ({ ...d, days: d.days.map((x) => (x.day === day.day ? { ...x, checked } : x)) }));
     } catch (err) {
@@ -49,7 +65,7 @@ export default function Roadmap() {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">30-day roadmap</h1>
+        <h1 className="text-2xl font-bold">{trackTitle(track)}: {data.days.length}-day roadmap</h1>
         <p className="muted">A day is done when you tick everything on its checklist.</p>
       </div>
 
