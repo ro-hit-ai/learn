@@ -12,10 +12,17 @@ const VALUES = TRACKS.map((t) => t.value);
 // New visitors start on the AI track. Anyone who already used the app has a saved choice and keeps it.
 export const DEFAULT_TRACK = 'ai';
 
+// The one switch for the Web and Senior Web tracks. Off (the default) the app is the AI Engineer course only:
+// no track switch, only AI modules in the sidebar and search, and the track never changes. Nothing is deleted:
+// Web and Senior Web lessons and progress stay in the database. Turn it on with VITE_TRACKS_ENABLED=true in
+// client/.env and restart `npm run dev`.
+export const tracksEnabled = () => import.meta.env.VITE_TRACKS_ENABLED === 'true';
+
 export const trackOf = (mod) => (VALUES.includes(mod?.track) ? mod.track : 'core');
 export const trackTitle = (track) => TRACKS.find((t) => t.value === track)?.title ?? 'Web (MERN)';
 
 export function loadTrack() {
+  if (!tracksEnabled()) return DEFAULT_TRACK;
   try {
     const saved = localStorage.getItem(KEY);
     return VALUES.includes(saved) ? saved : DEFAULT_TRACK;
@@ -25,6 +32,8 @@ export function loadTrack() {
 }
 
 export function saveTrack(track) {
+  // With tracks off the saved Web or Senior Web choice is left alone, ready for when they come back.
+  if (!tracksEnabled()) return;
   try {
     localStorage.setItem(KEY, track);
   } catch {
@@ -33,6 +42,9 @@ export function saveTrack(track) {
 }
 
 export const modulesOfTrack = (modules, track) => modules.filter((m) => trackOf(m.module) === track);
+
+// The modules the sidebar and search list: every track, or only AI when tracks are off.
+export const visibleModules = (modules) => (tracksEnabled() ? modules : modulesOfTrack(modules, DEFAULT_TRACK));
 
 // AI first, then Web, then Senior Web; inside a track, the server's order is kept.
 export const groupByTrack = (modules) =>

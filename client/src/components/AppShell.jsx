@@ -7,6 +7,7 @@ import Splitter from './Splitter.jsx';
 import CommandPalette from './CommandPalette.jsx';
 import AssistantDock from './AssistantDock.jsx';
 import { buildIndex } from '../lib/search.js';
+import { tracksEnabled, visibleModules } from '../lib/track.js';
 import { SIDEBAR, useStoredNumber } from '../lib/storedNumber.js';
 import { CurriculumProvider, useCurriculum } from '../context/CurriculumContext.jsx';
 import { TrackProvider, useTrack } from '../context/TrackContext.jsx';
@@ -49,7 +50,7 @@ function Shell() {
   const [sidebarShown, toggleSidebar] = useSidebarShown();
   const [searching, setSearching] = usePalette();
   const { modules } = useCurriculum();
-  const index = useMemo(() => buildIndex(modules ?? []), [modules]);
+  const index = useMemo(() => buildIndex(visibleModules(modules ?? [])), [modules]);
   const navigate = useNavigate();
   const jump = (item) => {
     setSearching(false);
@@ -81,7 +82,7 @@ function Shell() {
           <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
           <aside className="absolute inset-y-0 left-0 w-80 max-w-[90vw] bg-surface">
             <Sidebar onNavigate={() => setOpen(false)}>
-              <TrackSwitch track={track} onTrackChange={chooseTrack} />
+              {tracksEnabled() && <TrackSwitch track={track} onTrackChange={chooseTrack} />}
               <ThemeSwitch />
             </Sidebar>
           </aside>

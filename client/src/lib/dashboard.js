@@ -24,6 +24,12 @@ export function trackIndex(modules, trackModules, days = []) {
   return index;
 }
 
+// The lessons in a track's index that live in another track's modules (borrowed by its plan).
+export function borrowedLessons(index, trackModules) {
+  const own = lessonIndex(trackModules);
+  return [...index.values()].filter((l) => !own.has(l.slug));
+}
+
 // Lesson slugs in the order the track's plan teaches them, then anything not in the plan.
 function planOrder(days, index) {
   const ordered = days.flatMap((d) => d.lessons.map((l) => l.slug)).filter((s) => index.has(s));
@@ -50,9 +56,10 @@ export function pace(days, today, index) {
   };
 }
 
-export function totals(modules) {
+// extraLessons: lessons the track's plan borrows, so they count towards its totals too.
+export function totals(modules, extraLessons = []) {
   const topics = modules.flatMap((m) => m.topics);
-  const lessons = topics.flatMap((t) => t.lessons);
+  const lessons = [...topics.flatMap((t) => t.lessons), ...extraLessons];
   const assessments = topics.map((t) => t.assessment).filter(Boolean);
   return {
     lessons: lessons.length,

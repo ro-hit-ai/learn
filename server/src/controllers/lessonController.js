@@ -1,8 +1,9 @@
 import { z } from 'zod';
-import { Lesson, Module, Topic, Progress, Submission, User } from '../models/index.js';
+import { DayPlan, Lesson, Module, Topic, Progress, Submission, User } from '../models/index.js';
 import { AppError, notFound } from '../errors.js';
 import { applyStatus, getOrCreateProgress, shapeProgress } from '../services/progress.js';
 import { toFileList, toFileMap } from '../services/files.js';
+import { TRACKS } from '../services/tracks.js';
 
 export const progressSchema = z.object({
   theoryRead: z.boolean().optional(),
@@ -39,6 +40,29 @@ async function neighbours(lesson) {
   return { prev: pick(all[i - 1]), next: pick(all[i + 1]) };
 }
 
+// A lesson borrowed by another track's plan (the AI plan reuses Terminal and Git, for example) gets its
+// Previous and Next from that plan, so you never walk into the other course. Returns null if it isn't in the plan.
+async function planNeighbours(lesson, track) {
+  const days = await DayPlan.find({ track }).sort('day').select('lessonSlugs').lean();
+  const order = [...new Set(days.flatMap((d) => d.lessonSlugs))];
+  if (!order.includes(lesson.slug)) return null;
+  const written = await Lesson.find({ slug: { $in: order } }).select('slug title').lean();
+  const bySlug = new Map(written.map((l) => [l.slug, l]));
+  const inOrder = order.filter((slug) => bySlug.has(slug));
+  const i = inOrder.indexOf(lesson.slug);
+  const pick = (slug) => (slug ? { slug, title: bySlug.get(slug).title } : null);
+  return { prev: pick(inOrder[i - 1]), next: pick(inOrder[i + 1]) };
+}
+
+// ?track=ai: Previous/Next stay inside that track. Without it (or for the lesson's own track) the module order is used.
+async function navigation(lesson, moduleTrack, track) {
+  if (TRACKS.includes(track) && track !== (moduleTrack ?? 'core')) {
+    const fromPlan = await planNeighbours(lesson, track);
+    if (fromPlan) return fromPlan;
+  }
+  return neighbours(lesson);
+}
+
 function publicAssignment(assignment, revealed) {
   const { answer, solutionMd, ...rest } = assignment;
   return revealed ? { ...rest, answer, solutionMd } : rest;
@@ -46,12 +70,12 @@ function publicAssignment(assignment, revealed) {
 
 export async function getLesson(req, res) {
   const lesson = await findLesson(req.params.slug);
-  const [mod, topic, progress, lastSubmission, nav, marked] = await Promise.all([
-    Module.findById(lesson.moduleId).select('slug title').lean(),
+  const mod = await Module.findById(lesson.moduleId).select('slug title track').lean();
+  const [topic, progress, lastSubmission, nav, marked] = await Promise.all([
     Topic.findById(lesson.topicId).select('slug title').lean(),
     Progress.findOne({ userId: req.userId, lessonId: lesson._id }).lean(),
     Submission.findOne({ userId: req.userId, lessonId: lesson._id }).sort('-createdAt').lean(),
-    neighbours(lesson),
+    navigation(lesson, mod?.track, req.query.track),
     User.exists({ _id: req.userId, reviewLater: lesson._id }),
   ]);
 
@@ -72,7 +96,7 @@ export async function getLesson(req, res) {
       teacherTip: lesson.teacherTip ?? null,
       nextStep: lesson.nextStep ?? null,
     },
-    module: mod && { slug: mod.slug, title: mod.title },
+    module: mod && { slug: mod.slug, title: mod.title, track: mod.track ?? 'core' },
     topic: topic && { slug: topic.slug, title: topic.title },
     progress: shapeProgress(progress),
     reviewLater: Boolean(marked),

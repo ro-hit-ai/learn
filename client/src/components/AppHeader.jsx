@@ -4,7 +4,7 @@ import SessionTimer from './SessionTimer.jsx';
 import StreakBadge from './StreakBadge.jsx';
 import ThemeSwitch from './ThemeSwitch.jsx';
 import Icon from './Icon.jsx';
-import { TRACKS } from '../lib/track.js';
+import { TRACKS, tracksEnabled } from '../lib/track.js';
 
 export function TrackSwitch({ track, onTrackChange }) {
   return <SegmentedControl label="Track" options={TRACKS} value={track} onChange={onTrackChange} />;
@@ -23,7 +23,7 @@ export default function AppHeader({ track, onTrackChange, onOpenMenu, onOpenSear
         aria-label={sidebarLabel} title={sidebarLabel} aria-expanded={sidebarShown}>
         <Icon name="layoutSidebar" />
       </button>
-      <span className="hidden sm:contents"><TrackSwitch track={track} onTrackChange={onTrackChange} /></span>
+      {tracksEnabled() && <span className="hidden sm:contents"><TrackSwitch track={track} onTrackChange={onTrackChange} /></span>}
       <div className="ml-auto flex items-center gap-1 sm:gap-2">
         <button type="button" className="btn-ghost px-2" onClick={onOpenSearch} aria-keyshortcuts="Control+K Meta+K" title="Search (Ctrl+K)">
           <Icon name="search" /> Search <kbd className="hidden rounded border border-line px-1 font-sans text-xs muted md:inline">Ctrl K</kbd>

@@ -53,4 +53,10 @@ it("includes lessons from other tracks that a track's plan reuses", async () => 
   expect([...index.keys()].sort()).toEqual(['git-basics', 'py-values']);
   expect(nextLesson(days, index).slug).toBe('git-basics');
   expect(pace(days, 1, index).todayOpen).toBe(1);
+
+  // The borrowed lesson counts towards the AI totals; the rest of the Web module doesn't.
+  const { borrowedLessons } = await import('./dashboard.js');
+  const shared = borrowedLessons(index, [ai]);
+  expect(shared.map((l) => l.slug)).toEqual(['git-basics']);
+  expect(totals([ai], shared)).toMatchObject({ lessons: 2, completed: 0 });
 });

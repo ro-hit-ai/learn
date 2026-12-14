@@ -12,7 +12,7 @@ import Icon from '../components/Icon.jsx';
 import { lessonStatus } from '../components/LessonCard.jsx';
 import { formatDate, formatDateTime } from '../lib/format.js';
 import { MOTIVATION_TIPS, tipOfTheDay } from '../lib/studyBuddy.js';
-import { formatMinutes, nextLesson, pace, totals, trackIndex } from '../lib/dashboard.js';
+import { borrowedLessons, formatMinutes, nextLesson, pace, totals, trackIndex } from '../lib/dashboard.js';
 import { modulesOfTrack, trackTitle } from '../lib/track.js';
 
 const textLink = 'tap font-medium text-indigo-700 hover:underline dark:text-indigo-300';
@@ -45,9 +45,26 @@ function StatTile({ label, value, detail, icon, to }) {
 }
 
 // One measure (share of lessons complete) per module: one colour, with the numbers written out.
-function ModuleProgress({ modules }) {
+// shared: lessons the plan borrows from another track. They get one row of their own, linked to the plan.
+function ModuleProgress({ modules, shared = [] }) {
+  const sharedDone = shared.filter((l) => l.status === 'complete').length;
+  const sharedPercent = shared.length ? Math.round((sharedDone / shared.length) * 100) : 0;
+  const sharedNext = shared.find((l) => l.status !== 'complete');
   return (
     <ul className="space-y-4">
+      {shared.length > 0 && (
+        <li>
+          <div className="flex items-baseline justify-between gap-2 text-sm">
+            <Link to="/roadmap" className={textLink}>Setup and shared lessons</Link>
+            <span className={`shrink-0 tabular-nums ${soft}`}>{sharedDone} of {shared.length} · {sharedPercent}%</span>
+          </div>
+          <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800" role="progressbar"
+            aria-label="Setup and shared lessons progress" aria-valuenow={sharedPercent} aria-valuemin={0} aria-valuemax={100}>
+            <div className="h-full rounded-r-full bg-indigo-600 dark:bg-indigo-400" style={{ width: `${sharedPercent}%` }} />
+          </div>
+          <p className={`mt-1 text-xs ${soft}`}>{sharedNext ? `Next: ${sharedNext.title}` : 'All lessons complete'}</p>
+        </li>
+      )}
       {modules.map((m) => {
         const next = m.topics.find((t) => t.lessons.some((l) => l.status !== 'complete'));
         return (
@@ -155,7 +172,8 @@ export default function Dashboard() {
   const hasPlan = plan.days.length > 0;
   const index = trackIndex(modules, mods, plan.days);
   const next = nextLesson(plan.days, index);
-  const t = totals(mods);
+  const shared = borrowedLessons(index, mods);
+  const t = totals(mods, shared);
   const p = pace(plan.days, plan.today, index);
 
   async function tick(i) {
@@ -215,7 +233,7 @@ export default function Dashboard() {
       <div className="grid gap-5 lg:grid-cols-5">
         {today && <TodayPanel day={today} index={index} onTick={tick} reviewsDue={review.due.length} />}
         <Section title="Module progress" className={today ? 'lg:col-span-2' : 'lg:col-span-5'}>
-          <ModuleProgress modules={mods} />
+          <ModuleProgress modules={mods} shared={shared} />
         </Section>
       </div>
 

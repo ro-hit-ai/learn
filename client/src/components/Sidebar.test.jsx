@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { vi } from 'vitest';
+import { afterEach, vi } from 'vitest';
 import Sidebar from './Sidebar.jsx';
 import { scrollToTrack } from '../lib/track.js';
 
@@ -13,7 +13,22 @@ vi.mock('../context/CurriculumContext.jsx', () => ({
   }),
 }));
 
-it('lists every track under its own heading, AI first, and can scroll to any of them', () => {
+afterEach(() => vi.unstubAllEnvs());
+
+it('shows only the AI Engineer course while tracks are off (the default)', () => {
+  render(
+    <MemoryRouter>
+      <Sidebar />
+    </MemoryRouter>,
+  );
+  expect(screen.getByText('AI Engineer Sprint')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: /AI · Python/ })).toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: /JavaScript/ })).toBeNull();
+  expect(screen.queryByRole('link', { name: /Senior React/ })).toBeNull();
+});
+
+it('with tracks on, lists every track under its own heading, AI first, and can scroll to any of them', () => {
+  vi.stubEnv('VITE_TRACKS_ENABLED', 'true');
   render(
     <MemoryRouter>
       <Sidebar />

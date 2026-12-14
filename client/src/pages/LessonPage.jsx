@@ -5,6 +5,8 @@ import { useApi } from '../hooks/useApi.js';
 import { useDebouncedCallback } from '../hooks/useDebouncedCallback.js';
 import { useToast } from '../context/ToastContext.jsx';
 import { useCurriculum } from '../context/CurriculumContext.jsx';
+import { useTrack } from '../context/TrackContext.jsx';
+import { trackTitle } from '../lib/track.js';
 import { runJs } from '../lib/runJs.js';
 import { runPython } from '../lib/runPython.js';
 import PythonStatus from '../components/PythonStatus.jsx';
@@ -34,7 +36,9 @@ const KEEPS_ESCAPE = '.monaco-editor, .cm-editor, input, textarea, [role=dialog]
 
 export default function LessonPage() {
   const { slug } = useParams();
-  const { data, loading, error, reload, setData } = useApi(() => endpoints.lesson(slug), [slug]);
+  const { track } = useTrack();
+  // The track decides Previous/Next for lessons its plan borrows from another track.
+  const { data, loading, error, reload, setData } = useApi(() => endpoints.lesson(slug, track), [slug, track]);
   if (loading && !data) return <Loading />;
   if (error) return <ErrorState error={error} onRetry={reload} />;
   // key={slug}: going to the next lesson resets all local state.
@@ -55,6 +59,9 @@ function Check({ done, label }) {
 function LessonView({ data, setData }) {
   const toast = useToast();
   const { lesson, progress, module: mod, topic, prev, next } = data;
+  const { track } = useTrack();
+  // A lesson this track's plan borrows (the AI plan's Terminal and Git lessons): point back to the plan, not to the other course.
+  const borrowed = Boolean(mod.track) && mod.track !== track;
   const { practice } = lesson;
   const starter = practice.starterFiles;
 
@@ -211,7 +218,9 @@ function LessonView({ data, setData }) {
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <div className="flex-1">
           <p className="text-sm muted">
-            <Link className="hover:underline" to={`/modules/${mod.slug}`}>{mod.title}</Link> / {topic.title}
+            {borrowed
+              ? <><Link className="hover:underline" to="/roadmap">{trackTitle(track)} plan</Link> / {mod.title}</>
+              : <><Link className="hover:underline" to={`/modules/${mod.slug}`}>{mod.title}</Link> / {topic.title}</>}
           </p>
           <h1 className="text-2xl font-bold">{lesson.title}</h1>
         </div>
@@ -370,7 +379,9 @@ function LessonView({ data, setData }) {
           {next ? (
             <Link className="btn-primary" to={`/lessons/${next.slug}`}>Next lesson <Icon name="chevronRight" /></Link>
           ) : (
-            <Link className="btn-secondary" to={`/modules/${mod.slug}`}>Back to module</Link>
+            borrowed
+              ? <Link className="btn-secondary" to="/roadmap">Back to the plan</Link>
+              : <Link className="btn-secondary" to={`/modules/${mod.slug}`}>Back to module</Link>
           )}
         </div>
       </div>

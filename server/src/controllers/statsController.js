@@ -1,4 +1,4 @@
-import { Attempt, Lesson, Module, Progress, ReviewItem, Submission } from '../models/index.js';
+import { Attempt, DayPlan, Lesson, Module, Progress, ReviewItem, Submission } from '../models/index.js';
 import { getModuleState } from '../services/unlock.js';
 import { dayKey, daysBetween, parseTz } from '../services/dates.js';
 import { TRACKS } from '../services/tracks.js';
@@ -36,8 +36,13 @@ export async function getStats(req, res) {
     ...attempts.map((a) => a.takenAt),
   ].filter(Boolean);
 
-  // Only lessons of the chosen track (all lessons when no track is given).
-  const scopedLessons = await Lesson.find({ moduleId: { $in: modules.map((m) => m._id) } }).select('_id').lean();
+  // Only lessons of the chosen track (all lessons when no track is given), plus the lessons its plan
+  // borrows from other tracks (the AI plan's Terminal and Git lessons), so time spent there counts too.
+  const planDays = track ? await DayPlan.find({ track }).select('lessonSlugs').lean() : [];
+  const borrowed = [...new Set(planDays.flatMap((d) => d.lessonSlugs))];
+  const ownLessons = { moduleId: { $in: modules.map((m) => m._id) } };
+  const scopedLessons = await Lesson.find(borrowed.length ? { $or: [ownLessons, { slug: { $in: borrowed } }] } : ownLessons)
+    .select('_id').lean();
   const inScope = new Set(scopedLessons.map((l) => String(l._id)));
   const scoped = progress.filter((p) => inScope.has(String(p.lessonId)));
   const completedIds = scoped.filter((p) => p.status === 'complete').map((p) => p.lessonId);

@@ -55,7 +55,8 @@ export const endpoints = {
   modules: () => api('/api/modules'),
   module: (slug) => api(`/api/modules/${enc(slug)}`),
 
-  lesson: (slug) => api(`/api/lessons/${enc(slug)}`),
+  // With a track, Previous/Next of a lesson that track's plan borrows follow the plan, not the lesson's own module.
+  lesson: (slug, track) => api(`/api/lessons/${enc(slug)}${track ? `?track=${enc(track)}` : ''}`),
   setReviewLater: (slug, reviewLater) => api(`/api/lessons/${enc(slug)}/review-later`, { method: 'PUT', body: { reviewLater } }),
   saveProgress: (slug, body) => api(`/api/lessons/${enc(slug)}/progress`, { method: 'PATCH', body }),
   submitAssignment: (slug, body) => api(`/api/lessons/${enc(slug)}/submit`, { method: 'POST', body }),
