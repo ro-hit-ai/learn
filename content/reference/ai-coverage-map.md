@@ -240,7 +240,7 @@ Each project has two milestone lessons, like the existing `senior-projects`. Eve
 
 Plus one topic assessment per topic (about 30) and one module test per module (9).
 
-## Study plan: 72 study days (12 weeks of 6 days)
+## Study plan: 84 study days (12 core weeks + 2 stretch weeks, 6 days each)
 
 About 3 hours a day, 6 days a week. The 7th day is a rest or review day and is not numbered. The day-by-day
 plan is `content/plan/ai-plan.json`.
@@ -259,7 +259,8 @@ plan is `content/plan/ai-plan.json`.
 | 10 | 55–60 | Agent safety, LangGraph and frameworks (Module E test), **P4 agent**, evals intro and methods, evals in CI |
 | 11 | 61–66 | Tracing, guardrails, prompt injection, caching, rate limits, prompt management, Docker and CI, deploy (Module F test) |
 | 12 | 67–72 | **P5 capstone**: design, build, evals in CI, deploy, demo day |
-| later | — | Stretch modules G (ML foundations) and I (interview prep), only after you confirm |
+| 13 | 73–78 | **Stretch, module G**: what ML is, first scikit-learn model, metrics, overfitting, neural nets and transformers, fine-tuning (Module G test) |
+| 14 | 79–84 | **Stretch, module I**: Python coding rounds, practical AI coding, AI system design, concept questions, mock interview (Module I test) |
 
 ## LLM labs: cost and safety rules
 

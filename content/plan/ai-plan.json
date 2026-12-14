@@ -1318,5 +1318,218 @@
       "Done",
       "Wrote my explain-back note"
     ]
+  },
+  {
+    "day": 73,
+    "title": "Stretch: what machine learning is",
+    "goals": [
+      "What is machine learning"
+    ],
+    "lessonSlugs": [
+      "ml-what-is-ml"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 74,
+    "title": "Stretch: a first scikit-learn model",
+    "goals": [
+      "Your first scikit-learn model"
+    ],
+    "lessonSlugs": [
+      "ml-sklearn-first-model"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 75,
+    "title": "Stretch: ML metrics",
+    "goals": [
+      "Accuracy, precision, recall and F1"
+    ],
+    "lessonSlugs": [
+      "ml-metrics"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 76,
+    "title": "Stretch: overfitting",
+    "goals": [
+      "Overfitting and cross-validation"
+    ],
+    "lessonSlugs": [
+      "ml-overfitting"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 77,
+    "title": "Stretch: neural networks and transformers",
+    "goals": [
+      "Neural networks and transformers in plain words"
+    ],
+    "lessonSlugs": [
+      "ml-neural-nets-transformers"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 78,
+    "title": "Stretch: fine-tuning",
+    "goals": [
+      "Hugging Face and fine-tuning vs prompting vs RAG"
+    ],
+    "lessonSlugs": [
+      "ml-fine-tuning-hf"
+    ],
+    "practiceTasks": [
+      "Take the Light ML module test"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 79,
+    "title": "Interview prep: Python coding 1",
+    "goals": [
+      "Arrays, strings, hash maps, two pointers"
+    ],
+    "lessonSlugs": [
+      "aiint-python-coding-1"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 80,
+    "title": "Interview prep: Python coding 2",
+    "goals": [
+      "Heaps, intervals, BFS/DFS, LRU cache"
+    ],
+    "lessonSlugs": [
+      "aiint-python-coding-2"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 81,
+    "title": "Interview prep: practical AI coding",
+    "goals": [
+      "Retry decorator, rate limiter, top-k search, chunker"
+    ],
+    "lessonSlugs": [
+      "aiint-python-practical"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 82,
+    "title": "Interview prep: system design 1",
+    "goals": [
+      "RAG at scale",
+      "LLM gateway"
+    ],
+    "lessonSlugs": [
+      "aiint-sd-rag-at-scale",
+      "aiint-sd-llm-gateway"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 83,
+    "title": "Interview prep: system design 2",
+    "goals": [
+      "Caching and limits at scale",
+      "Evaluation platform"
+    ],
+    "lessonSlugs": [
+      "aiint-sd-caching-limits",
+      "aiint-sd-eval-platform"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 84,
+    "title": "Interview prep: concepts and mock interview",
+    "goals": [
+      "Common AI concept questions"
+    ],
+    "lessonSlugs": [
+      "aiint-concepts"
+    ],
+    "practiceTasks": [
+      "Take the Interview prep module test",
+      "Do a 45-minute mock interview out loud"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
   }
 ]

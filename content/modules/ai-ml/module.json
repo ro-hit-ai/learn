@@ -1,0 +1,20 @@
+{
+  "slug": "ai-ml",
+  "title": "AI · Light ML foundations (stretch)",
+  "order": 108,
+  "track": "ai",
+  "summary": "Optional: what machine learning is, a first scikit-learn model, metrics, overfitting, and neural networks and fine-tuning in plain words.",
+  "estimatedHours": 9.5,
+  "topics": [
+    {
+      "slug": "classic",
+      "title": "Classic machine learning",
+      "order": 1
+    },
+    {
+      "slug": "deep",
+      "title": "Neural networks and fine-tuning",
+      "order": 2
+    }
+  ]
+}
