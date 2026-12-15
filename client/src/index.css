@@ -10,6 +10,9 @@
   --radius-control: 0.5rem;
   --radius-card: 0.875rem;
   --spacing-header: 3.5rem;
+  --spacing-rail: 4.5rem; /* the collapsed sidebar, as in Gmail */
+  /* Fast start, gentle landing: how the sidebar, drawer and peek panel move. */
+  --ease-soft: cubic-bezier(0.2, 0, 0, 1);
   /* The smallest text in the app is 13px (Tailwind's default is 12px). */
   --text-xs: 0.8125rem;
   --text-xs--line-height: calc(1.125 / 0.8125);
@@ -128,6 +131,35 @@
   @apply inline-flex min-h-6 min-w-6 items-center max-md:min-h-11;
 }
 
+/* A thin scrollbar that only shows while the pointer or focus is inside (sidebar lists). */
+@utility scroll-soft {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  scrollbar-gutter: stable;
+  &:hover,
+  &:focus-within {
+    scrollbar-color: color-mix(in srgb, var(--ink-soft) 40%, transparent) transparent;
+  }
+}
+
+/* Content that appears as a panel opens (the sidebar's course list). */
+@keyframes soft-fade-in {
+  from { opacity: 0; transform: translateX(-4px); }
+}
+.fade-in {
+  animation: soft-fade-in 220ms var(--ease-soft);
+}
+
+/* The phone drawer and its backdrop. */
+@keyframes drawer-in { from { transform: translateX(-100%); } }
+@keyframes drawer-out { to { transform: translateX(-100%); } }
+@keyframes backdrop-in { from { opacity: 0; } }
+@keyframes backdrop-out { to { opacity: 0; } }
+.drawer-in { animation: drawer-in 280ms var(--ease-soft); }
+.drawer-out { animation: drawer-out 200ms var(--ease-soft) forwards; }
+.backdrop-in { animation: backdrop-in 280ms var(--ease-soft); }
+.backdrop-out { animation: backdrop-out 200ms var(--ease-soft) forwards; }
+
 /* Checkboxes and radios: a bigger box, and the whole label row is the tap target. */
 input:is([type="checkbox"], [type="radio"]) {
   width: 1.125rem;
@@ -202,6 +234,11 @@ label:has(> input:is([type="checkbox"], [type="radio"])) {
 }
 .resizing iframe {
   pointer-events: none;
+}
+/* Dragging the outline's edge should follow the pointer exactly, not ease after it. */
+.resizing [data-sidebar],
+.resizing [data-sidebar] > div {
+  transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -12,9 +12,12 @@ export function topicProgress(topic) {
 
 const key = (moduleSlug) => `mern-sprint:last-lesson:${moduleSlug}`;
 
+const LAST_ANYWHERE = 'mern-sprint:last-lesson';
+
 export function saveLastLesson(moduleSlug, lessonSlug) {
   try {
     localStorage.setItem(key(moduleSlug), lessonSlug);
+    localStorage.setItem(LAST_ANYWHERE, lessonSlug);
   } catch {
     // storage unavailable: "continue" falls back to the first unfinished lesson
   }
@@ -37,4 +40,17 @@ export function resumeLesson(topics, lastSlug) {
     open.find((x) => x.lesson.slug === lastSlug) ?? open.find((x) => x.lesson.status === 'in_progress') ?? open[0];
   if (!found) return null;
   return { ...found, started: all.some((x) => x.lesson.status !== 'not_started') || Boolean(lastSlug) };
+}
+
+export function loadLastLessonAnywhere() {
+  try {
+    return localStorage.getItem(LAST_ANYWHERE);
+  } catch {
+    return null;
+  }
+}
+
+// The sidebar's "Continue" button: the same rule as resumeLesson, across every module shown.
+export function nextLessonAnywhere(modules, lastSlug) {
+  return resumeLesson(modules.flatMap((m) => m.topics ?? []), lastSlug);
 }

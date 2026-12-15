@@ -12,18 +12,18 @@ const show = (props) => render(
 );
 
 describe('the sidebar button in the header', () => {
-  it('offers to hide a showing sidebar', () => {
+  it('offers to collapse an open sidebar to the rail', () => {
     const onToggleSidebar = vi.fn();
     show({ sidebarShown: true, onToggleSidebar });
-    const button = screen.getByRole('button', { name: 'Hide sidebar' });
+    const button = screen.getByRole('button', { name: 'Collapse sidebar' });
     expect(button.getAttribute('aria-expanded')).toBe('true');
     fireEvent.click(button);
     expect(onToggleSidebar).toHaveBeenCalledOnce();
   });
 
-  it('offers to show a hidden sidebar', () => {
+  it('offers to expand the rail', () => {
     show({ sidebarShown: false });
-    expect(screen.getByRole('button', { name: 'Show sidebar' }).getAttribute('aria-expanded')).toBe('false');
+    expect(screen.getByRole('button', { name: 'Expand sidebar' }).getAttribute('aria-expanded')).toBe('false');
   });
 });
 
