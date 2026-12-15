@@ -9,4 +9,4 @@ coverage/
 .gstack/
 
 # Your own sidebar picture: personal, never committed
-client/public/avatar.png
+client/public/avatar.*

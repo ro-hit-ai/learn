@@ -63,11 +63,9 @@ describe('the toggle at the top', () => {
 });
 
 describe('the avatar', () => {
-  it('shows avatar.png, and a moon badge when that picture is missing', () => {
+  it('shows a moon badge while there is no picture', () => {
     const { container } = show();
-    const img = container.querySelector('img[src="/avatar.png"]');
-    expect(img).not.toBeNull();
-    fireEvent.error(img);
-    expect(container.querySelector('img[src="/avatar.png"]')).toBeNull();
+    expect(container.querySelector('img[src="/avatar.jpg"]')).toBeNull();
+    expect(container.querySelector('nav span[aria-hidden="true"] svg')).not.toBeNull();
   });
 });

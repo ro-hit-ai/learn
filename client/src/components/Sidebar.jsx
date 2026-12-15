@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCurriculum } from '../context/CurriculumContext.jsx';
@@ -6,6 +5,7 @@ import CurriculumTree from './CurriculumTree.jsx';
 import Icon from './Icon.jsx';
 import { groupByTrack, visibleModules } from '../lib/track.js';
 import { loadLastLessonAnywhere, nextLessonAnywhere } from '../lib/moduleProgress.js';
+import { PHOTO_URL, usePhoto } from '../lib/photo.js';
 
 export const NAV = [
   { to: '/', end: true, icon: 'home', label: 'Dashboard' },
@@ -43,19 +43,17 @@ function ContinueButton({ modules, compact }) {
   );
 }
 
-// Your own picture from client/public/avatar.png (not committed: add any image you have the
-// right to use). Until it exists, a crescent-moon badge stands in.
+// Your own picture (client/public/avatar.jpg, git-ignored); a crescent-moon badge until it exists.
 function Avatar({ name, compact }) {
-  const [missing, setMissing] = useState(false);
+  const photo = usePhoto();
   const base = 'h-9 w-9 shrink-0 rounded-full ring-2 ring-slate-200 dark:ring-slate-700';
-  return missing ? (
+  return photo ? (
+    <img src={PHOTO_URL} alt="" title={compact ? name : undefined} className={`${base} object-cover`} />
+  ) : (
     <span aria-hidden="true" title={compact ? name : undefined}
       className={`${base} flex items-center justify-center bg-slate-900 text-slate-50 dark:bg-slate-100 dark:text-slate-900`}>
       <Icon name="moon" className="h-5 w-5" />
     </span>
-  ) : (
-    <img src="/avatar.png" alt="" title={compact ? name : undefined} onError={() => setMissing(true)}
-      className={`${base} object-cover`} />
   );
 }
 

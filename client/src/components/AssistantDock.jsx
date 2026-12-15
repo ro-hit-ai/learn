@@ -15,6 +15,7 @@ import {
 } from '../lib/assistant.js';
 import { formatClock } from '../lib/sessionTimer.js';
 import { loadAvatarOn, storeAvatarOn } from '../lib/studyBuddy.js';
+import { PHOTO_URL, usePhoto } from '../lib/photo.js';
 import { loadSettings, storeSettings } from '../lib/assistantSettings.js';
 import AssistantSettings from './AssistantSettings.jsx';
 import Icon from './Icon.jsx';
@@ -153,6 +154,7 @@ export default function AssistantDock({ onSearch }) {
     (on) => localStorage.setItem(MINIMISED_KEY, on ? 'yes' : 'no'),
   );
   const [talking, setTalking] = useState(false);
+  const photo = usePhoto(); // your own picture replaces the 3D character when it exists
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settings, setSettings] = useState(loadSettings);
   const changeSettings = (patch) => setSettings((s) => {
@@ -252,13 +254,21 @@ export default function AssistantDock({ onSearch }) {
 
           {showAvatar && (
             <div style={{ height: open ? layout.size.height : 120 }}
-              className="shrink-0 cursor-grab touch-none overflow-hidden rounded-lg bg-indigo-50 active:cursor-grabbing dark:bg-indigo-950/40"
-              title="Drag to turn, scroll to zoom. The eyes follow your cursor.">
-              <AvatarBoundary>
-                <Suspense fallback={<div className="h-full w-full animate-pulse bg-indigo-100 dark:bg-indigo-900/40" />}>
-                  <Avatar3D face={face} talking={talking} still={reduceMotion} />
-                </Suspense>
-              </AvatarBoundary>
+              className={`shrink-0 overflow-hidden rounded-lg bg-indigo-50 dark:bg-indigo-950/40 ${photo ? '' : 'cursor-grab touch-none active:cursor-grabbing'}`}
+              title={photo ? undefined : 'Drag to turn, scroll to zoom. The eyes follow your cursor.'}>
+              {photo ? (
+                // While the guide speaks, a soft ring pulses around your picture.
+                <div className="flex h-full w-full items-center justify-center p-2">
+                  <img src={PHOTO_URL} alt="" data-talking={talking || undefined}
+                    className={`aspect-square h-full max-h-full rounded-full object-cover shadow-md ring-4 transition-shadow duration-300 ease-soft ${talking && !reduceMotion ? 'animate-pulse ring-indigo-400' : 'ring-white dark:ring-slate-800'}`} />
+                </div>
+              ) : (
+                <AvatarBoundary>
+                  <Suspense fallback={<div className="h-full w-full animate-pulse bg-indigo-100 dark:bg-indigo-900/40" />}>
+                    <Avatar3D face={face} talking={talking} still={reduceMotion} />
+                  </Suspense>
+                </AvatarBoundary>
+              )}
             </div>
           )}
 
@@ -280,7 +290,7 @@ export default function AssistantDock({ onSearch }) {
                   <span aria-hidden="true" className={`relative h-4 w-7 rounded-full transition-colors ${avatarOn ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-600'}`}>
                     <span className={`absolute top-0.5 h-3 w-3 rounded-full bg-white transition-all ${avatarOn ? 'left-3.5' : 'left-0.5'}`} />
                   </span>
-                  3D avatar
+                  {photo ? 'Avatar' : '3D avatar'}
                 </button>
                 <button type="button" className="btn-ghost px-1.5 text-xs" aria-expanded={settingsOpen} aria-controls="assistant-settings"
                   onClick={() => setSettingsOpen((o) => !o)}>
