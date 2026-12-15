@@ -1,0 +1,99 @@
+{
+  "slug": "pyb-pytest-apis",
+  "order": 2,
+  "title": "Testing APIs and LLM calls: TestClient, fake transports and async tests",
+  "estMinutes": 120,
+  "objectives": [
+    "Test FastAPI routes with TestClient and dependency_overrides in fixtures",
+    "Fake an LLM provider with httpx.MockTransport and check what your code sent",
+    "Write async tests with pytest-asyncio and httpx.AsyncClient",
+    "Keep real-model tests opt-in with skip markers"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build the `/ask` service and its tests on your machine. Every test uses a fake provider: no model, no key, no\ncost. Downloads: fastapi, httpx, pytest and pytest-asyncio, about 15 MB together.\n\nOptional real run (step 9): either your own free-tier key from a provider with an OpenAI-compatible API, or\nOllama with the small `gemma3:1b` model (about 815 MB, plus the Ollama app itself; check free disk space first).\nPick **pip** or **uv** and your shell above the steps.",
+    "steps": [
+      {
+        "text": "Make the project folder and go into it",
+        "command": "mkdir ask-tests && cd ask-tests"
+      },
+      {
+        "text": "Create the project's environment",
+        "py": "project-init"
+      },
+      {
+        "text": "Activate it (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Install the packages",
+        "py": "install",
+        "args": "fastapi httpx pytest pytest-asyncio"
+      },
+      {
+        "text": "Create app.py, conftest.py, test_app.py, test_async.py and test_live.py from the lesson."
+      },
+      {
+        "text": "Run the tests (expect 6 passed, 1 skipped)",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "See why the live test was skipped",
+        "py": "test",
+        "args": "-rs -q"
+      },
+      {
+        "text": "In test_app.py, change the expected answer in test_answer to \"London\", run the tests, read the failure, then change it back."
+      },
+      {
+        "text": "Optional: start a model (Ollama: ollama pull gemma3:1b and keep the Ollama app running; or set LLM_BASE_URL, LLM_API_KEY and LLM_MODEL for your provider in this terminal only), then set RUN_LIVE_LLM=1 and run the tests again. Never write the key into a file in this folder."
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your test output. Then make `LLMClient.complete` retry **once** when the provider answers 429 (rate\nlimited) or 503 (overloaded), and add two tests with a fake transport that counts calls:\n\n- the first call returns 503 and the second succeeds: `/ask` returns the answer and the provider saw 2 calls;\n- every call returns 429: `/ask` returns 502 and the provider saw exactly 2 calls (no endless retrying).\n\nPaste the new `complete` and both tests.",
+    "rubric": "6 passed, 1 skipped. complete loops at most twice, retries only on 429/503 and only once, and still raises for other errors; tests use a MockTransport handler that records calls (and returns responses in sequence), assert the answer/502 and that exactly 2 calls were made.",
+    "hints": [
+      "A `for attempt in range(2):` loop: on 429 or 503 in the first attempt, `continue`; otherwise `raise_for_status()` and return.",
+      "For a sequence of replies, make the handler take the next item from a list: `replies = iter([...])`, then `return next(replies)`.",
+      "Install the fake with `app.dependency_overrides[get_llm] = lambda: LLMClient(\"https://llm.test/v1\", \"k\", httpx.MockTransport(handler))`; the `client` fixture clears it."
+    ],
+    "solutionMd": "```python\n# app.py: at the top, after the imports\nRETRY_STATUSES = {429, 503}\n\n\n# inside class LLMClient, replacing complete\ndef complete(self, prompt: str) -> str:\n    for attempt in range(2):\n        r = self.http.post(\"/chat/completions\",\n                           json={\"model\": os.environ.get(\"LLM_MODEL\", \"gemma3:1b\"),\n                                 \"messages\": [{\"role\": \"user\", \"content\": prompt}]})\n        if r.status_code in RETRY_STATUSES and attempt == 0:\n            continue\n        r.raise_for_status()\n        return r.json()[\"choices\"][0][\"message\"][\"content\"]\n```\n\n```python\ndef install(handler):\n    app.dependency_overrides[get_llm] = lambda: LLMClient(\"https://llm.test/v1\", \"k\", httpx.MockTransport(handler))\n\n\ndef test_retries_once_then_succeeds(client):\n    calls = []\n    replies = iter([httpx.Response(503),\n                    httpx.Response(200, json={\"choices\": [{\"message\": {\"content\": \"ok\"}}]})])\n\n    def handler(request):\n        calls.append(request)\n        return next(replies)\n\n    install(handler)\n    assert client.post(\"/ask\", json={\"question\": \"hi\"}).json() == {\"answer\": \"ok\"}\n    assert len(calls) == 2\n\n\ndef test_gives_up_after_two_tries(client):\n    calls = []\n\n    def handler(request):\n        calls.append(request)\n        return httpx.Response(429)\n\n    install(handler)\n    assert client.post(\"/ask\", json={\"question\": \"hi\"}).status_code == 502\n    assert len(calls) == 2\n```\n\nReal clients also wait between tries (with growing, slightly random delays) and respect a `Retry-After`\nheader. Module C covers that; the test shape stays the same."
+  },
+  "tags": [
+    "python",
+    "pytest",
+    "fastapi",
+    "testing",
+    "mocking",
+    "httpx",
+    "async"
+  ],
+  "resources": [
+    {
+      "title": "FastAPI: testing",
+      "url": "https://fastapi.tiangolo.com/tutorial/testing/"
+    },
+    {
+      "title": "FastAPI: testing dependencies with overrides",
+      "url": "https://fastapi.tiangolo.com/advanced/testing-dependencies/"
+    },
+    {
+      "title": "FastAPI: async tests",
+      "url": "https://fastapi.tiangolo.com/advanced/async-tests/"
+    },
+    {
+      "title": "HTTPX: transports (MockTransport)",
+      "url": "https://www.python-httpx.org/advanced/transports/"
+    },
+    {
+      "title": "pytest-asyncio docs",
+      "url": "https://pytest-asyncio.readthedocs.io/en/latest/"
+    }
+  ],
+  "teacherTip": "Assert what your code sent, not only what it got back. Most LLM-app bugs are a wrong prompt, a wrong header or a missing field in the request.",
+  "nextStep": "Add a test that a provider reply missing 'choices' gives a clear 502 instead of a 500 crash."
+}

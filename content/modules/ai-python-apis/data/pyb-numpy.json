@@ -1,0 +1,126 @@
+{
+  "slug": "pyb-numpy",
+  "order": 2,
+  "title": "NumPy: arrays, broadcasting and vector maths",
+  "estMinutes": 90,
+  "objectives": [
+    "Create arrays and read their shape",
+    "Replace loops with vectorised operations, axis aggregations and boolean masks",
+    "Use broadcasting to combine arrays of different shapes",
+    "Compute dot products and cosine similarity, the maths behind embedding search"
+  ],
+  "examples": [
+    {
+      "title": "Slices are views",
+      "language": "python",
+      "code": "import numpy as np\n\na = np.arange(6)\nfirst = a[:3]\nfirst[0] = 99\nprint(a)              # the original changed too\nsafe = a[:3].copy()\nsafe[1] = -1\nprint(a)              # unchanged this time\n",
+      "explanation": "Slicing doesn't copy the data, it gives a window onto the same memory. Use .copy() when you want an independent array."
+    }
+  ],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "NumPy (about 3 MB) loads in your browser the first time you run this, then it is cached.\n\nWrite two functions:\n\n- `cosine_similarity(a, b)` returns the cosine similarity of two 1-D arrays as a float. Return `0.0` if either has length 0 (all zeros).\n- `top_k(query, matrix, k)` returns a **list of ints**: the row indices of `matrix` most similar to `query`, best first. Keep the original order for ties.",
+    "starterFiles": {
+      "main.py": "import numpy as np\n\n\ndef cosine_similarity(a, b):\n    # TODO\n    return 0.0\n\n\ndef top_k(query, matrix, k):\n    # TODO\n    return []\n\n\nprint(cosine_similarity(np.array([1.0, 0.0]), np.array([1.0, 1.0])))\nprint(top_k(np.array([1.0, 0.0]), np.array([[0.0, 1.0], [1.0, 0.1], [1.0, 1.0]]), 2))\n"
+    },
+    "tests": [
+      {
+        "name": "same direction is 1",
+        "code": "import numpy as np\nassert abs(cosine_similarity(np.array([1.0, 2.0]), np.array([2.0, 4.0])) - 1) < 1e-9"
+      },
+      {
+        "name": "at right angles is 0",
+        "code": "import numpy as np\nassert abs(cosine_similarity(np.array([1.0, 0.0]), np.array([0.0, 3.0]))) < 1e-9"
+      },
+      {
+        "name": "45 degrees",
+        "code": "import numpy as np\nassert cosine_similarity(np.array([1.0, 0.0]), np.array([1.0, 1.0])) == pytest.approx(0.7071, abs=1e-4)"
+      },
+      {
+        "name": "zero vector gives 0.0",
+        "code": "import numpy as np\nassert cosine_similarity(np.zeros(3), np.array([1.0, 2.0, 3.0])) == 0.0"
+      },
+      {
+        "name": "returns a float",
+        "code": "import numpy as np\nassert isinstance(cosine_similarity(np.array([1.0]), np.array([2.0])), float)"
+      },
+      {
+        "name": "top_k order",
+        "code": "import numpy as np\nm = np.array([[0.0, 1.0], [1.0, 0.1], [1.0, 1.0]])\nassert top_k(np.array([1.0, 0.0]), m, 2) == [1, 2]"
+      },
+      {
+        "name": "top_k returns ints and handles ties",
+        "code": "import numpy as np\nm = np.array([[1.0, 0.0], [2.0, 0.0], [0.0, 1.0]])\nr = top_k(np.array([1.0, 0.0]), m, 3)\nassert r == [0, 1, 2] and all(type(i) is int for i in r)"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Before indexing documents for search, it helps to find near-duplicates. Write:\n\n- `normalise_rows(m)`: a new array where every row has length 1. Rows that are all zeros stay all zeros (no division by zero, no `nan`).\n- `similarity_matrix(m)`: the square array of cosine similarities between every pair of rows.\n- `near_duplicates(m, names, threshold)`: a list of `(name_a, name_b, score)` tuples for every pair `i < j` whose similarity is **at least** `threshold`, with `score` rounded to 3 places as a Python float, sorted by score (highest first), then by `name_a`.\n\nUse NumPy operations, not loops over the numbers (a loop over pairs of indices is fine).",
+    "starterCode": "import numpy as np\n\n\ndef normalise_rows(m):\n    pass\n\n\ndef similarity_matrix(m):\n    pass\n\n\ndef near_duplicates(m, names, threshold):\n    pass\n",
+    "tests": [
+      {
+        "name": "normalise_rows gives unit rows",
+        "code": "import numpy as np\nn = normalise_rows(np.array([[3.0, 4.0], [0.0, 2.0]]))\nassert np.allclose(n, [[0.6, 0.8], [0.0, 1.0]])"
+      },
+      {
+        "name": "zero rows stay zero",
+        "code": "import numpy as np\nn = normalise_rows(np.array([[0.0, 0.0], [1.0, 0.0]]))\nassert np.array_equal(n, [[0.0, 0.0], [1.0, 0.0]])\nassert not np.isnan(n).any()"
+      },
+      {
+        "name": "does not change the input",
+        "code": "import numpy as np\nm = np.array([[3.0, 4.0]])\nnormalise_rows(m)\nassert m[0, 0] == 3.0"
+      },
+      {
+        "name": "similarity matrix",
+        "code": "import numpy as np\ns = similarity_matrix(np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]]))\nassert s.shape == (3, 3)\nassert np.allclose(np.diag(s), 1)\nassert s[0, 1] == pytest.approx(0.0, abs=1e-9)\nassert s[0, 2] == pytest.approx(0.7071, abs=1e-4)"
+      },
+      {
+        "name": "near duplicates sorted",
+        "code": "import numpy as np\nm = np.array([[1.0, 0.0], [0.99, 0.05], [0.0, 1.0], [0.7, 0.7]])\nr = near_duplicates(m, ['a', 'b', 'c', 'd'], 0.7)\nassert r == [('a', 'b', 0.999), ('b', 'd', 0.742), ('a', 'd', 0.707), ('c', 'd', 0.707)]"
+      },
+      {
+        "name": "scores are Python floats",
+        "code": "import numpy as np\nr = near_duplicates(np.array([[1.0, 0.0], [1.0, 0.0]]), ['x', 'y'], 0.5)\nassert r == [('x', 'y', 1.0)] and type(r[0][2]) is float"
+      },
+      {
+        "name": "nothing above the threshold",
+        "code": "import numpy as np\nassert near_duplicates(np.eye(3), ['a', 'b', 'c'], 0.5) == []"
+      }
+    ],
+    "rubric": "All 7 tests pass. normalise_rows uses norms with keepdims and guards zero rows (np.where or replacing 0 norms with 1); similarity_matrix is n @ n.T; near_duplicates loops over i < j (or np.triu_indices), filters by >= threshold and converts scores with float(round(...)).",
+    "hints": [
+      "`norms = np.linalg.norm(m, axis=1, keepdims=True)`, then replace zeros: `np.where(norms == 0, 1, norms)`.",
+      "With unit rows, all pairwise cosine similarities are one matrix product: `n @ n.T`.",
+      "`for i, j in zip(*np.triu_indices(len(names), k=1)):` visits every pair once; sort with `key=lambda t: (-t[2], t[0])`."
+    ],
+    "solutionMd": "```python\nimport numpy as np\n\n\ndef normalise_rows(m):\n    m = np.asarray(m, dtype=float)\n    norms = np.linalg.norm(m, axis=1, keepdims=True)\n    return m / np.where(norms == 0, 1, norms)\n\n\ndef similarity_matrix(m):\n    n = normalise_rows(m)\n    return n @ n.T\n\n\ndef near_duplicates(m, names, threshold):\n    s = similarity_matrix(m)\n    pairs = []\n    for i, j in zip(*np.triu_indices(len(names), k=1)):\n        score = float(round(s[i, j], 3))\n        if s[i, j] >= threshold:\n            pairs.append((names[i], names[j], score))\n    return sorted(pairs, key=lambda t: (-t[2], t[0]))\n```\n\nDividing by `np.where(norms == 0, 1, norms)` leaves zero rows as zeros instead of `nan`. The full matrix does\nn² comparisons, fine for thousands of rows; for millions you'd use a vector index (module D)."
+  },
+  "tags": [
+    "python",
+    "numpy",
+    "vectors",
+    "embeddings",
+    "cosine-similarity"
+  ],
+  "resources": [
+    {
+      "title": "NumPy: absolute beginners guide",
+      "url": "https://numpy.org/doc/stable/user/absolute_beginners.html"
+    },
+    {
+      "title": "NumPy: broadcasting",
+      "url": "https://numpy.org/doc/stable/user/basics.broadcasting.html"
+    },
+    {
+      "title": "NumPy: indexing",
+      "url": "https://numpy.org/doc/stable/user/basics.indexing.html"
+    },
+    {
+      "title": "Wikipedia: cosine similarity",
+      "url": "https://en.wikipedia.org/wiki/Cosine_similarity"
+    }
+  ],
+  "teacherTip": "When an array result looks wrong, print its .shape before anything else. Most NumPy bugs are shape bugs.",
+  "nextStep": "Time a Python loop against the NumPy version for a million numbers with time.perf_counter()."
+}

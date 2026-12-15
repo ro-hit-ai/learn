@@ -1,0 +1,97 @@
+{
+  "slug": "pyb-async-basics",
+  "order": 1,
+  "title": "asyncio basics: async, await, the event loop and gather",
+  "estMinutes": 120,
+  "objectives": [
+    "Explain what the event loop does while code waits",
+    "Write and run coroutines with async def, await and asyncio.run",
+    "Run several waits at once with asyncio.gather and create_task",
+    "Avoid blocking the loop with time.sleep and other slow sync calls"
+  ],
+  "examples": [
+    {
+      "title": "Run blocking code without freezing the loop",
+      "language": "python",
+      "code": "import asyncio\nimport time\n\ndef slow_sync_work(n):\n    time.sleep(0.2)          # a sync library you can't change\n    return n * n\n\nasync def main():\n    results = await asyncio.gather(*(asyncio.to_thread(slow_sync_work, n) for n in range(4)))\n    print(results)           # [0, 1, 4, 9] in about 0.2 s, not 0.8 s\n\nasyncio.run(main())\n",
+      "explanation": "`asyncio.to_thread` runs a blocking function in a worker thread. Useful when a library has no async version. (In the browser exercise runner, threads aren't available, so try this one on your machine.)"
+    }
+  ],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "`fake_fetch(item_id)` (already written) simulates a slow API call: it waits 0.1 s and returns `\"item-<id>\"`.\n\n- Write `async def fetch_all(ids)` that fetches every id **concurrently** and returns the results in the same order as `ids`.\n- Write `def run_all(ids)` (a normal function) that runs `fetch_all` with `asyncio.run` and returns its result.\n\nFive ids should take about 0.1 s, not 0.5 s.",
+    "starterFiles": {
+      "main.py": "import asyncio\n\n\nasync def fake_fetch(item_id):\n    await asyncio.sleep(0.1)\n    return f\"item-{item_id}\"\n\n\nasync def fetch_all(ids):\n    # TODO: asyncio.gather\n    return []\n\n\ndef run_all(ids):\n    # TODO: asyncio.run\n    return []\n\n\nprint(run_all([1, 2, 3]))\n"
+    },
+    "tests": [
+      {
+        "name": "returns results in order",
+        "code": "assert run_all([3, 1, 2]) == [\"item-3\", \"item-1\", \"item-2\"]"
+      },
+      {
+        "name": "empty list",
+        "code": "assert run_all([]) == []"
+      },
+      {
+        "name": "runs concurrently",
+        "code": "import time\nstart = time.perf_counter()\nassert len(run_all(range(5))) == 5\nassert time.perf_counter() - start < 0.35, \"five 0.1 s calls should overlap\""
+      },
+      {
+        "name": "fetch_all is async",
+        "code": "import inspect\nassert inspect.iscoroutinefunction(fetch_all)"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write `async def answer_all(questions, ask)`.\n\n- `ask` is an **async** function that takes one question and returns its answer.\n- Return a dict that maps each question to its answer.\n- Ask each **distinct** question only once, even if it appears several times in the list.\n- Ask them concurrently.",
+    "starterCode": "import asyncio\n\n\nasync def answer_all(questions, ask):\n    # your code\n    pass\n",
+    "tests": [
+      {
+        "name": "maps questions to answers",
+        "code": "import asyncio\nasync def ask(q):\n    return q.upper()\nassert asyncio.run(answer_all([\"a\", \"b\"], ask)) == {\"a\": \"A\", \"b\": \"B\"}"
+      },
+      {
+        "name": "asks each question once",
+        "code": "import asyncio\ncalls = []\nasync def ask(q):\n    calls.append(q)\n    return len(q)\nresult = asyncio.run(answer_all([\"hi\", \"hey\", \"hi\", \"hi\"], ask))\nassert result == {\"hi\": 2, \"hey\": 3}\nassert sorted(calls) == [\"hey\", \"hi\"]"
+      },
+      {
+        "name": "concurrent",
+        "code": "import asyncio, time\nasync def ask(q):\n    await asyncio.sleep(0.1)\n    return q\nstart = time.perf_counter()\nasyncio.run(answer_all([str(n) for n in range(6)], ask))\nassert time.perf_counter() - start < 0.35"
+      },
+      {
+        "name": "empty",
+        "code": "import asyncio\nasync def ask(q):\n    return q\nassert asyncio.run(answer_all([], ask)) == {}"
+      }
+    ],
+    "rubric": "All 4 tests pass. De-duplicates while keeping order, gathers the asks concurrently, and zips questions with answers into a dict.",
+    "hints": [
+      "`unique = list(dict.fromkeys(questions))` removes duplicates and keeps the first-seen order.",
+      "`answers = await asyncio.gather(*(ask(q) for q in unique))`.",
+      "`dict(zip(unique, answers))` pairs them up, because gather keeps the order."
+    ],
+    "solutionMd": "```python\nimport asyncio\n\n\nasync def answer_all(questions, ask):\n    unique = list(dict.fromkeys(questions))\n    answers = await asyncio.gather(*(ask(q) for q in unique))\n    return dict(zip(unique, answers))\n```\n\nDe-duplicating before calling a model saves money and time: in real logs the same question often appears many\ntimes. `gather` preserving order is what makes the `zip` safe."
+  },
+  "tags": [
+    "python",
+    "asyncio",
+    "async",
+    "concurrency"
+  ],
+  "resources": [
+    {
+      "title": "Python docs: coroutines and tasks",
+      "url": "https://docs.python.org/3/library/asyncio-task.html"
+    },
+    {
+      "title": "Python docs: asyncio overview",
+      "url": "https://docs.python.org/3/library/asyncio.html"
+    },
+    {
+      "title": "Python HOWTO: a conceptual overview of asyncio",
+      "url": "https://docs.python.org/3/howto/a-conceptual-overview-of-asyncio.html"
+    }
+  ],
+  "teacherTip": "Draw the timeline: which calls wait, and could they wait at the same time? If yes, gather them.",
+  "nextStep": "Time a loop of five fake 0.2 s calls, then rewrite it with gather and compare."
+}

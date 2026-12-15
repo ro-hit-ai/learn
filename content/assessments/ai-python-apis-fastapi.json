@@ -1,0 +1,89 @@
+{
+  "slug": "ai-python-apis-fastapi",
+  "title": "FastAPI",
+  "scope": "topic",
+  "ref": "ai-python-apis/fastapi",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "predict-output",
+      "tag": "routes",
+      "prompt": "What does this print?",
+      "code": "from fastapi import FastAPI\nfrom fastapi.testclient import TestClient\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass Item(BaseModel):\n    name: str\n    qty: int = 1\n\n@app.post(\"/items\", status_code=201)\ndef create(item: Item):\n    return {\"name\": item.name.title(), \"total\": item.qty * 2}\n\nclient = TestClient(app)\nr = client.post(\"/items\", json={\"name\": \"pen\", \"qty\": \"3\"})\nprint(r.status_code, r.json())\nprint(client.post(\"/items\", json={\"qty\": 2}).status_code)\nprint(client.get(\"/items\").status_code)",
+      "answer": "201 {'name': 'Pen', 'total': 6}\n422\n405",
+      "explanation": "The body is validated (\"3\" becomes 3) and the route's status_code is 201. A missing required field gives 422. The path exists but has no GET route, so it's 405 Method Not Allowed."
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "tag": "routes",
+      "prompt": "For `@app.get(\"/notes/{note_id}\")` with `def read(note_id: int, tag: str | None = None)`, where does `tag` come from?",
+      "options": [
+        "The URL path",
+        "The query string, e.g. `?tag=ai`",
+        "The JSON body",
+        "A header"
+      ],
+      "answer": 1,
+      "explanation": "Parameters named in the path template come from the path; other simple-typed parameters are query parameters; Pydantic models are the body."
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "tag": "dependencies",
+      "prompt": "What is `app.dependency_overrides` mainly used for?",
+      "options": [
+        "Making routes faster",
+        "Replacing a dependency (such as the LLM client) with a fake in tests",
+        "Changing the order of middleware",
+        "Overriding CORS settings"
+      ],
+      "answer": 1,
+      "explanation": "Routes get collaborators through `Depends`, so tests can swap them, then clear the overrides afterwards."
+    },
+    {
+      "id": "q4",
+      "type": "multi",
+      "tag": "cors",
+      "prompt": "Which statements about CORS are true? (choose all)",
+      "options": [
+        "Only browsers enforce it",
+        "curl and Python scripts ignore it",
+        "`allow_origins=[\"*\"]` is the right choice for an API that uses keys or cookies",
+        "It is configured on the server, which says which origins may read its responses"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "CORS is a browser rule. The server lists allowed origins; a wildcard is too broad for authenticated APIs."
+    },
+    {
+      "id": "q5",
+      "type": "short",
+      "tag": "streaming",
+      "prompt": "Which FastAPI response class do you return to stream server-sent events from a generator?",
+      "answer": [
+        "streamingresponse"
+      ],
+      "explanation": "`StreamingResponse(generator(), media_type=\"text/event-stream\")` sends each yielded chunk as soon as it's ready."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "async",
+      "prompt": "A route must call an LLM SDK that only has blocking (synchronous) methods. How should you declare it?",
+      "options": [
+        "`async def`, so it's fast",
+        "Plain `def`: FastAPI runs it in a worker thread so it doesn't block the event loop",
+        "It doesn't matter",
+        "Wrap the call in `asyncio.run`"
+      ],
+      "answer": 1,
+      "explanation": "Blocking code inside `async def` freezes every other request. Plain `def` routes run in a thread pool; use `async def` with async clients."
+    }
+  ]
+}

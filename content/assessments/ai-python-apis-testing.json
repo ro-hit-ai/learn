@@ -1,0 +1,89 @@
+{
+  "slug": "ai-python-apis-testing",
+  "title": "Testing, logging and CLIs",
+  "scope": "topic",
+  "ref": "ai-python-apis/testing",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "predict-output",
+      "tag": "logging",
+      "prompt": "What does this print?",
+      "code": "import logging\nimport sys\n\nlogging.basicConfig(level=logging.WARNING, format=\"%(levelname)s %(message)s\", stream=sys.stdout, force=True)\nlog = logging.getLogger(\"svc\")\nlog.info(\"start\")\nlog.warning(\"retry %d of %d\", 1, 3)\ntry:\n    1 / 0\nexcept ZeroDivisionError:\n    log.error(\"failed\")\nprint(\"exit code\", 1)",
+      "answer": "WARNING retry 1 of 3\nERROR failed\nexit code 1",
+      "explanation": "The level is WARNING, so the INFO message is dropped. `%d` placeholders are filled from the arguments."
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "tag": "pytest",
+      "prompt": "A file has one test with `@pytest.mark.parametrize` over 3 rows, and 2 ordinary tests. How many tests does pytest report?",
+      "options": [
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "answer": 2,
+      "explanation": "Each parametrize row is its own test (3), plus the 2 ordinary ones."
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "tag": "mocking",
+      "prompt": "Why fake the HTTP transport (e.g. `httpx.MockTransport`) rather than replacing your whole LLM client class in tests?",
+      "options": [
+        "It's the only way pytest allows",
+        "Your client's real code (URL, headers, payload, parsing) still runs and gets tested",
+        "It makes real API calls cheaper",
+        "It removes the need for assertions"
+      ],
+      "answer": 1,
+      "explanation": "Replace as little as possible: only the network. Then bugs in how you build requests or read replies are caught."
+    },
+    {
+      "id": "q4",
+      "type": "multi",
+      "tag": "pytest",
+      "prompt": "Which of these are built-in pytest fixtures? (choose all)",
+      "options": [
+        "`tmp_path`",
+        "`monkeypatch`",
+        "`capsys`",
+        "`fake_llm`"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "`tmp_path` gives a fresh folder, `monkeypatch` changes env vars and attributes for one test, `capsys` captures output. `fake_llm` would be your own fixture."
+    },
+    {
+      "id": "q5",
+      "type": "short",
+      "tag": "pytest",
+      "prompt": "With pytest-asyncio, which marker do you put on an `async def` test so it runs in an event loop?",
+      "answer": [
+        "mark.asyncio"
+      ],
+      "explanation": "`@pytest.mark.asyncio` (or set `asyncio_mode = auto` in the pytest config)."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "pytest",
+      "prompt": "What should happen to tests that call a real, paid LLM API?",
+      "options": [
+        "Run them on every commit",
+        "Delete them",
+        "Keep them opt-in (e.g. `skipif` unless an environment variable is set) and run them on demand",
+        "Run them only when the fake tests fail"
+      ],
+      "answer": 2,
+      "explanation": "The default suite stays fast, free and offline; live checks run deliberately, with keys from the environment."
+    }
+  ]
+}

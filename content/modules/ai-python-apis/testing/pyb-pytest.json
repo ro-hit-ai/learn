@@ -1,0 +1,139 @@
+{
+  "slug": "pyb-pytest",
+  "order": 1,
+  "title": "pytest: assertions, fixtures, parametrize and mocking",
+  "estMinutes": 120,
+  "objectives": [
+    "Write pytest tests with plain assert, pytest.raises and pytest.approx",
+    "Share setup with fixtures, including tmp_path and monkeypatch",
+    "Cover many cases with one parametrized test",
+    "Judge whether tests are good by checking that they catch real bugs"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Write and run real pytest tests on your machine: parametrize, `tmp_path`, `monkeypatch`, and a failure you\ncause on purpose. Downloads: pytest, about 3 MB. Pick **pip** or **uv** and your shell above the steps.",
+    "steps": [
+      {
+        "text": "Make the project folder and go into it",
+        "command": "mkdir pricing-tests && cd pricing-tests"
+      },
+      {
+        "text": "Create the project's environment",
+        "py": "project-init"
+      },
+      {
+        "text": "Activate it (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Install pytest",
+        "py": "install",
+        "args": "pytest"
+      },
+      {
+        "text": "Create pricing.py and test_pricing.py from the lesson."
+      },
+      {
+        "text": "Run the tests (expect 10 passed: the parametrized test counts four times)",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Run only the budget tests, one line each",
+        "py": "test",
+        "args": "-v -k budget"
+      },
+      {
+        "text": "Break the code on purpose: in pricing.py change the small model's input price from 0.5 to 0.6."
+      },
+      {
+        "text": "Run the tests and read the failure: which rows failed, and what were both sides of the comparison?",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Put the price back to 0.5."
+      },
+      {
+        "text": "Re-run only what failed last time (expect them to pass now)",
+        "py": "test",
+        "args": "--lf -q"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "`chunk_text` below splits text into pieces for an embedding model. **Don't change it.** Your job is to write\nthe tests: at least 4 `test_` functions that pass on this code.\n\nThe hidden checks then swap in five broken versions of `chunk_text`, one at a time, and run your tests against\neach. Every broken version must make at least one of your tests fail. Rules of the real function:\n\n- each chunk has `size` characters, and the next one starts `size - overlap` characters later;\n- the last chunk can be shorter, but no chunk may be left out and no extra chunk added after the end is reached;\n- empty text gives an empty list;\n- `size <= 0` raises `ValueError`, and so does an `overlap` below 0 or not smaller than `size`.",
+    "starterCode": "import pytest\n\n\ndef chunk_text(text, size, overlap=0):\n    \"\"\"Split text into pieces of `size` characters; each piece starts `size - overlap` after the previous one.\"\"\"\n    if size <= 0:\n        raise ValueError(\"size must be positive\")\n    if not 0 <= overlap < size:\n        raise ValueError(\"overlap must be at least 0 and smaller than size\")\n    chunks, start = [], 0\n    while start < len(text):\n        chunks.append(text[start:start + size])\n        if start + size >= len(text):\n            break\n        start += size - overlap\n    return chunks\n\n\ndef test_fixed_sizes():\n    assert chunk_text(\"abcdef\", 3) == [\"abc\", \"def\"]\n\n\n# Add at least 3 more test_ functions. Each one should check one rule.\n",
+    "tests": [
+      {
+        "name": "you wrote at least 4 tests",
+        "code": "def _tests():\n    return [f for n, f in list(globals().items()) if n.startswith(\"test_\") and callable(f)]\n\ndef _caught(bad):\n    globals()[\"chunk_text\"] = bad\n    for t in _tests():\n        try:\n            t()\n        except Exception:\n            return True\n    return False\n\ndef _check(size, overlap):\n    if size <= 0:\n        raise ValueError(\"size must be positive\")\n    if not 0 <= overlap < size:\n        raise ValueError(\"overlap must be at least 0 and smaller than size\")\n\nassert len(_tests()) >= 4, f'found {len(_tests())} test_ functions, need at least 4'"
+      },
+      {
+        "name": "your tests pass on the correct code",
+        "code": "def _tests():\n    return [f for n, f in list(globals().items()) if n.startswith(\"test_\") and callable(f)]\n\ndef _caught(bad):\n    globals()[\"chunk_text\"] = bad\n    for t in _tests():\n        try:\n            t()\n        except Exception:\n            return True\n    return False\n\ndef _check(size, overlap):\n    if size <= 0:\n        raise ValueError(\"size must be positive\")\n    if not 0 <= overlap < size:\n        raise ValueError(\"overlap must be at least 0 and smaller than size\")\n\ndef good(text, size, overlap=0):\n    _check(size, overlap)\n    chunks, start = [], 0\n    while start < len(text):\n        chunks.append(text[start:start + size])\n        if start + size >= len(text):\n            break\n        start += size - overlap\n    return chunks\n\nglobals()['chunk_text'] = good\nfor t in _tests():\n    t()"
+      },
+      {
+        "name": "catches: overlap ignored",
+        "code": "def _tests():\n    return [f for n, f in list(globals().items()) if n.startswith(\"test_\") and callable(f)]\n\ndef _caught(bad):\n    globals()[\"chunk_text\"] = bad\n    for t in _tests():\n        try:\n            t()\n        except Exception:\n            return True\n    return False\n\ndef _check(size, overlap):\n    if size <= 0:\n        raise ValueError(\"size must be positive\")\n    if not 0 <= overlap < size:\n        raise ValueError(\"overlap must be at least 0 and smaller than size\")\n\ndef bad(text, size, overlap=0):\n    _check(size, overlap)\n    return [text[i:i + size] for i in range(0, len(text), size)]\n\nassert _caught(bad), 'none of your tests fails when overlap is ignored'"
+      },
+      {
+        "name": "catches: short last chunk dropped",
+        "code": "def _tests():\n    return [f for n, f in list(globals().items()) if n.startswith(\"test_\") and callable(f)]\n\ndef _caught(bad):\n    globals()[\"chunk_text\"] = bad\n    for t in _tests():\n        try:\n            t()\n        except Exception:\n            return True\n    return False\n\ndef _check(size, overlap):\n    if size <= 0:\n        raise ValueError(\"size must be positive\")\n    if not 0 <= overlap < size:\n        raise ValueError(\"overlap must be at least 0 and smaller than size\")\n\ndef bad(text, size, overlap=0):\n    _check(size, overlap)\n    chunks, start = [], 0\n    while start + size <= len(text):\n        chunks.append(text[start:start + size])\n        start += size - overlap\n    return chunks\n\nassert _caught(bad), 'none of your tests fails when the short last chunk is dropped'"
+      },
+      {
+        "name": "catches: bad overlap accepted",
+        "code": "def _tests():\n    return [f for n, f in list(globals().items()) if n.startswith(\"test_\") and callable(f)]\n\ndef _caught(bad):\n    globals()[\"chunk_text\"] = bad\n    for t in _tests():\n        try:\n            t()\n        except Exception:\n            return True\n    return False\n\ndef _check(size, overlap):\n    if size <= 0:\n        raise ValueError(\"size must be positive\")\n    if not 0 <= overlap < size:\n        raise ValueError(\"overlap must be at least 0 and smaller than size\")\n\ndef bad(text, size, overlap=0):\n    if size <= 0:\n        raise ValueError('size must be positive')\n    if not 0 <= overlap < size:\n        return [text]\n    chunks, start = [], 0\n    while start < len(text):\n        chunks.append(text[start:start + size])\n        if start + size >= len(text):\n            break\n        start += size - overlap\n    return chunks\n\nassert _caught(bad), 'none of your tests fails when a bad overlap is accepted instead of raising ValueError'"
+      },
+      {
+        "name": "catches: empty text gives ['']",
+        "code": "def _tests():\n    return [f for n, f in list(globals().items()) if n.startswith(\"test_\") and callable(f)]\n\ndef _caught(bad):\n    globals()[\"chunk_text\"] = bad\n    for t in _tests():\n        try:\n            t()\n        except Exception:\n            return True\n    return False\n\ndef _check(size, overlap):\n    if size <= 0:\n        raise ValueError(\"size must be positive\")\n    if not 0 <= overlap < size:\n        raise ValueError(\"overlap must be at least 0 and smaller than size\")\n\ndef bad(text, size, overlap=0):\n    _check(size, overlap)\n    if not text:\n        return ['']\n    chunks, start = [], 0\n    while start < len(text):\n        chunks.append(text[start:start + size])\n        if start + size >= len(text):\n            break\n        start += size - overlap\n    return chunks\n\nassert _caught(bad), \"none of your tests fails when empty text returns [''] instead of []\""
+      },
+      {
+        "name": "catches: extra chunk at the end",
+        "code": "def _tests():\n    return [f for n, f in list(globals().items()) if n.startswith(\"test_\") and callable(f)]\n\ndef _caught(bad):\n    globals()[\"chunk_text\"] = bad\n    for t in _tests():\n        try:\n            t()\n        except Exception:\n            return True\n    return False\n\ndef _check(size, overlap):\n    if size <= 0:\n        raise ValueError(\"size must be positive\")\n    if not 0 <= overlap < size:\n        raise ValueError(\"overlap must be at least 0 and smaller than size\")\n\ndef bad(text, size, overlap=0):\n    _check(size, overlap)\n    return [text[i:i + size] for i in range(0, len(text), size - overlap)]\n\nassert _caught(bad), 'none of your tests fails when an extra, already-covered chunk is added at the end (try an overlap case and check the whole list)'"
+      }
+    ],
+    "rubric": "All 7 checks pass: at least 4 focused tests that pass on the real function and between them catch every planted bug. Good answers check whole lists with ==, include an uneven length, an overlap case, empty text, and pytest.raises for bad overlap (both too big and negative) and bad size.",
+    "hints": [
+      "Check the **whole** returned list with `==`, not just its length or first item. Most bugs only show at the end of the list.",
+      "Use a text whose length isn't a multiple of the step, for example `chunk_text(\"abcdefg\", 3)` and `chunk_text(\"abcdefg\", 3, 1)`. Work out the answers by hand first.",
+      "For the errors: `with pytest.raises(ValueError): chunk_text(\"abc\", 3, 3)`, and the same for a negative overlap and for `size=0`."
+    ],
+    "solutionMd": "```python\nimport pytest\n\n\ndef chunk_text(text, size, overlap=0):\n    \"\"\"Split text into pieces of `size` characters; each piece starts `size - overlap` after the previous one.\"\"\"\n    if size <= 0:\n        raise ValueError(\"size must be positive\")\n    if not 0 <= overlap < size:\n        raise ValueError(\"overlap must be at least 0 and smaller than size\")\n    chunks, start = [], 0\n    while start < len(text):\n        chunks.append(text[start:start + size])\n        if start + size >= len(text):\n            break\n        start += size - overlap\n    return chunks\n\n\ndef test_fixed_sizes():\n    assert chunk_text(\"abcdef\", 3) == [\"abc\", \"def\"]\n\n\ndef test_short_last_chunk_is_kept():\n    assert chunk_text(\"abcdefg\", 3) == [\"abc\", \"def\", \"g\"]\n\n\ndef test_overlap():\n    assert chunk_text(\"abcdefg\", 3, 1) == [\"abc\", \"cde\", \"efg\"]\n\n\ndef test_empty_text():\n    assert chunk_text(\"\", 5) == []\n\n\ndef test_rejects_bad_overlap():\n    with pytest.raises(ValueError):\n        chunk_text(\"abc\", 3, 3)\n    with pytest.raises(ValueError):\n        chunk_text(\"abc\", 3, -1)\n\n\ndef test_rejects_bad_size():\n    with pytest.raises(ValueError):\n        chunk_text(\"abc\", 0)\n```\n\n`test_overlap` catches two bugs at once: ignoring the overlap gives `[\"abc\", \"def\", \"g\"]`, and forgetting to stop\ngives an extra `\"g\"` at the end. Writing the expected list by hand is the point: it forces you to think about\nwhat the function must do."
+  },
+  "tags": [
+    "python",
+    "pytest",
+    "testing",
+    "fixtures",
+    "parametrize",
+    "mocking"
+  ],
+  "resources": [
+    {
+      "title": "pytest: get started",
+      "url": "https://docs.pytest.org/en/stable/getting-started.html"
+    },
+    {
+      "title": "pytest: fixtures",
+      "url": "https://docs.pytest.org/en/stable/how-to/fixtures.html"
+    },
+    {
+      "title": "pytest: parametrize",
+      "url": "https://docs.pytest.org/en/stable/how-to/parametrize.html"
+    },
+    {
+      "title": "pytest: monkeypatch",
+      "url": "https://docs.pytest.org/en/stable/how-to/monkeypatch.html"
+    },
+    {
+      "title": "pytest: built-in fixtures (tmp_path, capsys, caplog)",
+      "url": "https://docs.pytest.org/en/stable/reference/fixtures.html"
+    }
+  ],
+  "teacherTip": "Each time you fix a bug, first write a test that fails because of it. Then fix it. That bug can never come back silently.",
+  "nextStep": "Add a conftest.py with the log_file fixture and use it from a second test file."
+}

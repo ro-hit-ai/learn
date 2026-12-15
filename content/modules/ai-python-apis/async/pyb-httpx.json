@@ -1,0 +1,93 @@
+{
+  "slug": "pyb-httpx",
+  "order": 3,
+  "title": "HTTP with httpx: clients, timeouts, errors, streaming and fake transports",
+  "estMinutes": 90,
+  "objectives": [
+    "Make GET and POST requests with httpx.Client and httpx.AsyncClient",
+    "Set timeouts and turn bad status codes into exceptions",
+    "Stream a response instead of loading it all at once",
+    "Test HTTP code offline with httpx.MockTransport"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build a small, tested HTTP client on your machine. It calls GitHub's public API (no account or key needed;\nit allows 60 requests an hour) and is tested offline with a fake transport.\nDownloads: httpx and pytest, about 2 MB together. Pick **pip** or **uv** and your shell above the steps.",
+    "steps": [
+      {
+        "text": "Make the project folder and go into it",
+        "command": "mkdir http-practice && cd http-practice"
+      },
+      {
+        "text": "Create the project's environment",
+        "py": "project-init"
+      },
+      {
+        "text": "Activate it (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Install httpx and pytest",
+        "py": "install",
+        "args": "httpx pytest"
+      },
+      {
+        "text": "Create repo_client.py with the code from the worked example."
+      },
+      {
+        "text": "Create main.py: make a client with make_client(), print repo_summary(client, \"python\", \"cpython\"), then try a repo that doesn't exist and print the RepoNotFound message."
+      },
+      {
+        "text": "Run it (needs internet)",
+        "py": "run",
+        "args": "main.py"
+      },
+      {
+        "text": "Create test_repo_client.py: a MockTransport handler that returns a 200 for one path and 404 otherwise, and two tests (summary fields, RepoNotFound)."
+      },
+      {
+        "text": "Run the tests (they work offline)",
+        "py": "test",
+        "args": "-q"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste the output of `main.py` and of your test run, and your `test_repo_client.py`.\nThen explain in 2 to 4 sentences why `make_client` takes a `transport` argument, and what would go wrong if\nyour tests called the real GitHub API.",
+    "rubric": "Output shows python/cpython with a star count and language, then the not-found message; tests pass offline. Explains dependency injection of the transport and names problems with real calls in tests: slow, rate limits, flaky network, changing data.",
+    "hints": [
+      "Your handler receives an `httpx.Request`: compare `request.url.path` with the path you expect.",
+      "For the 404 test use `pytest.raises(RepoNotFound)`.",
+      "Unplug your network (or turn on airplane mode) and run the tests again. Do they still pass?"
+    ],
+    "solutionMd": "A good answer:\n\n```text\n{'name': 'python/cpython', 'stars': 70000, 'language': 'Python'}\nnot found: nobody-xyz/nothing-xyz\n..                                                     [100%]\n2 passed in 0.12s\n```\n\n(Your star count will differ.)\n\n```python\nimport httpx\nimport pytest\n\nfrom repo_client import RepoNotFound, make_client, repo_summary\n\n\ndef handler(request):\n    if request.url.path == \"/repos/python/cpython\":\n        return httpx.Response(200, json={\"full_name\": \"python/cpython\", \"stargazers_count\": 5, \"language\": \"Python\"})\n    return httpx.Response(404, json={\"message\": \"Not Found\"})\n\n\ndef test_summary():\n    client = make_client(httpx.MockTransport(handler))\n    assert repo_summary(client, \"python\", \"cpython\") == {\"name\": \"python/cpython\", \"stars\": 5, \"language\": \"Python\"}\n\n\ndef test_not_found():\n    client = make_client(httpx.MockTransport(handler))\n    with pytest.raises(RepoNotFound):\n        repo_summary(client, \"nobody\", \"nothing\")\n```\n\n`make_client` takes a transport so tests can swap the network for a function that returns canned responses\n(dependency injection). Real calls in tests would be slow, break without internet, use up the 60-per-hour rate\nlimit, and fail whenever the real data changes, like the star count."
+  },
+  "tags": [
+    "python",
+    "httpx",
+    "http",
+    "testing",
+    "api"
+  ],
+  "resources": [
+    {
+      "title": "httpx: quickstart",
+      "url": "https://www.python-httpx.org/quickstart/"
+    },
+    {
+      "title": "httpx: timeouts",
+      "url": "https://www.python-httpx.org/advanced/timeouts/"
+    },
+    {
+      "title": "httpx: transports (MockTransport)",
+      "url": "https://www.python-httpx.org/advanced/transports/"
+    },
+    {
+      "title": "MDN: HTTP response status codes",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status"
+    }
+  ],
+  "teacherTip": "Treat every HTTP call as able to fail in three ways: too slow, a bad status, or no answer. Handle each on purpose.",
+  "nextStep": "Add a test for a 500 response and decide what repo_summary should do with it."
+}

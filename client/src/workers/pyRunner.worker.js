@@ -7,6 +7,12 @@ import HARNESS from '../lib/pyHarness.py?raw';
 let pyodide = null;
 let harness = null;
 
+// Async exercises (asyncio.run, gather, timeouts) need Python to wait on the browser's event loop. Calling the
+// harness with callPromising allows that, in browsers with JSPI (current Chrome and Edge). Elsewhere the
+// plain call is used: normal code still runs, and asyncio code gets a clear message (see pyHarness.py).
+const canSuspend = typeof WebAssembly.Suspending === 'function';
+const call = (fn, ...args) => (canSuspend ? fn.callPromising(...args) : fn(...args));
+
 async function init(indexURL) {
   try {
     const { loadPyodide } = await import(/* @vite-ignore */ `${indexURL}pyodide.mjs`);
@@ -36,12 +42,12 @@ async function run({ code, tests }) {
     self.postMessage({ type: 'packages-done' });
   }
 
-  const first = JSON.parse(harness.runCode(code));
+  const first = JSON.parse(await call(harness.runCode, code));
   self.postMessage({ type: 'run', logs: first.logs, error: first.error });
 
   const results = [];
   for (const t of tests) {
-    const result = JSON.parse(harness.runTest(code, t.code, t.name));
+    const result = JSON.parse(await call(harness.runTest, code, t.code, t.name));
     results.push(result);
     self.postMessage({ type: 'test', result });
   }

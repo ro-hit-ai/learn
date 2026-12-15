@@ -1,0 +1,87 @@
+{
+  "slug": "ai-python-apis-data",
+  "title": "SQL, NumPy and pandas",
+  "scope": "topic",
+  "ref": "ai-python-apis/data",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "predict-output",
+      "tag": "sql",
+      "prompt": "What does this print?",
+      "code": "import sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE m (id INTEGER PRIMARY KEY, role TEXT, tokens INT)\")\ndb.executemany(\"INSERT INTO m (role, tokens) VALUES (?, ?)\", [(\"user\", 10), (\"assistant\", 40), (\"user\", 5)])\nprint(db.execute(\"SELECT role, SUM(tokens) FROM m GROUP BY role ORDER BY role\").fetchall())\nname = \"x' OR '1'='1\"\nprint(db.execute(\"SELECT count(*) FROM m WHERE role = ?\", (name,)).fetchone()[0])",
+      "answer": "[('assistant', 40), ('user', 15)]\n0",
+      "explanation": "GROUP BY adds the user rows together. The injection attempt is passed as a parameter, so it's compared as a plain string and matches nothing."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "numpy",
+      "prompt": "What does this print?",
+      "code": "import numpy as np\n\na = np.array([[1.0, 0.0], [0.0, 2.0], [3.0, 4.0]])\nprint(a.shape)\nprint(np.linalg.norm(a, axis=1))\nprint((a > 1).sum())\nprint(a[:, 1] * 2)",
+      "answer": "(3, 2)\n[1. 2. 5.]\n3\n[0. 4. 8.]",
+      "explanation": "`norm(axis=1)` gives each row's length (the 3-4-5 triangle gives 5). The mask has three True values (2, 3 and 4). `a[:, 1]` is the second column."
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "tag": "numpy",
+      "prompt": "`m` has shape `(3, 2)`. What is the shape of `m.sum(axis=0)`?",
+      "options": [
+        "(3,)",
+        "(2,)",
+        "(3, 2)",
+        "() (a single number)"
+      ],
+      "answer": 1,
+      "explanation": "`axis=0` collapses the rows, leaving one value per column: 2 values."
+    },
+    {
+      "id": "q4",
+      "type": "multi",
+      "tag": "pandas",
+      "prompt": "Which statements about pandas are true? (choose all)",
+      "options": [
+        "`df.dropna()` on its own line doesn't change `df`",
+        "A missing value in an int column turns it into floats",
+        "`groupby` plays the role of SQL's GROUP BY",
+        "`iterrows()` loops are usually faster than column operations"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Most methods return a new DataFrame; NaN is a float; vectorised column operations beat row loops by a wide margin."
+    },
+    {
+      "id": "q5",
+      "type": "short",
+      "tag": "sql",
+      "prompt": "What's the standard way to stop SQL injection when a query includes user input?",
+      "answer": [
+        "parameter",
+        "placeholder",
+        "bind",
+        "prepared"
+      ],
+      "explanation": "Pass values separately from the SQL text (parameterised or prepared queries; ORMs do this for you). Never format input into SQL."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "sql",
+      "prompt": "You added a column to a SQLAlchemy model in a project whose database already has the table. Why won't `Base.metadata.create_all()` add it?",
+      "options": [
+        "It needs a restart",
+        "It only creates missing tables; it never alters existing ones. A migration (e.g. Alembic) is needed",
+        "SQLite doesn't support new columns",
+        "You must call it twice"
+      ],
+      "answer": 1,
+      "explanation": "`create_all` is for creating a schema from scratch. Changes to existing tables go through versioned migrations."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "slug": "ai-python-apis-validation",
+  "title": "Pydantic, settings and secrets",
+  "scope": "topic",
+  "ref": "ai-python-apis/validation",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "predict-output",
+      "tag": "pydantic",
+      "prompt": "What does this print?",
+      "code": "from pydantic import BaseModel, Field, ValidationError\n\nclass Query(BaseModel):\n    text: str = Field(min_length=1)\n    top_k: int = 3\n\ntry:\n    Query(text=\"\", top_k=\"x\")\nexcept ValidationError as e:\n    print(e.error_count())\n    print([err[\"loc\"][0] for err in e.errors()])\nprint(Query(text=\"hi\", top_k=\"5\").top_k * 2)",
+      "answer": "2\n['text', 'top_k']\n10",
+      "explanation": "Pydantic reports every problem at once, with its location. In lax mode the string \"5\" is converted to the int 5."
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "tag": "pydantic",
+      "prompt": "By default, what happens to a key in the input that the model doesn't define?",
+      "options": [
+        "It raises a ValidationError",
+        "It's silently ignored",
+        "It's added as a new attribute",
+        "It's renamed to `extra`"
+      ],
+      "answer": 1,
+      "explanation": "Extra keys are ignored unless you set `model_config = ConfigDict(extra=\"forbid\")` (reject) or `extra=\"allow\"` (keep)."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "pydantic",
+      "prompt": "Where is validating with Pydantic most valuable? (choose all)",
+      "options": [
+        "Incoming API request bodies",
+        "JSON returned by an LLM",
+        "Settings read from environment variables",
+        "Every call between your own internal helper functions"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Validate at the edges, where untrusted or messy data enters. Inside your program, typed models can be trusted without re-checking."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "secrets",
+      "prompt": "Which Pydantic type shows `**********` when printed or logged, so an API key doesn't leak?",
+      "answer": [
+        "secretstr"
+      ],
+      "explanation": "`SecretStr` hides the value in `repr`, `str` and logs; read it with `.get_secret_value()` only where it's needed."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "settings",
+      "prompt": "`.env` contains `APP_MODEL=small`, and the terminal has `APP_MODEL=large` set. What does pydantic-settings use?",
+      "options": [
+        "small, because .env is read last",
+        "large, because real environment variables beat the .env file",
+        "It raises an error about the conflict",
+        "Whichever was changed most recently"
+      ],
+      "answer": 1,
+      "explanation": "Precedence: constructor arguments, then environment variables, then the .env file, then defaults."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "secrets",
+      "prompt": "You pushed a commit that contained a real API key. What's the most important first step?",
+      "options": [
+        "Delete the line and push again",
+        "Rewrite Git history",
+        "Revoke the key at the provider and create a new one",
+        "Make the repository private"
+      ],
+      "answer": 2,
+      "explanation": "Once pushed, assume it's copied. Revoking makes the leaked key useless; cleaning history afterwards is secondary."
+    }
+  ]
+}

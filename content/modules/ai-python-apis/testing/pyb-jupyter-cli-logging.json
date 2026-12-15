@@ -1,0 +1,108 @@
+{
+  "slug": "pyb-jupyter-cli-logging",
+  "order": 3,
+  "title": "Logging, command-line tools and notebooks",
+  "estMinutes": 90,
+  "objectives": [
+    "Log with the logging module: loggers, levels, handlers and formats",
+    "Build a command-line tool with argparse (and see the same tool in Typer)",
+    "Use exit codes and stderr so scripts work in pipelines",
+    "Know when a Jupyter notebook helps and how to avoid its traps"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build the `tokcount` command-line tool with logging, use it like any other command, and test it. Downloads:\npytest, about 3 MB (argparse and logging are built in). Typer is optional (about 3 MB). Pick **pip** or **uv**\nand your shell above the steps.",
+    "steps": [
+      {
+        "text": "Make the project folder and go into it",
+        "command": "mkdir tokcount && cd tokcount"
+      },
+      {
+        "text": "Create the project's environment",
+        "py": "project-init"
+      },
+      {
+        "text": "Activate it (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Install pytest",
+        "py": "install",
+        "args": "pytest"
+      },
+      {
+        "text": "Create tokcount.py and test_tokcount.py from the lesson."
+      },
+      {
+        "text": "Read the help argparse made for you",
+        "py": "run",
+        "args": "tokcount.py --help"
+      },
+      {
+        "text": "Count two files, with debug messages",
+        "py": "run",
+        "args": "tokcount.py tokcount.py test_tokcount.py -v"
+      },
+      {
+        "text": "Set a limit that tokcount.py is over: you'll see a warning",
+        "py": "run",
+        "args": "tokcount.py tokcount.py --max-tokens 100"
+      },
+      {
+        "text": "Check the exit code of that last command: echo $? in Git Bash, macOS or Linux, or $LASTEXITCODE in PowerShell. It should be 1."
+      },
+      {
+        "text": "Run the tests (expect 3 passed)",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Optional: install typer, create tokcount_typer.py from the lesson and run it with --help."
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste the outputs of the `-v` run and the `--max-tokens 100` run, the exit code, and the test output. Then add\na `--json` flag that prints one JSON object per file instead of the tab-separated line (the same keys as\n`count()` returns), and a test using `capsys` that checks the parsed output. Paste the changes and the test.",
+    "rubric": "Shows DEBUG lines on stderr with -v, a WARNING line and exit code 1 with the limit, and 3 passed. The --json flag is a store_true argument, prints json.dumps(row) per file, keeps logs on stderr; the test calls main([... , '--json']) and compares json.loads of each output line to the expected dict.",
+    "hints": [
+      "`parser.add_argument(\"--json\", action=\"store_true\", help=...)`, then `args.json` is `True` or `False`.",
+      "`print(json.dumps(row) if args.json else f\"...\")` keeps one output line per file.",
+      "In the test: `lines = capsys.readouterr().out.splitlines()` and `json.loads(lines[0]) == {...}`."
+    ],
+    "solutionMd": "```python\nimport json\n\n# in main(), with the other arguments:\nparser.add_argument(\"--json\", action=\"store_true\", help=\"print one JSON object per file\")\n\n# in the loop, instead of the print(...) line:\nprint(json.dumps(row) if args.json else\n      f\"{row['file']}\\t{row['words']} words\\t{row['chars']} chars\\t~{row['tokens']} tokens\")\n```\n\n```python\nimport json\n\n\ndef test_json_output(tmp_path, capsys):\n    f = tmp_path / \"a.txt\"\n    f.write_text(\"one two three\", encoding=\"utf-8\")\n    assert main([str(f), \"--json\"]) == 0\n    lines = capsys.readouterr().out.splitlines()\n    assert [json.loads(line) for line in lines] == [{\"file\": \"a.txt\", \"words\": 3, \"chars\": 13, \"tokens\": 3}]\n```\n\nOne JSON object per line (often called JSON Lines) is easy for other programs to read, one line at a time. Log\nmessages stay on stderr, so they never break the JSON."
+  },
+  "tags": [
+    "python",
+    "logging",
+    "cli",
+    "argparse",
+    "typer",
+    "jupyter"
+  ],
+  "resources": [
+    {
+      "title": "Python docs: logging HOWTO",
+      "url": "https://docs.python.org/3/howto/logging.html"
+    },
+    {
+      "title": "Python docs: argparse tutorial",
+      "url": "https://docs.python.org/3/howto/argparse.html"
+    },
+    {
+      "title": "Typer docs",
+      "url": "https://typer.tiangolo.com/"
+    },
+    {
+      "title": "pytest: capsys and caplog",
+      "url": "https://docs.pytest.org/en/stable/how-to/capture-stdout-stderr.html"
+    },
+    {
+      "title": "VS Code: Jupyter notebooks",
+      "url": "https://code.visualstudio.com/docs/datascience/jupyter-notebooks"
+    }
+  ],
+  "teacherTip": "Write every script as main(argv) returning an exit code. It costs two lines and makes the script testable.",
+  "nextStep": "Add a --model option to tokcount and log which model's token estimate was used."
+}

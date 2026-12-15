@@ -1,0 +1,85 @@
+{
+  "slug": "ai-python-apis-async",
+  "title": "Async Python and httpx",
+  "scope": "topic",
+  "ref": "ai-python-apis/async",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "async-basics",
+      "prompt": "What do you get when you call an `async def` function without `await`?",
+      "options": [
+        "Its return value",
+        "A coroutine object that hasn't run yet",
+        "A thread that runs in the background",
+        "None"
+      ],
+      "answer": 1,
+      "explanation": "Calling an async function only creates a coroutine. It runs when you await it, or schedule it as a task."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "gather",
+      "prompt": "What does this print?",
+      "code": "import asyncio\n\nasync def job(name, delay):\n    await asyncio.sleep(delay)\n    print(\"done\", name)\n    return name.upper()\n\nasync def main():\n    results = await asyncio.gather(job(\"a\", 0.2), job(\"b\", 0.1))\n    print(results)\n\nasyncio.run(main())",
+      "answer": "done b\ndone a\n['A', 'B']",
+      "explanation": "Both jobs wait at the same time, so `b` (shorter wait) finishes first. `gather` still returns results in the order the jobs were passed in."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "event-loop",
+      "prompt": "Which of these, inside an `async def`, block the whole event loop? (choose all)",
+      "options": [
+        "`time.sleep(2)`",
+        "`requests.get(url)`",
+        "`await asyncio.sleep(2)`",
+        "A long CPU-heavy loop",
+        "`await client.get(url)` with `httpx.AsyncClient`"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Anything that doesn't `await` holds the single thread: blocking sleeps, synchronous HTTP libraries and heavy computation. Awaited async calls let other tasks run."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "concurrency",
+      "prompt": "Which asyncio class do you use to allow at most N coroutines into a block at the same time (for example, 5 LLM calls at once)?",
+      "answer": [
+        "semaphore"
+      ],
+      "explanation": "`asyncio.Semaphore(5)` with `async with sem:` around the call caps concurrency, which keeps you under rate limits."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "httpx",
+      "prompt": "Why create one `httpx.Client` and reuse it instead of calling `httpx.get` for each request?",
+      "options": [
+        "`httpx.get` doesn't support JSON",
+        "The client keeps connections open and shares settings like base URL, headers and timeouts",
+        "Reusing a client makes requests run in parallel automatically",
+        "Each `httpx.get` call needs a new API key"
+      ],
+      "answer": 1,
+      "explanation": "A client pools connections (no new TCP/TLS handshake each time) and holds shared configuration in one place."
+    },
+    {
+      "id": "q6",
+      "type": "predict-output",
+      "tag": "timeouts",
+      "prompt": "What does this print?",
+      "code": "import asyncio\n\nasync def slow():\n    await asyncio.sleep(1)\n    return \"slow\"\n\nasync def main():\n    try:\n        async with asyncio.timeout(0.05):\n            print(await slow())\n    except TimeoutError:\n        print(\"timed out\")\n    print(await asyncio.wait_for(asyncio.sleep(0, result=\"fast\"), timeout=1))\n\nasyncio.run(main())",
+      "answer": "timed out\nfast",
+      "explanation": "The timeout cancels `slow()` after 0.05 s and raises `TimeoutError`, so its print never runs. `asyncio.sleep(0, result=...)` returns its result immediately, well inside the limit."
+    }
+  ]
+}

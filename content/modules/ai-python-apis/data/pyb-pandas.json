@@ -1,0 +1,115 @@
+{
+  "slug": "pyb-pandas",
+  "order": 3,
+  "title": "pandas: load, clean, group and join tables",
+  "estMinutes": 120,
+  "objectives": [
+    "Load CSV data into a DataFrame and inspect it",
+    "Select, filter and add columns without loops",
+    "Handle missing values and fix column types",
+    "Summarise with groupby and combine tables with merge"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "pandas (about 8 MB with NumPy) loads in your browser the first time you run this, then it is cached.\n\nA request log arrives as CSV text with columns `model`, `input_tokens`, `output_tokens`. Write:\n\n- `load_usage(csv_text, prices)`: read the CSV into a DataFrame, treat missing token counts as 0, and add a `cost` column = (input_tokens × input price + output_tokens × output price) / 1,000,000. `prices` is a dict like `{\"small\": (0.5, 1.5)}` (input, output dollars per million tokens).\n- `cost_by_model(df)`: a dict `{model: total cost rounded to 6 places}`, most expensive first.",
+    "starterFiles": {
+      "main.py": "import io\n\nimport pandas as pd\n\n\ndef load_usage(csv_text, prices):\n    df = pd.read_csv(io.StringIO(csv_text))\n    # TODO\n    return df\n\n\ndef cost_by_model(df):\n    # TODO\n    return {}\n\n\nLOG = '''model,input_tokens,output_tokens\nsmall,1000,500\nlarge,2000,1000\nsmall,,200\n'''\nPRICES = {\"small\": (0.5, 1.5), \"large\": (3.0, 15.0)}\ndf = load_usage(LOG, PRICES)\nprint(df)\nprint(cost_by_model(df))\n"
+    },
+    "tests": [
+      {
+        "name": "cost column",
+        "code": "df = load_usage(LOG, PRICES)\nassert list(df['cost'].round(6)) == [0.00125, 0.021, 0.0003]"
+      },
+      {
+        "name": "missing tokens become 0",
+        "code": "df = load_usage(LOG, PRICES)\nassert df['input_tokens'].isna().sum() == 0\nassert df['input_tokens'].iloc[2] == 0"
+      },
+      {
+        "name": "total per model, biggest first",
+        "code": "r = cost_by_model(load_usage(LOG, PRICES))\nassert r == {'large': 0.021, 'small': 0.00155}\nassert list(r) == ['large', 'small']"
+      },
+      {
+        "name": "plain floats",
+        "code": "r = cost_by_model(load_usage(LOG, PRICES))\nassert all(isinstance(v, float) for v in r.values())"
+      },
+      {
+        "name": "other data",
+        "code": "log = 'model,input_tokens,output_tokens\\nx,1000000,0\\ny,0,1000000\\n'\nr = cost_by_model(load_usage(log, {'x': (1.0, 2.0), 'y': (1.0, 4.0)}))\nassert r == {'y': 4.0, 'x': 1.0}"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "You ran an evaluation: several models answered the same questions. Each record is a dict with `question`,\n`model`, `correct` (bool) and `latency_ms` (int, or `None` when it wasn't recorded). Write:\n\n- `summarise(records)`: a list of dicts, one per model, with `model`, `n` (number of records), `accuracy` (fraction correct, rounded to 3) and `p50_ms` (median latency ignoring missing values, as a float, or `None` if the model has no latencies). Sort by accuracy (highest first), then by model name.\n- `hardest(records, k)`: the `k` question ids with the lowest accuracy across all models, lowest first; ties by question id.\n\nReturn plain Python values (lists, dicts, floats, ints, strings), not pandas objects.",
+    "starterCode": "import pandas as pd\n\n\ndef summarise(records):\n    pass\n\n\ndef hardest(records, k):\n    pass\n",
+    "tests": [
+      {
+        "name": "summary values",
+        "code": "R = [dict(question='q1', model='a', correct=True, latency_ms=100), dict(question='q2', model='a', correct=False, latency_ms=300), dict(question='q1', model='b', correct=True, latency_ms=None), dict(question='q2', model='b', correct=True, latency_ms=50)]\nassert summarise(R) == [{'model': 'b', 'n': 2, 'accuracy': 1.0, 'p50_ms': 50.0}, {'model': 'a', 'n': 2, 'accuracy': 0.5, 'p50_ms': 200.0}]"
+      },
+      {
+        "name": "ties sorted by model name",
+        "code": "R = [dict(question='q1', model='z', correct=True, latency_ms=1), dict(question='q1', model='m', correct=True, latency_ms=2)]\nassert [s['model'] for s in summarise(R)] == ['m', 'z']"
+      },
+      {
+        "name": "no latencies gives None",
+        "code": "R = [dict(question='q1', model='a', correct=False, latency_ms=None)]\nassert summarise(R) == [{'model': 'a', 'n': 1, 'accuracy': 0.0, 'p50_ms': None}]"
+      },
+      {
+        "name": "accuracy rounded",
+        "code": "R = [dict(question=f'q{i}', model='a', correct=i == 0, latency_ms=10) for i in range(3)]\nassert summarise(R)[0]['accuracy'] == 0.333"
+      },
+      {
+        "name": "plain Python types",
+        "code": "R = [dict(question='q1', model='a', correct=True, latency_ms=10)]\ns = summarise(R)[0]\nassert type(s['n']) is int and type(s['accuracy']) is float and type(s['p50_ms']) is float and type(s['model']) is str"
+      },
+      {
+        "name": "hardest questions",
+        "code": "R = [dict(question=q, model=m, correct=c, latency_ms=1) for q, m, c in [('q1','a',True),('q1','b',True),('q2','a',False),('q2','b',False),('q3','a',True),('q3','b',False),('q0','a',False),('q0','b',False)]]\nassert hardest(R, 3) == ['q0', 'q2', 'q3']"
+      },
+      {
+        "name": "hardest returns strings in a list",
+        "code": "R = [dict(question='q9', model='a', correct=False, latency_ms=1)]\nassert hardest(R, 5) == ['q9'] and type(hardest(R, 1)[0]) is str"
+      }
+    ],
+    "rubric": "All 7 tests pass. Uses one DataFrame with groupby + named aggregation (count, mean, median) rather than loops, sorts with sort_values on two keys, and converts results with int()/float()/None so callers get plain Python values.",
+    "hints": [
+      "`df.groupby(\"model\").agg(n=(\"correct\", \"size\"), accuracy=(\"correct\", \"mean\"), p50_ms=(\"latency_ms\", \"median\"))`; `median` skips missing values.",
+      "`.reset_index().sort_values([\"accuracy\", \"model\"], ascending=[False, True])`, then build the dicts row by row with `int(...)`, `float(...)`, and `pd.isna(...)` for `None`.",
+      "For `hardest`: `df.groupby(\"question\")[\"correct\"].mean()`, then sort by value and index together, e.g. `reset_index().sort_values([\"correct\", \"question\"])`."
+    ],
+    "solutionMd": "```python\nimport pandas as pd\n\n\ndef summarise(records):\n    df = pd.DataFrame(records)\n    df[\"latency_ms\"] = pd.to_numeric(df[\"latency_ms\"], errors=\"coerce\")\n    g = (df.groupby(\"model\")\n           .agg(n=(\"correct\", \"size\"), accuracy=(\"correct\", \"mean\"), p50_ms=(\"latency_ms\", \"median\"))\n           .reset_index()\n           .sort_values([\"accuracy\", \"model\"], ascending=[False, True]))\n    return [\n        {\"model\": str(r.model), \"n\": int(r.n), \"accuracy\": round(float(r.accuracy), 3),\n         \"p50_ms\": None if pd.isna(r.p50_ms) else float(r.p50_ms)}\n        for r in g.itertuples()\n    ]\n\n\ndef hardest(records, k):\n    df = pd.DataFrame(records)\n    acc = df.groupby(\"question\")[\"correct\"].mean().reset_index()\n    return [str(q) for q in acc.sort_values([\"correct\", \"question\"])[\"question\"].head(k)]\n```\n\n`pd.to_numeric(..., errors=\"coerce\")` makes sure `None` becomes `NaN` and the column is numeric, so `median`\nworks. `itertuples()` is fine here because it loops over the few summary rows, not the raw data."
+  },
+  "tags": [
+    "python",
+    "pandas",
+    "data-analysis",
+    "csv",
+    "groupby"
+  ],
+  "resources": [
+    {
+      "title": "pandas: 10 minutes to pandas",
+      "url": "https://pandas.pydata.org/docs/user_guide/10min.html"
+    },
+    {
+      "title": "pandas: group by",
+      "url": "https://pandas.pydata.org/docs/user_guide/groupby.html"
+    },
+    {
+      "title": "pandas: merge, join and concatenate",
+      "url": "https://pandas.pydata.org/docs/user_guide/merging.html"
+    },
+    {
+      "title": "pandas: working with missing data",
+      "url": "https://pandas.pydata.org/docs/user_guide/missing_data.html"
+    },
+    {
+      "title": "pandas: comparison with SQL",
+      "url": "https://pandas.pydata.org/docs/getting_started/comparison/comparison_with_sql.html"
+    }
+  ],
+  "teacherTip": "After every merge or filter, print len(df). Row counts that jump or vanish are the first sign of a wrong join.",
+  "nextStep": "Load a CSV you have (bank export, fitness log) and answer one question about it with groupby."
+}

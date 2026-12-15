@@ -235,14 +235,12 @@
   },
   {
     "day": 14,
-    "title": "HTTP calls and secrets",
+    "title": "HTTP calls with httpx",
     "goals": [
-      "HTTP calls with httpx",
-      "Settings and secrets"
+      "HTTP calls with httpx"
     ],
     "lessonSlugs": [
-      "pyb-httpx",
-      "pyb-settings-secrets"
+      "pyb-httpx"
     ],
     "practiceTasks": [],
     "checklist": [
@@ -254,12 +252,14 @@
   },
   {
     "day": 15,
-    "title": "Pydantic",
+    "title": "Pydantic, settings and secrets",
     "goals": [
-      "Pydantic models"
+      "Pydantic models",
+      "Settings and secrets"
     ],
     "lessonSlugs": [
-      "pyb-pydantic"
+      "pyb-pydantic",
+      "pyb-settings-secrets"
     ],
     "practiceTasks": [],
     "checklist": [

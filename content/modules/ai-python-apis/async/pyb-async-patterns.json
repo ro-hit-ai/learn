@@ -1,0 +1,107 @@
+{
+  "slug": "pyb-async-patterns",
+  "order": 2,
+  "title": "Async patterns: timeouts, cancellation, TaskGroup, limits and backoff",
+  "estMinutes": 120,
+  "objectives": [
+    "Put a time limit on any await with asyncio.timeout",
+    "Cancel tasks safely and know why CancelledError must not be swallowed",
+    "Run related tasks with TaskGroup and handle ExceptionGroup",
+    "Limit concurrency with a Semaphore and retry with exponential backoff"
+  ],
+  "examples": [
+    {
+      "title": "as_completed: handle results as soon as each is ready",
+      "language": "python",
+      "code": "import asyncio\n\nasync def model(name, delay):\n    await asyncio.sleep(delay)\n    return name\n\nasync def main():\n    calls = [model(\"slow\", 0.3), model(\"fast\", 0.1), model(\"medium\", 0.2)]\n    for next_done in asyncio.as_completed(calls):\n        print(\"got\", await next_done)     # fast, medium, slow\n\nasyncio.run(main())\n",
+      "explanation": "Useful to show the first answers to a user while slower ones are still running."
+    }
+  ],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Write two coroutines:\n\n- `async def with_timeout(coro, seconds, default=None)` awaits `coro` and returns its result, or `default` if it takes longer than `seconds`.\n- `async def limited_gather(funcs, limit)` takes a list of **zero-argument async functions**, calls them with at most `limit` running at once, and returns their results in the same order as `funcs`.",
+    "starterFiles": {
+      "main.py": "import asyncio\n\n\nasync def with_timeout(coro, seconds, default=None):\n    # TODO: asyncio.timeout\n    return await coro\n\n\nasync def limited_gather(funcs, limit):\n    # TODO: asyncio.Semaphore\n    return [await f() for f in funcs]\n\n\nasync def demo():\n    async def slow():\n        await asyncio.sleep(1)\n        return \"slow\"\n    print(await with_timeout(slow(), 0.05, \"too slow\"))\n\nasyncio.run(demo())\n"
+    },
+    "tests": [
+      {
+        "name": "fast result",
+        "code": "import asyncio\nasync def quick():\n    return 1\nassert asyncio.run(with_timeout(quick(), 1)) == 1"
+      },
+      {
+        "name": "timeout gives the default",
+        "code": "import asyncio, time\nasync def slow():\n    await asyncio.sleep(2)\nstart = time.perf_counter()\nassert asyncio.run(with_timeout(slow(), 0.05, \"late\")) == \"late\"\nassert time.perf_counter() - start < 0.5"
+      },
+      {
+        "name": "results in order",
+        "code": "import asyncio\ndef make(n):\n    async def f():\n        await asyncio.sleep(0.01 * (5 - n))\n        return n\n    return f\nassert asyncio.run(limited_gather([make(n) for n in range(5)], 2)) == [0, 1, 2, 3, 4]"
+      },
+      {
+        "name": "respects the limit",
+        "code": "import asyncio\nstate = {\"now\": 0, \"max\": 0}\nasync def job():\n    state[\"now\"] += 1\n    state[\"max\"] = max(state[\"max\"], state[\"now\"])\n    await asyncio.sleep(0.02)\n    state[\"now\"] -= 1\n    return 1\nassert asyncio.run(limited_gather([job] * 8, 3)) == [1] * 8\nassert state[\"max\"] == 3"
+      },
+      {
+        "name": "actually concurrent",
+        "code": "import asyncio, time\nasync def job():\n    await asyncio.sleep(0.1)\nstart = time.perf_counter()\nasyncio.run(limited_gather([job] * 6, 3))\nassert time.perf_counter() - start < 0.35"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write `async def retry_async(func, attempts=3, base_delay=0.1, retry_on=(TimeoutError, ConnectionError), sleep=asyncio.sleep)`.\n\n- `func` is a zero-argument async function. Call it and return its result.\n- If it raises one of `retry_on`, wait `base_delay * 2 ** n` seconds (n = 0 for the first wait) using `await sleep(...)`, then try again, up to `attempts` calls in total.\n- After the last failed attempt, re-raise that error. Other errors are raised immediately.\n\n`sleep` is a parameter so tests can record the waits instead of really waiting. Don't add jitter here.",
+    "starterCode": "import asyncio\n\n\nasync def retry_async(func, attempts=3, base_delay=0.1, retry_on=(TimeoutError, ConnectionError), sleep=asyncio.sleep):\n    # your code\n    pass\n",
+    "tests": [
+      {
+        "name": "returns on success",
+        "code": "import asyncio\nasync def ok():\n    return \"ok\"\nassert asyncio.run(retry_async(ok)) == \"ok\""
+      },
+      {
+        "name": "backs off exponentially",
+        "code": "import asyncio\nwaits, calls = [], []\nasync def fake_sleep(s):\n    waits.append(s)\nasync def flaky():\n    calls.append(1)\n    if len(calls) < 4:\n        raise ConnectionError(\"down\")\n    return \"up\"\nassert asyncio.run(retry_async(flaky, attempts=4, base_delay=0.5, sleep=fake_sleep)) == \"up\"\nassert waits == [0.5, 1.0, 2.0]"
+      },
+      {
+        "name": "gives up and re-raises",
+        "code": "import asyncio\nwaits = []\nasync def fake_sleep(s):\n    waits.append(s)\nasync def down():\n    raise TimeoutError(\"slow\")\nwith pytest.raises(TimeoutError):\n    asyncio.run(retry_async(down, attempts=3, sleep=fake_sleep))\nassert len(waits) == 2"
+      },
+      {
+        "name": "other errors aren't retried",
+        "code": "import asyncio\ncalls = []\nasync def fake_sleep(s):\n    pass\nasync def bad():\n    calls.append(1)\n    raise ValueError(\"bad request\")\nwith pytest.raises(ValueError):\n    asyncio.run(retry_async(bad, sleep=fake_sleep))\nassert len(calls) == 1"
+      }
+    ],
+    "rubric": "All 4 tests pass. Loops attempts times, catches only retry_on, waits base_delay * 2**n through the injected sleep, never sleeps after the final attempt, and re-raises.",
+    "hints": [
+      "`for n in range(attempts):` and `return await func()` inside a `try`.",
+      "In the `except retry_on:` block, re-raise with a bare `raise` when `n == attempts - 1`.",
+      "Otherwise `await sleep(base_delay * 2 ** n)`."
+    ],
+    "solutionMd": "```python\nimport asyncio\n\n\nasync def retry_async(func, attempts=3, base_delay=0.1, retry_on=(TimeoutError, ConnectionError), sleep=asyncio.sleep):\n    for n in range(attempts):\n        try:\n            return await func()\n        except retry_on:\n            if n == attempts - 1:\n                raise\n            await sleep(base_delay * 2 ** n)\n```\n\nPassing `sleep` in is **dependency injection**: the function doesn't care whether it really waits. Tests pass a\nrecorder and finish instantly. You'll use the same trick to pass a fake LLM client into your code."
+  },
+  "tags": [
+    "python",
+    "asyncio",
+    "timeouts",
+    "taskgroup",
+    "semaphore",
+    "retries"
+  ],
+  "resources": [
+    {
+      "title": "Python docs: timeouts",
+      "url": "https://docs.python.org/3/library/asyncio-task.html#timeouts"
+    },
+    {
+      "title": "Python docs: task groups",
+      "url": "https://docs.python.org/3/library/asyncio-task.html#task-groups"
+    },
+    {
+      "title": "Python docs: synchronization primitives (Semaphore)",
+      "url": "https://docs.python.org/3/library/asyncio-sync.html"
+    },
+    {
+      "title": "Python docs: exception groups and except*",
+      "url": "https://docs.python.org/3/tutorial/errors.html#raising-and-handling-multiple-unrelated-exceptions"
+    }
+  ],
+  "teacherTip": "Every call to another service gets three things: a timeout, a concurrency limit and a retry policy.",
+  "nextStep": "Add a Semaphore and a timeout to the gather code from the previous lesson."
+}

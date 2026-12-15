@@ -137,6 +137,9 @@ def _describe(error):
             line = (tb.tb_frame.f_code.co_filename, tb.tb_lineno)
         tb = tb.tb_next
     text = f"{type(error).__name__}: {error}" if str(error) else type(error).__name__
+    if isinstance(error, RuntimeError) and "stack switch" in str(error):
+        # Pyodide's message when the browser can't pause Python for asyncio (no JSPI support).
+        text = "RuntimeError: this browser can't run asyncio code here. Use a current Chrome or Edge, or run it on your machine"
     if isinstance(error, AssertionError):
         return str(error) or "assert failed"
     if line:

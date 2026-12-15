@@ -1,0 +1,98 @@
+{
+  "slug": "pyb-fastapi-deps-errors",
+  "order": 2,
+  "title": "FastAPI dependencies, errors, middleware and CORS",
+  "estMinutes": 120,
+  "objectives": [
+    "Share setup code with Depends and swap it in tests with dependency_overrides",
+    "Return errors in one consistent shape with HTTPException and exception handlers",
+    "Add middleware for request ids and timing",
+    "Allow a browser front end to call your API with CORS"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build the \"ask\" API from the lesson with a fake LLM client, API-key protection, one error shape, a request-id\nheader and CORS, then test it with a scripted client. No real LLM and no key are needed. Downloads: the same\npackages as the previous lab (fastapi, uvicorn, httpx, pytest), about 15 MB if you use a new project.",
+    "steps": [
+      {
+        "text": "Make the project folder and go into it",
+        "command": "mkdir ask-api && cd ask-api"
+      },
+      {
+        "text": "Create the project's environment",
+        "py": "project-init"
+      },
+      {
+        "text": "Activate it (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Install the packages",
+        "py": "install",
+        "args": "fastapi uvicorn httpx pytest"
+      },
+      {
+        "text": "Create app.py: put together the dependency, AppError, handlers, middleware and CORS sections of the lesson, with a body model AskIn(question: str, 1 to 2000 characters) and a POST /ask route that needs the key."
+      },
+      {
+        "text": "Create test_app.py from the worked example."
+      },
+      {
+        "text": "Run the tests (expect 4 passed)",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Optional: add the same `if __name__ == \"__main__\":` block as the notes API at the bottom of app.py (with \"app:app\")."
+      },
+      {
+        "text": "Optional: start the server, open /docs, and in Try it out fill in X-API-Key with dev-key-123",
+        "py": "run",
+        "args": "app.py"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your `app.py` and the test output. Then add a dependency `get_settings()` that returns an object with a\n`max_question_chars` value (default 2000), make `/ask` reject longer questions with your `AppError`\n(status 400, code `TOO_LONG`), and add a test that overrides the settings to a small limit. Paste the new code.",
+    "rubric": "app.py has the fake client dependency, key check, AppError + validation handlers with one shape, middleware and CORS; 4 tests pass. The new settings dependency is injected into /ask, TOO_LONG uses AppError(400), and the test overrides get_settings with a small limit and checks the 400 response shape.",
+    "hints": [
+      "Settings can be a small Pydantic model or dataclass; `get_settings()` returns an instance.",
+      "Add `settings: Annotated[Settings, Depends(get_settings)]` to the route.",
+      "In the test: `app.dependency_overrides[get_settings] = lambda: Settings(max_question_chars=5)`, and clear it afterwards."
+    ],
+    "solutionMd": "```python\nfrom pydantic import BaseModel\n\n\nclass Settings(BaseModel):\n    max_question_chars: int = 2000\n\n\ndef get_settings() -> Settings:\n    return Settings()\n\n\n@app.post(\"/ask\")\ndef ask(body: AskIn, client: Client, settings: Annotated[Settings, Depends(get_settings)],\n        _key: Annotated[str, Depends(require_key)]):\n    if len(body.question) > settings.max_question_chars:\n        raise AppError(400, \"TOO_LONG\", f\"Questions can be at most {settings.max_question_chars} characters\")\n    return {\"answer\": client.complete(body.question)}\n```\n\n```python\ndef test_too_long():\n    from app import Settings, get_settings\n    app.dependency_overrides[get_settings] = lambda: Settings(max_question_chars=5)\n    try:\n        r = client.post(\"/ask\", json={\"question\": \"far too long\"}, headers=KEY)\n    finally:\n        app.dependency_overrides.clear()\n    assert r.status_code == 400\n    assert r.json()[\"error\"][\"code\"] == \"TOO_LONG\"\n```\n\nIn a real app `get_settings` would return the cached pydantic-settings object from the previous topic; the\ntest doesn't care, because it replaces it."
+  },
+  "tags": [
+    "python",
+    "fastapi",
+    "dependency-injection",
+    "errors",
+    "middleware",
+    "cors"
+  ],
+  "resources": [
+    {
+      "title": "FastAPI tutorial: dependencies",
+      "url": "https://fastapi.tiangolo.com/tutorial/dependencies/"
+    },
+    {
+      "title": "FastAPI tutorial: handling errors",
+      "url": "https://fastapi.tiangolo.com/tutorial/handling-errors/"
+    },
+    {
+      "title": "FastAPI tutorial: middleware",
+      "url": "https://fastapi.tiangolo.com/tutorial/middleware/"
+    },
+    {
+      "title": "FastAPI tutorial: CORS",
+      "url": "https://fastapi.tiangolo.com/tutorial/cors/"
+    },
+    {
+      "title": "FastAPI advanced: testing dependencies with overrides",
+      "url": "https://fastapi.tiangolo.com/advanced/testing-dependencies/"
+    }
+  ],
+  "teacherTip": "If a route creates something it needs, make it a dependency instead. Your tests will thank you the first time you need a fake.",
+  "nextStep": "Add a dependency that counts requests per API key and returns 429 after ten in a minute."
+}

@@ -1,0 +1,96 @@
+{
+  "slug": "pyb-fastapi-streaming",
+  "order": 3,
+  "title": "FastAPI async and streaming: StreamingResponse, server-sent events and background tasks",
+  "estMinutes": 120,
+  "objectives": [
+    "Choose between def and async def routes",
+    "Stream a reply piece by piece with StreamingResponse and server-sent events",
+    "Read a streamed response with httpx",
+    "Run work after the response with BackgroundTasks"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build the streaming chat API with a fake model, watch it stream in your terminal, and test it.\nNo real LLM or key needed. Downloads: fastapi, uvicorn, httpx and pytest, about 15 MB in a new project.",
+    "steps": [
+      {
+        "text": "Make the project folder and go into it",
+        "command": "mkdir stream-api && cd stream-api"
+      },
+      {
+        "text": "Create the project's environment",
+        "py": "project-init"
+      },
+      {
+        "text": "Activate it (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Install the packages",
+        "py": "install",
+        "args": "fastapi uvicorn httpx pytest"
+      },
+      {
+        "text": "Create app.py, client.py and test_app.py from the lesson."
+      },
+      {
+        "text": "Run the tests (expect 2 passed)",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Start the server",
+        "py": "run",
+        "args": "app.py"
+      },
+      {
+        "text": "Open a second terminal in the same folder and activate the environment there."
+      },
+      {
+        "text": "Run the client and watch the words arrive one by one",
+        "py": "run",
+        "args": "client.py"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste the client output and the test output. Then change `fake_tokens` so that, for a prompt containing the\nword `fail`, it raises a `RuntimeError` after two tokens. Make the stream end with an\n`{\"error\": \"...\"}` event instead of a broken connection, and add a test for it. Paste the changed generator and\nthe test.",
+    "rubric": "Client prints the answer progressively; 2 tests pass. The events() generator wraps the loop in try/except, yields sse({'error': ...}) on failure (and no done event, or done after error, consistently), and a new test checks that the last event is an error and earlier deltas arrived.",
+    "hints": [
+      "Wrap the `async for` in `events()` with `try` / `except RuntimeError as e:`.",
+      "Yield `sse({\"error\": str(e)})` in the except block, then `return`.",
+      "In the test, check `events[-1]` has an `error` key and `events[:-1]` are two deltas."
+    ],
+    "solutionMd": "```python\nasync def fake_tokens(prompt: str):\n    for n, word in enumerate(f\"Here is a streamed answer to: {prompt}\".split()):\n        if \"fail\" in prompt and n == 2:\n            raise RuntimeError(\"the model stopped unexpectedly\")\n        await asyncio.sleep(0.05)\n        yield word + \" \"\n\n\n@app.post(\"/chat/stream\")\nasync def chat_stream(body: ChatIn):\n    async def events():\n        try:\n            async for token in fake_tokens(body.prompt):\n                yield sse({\"delta\": token})\n        except RuntimeError as e:\n            yield sse({\"error\": str(e)})\n            return\n        yield sse({\"done\": True})\n\n    return StreamingResponse(events(), media_type=\"text/event-stream\")\n```\n\n```python\ndef test_stream_error_event():\n    with client.stream(\"POST\", \"/chat/stream\", json={\"prompt\": \"please fail\"}) as r:\n        events = read_events(r)\n    assert events[-1] == {\"error\": \"the model stopped unexpectedly\"}\n    assert [e[\"delta\"] for e in events[:-1]] == [\"Here \", \"is \"]\n```\n\nOnce a stream has started, the status code (200) has already been sent, so errors must travel **inside** the\nstream. Clients then show what arrived plus a clear error, instead of hanging."
+  },
+  "tags": [
+    "python",
+    "fastapi",
+    "streaming",
+    "sse",
+    "async",
+    "background-tasks"
+  ],
+  "resources": [
+    {
+      "title": "FastAPI: async / await",
+      "url": "https://fastapi.tiangolo.com/async/"
+    },
+    {
+      "title": "FastAPI advanced: custom response, StreamingResponse",
+      "url": "https://fastapi.tiangolo.com/advanced/custom-response/#streamingresponse"
+    },
+    {
+      "title": "FastAPI tutorial: background tasks",
+      "url": "https://fastapi.tiangolo.com/tutorial/background-tasks/"
+    },
+    {
+      "title": "MDN: using server-sent events",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events"
+    }
+  ],
+  "teacherTip": "Measure time to first byte, not just total time. For chat, the first word arriving fast is what feels quick.",
+  "nextStep": "Add a token counter to the final done event: {\"done\": true, \"tokens\": n}."
+}

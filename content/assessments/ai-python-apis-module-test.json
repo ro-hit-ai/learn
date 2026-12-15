@@ -1,0 +1,131 @@
+{
+  "slug": "ai-python-apis-module-test",
+  "title": "Python for APIs and data: module test",
+  "scope": "module",
+  "ref": "ai-python-apis",
+  "passMark": 75,
+  "timeLimitMin": 25,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "predict-output",
+      "tag": "async",
+      "prompt": "What does this print?",
+      "code": "import asyncio\n\nasync def fetch(i):\n    await asyncio.sleep(0.05 * (3 - i))\n    return i * i\n\nasync def main():\n    tasks = [asyncio.create_task(fetch(i)) for i in range(3)]\n    finished = [await t for t in asyncio.as_completed(tasks)]\n    print(finished, [t.result() for t in tasks])\n\nasyncio.run(main())",
+      "answer": "[4, 1, 0] [0, 1, 4]",
+      "explanation": "`as_completed` yields results as they finish (shortest sleep first: fetch(2), then 1, then 0). The tasks list keeps its original order."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "pydantic",
+      "prompt": "What does this print?",
+      "code": "from pydantic import BaseModel\n\nclass Msg(BaseModel):\n    role: str\n    content: str\n    name: str | None = None\n\nm = Msg.model_validate_json('{\"role\": \"user\", \"content\": \"hi\"}')\nprint(m.model_dump(exclude_none=True))\nprint(m.model_dump_json())",
+      "answer": "{'role': 'user', 'content': 'hi'}\n{\"role\":\"user\",\"content\":\"hi\",\"name\":null}",
+      "explanation": "`exclude_none` drops fields that are None. `model_dump_json` writes compact JSON and includes `null` for the missing name."
+    },
+    {
+      "id": "q3",
+      "type": "predict-output",
+      "tag": "numpy",
+      "prompt": "What does this print?",
+      "code": "import numpy as np\n\nq = np.array([1.0, 0.0])\ndocs = np.array([[0.0, 1.0], [2.0, 0.0], [1.0, 1.0]])\nscores = docs @ q / np.linalg.norm(docs, axis=1)\nprint([round(float(s), 2) for s in scores])\nprint(np.argsort(-scores).tolist())",
+      "answer": "[0.0, 1.0, 0.71]\n[1, 2, 0]",
+      "explanation": "These are cosine similarities with the query (its length is 1): at right angles 0, same direction 1, 45 degrees about 0.71. Sorting the negated scores puts the best match first."
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "tag": "fastapi",
+      "prompt": "A request body fails Pydantic validation in FastAPI. Which status code does the client get by default?",
+      "options": [
+        "400",
+        "404",
+        "422",
+        "500"
+      ],
+      "answer": 2,
+      "explanation": "422 Unprocessable Entity, with a list of what's wrong and where."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "testing",
+      "prompt": "Which is the best way to unit-test code that calls an LLM over HTTP?",
+      "options": [
+        "Call the real API with a cheap model",
+        "Use a fake transport or fake client that returns fixed replies and records requests",
+        "Skip testing that code",
+        "Test it manually in /docs"
+      ],
+      "answer": 1,
+      "explanation": "Fakes make tests fast, free and repeatable, and let you check what was sent as well as how replies are handled."
+    },
+    {
+      "id": "q6",
+      "type": "multi",
+      "tag": "secrets",
+      "prompt": "Which are good practice for API keys? (choose all)",
+      "options": [
+        "Read them from environment variables through one settings object",
+        "Commit `.env.example` with names and empty values",
+        "Add `.env` to `.gitignore` before creating it",
+        "Log request headers at DEBUG level to help with debugging"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Headers contain the key, so logging them leaks it. The other three keep keys out of code, Git and logs."
+    },
+    {
+      "id": "q7",
+      "type": "short",
+      "tag": "pandas",
+      "prompt": "Which pandas DataFrame method does the job of a SQL JOIN?",
+      "answer": [
+        "merge"
+      ],
+      "explanation": "`df.merge(other, on=\"key\", how=\"left\")`; check `len(df)` afterwards to catch duplicate keys."
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "tag": "streaming",
+      "prompt": "Halfway through a streamed reply, the model call fails. What should your SSE endpoint do?",
+      "options": [
+        "Change the status code to 500",
+        "Send an error event inside the stream, then end it",
+        "Keep the connection open until the client gives up",
+        "Restart the stream from the beginning silently"
+      ],
+      "answer": 1,
+      "explanation": "The 200 status and headers were already sent when streaming began, so the error has to travel inside the stream."
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "tag": "sql",
+      "prompt": "You added objects to a SQLAlchemy `Session` and closed it, but nothing is in the database. What's the likely cause?",
+      "options": [
+        "SQLite can't store objects",
+        "You never called `session.commit()`",
+        "The table needs an index",
+        "Sessions only work in async code"
+      ],
+      "answer": 1,
+      "explanation": "Changes stay in the session's transaction until commit; closing without committing rolls them back."
+    },
+    {
+      "id": "q10",
+      "type": "short",
+      "tag": "logging",
+      "prompt": "Inside an `except` block, which logger method logs at ERROR level and includes the traceback? (method name)",
+      "answer": [
+        "exception"
+      ],
+      "explanation": "`log.exception(\"could not read %s\", path)` is `log.error` plus the stack trace."
+    }
+  ]
+}

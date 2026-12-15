@@ -1,0 +1,96 @@
+{
+  "slug": "pyb-fastapi-basics",
+  "order": 1,
+  "title": "FastAPI basics: routes, parameters, bodies and response models",
+  "estMinutes": 120,
+  "objectives": [
+    "Create a FastAPI app with GET and POST routes",
+    "Read path parameters, query parameters and JSON bodies with validation",
+    "Shape responses with response_model and status codes",
+    "Use the automatic /docs page and test routes with TestClient"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build and test the notes API on your machine. Downloads: fastapi, uvicorn, httpx and pytest, about 15 MB\ntogether. Pick **pip** or **uv** and your shell above the steps.",
+    "steps": [
+      {
+        "text": "Make the project folder and go into it",
+        "command": "mkdir notes-api && cd notes-api"
+      },
+      {
+        "text": "Create the project's environment",
+        "py": "project-init"
+      },
+      {
+        "text": "Activate it (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Install the packages",
+        "py": "install",
+        "args": "fastapi uvicorn httpx pytest"
+      },
+      {
+        "text": "Create main.py with the notes API from the lesson."
+      },
+      {
+        "text": "Start the server (stop it later with Ctrl+C)",
+        "py": "run",
+        "args": "main.py"
+      },
+      {
+        "text": "Open http://127.0.0.1:8000/docs in your browser. With Try it out, create two notes with different tags, then list them with ?tag=."
+      },
+      {
+        "text": "In a second terminal, in the same folder (activate the environment there too), create test_main.py from the lesson."
+      },
+      {
+        "text": "Run the tests (the server doesn't need to be running)",
+        "py": "test",
+        "args": "-q"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste the JSON from your `GET /notes?tag=...` call in `/docs` and your test output. Then add a route\n`DELETE /notes/{note_id}` that returns status 204 and no body, or 404 for an unknown id, with one test for each\ncase. Paste the route and the tests.",
+    "rubric": "Shows a filtered list with only notes having the tag, and 3 passing tests. The DELETE route uses status_code=204, raises HTTPException(404) for unknown ids, removes the note, and has two tests (204 then 404 on a second delete or a GET).",
+    "hints": [
+      "`@app.delete(\"/notes/{note_id}\", status_code=204)` and a function that returns nothing.",
+      "Use `NOTES.pop(note_id, None)` and check whether it returned `None`.",
+      "In the test, create a note first, delete it, then check that a GET for it is 404."
+    ],
+    "solutionMd": "```python\n@app.delete(\"/notes/{note_id}\", status_code=status.HTTP_204_NO_CONTENT)\ndef delete_note(note_id: int):\n    if NOTES.pop(note_id, None) is None:\n        raise HTTPException(status_code=404, detail=\"Note not found\")\n```\n\n```python\ndef test_delete():\n    note_id = client.post(\"/notes\", json={\"title\": \"temp\"}).json()[\"id\"]\n    assert client.delete(f\"/notes/{note_id}\").status_code == 204\n    assert client.get(f\"/notes/{note_id}\").status_code == 404\n\n\ndef test_delete_unknown():\n    assert client.delete(\"/notes/12345\").status_code == 404\n```\n\nA 204 response has no body, so the function returns nothing. `pop` with a default removes and checks in one step."
+  },
+  "tags": [
+    "python",
+    "fastapi",
+    "api",
+    "pydantic"
+  ],
+  "resources": [
+    {
+      "title": "FastAPI tutorial: first steps",
+      "url": "https://fastapi.tiangolo.com/tutorial/first-steps/"
+    },
+    {
+      "title": "FastAPI tutorial: path and query parameters",
+      "url": "https://fastapi.tiangolo.com/tutorial/query-params/"
+    },
+    {
+      "title": "FastAPI tutorial: request body",
+      "url": "https://fastapi.tiangolo.com/tutorial/body/"
+    },
+    {
+      "title": "FastAPI tutorial: response model",
+      "url": "https://fastapi.tiangolo.com/tutorial/response-model/"
+    },
+    {
+      "title": "FastAPI tutorial: testing",
+      "url": "https://fastapi.tiangolo.com/tutorial/testing/"
+    }
+  ],
+  "teacherTip": "Write the route's signature first and read it aloud: path, query, body, response. The code inside is usually the easy part.",
+  "nextStep": "Add a PATCH /notes/{note_id} route that changes only the fields you send."
+}

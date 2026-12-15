@@ -1,0 +1,97 @@
+{
+  "slug": "pyb-sql-python",
+  "order": 1,
+  "title": "SQL from Python: sqlite3, SQLAlchemy and migrations",
+  "estMinutes": 120,
+  "objectives": [
+    "Run parameterised SQL with the built-in sqlite3 module",
+    "Define tables and query them with the SQLAlchemy 2.x ORM",
+    "Test database code against a fresh in-memory database",
+    "Explain how the same code moves to PostgreSQL and what Alembic migrations do"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build the chat-history store from the lesson on your machine with SQLite (built into Python, nothing to set up)\nand test it. Downloads: SQLAlchemy and pytest, about 5 MB together. PostgreSQL is optional and not needed.\nPick **pip** or **uv** and your shell above the steps.",
+    "steps": [
+      {
+        "text": "Make the project folder and go into it",
+        "command": "mkdir chat-store && cd chat-store"
+      },
+      {
+        "text": "Create the project's environment",
+        "py": "project-init"
+      },
+      {
+        "text": "Activate it (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Install the packages",
+        "py": "install",
+        "args": "sqlalchemy pytest"
+      },
+      {
+        "text": "Create db.py and test_db.py from the lesson."
+      },
+      {
+        "text": "Run the tests (expect 4 passed)",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Run the demo: it creates chat.db next to db.py",
+        "py": "run",
+        "args": "db.py"
+      },
+      {
+        "text": "Run it again: the first conversation is still there, because it was saved in the file",
+        "py": "run",
+        "args": "db.py"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste the output of both `db.py` runs and the test output. Then add two functions to `db.py`, each with a test:\n\n- `search(session, text)` returns the contents of messages containing `text`, ignoring case, oldest first;\n- `delete_conversation(session, conversation_id)` deletes a conversation **and its messages** and returns\n  `True`, or returns `False` if there is no such conversation.\n\nPaste the functions and the tests.",
+    "rubric": "Second run shows two conversations, proving the file persisted; 4 tests pass. search uses a parameterised ilike/contains filter (no f-string SQL) ordered by id; delete_conversation uses session.get + session.delete + commit and relies on the cascade so messages go too; tests cover a hit, a miss and that messages are gone after delete.",
+    "hints": [
+      "`Message.content.ilike(f\"%{text}%\")` is safe: SQLAlchemy still sends the pattern as a parameter.",
+      "`convo = session.get(Conversation, conversation_id)`, then `session.delete(convo)` and `session.commit()`.",
+      "The `cascade=\"all, delete-orphan\"` on `Conversation.messages` is what removes the messages. Check with `select(func.count(Message.id))`."
+    ],
+    "solutionMd": "```python\ndef search(session: Session, text: str) -> list[str]:\n    stmt = select(Message.content).where(Message.content.ilike(f\"%{text}%\")).order_by(Message.id)\n    return list(session.scalars(stmt))\n\n\ndef delete_conversation(session: Session, conversation_id: int) -> bool:\n    convo = session.get(Conversation, conversation_id)\n    if convo is None:\n        return False\n    session.delete(convo)\n    session.commit()\n    return True\n```\n\n```python\nfrom sqlalchemy import func, select\n\nfrom db import Message, delete_conversation, search\n\n\ndef test_search_ignores_case(session):\n    cid = start_conversation(session, \"t\")\n    add_message(session, cid, \"user\", \"Tell me about RAG\")\n    add_message(session, cid, \"assistant\", \"rag means retrieval\")\n    add_message(session, cid, \"user\", \"thanks\")\n    assert search(session, \"Rag\") == [\"Tell me about RAG\", \"rag means retrieval\"]\n    assert search(session, \"nothing\") == []\n\n\ndef test_delete_removes_messages(session):\n    cid = start_conversation(session, \"t\")\n    add_message(session, cid, \"user\", \"hi\")\n    assert delete_conversation(session, cid) is True\n    assert session.scalar(select(func.count(Message.id))) == 0\n    assert delete_conversation(session, cid) is False\n```\n\nThe `%` signs are part of the LIKE pattern, not string formatting of SQL: the whole pattern travels as one\nparameter, so the query is still safe."
+  },
+  "tags": [
+    "python",
+    "sql",
+    "sqlite",
+    "sqlalchemy",
+    "database",
+    "migrations"
+  ],
+  "resources": [
+    {
+      "title": "Python docs: sqlite3",
+      "url": "https://docs.python.org/3/library/sqlite3.html"
+    },
+    {
+      "title": "SQLAlchemy 2.0: ORM quick start",
+      "url": "https://docs.sqlalchemy.org/en/20/orm/quickstart.html"
+    },
+    {
+      "title": "SQLAlchemy 2.0: unified tutorial",
+      "url": "https://docs.sqlalchemy.org/en/20/tutorial/index.html"
+    },
+    {
+      "title": "Alembic tutorial",
+      "url": "https://alembic.sqlalchemy.org/en/latest/tutorial.html"
+    },
+    {
+      "title": "OWASP: SQL injection prevention cheat sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+    }
+  ],
+  "teacherTip": "Print the SQL your ORM writes once in a while: print(stmt) shows it. Knowing what runs makes slow queries easy to spot.",
+  "nextStep": "Add a tokens column to Message and a function that returns total tokens per conversation."
+}

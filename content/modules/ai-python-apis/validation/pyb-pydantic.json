@@ -1,0 +1,121 @@
+{
+  "slug": "pyb-pydantic",
+  "order": 1,
+  "title": "Pydantic: validate data with models",
+  "estMinutes": 120,
+  "objectives": [
+    "Define BaseModel classes with types, defaults and Field constraints",
+    "Read ValidationError messages and handle bad input",
+    "Add custom checks with field_validator and model_validator",
+    "Convert models to dicts, JSON and JSON Schema"
+  ],
+  "examples": [
+    {
+      "title": "A model's JSON Schema",
+      "language": "python",
+      "code": "import json\nfrom typing import Literal\nfrom pydantic import BaseModel, Field\n\nclass Ticket(BaseModel):\n    title: str = Field(description=\"One-line summary\")\n    priority: Literal[\"low\", \"medium\", \"high\"]\n\nprint(json.dumps(Ticket.model_json_schema(), indent=2))\n",
+      "explanation": "This schema is what you send to an LLM's structured-output or tool-calling feature. `description` text becomes part of the instructions."
+    }
+  ],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Pydantic is loaded in your browser the first time you run this (a few MB, then cached).\n\nDefine two models:\n\n- `Message`: `role` is one of `\"system\"`, `\"user\"`, `\"assistant\"`; `content` is a string of at least 1 character.\n- `ChatRequest`: `messages` is a list of `Message` with at least 1 item; `temperature` is a float between 0 and 2 (default 0.7); `max_tokens` is an int greater than 0, or `None` (the default).",
+    "starterFiles": {
+      "main.py": "from typing import Literal\n\nfrom pydantic import BaseModel, Field, ValidationError\n\n\nclass Message(BaseModel):\n    # TODO\n    pass\n\n\nclass ChatRequest(BaseModel):\n    # TODO\n    pass\n\n\ntry:\n    print(ChatRequest.model_validate({\"messages\": [{\"role\": \"user\", \"content\": \"Hi\"}]}))\nexcept ValidationError as e:\n    print(e)\n"
+    },
+    "tests": [
+      {
+        "name": "valid request with defaults",
+        "code": "r = ChatRequest.model_validate({\"messages\": [{\"role\": \"user\", \"content\": \"Hi\"}]})\nassert r.temperature == 0.7 and r.max_tokens is None\nassert r.messages[0].content == \"Hi\""
+      },
+      {
+        "name": "nested dicts become Messages",
+        "code": "r = ChatRequest(messages=[{\"role\": \"assistant\", \"content\": \"x\"}])\nassert isinstance(r.messages[0], Message)"
+      },
+      {
+        "name": "rejects an unknown role",
+        "code": "from pydantic import ValidationError\nwith pytest.raises(ValidationError):\n    Message(role=\"robot\", content=\"x\")"
+      },
+      {
+        "name": "rejects empty content",
+        "code": "from pydantic import ValidationError\nwith pytest.raises(ValidationError):\n    Message(role=\"user\", content=\"\")"
+      },
+      {
+        "name": "needs at least one message",
+        "code": "from pydantic import ValidationError\nwith pytest.raises(ValidationError):\n    ChatRequest(messages=[])"
+      },
+      {
+        "name": "temperature range",
+        "code": "from pydantic import ValidationError\nwith pytest.raises(ValidationError):\n    ChatRequest(messages=[{\"role\": \"user\", \"content\": \"a\"}], temperature=2.5)\nassert ChatRequest(messages=[{\"role\": \"user\", \"content\": \"a\"}], temperature=0).temperature == 0"
+      },
+      {
+        "name": "max_tokens must be positive",
+        "code": "from pydantic import ValidationError\nwith pytest.raises(ValidationError):\n    ChatRequest(messages=[{\"role\": \"user\", \"content\": \"a\"}], max_tokens=0)"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "An LLM was asked to extract a contact from an email and reply with JSON. Write:\n\n- a model `Contact` with `name` (str, spaces stripped, not empty), `email` (str, stripped and lowercased, must contain `@`) and `tags` (list of str, default empty, duplicates removed keeping the first-seen order);\n- `parse_contact(reply)` that takes the model's raw reply text and returns a `Contact`, or `None` if it can't be parsed. Models often wrap JSON in a Markdown code fence, so if the text contains a `{`, parse from the first `{` to the last `}`.",
+    "starterCode": "from pydantic import BaseModel, Field, ValidationError, field_validator\n\n\nclass Contact(BaseModel):\n    # your fields and validators\n    pass\n\n\ndef parse_contact(reply):\n    # your code\n    pass\n",
+    "tests": [
+      {
+        "name": "plain JSON",
+        "code": "c = parse_contact('{\"name\": \"Asha Rao\", \"email\": \"asha@example.com\"}')\nassert c == Contact(name=\"Asha Rao\", email=\"asha@example.com\", tags=[])"
+      },
+      {
+        "name": "cleans values",
+        "code": "c = parse_contact('{\"name\": \"  Ravi \", \"email\": \" Ravi@Example.COM \", \"tags\": [\"vip\", \"lead\", \"vip\"]}')\nassert (c.name, c.email, c.tags) == (\"Ravi\", \"ravi@example.com\", [\"vip\", \"lead\"])"
+      },
+      {
+        "name": "JSON inside a code fence",
+        "code": "reply = 'Here you go:\\n```json\\n{\"name\": \"Mei\", \"email\": \"mei@x.io\"}\\n```'\nassert parse_contact(reply).email == \"mei@x.io\""
+      },
+      {
+        "name": "bad data gives None",
+        "code": "assert parse_contact('{\"name\": \"\", \"email\": \"a@b.c\"}') is None\nassert parse_contact('{\"name\": \"A\", \"email\": \"not-an-email\"}') is None"
+      },
+      {
+        "name": "not JSON gives None",
+        "code": "assert parse_contact(\"I could not find a contact.\") is None\nassert parse_contact(\"{oops}\") is None"
+      },
+      {
+        "name": "Contact validates on its own",
+        "code": "from pydantic import ValidationError\nwith pytest.raises(ValidationError):\n    Contact(name=\"   \", email=\"a@b.c\")"
+      }
+    ],
+    "rubric": "All 6 tests pass. Uses field validators that return cleaned values, cuts the JSON out of surrounding text, and turns ValidationError into None instead of crashing.",
+    "hints": [
+      "Validators: `@field_validator(\"name\")` + `@classmethod`; strip, raise `ValueError` if empty, return the value.",
+      "`start, end = reply.find(\"{\"), reply.rfind(\"}\")` then `reply[start:end + 1]`.",
+      "`Contact.model_validate_json(text)` raises `ValidationError` for both bad JSON and bad fields: catch it once."
+    ],
+    "solutionMd": "```python\nfrom pydantic import BaseModel, Field, ValidationError, field_validator\n\n\nclass Contact(BaseModel):\n    name: str\n    email: str\n    tags: list[str] = Field(default_factory=list)\n\n    @field_validator(\"name\")\n    @classmethod\n    def clean_name(cls, value):\n        value = value.strip()\n        if not value:\n            raise ValueError(\"name is empty\")\n        return value\n\n    @field_validator(\"email\")\n    @classmethod\n    def clean_email(cls, value):\n        value = value.strip().lower()\n        if \"@\" not in value:\n            raise ValueError(\"email needs an @\")\n        return value\n\n    @field_validator(\"tags\")\n    @classmethod\n    def unique_tags(cls, value):\n        return list(dict.fromkeys(value))\n\n\ndef parse_contact(reply):\n    start, end = reply.find(\"{\"), reply.rfind(\"}\")\n    if start == -1 or end < start:\n        return None\n    try:\n        return Contact.model_validate_json(reply[start:end + 1])\n    except ValidationError:\n        return None\n```\n\nReturning `None` keeps this function simple; a fuller version would return the error list so you can ask the\nmodel to correct itself. Module C's structured-outputs lesson builds exactly that loop."
+  },
+  "tags": [
+    "python",
+    "pydantic",
+    "validation",
+    "json-schema"
+  ],
+  "resources": [
+    {
+      "title": "Pydantic: models",
+      "url": "https://docs.pydantic.dev/latest/concepts/models/"
+    },
+    {
+      "title": "Pydantic: fields",
+      "url": "https://docs.pydantic.dev/latest/concepts/fields/"
+    },
+    {
+      "title": "Pydantic: validators",
+      "url": "https://docs.pydantic.dev/latest/concepts/validators/"
+    },
+    {
+      "title": "Pydantic: JSON Schema",
+      "url": "https://docs.pydantic.dev/latest/concepts/json_schema/"
+    }
+  ],
+  "teacherTip": "Validate once at the border, then trust your types inside. Pydantic errors are good enough to show users as they are.",
+  "nextStep": "Write a Pydantic model for one JSON file from an earlier lesson and validate it."
+}
