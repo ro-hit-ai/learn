@@ -7,3 +7,6 @@ coverage/
 .DS_Store
 .mongo-data/
 .gstack/
+
+# Your own sidebar picture: personal, never committed
+client/public/avatar.png

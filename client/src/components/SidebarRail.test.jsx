@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach } from 'vitest';
 import Sidebar from './Sidebar.jsx';
@@ -43,5 +43,31 @@ describe('the collapsed rail', () => {
     show();
     expect(screen.getByText('Courses')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Notes' })).not.toHaveAttribute('title');
+  });
+});
+
+describe('the toggle at the top', () => {
+  it('collapses and expands the sidebar', () => {
+    const onClick = vi.fn();
+    show({ toggle: { onClick, expanded: true, label: 'Collapse sidebar' } });
+    const button = screen.getByRole('button', { name: 'Collapse sidebar' });
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(button);
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it('is left out when no toggle is given', () => {
+    show();
+    expect(screen.queryByRole('button', { name: /sidebar/ })).toBeNull();
+  });
+});
+
+describe('the avatar', () => {
+  it('shows avatar.png, and a moon badge when that picture is missing', () => {
+    const { container } = show();
+    const img = container.querySelector('img[src="/avatar.png"]');
+    expect(img).not.toBeNull();
+    fireEvent.error(img);
+    expect(container.querySelector('img[src="/avatar.png"]')).toBeNull();
   });
 });

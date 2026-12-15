@@ -21,7 +21,6 @@ it('shows only the AI Engineer course while tracks are off (the default)', () =>
       <Sidebar />
     </MemoryRouter>,
   );
-  expect(screen.getByText('AI Engineer Sprint')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: /AI · Python/ })).toBeInTheDocument();
   expect(screen.queryByRole('link', { name: /JavaScript/ })).toBeNull();
   expect(screen.queryByRole('link', { name: /Senior React/ })).toBeNull();

@@ -130,7 +130,8 @@ function Shell() {
             <div {...peekHandlers} data-peeking={peeking || undefined}
               style={{ width: expanded || peeking ? sidebarWidth : RAIL }}
               className={`sticky top-0 h-screen overflow-hidden border-r border-line bg-surface transition-[width,box-shadow,border-radius] duration-300 ease-soft ${peeking ? 'rounded-r-2xl shadow-2xl shadow-slate-900/20' : ''}`}>
-              <Sidebar compact={!expanded && !peeking} />
+              <Sidebar compact={!expanded && !peeking}
+                toggle={{ onClick: toggleSidebar, expanded, label: expanded ? 'Collapse sidebar' : 'Expand sidebar' }} />
             </div>
           </aside>
           {inLesson && expanded && (
@@ -150,7 +151,7 @@ function Shell() {
             onTouchStart={(e) => { e.currentTarget.dataset.x = e.touches[0].clientX; }}
             onTouchEnd={(e) => e.changedTouches[0].clientX - Number(e.currentTarget.dataset.x) < -60 && drawer.close()}
             className={`absolute inset-y-0 left-0 w-80 max-w-[85vw] rounded-r-2xl bg-surface shadow-2xl ${drawer.state === 'open' ? 'drawer-in' : 'drawer-out'}`}>
-            <Sidebar onNavigate={drawer.close}>
+            <Sidebar onNavigate={drawer.close} toggle={{ onClick: drawer.close, label: 'Close menu', icon: 'x' }}>
               {tracksEnabled() && <TrackSwitch track={track} onTrackChange={chooseTrack} />}
               <ThemeSwitch />
             </Sidebar>
@@ -159,8 +160,7 @@ function Shell() {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        {!focus && <AppHeader track={track} onTrackChange={chooseTrack} onOpenMenu={drawer.open} onOpenSearch={() => setSearching(true)}
-          sidebarShown={expanded} onToggleSidebar={toggleSidebar} />}
+        {!focus && <AppHeader track={track} onTrackChange={chooseTrack} onOpenMenu={drawer.open} onOpenSearch={() => setSearching(true)} />}
         <main id="main" tabIndex={-1} className={`min-w-0 flex-1 p-4 pb-20 focus:outline-none ${focus ? '' : 'lg:p-8 lg:pb-8'}`}>
           <Outlet context={{ focus, setFocus }} />
         </main>
