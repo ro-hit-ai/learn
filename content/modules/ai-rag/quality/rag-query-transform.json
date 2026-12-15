@@ -1,0 +1,88 @@
+{
+  "slug": "rag-query-transform",
+  "order": 1,
+  "title": "Query transformation: better questions in, better chunks out",
+  "estMinutes": 90,
+  "objectives": [
+    "Rewrite follow-up questions into standalone search queries using the conversation",
+    "Use multi-query search and HyDE to find passages that use different words from the question",
+    "Route a question to a metadata filter with a constrained schema, failing safe to no filter",
+    "Weigh the extra latency and cost of each transformation against measured gains"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Add query transformation to `rag-lab`, test every fallback with the fake LLM, and see multi-query rescue a\nfailed search. Optionally, let a real model write the rephrasings.",
+    "steps": [
+      {
+        "text": "Go back to the project",
+        "command": "cd rag-lab"
+      },
+      {
+        "text": "Activate the environment (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Create `query.py` and `test_query.py` from the lesson."
+      },
+      {
+        "text": "Run the query tests: 7 should pass",
+        "py": "test",
+        "args": "test_query.py -q"
+      },
+      {
+        "text": "Write `try_query.py` yourself: for \"How far can the electric bike go?\", print the top 3 ids from `search_many` with just the question, then with `multi_query(make_client(), question)`, then with `[hyde(make_client(), question)]`."
+      },
+      {
+        "text": "Run it with the fake: multi-query falls back to the original question, so nothing changes",
+        "py": "run",
+        "args": "try_query.py"
+      },
+      {
+        "text": "Optional, a real model writes the rephrasings (Ollama, free and local)",
+        "py": "env",
+        "args": "LLM_PROVIDER=ollama"
+      },
+      {
+        "text": "Or your own key (each run is 2 small requests, well under $0.001), e.g.",
+        "py": "env",
+        "args": "LLM_PROVIDER=openai"
+      },
+      {
+        "text": "Run it again and compare the three result lists",
+        "py": "run",
+        "args": "try_query.py"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Add **query decomposition** for two-part questions such as \"What's the deposit, and how old must riders be?\"\n\n1. In `query.py`, add `decompose(client, question, max_parts=3)`: ask for `{\"questions\": [...]}` with a\n   schema, return at most `max_parts` non-empty sub-questions, and return `[question]` on bad output.\n2. Add `search_decomposed(client, store, embedder, question, k=4, where=None)`: embed all sub-questions in\n   one request, search each, and merge **round-robin** (the best hit of each sub-question first, then the\n   second best of each, and so on), skipping duplicates, up to `k` hits.\n3. Tests with `FakeLLM`: the fallback, and that a two-part question returns chunks from both the `deposit`\n   and `children` pages. Paste the run.\n\nIn 2 sentences: why round-robin here instead of RRF?",
+    "rubric": "decompose uses a schema, trims and caps parts, falls back to [question]; search_decomposed makes one embed call and merges round-robin without duplicates; tests cover fallback and coverage of both pages. The answer says RRF rewards agreement between lists, but sub-questions want different documents, so each must get its best hit in.",
+    "hints": [
+      "Copy the shape of `multi_query`: a schema, `json.loads` in `try`, a fallback list.",
+      "Round-robin: `for rank in range(k): for hits in per_part: ...` and a `seen` set of ids.",
+      "For the test, script the fake: `FakeLLM(['{\"questions\": [\"deposit amount\", \"rider minimum age\"]}'])`."
+    ],
+    "solutionMd": "```python\nDECOMPOSE_SCHEMA = {\"type\": \"object\", \"properties\": {\"questions\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}},\n                    \"required\": [\"questions\"], \"additionalProperties\": False}\n\n\ndef decompose(client, question, max_parts=3):\n    reply = client.complete([{\"role\": \"user\", \"content\":\n                              f\"Split this into at most {max_parts} simple search questions, one fact each. \"\n                              f\"If it is already simple, return it unchanged.\\nQuestion: {question}\"}],\n                            schema=DECOMPOSE_SCHEMA, max_tokens=150)\n    try:\n        parts = [q.strip() for q in json.loads(reply.text)[\"questions\"] if isinstance(q, str) and q.strip()]\n    except (ValueError, KeyError, TypeError):\n        parts = []\n    return parts[:max_parts] or [question]\n\n\ndef search_decomposed(client, store, embedder, question, k=4, where=None):\n    parts = decompose(client, question)\n    vectors = embedder.embed(parts, kind=\"query\")\n    per_part = [store.search(v, k=k, where=where) for v in vectors]\n    seen, merged = set(), []\n    for rank in range(k):                        # every sub-question gets its best hit in first\n        for hits in per_part:\n            if rank < len(hits) and hits[rank].id not in seen:\n                seen.add(hits[rank].id)\n                merged.append(hits[rank])\n    return merged[:k]\n```\n\n```python\n# added to test_query.py\nfrom query import decompose, search_decomposed\n\n\ndef test_decompose_falls_back_to_the_question():\n    assert decompose(FakeLLM([\"not json\"]), \"What is the deposit?\") == [\"What is the deposit?\"]\n    assert decompose(FakeLLM(['{\"questions\": []}']), \"q\") == [\"q\"]\n\n\ndef test_two_part_question_covers_both_pages(setup):\n    store, emb = setup\n    client = FakeLLM(['{\"questions\": [\"deposit amount\", \"rider minimum age\"]}'])\n    hits = search_decomposed(client, store, emb, \"What's the deposit, and how old must riders be?\", k=4)\n    pages = {h.meta[\"doc_id\"] for h in hits}\n    assert {\"deposit\", \"children\"} <= pages\n```\n\nRRF rewards documents that **several** lists agree on, but sub-questions are about different things, so\nagreement is the wrong signal: the deposit page would never appear in the age list. Round-robin guarantees\neach sub-question's best evidence a place in the prompt."
+  },
+  "tags": [
+    "rag",
+    "query-rewriting",
+    "hyde",
+    "multi-query",
+    "routing"
+  ],
+  "resources": [
+    {
+      "title": "HyDE paper (Gao et al., 2022)",
+      "url": "https://arxiv.org/abs/2212.10496"
+    },
+    {
+      "title": "Anthropic: structured outputs",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+    }
+  ],
+  "teacherTip": "Keep the user's original question in every search. Rewrites are extra chances, not replacements.",
+  "nextStep": "Next: evaluation. Measure retrieval and answers with a golden set instead of trying three questions."
+}

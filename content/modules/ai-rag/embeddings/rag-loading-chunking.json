@@ -1,0 +1,95 @@
+{
+  "slug": "rag-loading-chunking",
+  "order": 3,
+  "title": "Loading and chunking documents",
+  "estMinutes": 120,
+  "objectives": [
+    "Load text, Markdown and PDF content while keeping the metadata you'll need later",
+    "Split text with fixed-size, recursive and heading-based chunking, with overlap",
+    "Choose a chunk size and explain the trade-off between precision and context",
+    "Attach metadata (title, heading path, page, date, access) to every chunk"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Write the two chunkers from the lesson, in your own code.\n\n- `fixed_chunks(text, size, overlap)`: split on whitespace into words; each chunk has up to `size` words and\n  starts `size - overlap` words after the previous one. Don't produce a last chunk that only repeats the\n  overlap. An empty text gives `[]`. Raise `ValueError` if `overlap >= size`.\n- `split_markdown(md)`: return a list of `{\"heading\": \"A > B\", \"text\": ...}` for every section with text.\n  Headings are lines starting with `#` (level = number of `#`). Text before the first heading has heading `\"\"`.",
+    "starterFiles": {
+      "main.py": "def fixed_chunks(text, size=200, overlap=20):\n    # TODO\n    return []\n\n\ndef split_markdown(md):\n    # TODO\n    return []\n\n\nprint(fixed_chunks(\"one two three four five six seven\", size=3, overlap=1))\nprint(split_markdown(\"# A\\ntext a\\n## B\\ntext b\"))\n"
+    },
+    "tests": [
+      {
+        "name": "fixed chunks with overlap",
+        "code": "out = fixed_chunks(\"a b c d e f g\", size=3, overlap=1)\nassert out == [\"a b c\", \"c d e\", \"e f g\"]"
+      },
+      {
+        "name": "no chunk that is only overlap",
+        "code": "assert fixed_chunks(\"a b c d\", size=3, overlap=1) == [\"a b c\", \"c d\"]\nassert fixed_chunks(\"a b c\", size=3, overlap=1) == [\"a b c\"]"
+      },
+      {
+        "name": "empty text and bad overlap",
+        "code": "assert fixed_chunks(\"   \", size=3, overlap=1) == []\nwith pytest.raises(ValueError):\n    fixed_chunks(\"a b\", size=2, overlap=2)"
+      },
+      {
+        "name": "heading paths",
+        "code": "md = \"intro line\\n# Billing\\nPrices.\\n## Refunds\\nFree if faulty.\\n### Cards\\nBack in 5 days.\\n# App\\nScan it.\"\nout = split_markdown(md)\nassert [c[\"heading\"] for c in out] == [\"\", \"Billing\", \"Billing > Refunds\", \"Billing > Refunds > Cards\", \"App\"]\nassert out[2][\"text\"] == \"Free if faulty.\""
+      },
+      {
+        "name": "empty sections are skipped",
+        "code": "out = split_markdown(\"# A\\n\\n## B\\ntext\")\nassert out == [{\"heading\": \"A > B\", \"text\": \"text\"}]"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "**A recursive splitter.** Write `recursive_split(text, max_chars, separators=(\"\\n\\n\", \"\\n\", \". \", \" \"))`:\n\n1. If `text` (stripped) fits in `max_chars`, return `[text.strip()]` (or `[]` if it's empty).\n2. Otherwise split on the first separator in `separators` that occurs in the text. Pieces that are still too\n   long are split again with the **remaining** separators.\n3. Then **merge** neighbouring pieces back together, joined by that separator, as long as the result fits in\n   `max_chars`. (For `\". \"`, keep the full stop: join with `\". \"`.)\n4. If no separator is left and a piece is still too long, cut it into `max_chars`-sized slices.\n\nEvery returned chunk must be at most `max_chars` long, non-empty, and stripped.",
+    "starterCode": "def recursive_split(text, max_chars, separators=(\"\\n\\n\", \"\\n\", \". \", \" \")):\n    # TODO\n    return []\n",
+    "tests": [
+      {
+        "name": "short text is one chunk",
+        "code": "assert recursive_split('  hello  ', 20) == ['hello']"
+      },
+      {
+        "name": "paragraphs first, merged up to the limit",
+        "code": "text = \"aaa bbb\\n\\nccc\\n\\nddd eee fff\"\nassert recursive_split(text, 12) == [\"aaa bbb\\n\\nccc\", \"ddd eee fff\"]"
+      },
+      {
+        "name": "long paragraph falls back to sentences",
+        "code": "text = \"One two. Three four. Five six.\"\nout = recursive_split(text, 12)\nassert out == [\"One two\", \"Three four\", \"Five six.\"] or out == [\"One two.\", \"Three four.\", \"Five six.\"]"
+      },
+      {
+        "name": "every chunk fits and nothing is lost",
+        "code": "text = (\"word \" * 50).strip() + \"\\n\\n\" + \"x\" * 30\nout = recursive_split(text, 16)\nassert all(0 < len(c) <= 16 for c in out)\nassert \"\".join(out).replace(\" \", \"\") == text.replace(\" \", \"\").replace(\"\\n\", \"\")"
+      },
+      {
+        "name": "empty text",
+        "code": "assert recursive_split('   ', 10) == []"
+      }
+    ],
+    "rubric": "Returns small text unchanged; picks the first separator present; recurses on oversized pieces with the remaining separators; merges neighbours greedily without exceeding max_chars; slices as a last resort; every chunk non-empty, stripped and within the limit.",
+    "hints": [
+      "Write it as a function that calls itself with `separators[1:]` for pieces that are still too long.",
+      "Merge greedily: keep a `current` string; if `current + sep + piece` fits, extend it, otherwise save `current` and start again.",
+      "The last resort is `[piece[i:i + max_chars] for i in range(0, len(piece), max_chars)]`."
+    ],
+    "solutionMd": "```python\ndef recursive_split(text, max_chars, separators=(\"\\n\\n\", \"\\n\", \". \", \" \")):\n    text = text.strip()\n    if not text:\n        return []\n    if len(text) <= max_chars:\n        return [text]\n    seps = [s for s in separators if s in text]\n    if not seps:\n        return [text[i:i + max_chars].strip() for i in range(0, len(text), max_chars)\n                if text[i:i + max_chars].strip()]\n    sep = seps[0]\n    rest = separators[separators.index(sep) + 1:]\n    pieces = []\n    for part in text.split(sep):\n        pieces += recursive_split(part, max_chars, rest)\n    chunks, current = [], \"\"\n    for piece in pieces:\n        candidate = f\"{current}{sep}{piece}\" if current else piece\n        if len(candidate) <= max_chars:\n            current = candidate\n        else:\n            chunks.append(current.strip())\n            current = piece\n    if current:\n        chunks.append(current.strip())\n    return [c for c in chunks if c]\n```\n\nThe recursion handles each level once, and the greedy merge keeps chunks as large as allowed, so you don't\nend up with hundreds of one-sentence chunks. Libraries such as LangChain's text splitters do the same thing\nwith more options (token counting, keeping separators); now you know what's inside them."
+  },
+  "tags": [
+    "rag",
+    "chunking",
+    "documents",
+    "pdf",
+    "metadata"
+  ],
+  "resources": [
+    {
+      "title": "pypdf documentation",
+      "url": "https://pypdf.readthedocs.io/en/stable/"
+    },
+    {
+      "title": "Python: str.split and text handling",
+      "url": "https://docs.python.org/3/library/stdtypes.html#str.split"
+    }
+  ],
+  "teacherTip": "Print twenty random chunks and read them. If a chunk doesn't make sense to you alone, it won't to the model.",
+  "nextStep": "Next: search. Build a vector index from scratch with NumPy, then see why it stops scaling."
+}

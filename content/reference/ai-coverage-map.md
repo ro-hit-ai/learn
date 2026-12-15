@@ -135,17 +135,17 @@ one small `LLMClient` interface with a `FakeLLM` used in every test.
 | # | Slug | Topics | Run mode | Hours |
 |---|---|---|---|---|
 | D1 | `rag-embeddings` | What an embedding is, cosine vs dot vs L2, embedding APIs and local embedding models | Pyodide | 1.5 |
-| D2 | `rag-why-rag` | RAG vs long context vs fine-tuning, the pipeline end to end | Reading | 1 |
+| D2 | `rag-why-rag` | RAG vs long context vs fine-tuning vs tools, the pipeline end to end | Pyodide (keyword RAG) | 1 |
 | D3 | `rag-loading-chunking` | Loading text, Markdown and PDF, fixed and recursive chunking, splitting by heading, overlap, metadata | Pyodide | 2 |
 | D4 | `rag-search-from-scratch` | Brute-force top-k with NumPy, why it stops scaling | Pyodide | 1.5 |
-| D5 | `rag-ann-indexes` | ANN, HNSW, IVF, recall vs speed, FAISS | Local Lab | 1.5 |
-| D6 | `rag-pgvector` | Postgres + pgvector in Docker, `vector`/`halfvec`, HNSW index, metadata filters, iterative scans | Local Lab | 2 |
+| D5 | `rag-ann-indexes` | ANN, HNSW, IVF, recall vs speed, FAISS; Chroma as an alternative (not run) | Local Lab | 1.5 |
+| D6 | `rag-pgvector` | Postgres + pgvector in Docker, `vector`/`halfvec`, HNSW index, metadata filters, iterative scans | Local Lab (Postgres steps optional, not run in checks) | 2 |
 | D7 | `rag-pipeline` | Retrieve, then generate: context prompts, citations, "I don't know" | Local Lab, Fake LLM | 2 |
-| D8 | `rag-hybrid-search` | Keyword search (BM25, Postgres full-text), reciprocal rank fusion | Pyodide + Local Lab | 1.5 |
+| D8 | `rag-hybrid-search` | Keyword search (BM25, Postgres full-text), reciprocal rank fusion, score fusion | Pyodide (BM25, RRF) | 1.5 |
 | D9 | `rag-reranking` | Cross-encoders, LLM reranking, choosing k | Local Lab, Fake LLM | 1.5 |
-| D10 | `rag-query-transform` | Query rewriting, multi-query, HyDE, routing by metadata | Local Lab, Fake LLM | 1.5 |
+| D10 | `rag-query-transform` | Query rewriting, multi-query, HyDE, routing by metadata, decomposition | Local Lab, Fake LLM | 1.5 |
 | D11 | `rag-evaluation` | recall@k, MRR, nDCG, faithfulness and answer relevance, golden sets, RAGAS overview | Pyodide | 2 |
-| D12 | `rag-production` | Ingestion jobs, re-indexing, freshness, per-user document access, caching | Reading + Local Lab | 1.5 |
+| D12 | `rag-production` | RAG failure modes and debugging, ingestion jobs (content hashes), re-indexing, freshness, per-user document access, caching | Local Lab | 1.5 |
 
 ## Module E: Agents (CORE). 11 lessons, about 17.5 h
 

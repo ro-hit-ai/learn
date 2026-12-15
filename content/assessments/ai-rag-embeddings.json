@@ -1,0 +1,85 @@
+{
+  "slug": "ai-rag-embeddings",
+  "title": "Embeddings and chunking",
+  "scope": "topic",
+  "ref": "ai-rag/embeddings",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "predict-output",
+      "tag": "similarity",
+      "prompt": "What does this print?",
+      "code": "import numpy as np\n\na = np.array([1.0, 1.0])\nb = np.array([2.0, 2.0])\nc = np.array([1.0, -1.0])\ncos = lambda x, y: float(x @ y / (np.linalg.norm(x) * np.linalg.norm(y)))\nprint(round(cos(a, b), 2), round(cos(a, c), 2), float(a @ b))",
+      "answer": "1.0 0.0 4.0",
+      "explanation": "`b` points the same way as `a` (cosine 1) but is longer, so the dot product is 4. `c` is at a right angle (cosine 0)."
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "tag": "embeddings",
+      "prompt": "You re-embedded new documents with a new embedding model but kept the old vectors for old documents. What happens?",
+      "options": [
+        "Search works, just a little slower",
+        "Old and new vectors live in different spaces, so comparisons with old documents are meaningless",
+        "The database converts the old vectors automatically",
+        "Only cosine similarity breaks; dot product still works"
+      ],
+      "answer": 1,
+      "explanation": "Every vector in one index must come from the same model and settings. Changing models means re-embedding everything."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "similarity",
+      "prompt": "All vectors are normalized to length 1. Which statements are true? (choose all)",
+      "options": [
+        "Ranking by dot product gives the same order as ranking by cosine similarity",
+        "Ranking by smallest Euclidean distance gives the same order as by largest cosine similarity",
+        "A cosine similarity of 0.8 means 80 percent relevant",
+        "Similarity scores from two different models can be compared directly"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "For unit vectors L2² = 2 - 2·cos, so all three measures rank the same. Scores aren't probabilities and are model-specific."
+    },
+    {
+      "id": "q4",
+      "type": "predict-output",
+      "tag": "chunking",
+      "prompt": "What does this print?",
+      "code": "def chunks(words, size, overlap):\n    step = size - overlap\n    return [words[i:i + size] for i in range(0, max(len(words) - overlap, 1), step)]\n\nw = \"a b c d e f g h\".split()\nout = chunks(w, 4, 1)\nprint(len(out), out[-1])",
+      "answer": "3 ['g', 'h']",
+      "explanation": "Each chunk starts 3 words after the previous one: a-d, d-g, g-h. The last chunk is shorter."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "chunking",
+      "prompt": "Your chunks say things like \"It costs 7 euros per hour.\" and retrieval keeps missing them. What's the cheapest fix?",
+      "options": [
+        "Use a bigger LLM",
+        "Prepend the document title and heading path to each chunk before embedding",
+        "Remove overlap",
+        "Store the vectors as 16-bit numbers"
+      ],
+      "answer": 1,
+      "explanation": "A contextual header tells the embedding (and the model) what \"it\" refers to."
+    },
+    {
+      "id": "q6",
+      "type": "short",
+      "tag": "rag",
+      "prompt": "Name the approach (one word or acronym) that retrieves relevant passages at question time and puts them in the prompt, so answers stay current and can cite sources.",
+      "answer": [
+        "rag",
+        "retrieval-augmented",
+        "retrieval augmented"
+      ],
+      "explanation": "RAG: retrieval-augmented generation."
+    }
+  ]
+}

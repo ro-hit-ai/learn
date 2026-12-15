@@ -1,0 +1,91 @@
+{
+  "slug": "rag-evaluation",
+  "order": 2,
+  "title": "Evaluating RAG: retrieval metrics and faithfulness",
+  "estMinutes": 120,
+  "objectives": [
+    "Build a golden set of questions with known relevant chunks and reference answers",
+    "Compute hit rate, recall@k, precision@k, MRR and nDCG, and say what each one tells you",
+    "Measure answer faithfulness and relevance with claim checks and an LLM judge, knowing their limits",
+    "Evaluate each stage separately so a score drop points to the stage that broke"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Write the four retrieval metrics. `retrieved` is a ranked list of ids; `relevant` is a set of ids.\n\n- `recall_at_k(retrieved, relevant, k)`: share of `relevant` found in the top `k` (0.0 if `relevant` is empty).\n- `precision_at_k(retrieved, relevant, k)`: share of the top `k` positions holding a relevant id. Divide by\n  `k`, even if fewer results were returned.\n- `reciprocal_rank(retrieved, relevant)`: 1 / rank of the first relevant id, or 0.0.\n- `ndcg_at_k(retrieved, relevant, k)`: binary-relevance nDCG as in the lesson (0.0 if `relevant` is empty).",
+    "starterFiles": {
+      "main.py": "import math\n\n\ndef recall_at_k(retrieved, relevant, k):\n    return 0.0\n\n\ndef precision_at_k(retrieved, relevant, k):\n    return 0.0\n\n\ndef reciprocal_rank(retrieved, relevant):\n    return 0.0\n\n\ndef ndcg_at_k(retrieved, relevant, k):\n    return 0.0\n\n\nprint(recall_at_k([\"a\", \"x\", \"b\"], {\"a\", \"b\"}, 2))\n"
+    },
+    "tests": [
+      {
+        "name": "recall",
+        "code": "assert recall_at_k([\"a\", \"x\", \"b\"], {\"a\", \"b\"}, 2) == 0.5\nassert recall_at_k([\"a\", \"x\", \"b\"], {\"a\", \"b\"}, 3) == 1.0\nassert recall_at_k([\"a\"], set(), 3) == 0.0"
+      },
+      {
+        "name": "precision divides by k",
+        "code": "assert precision_at_k([\"a\", \"x\", \"b\"], {\"a\", \"b\"}, 2) == 0.5\nassert precision_at_k([\"a\"], {\"a\"}, 4) == 0.25"
+      },
+      {
+        "name": "reciprocal rank",
+        "code": "assert reciprocal_rank([\"x\", \"y\", \"a\"], {\"a\"}) == pytest.approx(1 / 3)\nassert reciprocal_rank([\"x\"], {\"a\"}) == 0.0"
+      },
+      {
+        "name": "ndcg",
+        "code": "assert ndcg_at_k([\"a\", \"b\"], {\"a\", \"b\"}, 2) == pytest.approx(1.0)\nassert ndcg_at_k([\"x\", \"a\"], {\"a\"}, 2) == pytest.approx(1 / math.log2(3))\nassert ndcg_at_k([\"x\", \"y\"], {\"a\"}, 2) == 0.0\nassert ndcg_at_k([\"a\"], set(), 2) == 0.0"
+      },
+      {
+        "name": "ideal uses at most k relevant",
+        "code": "assert ndcg_at_k([\"a\"], {\"a\", \"b\", \"c\"}, 1) == pytest.approx(1.0)"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "**An evaluation report.** Write `evaluate(golden, search, k=3)`:\n\n- `golden` is a list of dicts: `{\"question\": str, \"relevant\": set of ids, \"tag\": str}`. A question with an\n  **empty** `relevant` set is unanswerable: it's skipped by the retrieval metrics.\n- `search(question)` returns a ranked list of ids.\n- Return a dict: `\"hit_rate\"`, `\"recall\"` and `\"mrr\"` (averages over answerable questions, each rounded to 3\n  places; recall is recall@k, hit rate counts any relevant id in the top k, and MRR also looks only at the\n  top k, scoring 0 if no relevant id is there), `\"by_tag\"` (a dict of tag to\n  recall@k average, rounded), and `\"misses\"` (questions with no relevant id in the top k, in input order).\n- Call `search` once per question.",
+    "starterCode": "def evaluate(golden, search, k=3):\n    # TODO\n    return {}\n",
+    "tests": [
+      {
+        "name": "averages",
+        "code": "golden = [{\"question\": \"q1\", \"relevant\": {\"a\"}, \"tag\": \"faq\"},\n          {\"question\": \"q2\", \"relevant\": {\"b\", \"c\"}, \"tag\": \"code\"},\n          {\"question\": \"q3\", \"relevant\": {\"d\"}, \"tag\": \"code\"}]\nresults = {\"q1\": [\"a\", \"x\", \"y\"], \"q2\": [\"x\", \"b\", \"y\"], \"q3\": [\"x\", \"y\", \"z\", \"d\"]}\nr = evaluate(golden, lambda q: results[q], k=3)\nassert r[\"hit_rate\"] == 0.667 and r[\"recall\"] == 0.5 and r[\"mrr\"] == 0.5\nassert r[\"by_tag\"] == {\"faq\": 1.0, \"code\": 0.25}\nassert r[\"misses\"] == [\"q3\"]"
+      },
+      {
+        "name": "unanswerable questions are skipped",
+        "code": "golden = [{\"question\": \"q1\", \"relevant\": {\"a\"}, \"tag\": \"faq\"},\n          {\"question\": \"capital of France?\", \"relevant\": set(), \"tag\": \"unanswerable\"}]\nr = evaluate(golden, lambda q: [\"a\"], k=3)\nassert r[\"recall\"] == 1.0 and \"unanswerable\" not in r[\"by_tag\"] and r[\"misses\"] == []"
+      },
+      {
+        "name": "search is called once per question",
+        "code": "calls = []\ndef search(q):\n    calls.append(q)\n    return [\"a\"]\nevaluate([{\"question\": \"q\", \"relevant\": {\"a\"}, \"tag\": \"t\"}], search)\nassert calls == [\"q\"]"
+      }
+    ],
+    "rubric": "Skips questions with empty relevant sets, calls search once each, computes hit, recall@k and reciprocal rank per question, averages and rounds to 3 places, groups recall by tag, and lists misses in input order.",
+    "hints": [
+      "Loop once; for each answerable question compute `top = search(q)[:k]` and the three numbers, then append them to lists.",
+      "For `by_tag`, collect a list of recall values per tag in a dict, then average each list.",
+      "Compute reciprocal rank on `top` (the first k results), not the full list, as the question says."
+    ],
+    "solutionMd": "```python\ndef evaluate(golden, search, k=3):\n    hits, recalls, rrs, misses, by_tag = [], [], [], [], {}\n    for item in golden:\n        relevant = item[\"relevant\"]\n        if not relevant:\n            continue                                   # unanswerable: judged on refusals, not retrieval\n        top = search(item[\"question\"])[:k]\n        found = set(top) & relevant\n        recall = len(found) / len(relevant)\n        hits.append(1.0 if found else 0.0)\n        recalls.append(recall)\n        rrs.append(next((1 / r for r, d in enumerate(top, 1) if d in relevant), 0.0))\n        by_tag.setdefault(item[\"tag\"], []).append(recall)\n        if not found:\n            misses.append(item[\"question\"])\n    def avg(values):\n        return round(sum(values) / len(values), 3) if values else 0.0\n    return {\"hit_rate\": avg(hits), \"recall\": avg(recalls), \"mrr\": avg(rrs),\n            \"by_tag\": {tag: avg(v) for tag, v in by_tag.items()}, \"misses\": misses}\n```\n\nPoint it at `lambda q: [h.meta[\"doc_id\"] for h in retrieve(store, emb, q, k=10, min_score=0)]` in your lab with\nthe golden set from lesson D9, and you have a regression test for retrieval: assert that `recall` doesn't drop\nbelow today's value."
+  },
+  "tags": [
+    "rag",
+    "evaluation",
+    "metrics",
+    "faithfulness",
+    "llm-as-judge"
+  ],
+  "resources": [
+    {
+      "title": "RAGAS documentation",
+      "url": "https://docs.ragas.io/"
+    },
+    {
+      "title": "Anthropic: create strong empirical evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    },
+    {
+      "title": "Wikipedia: discounted cumulative gain",
+      "url": "https://en.wikipedia.org/wiki/Discounted_cumulative_gain"
+    }
+  ],
+  "teacherTip": "Every bug report is a new golden-set question. The set should grow every week the system is live.",
+  "nextStep": "Next: RAG in production. The failure modes you'll meet, keeping the index fresh, and who may see what."
+}

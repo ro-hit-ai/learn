@@ -1,0 +1,129 @@
+{
+  "slug": "rag-ann-indexes",
+  "order": 2,
+  "title": "Approximate indexes: HNSW, IVF and FAISS",
+  "estMinutes": 100,
+  "objectives": [
+    "Explain approximate nearest-neighbour search and the recall-for-speed trade",
+    "Describe how HNSW and IVF work and which knobs (M, efSearch, nlist, nprobe) control them",
+    "Set up the module's lab project and build exact and HNSW indexes with FAISS",
+    "Measure recall@10 against exact search, and know Chroma as a ready-made alternative"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Start `rag-lab`: the corpus, embedders, chunker and both indexes, all tested with the free fake embedder.\nThen benchmark HNSW against exact search. Optionally, compare the fake with real embeddings (local and free\nwith Ollama, or about $0.00002 with an OpenAI key).",
+    "steps": [
+      {
+        "text": "Make the project folder and go into it",
+        "command": "mkdir rag-lab && cd rag-lab"
+      },
+      {
+        "text": "Create the project's environment",
+        "py": "project-init"
+      },
+      {
+        "text": "Activate it (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Install the packages (faiss-cpu is about a 17 MB download)",
+        "py": "install",
+        "args": "numpy faiss-cpu pytest"
+      },
+      {
+        "text": "Start a Git repository",
+        "command": "git init"
+      },
+      {
+        "text": "Create `.gitignore` with three lines: `.env`, `.venv/` and `__pycache__/`. Do this before anything else."
+      },
+      {
+        "text": "Check that Git ignores .env: it prints `.gitignore:1:.env`",
+        "command": "git check-ignore -v .env"
+      },
+      {
+        "text": "Create `corpus.py`, `embed.py`, `chunks.py`, `index.py` and `test_index.py` from the lesson."
+      },
+      {
+        "text": "Run the tests: 10 should pass, with no network",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Create `bench.py`, then run it (it takes a few seconds)",
+        "py": "run",
+        "args": "bench.py"
+      },
+      {
+        "text": "Write `try_search.py` yourself: build a `FlatIndex` from `chunk_all(DOCS)` with `make_embedder()`, then print the top 3 ids and scores for: \"When is my deposit released?\", \"How far can the electric bike go?\" and \"Can I get my money back?\". Run it with the fake and note which questions fail."
+      },
+      {
+        "text": "Optional, local and free: install Ollama from ollama.com (check the size on its download page), then download a 46 MB embedding model",
+        "command": "ollama pull all-minilm"
+      },
+      {
+        "text": "Choose it for this terminal",
+        "py": "env",
+        "args": "EMBED_PROVIDER=ollama"
+      },
+      {
+        "text": "Or with your own OpenAI key (set OPENAI_API_KEY in this terminal only, never in a file you commit):",
+        "py": "env",
+        "args": "EMBED_PROVIDER=openai"
+      },
+      {
+        "text": "Run your search with real embeddings (one or two requests, capped at 20) and compare the failures",
+        "py": "run",
+        "args": "try_search.py"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Extend `bench.py` and write up what you measure.\n\n1. Add an **IVF** index: `quantizer = faiss.IndexFlatIP(dim)`, then\n   `faiss.IndexIVFFlat(quantizer, dim, 224, faiss.METRIC_INNER_PRODUCT)` (224 is about the square root of 50,000). Train it on the data, add the data, and report recall@10 and\n   ms/query for `nprobe` = 1, 4, 16 and 64.\n2. Rebuild HNSW with `M` = 8, 16 and 32 (efSearch fixed at 32) and report build time and recall@10.\n3. Paste both tables, then answer in 3 to 5 sentences: for a help centre with **2 million chunks** and a\n   100 ms budget for the whole answer, which index and settings would you start with, and what would you\n   measure before going live?",
+    "rubric": "IVF trained before add; nprobe swept with recall rising and speed falling; HNSW M swept with build time and recall rising; recommendation picks HNSW (or IVF if memory-bound) with a measured efSearch/nprobe, notes that retrieval is a small part of the 100 ms next to the LLM, and plans to measure recall@10 on real queries, p95 latency and memory.",
+    "hints": [
+      "The constructor is `IndexIVFFlat(quantizer, d, nlist, metric)`; `ivf.train(data)` must run before `ivf.add(data)`.",
+      "Set `ivf.nprobe = n` before each search loop, exactly like `hnsw.hnsw.efSearch`.",
+      "Build a fresh `IndexHNSWFlat(dim, M, faiss.METRIC_INNER_PRODUCT)` for each M; time `add` with `time.perf_counter()`."
+    ],
+    "solutionMd": "```python\nnlist = 224\nquantizer = faiss.IndexFlatIP(dim)                 # the index that holds the 224 centroids\nivf = faiss.IndexIVFFlat(quantizer, dim, nlist, faiss.METRIC_INNER_PRODUCT)\nivf.train(data)\nivf.add(data)\nfor nprobe in (1, 4, 16, 64):\n    ivf.nprobe = nprobe\n    start = time.perf_counter()\n    _, found = ivf.search(queries, k)\n    ms = (time.perf_counter() - start) * 1000 / n_queries\n    recall = np.mean([len(set(f) & set(t)) / k for f, t in zip(found, truth)])\n    print(f\"nprobe {nprobe:<3} recall@10 {recall:.3f}   {ms:.3f} ms/query\")\n\nfor m in (8, 16, 32):\n    start = time.perf_counter()\n    h = faiss.IndexHNSWFlat(dim, m, faiss.METRIC_INNER_PRODUCT)\n    h.add(data)\n    build = time.perf_counter() - start\n    h.hnsw.efSearch = 32\n    _, found = h.search(queries, k)\n    recall = np.mean([len(set(f) & set(t)) / k for f, t in zip(found, truth)])\n    print(f\"M {m:<3} build {build:.1f} s  recall@10 {recall:.3f}\")\n```\n\nOne run on a laptop:\n\n```text\nnprobe 1   recall@10 1.000   0.009 ms/query\nnprobe 4   recall@10 1.000   0.033 ms/query\nnprobe 16  recall@10 1.000   0.106 ms/query\nnprobe 64  recall@10 1.000   0.472 ms/query\nM 8   build 2.2 s  recall@10 0.948\nM 16  build 2.7 s  recall@10 0.988\nM 32  build 3.6 s  recall@10 0.995\n```\n\nThe IVF result is a lesson in itself: this benchmark's data comes from 500 tight clusters, and every query\nsits inside one of them, so the nearest list already holds all 10 neighbours and extra probes only cost\ntime. Real embeddings are much less tidy; neighbours fall across list boundaries and nprobe 1 usually misses\nsome. **Benchmark on your own embeddings and real questions, not random data.** HNSW behaves as expected:\nmore links per node, better recall, slower builds (and more memory).\n\nA good write-up: \"For 2 million chunks I'd start with HNSW (M 16, efSearch tuned to reach recall@10 of\nabout 0.98 on real queries). Retrieval should take a few milliseconds, which is small next to the LLM call\nthat dominates the 100 ms budget (so streaming matters more). If memory is tight (2 million × 1,024 floats\nis about 8 GB), I'd use 16-bit vectors or IVF with compression. Before going live I'd measure recall@10\nagainst exact search on a few hundred real questions, p95 latency under load, memory, and build time for a\nfull re-index.\""
+  },
+  "tags": [
+    "rag",
+    "ann",
+    "hnsw",
+    "ivf",
+    "faiss",
+    "chroma"
+  ],
+  "resources": [
+    {
+      "title": "FAISS wiki: getting started",
+      "url": "https://github.com/facebookresearch/faiss/wiki/Getting-started"
+    },
+    {
+      "title": "FAISS wiki: the index types",
+      "url": "https://github.com/facebookresearch/faiss/wiki/Faiss-indexes"
+    },
+    {
+      "title": "faiss-cpu on PyPI",
+      "url": "https://pypi.org/project/faiss-cpu/"
+    },
+    {
+      "title": "Chroma: getting started",
+      "url": "https://docs.trychroma.com/docs/overview/getting-started"
+    },
+    {
+      "title": "Chroma: metadata filtering",
+      "url": "https://docs.trychroma.com/docs/querying-collections/metadata-filtering"
+    },
+    {
+      "title": "HNSW paper (Malkov and Yashunin)",
+      "url": "https://arxiv.org/abs/1603.09320"
+    }
+  ],
+  "teacherTip": "A number for speed without a number for recall is meaningless. Always report both.",
+  "nextStep": "Next: put vectors in Postgres with pgvector, with SQL filters and an HNSW index."
+}

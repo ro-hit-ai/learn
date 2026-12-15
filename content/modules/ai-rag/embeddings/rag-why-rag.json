@@ -1,0 +1,71 @@
+{
+  "slug": "rag-why-rag",
+  "order": 2,
+  "title": "Why RAG: the pipeline end to end",
+  "estMinutes": 60,
+  "objectives": [
+    "Explain why a model can't answer from your private or recent documents on its own",
+    "Choose between long context, RAG, fine-tuning and live tools for a given problem",
+    "Name every stage of a RAG pipeline, offline and online, and what can go wrong in each",
+    "Build a tiny keyword-based RAG pipeline to see the whole flow in one screen"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Build the two online steps of a tiny RAG pipeline with word overlap (no model needed).\n\n- `retrieve(question, docs, k)`: `docs` is a list of `(id, text)`. Score each by the number of shared words\n  (lowercase, letters and digits only). Return the best `k` with a score above 0, best first; ties keep\n  the input order.\n- `build_prompt(question, passages)`: number the passages from 1 as `<source id=\"1\">text</source>` lines,\n  then end with `Question: ...`. If there are no passages, return `None` (don't call a model to guess).",
+    "starterFiles": {
+      "main.py": "import re\n\n\ndef words(text):\n    return set(re.findall(r\"[a-z0-9]+\", text.lower()))\n\n\ndef retrieve(question, docs, k=2):\n    # TODO: score by shared words, drop zero scores, keep the best k\n    return []\n\n\ndef build_prompt(question, passages):\n    # TODO\n    return \"\"\n\n\nDOCS = [(\"deposit\", \"The deposit is released when you return the bike.\"),\n        (\"battery\", \"The battery gives 60 km of range.\")]\nprint(build_prompt(\"When is the deposit released?\", retrieve(\"When is the deposit released?\", DOCS)))\n"
+    },
+    "tests": [
+      {
+        "name": "retrieves the best match first",
+        "code": "docs = [(\"a\", \"bike battery range\"), (\"b\", \"deposit released on return\"), (\"c\", \"deposit\")]\nassert [i for i, _ in retrieve(\"when is the deposit released\", docs, 2)] == [\"b\", \"c\"]"
+      },
+      {
+        "name": "drops passages with no shared words",
+        "code": "docs = [(\"a\", \"bike battery range\"), (\"b\", \"deposit\")]\nassert retrieve(\"opening hours\", docs) == []"
+      },
+      {
+        "name": "ties keep input order",
+        "code": "docs = [(\"x\", \"red bike\"), (\"y\", \"blue bike\")]\nassert [i for i, _ in retrieve(\"bike\", docs, 2)] == [\"x\", \"y\"]"
+      },
+      {
+        "name": "prompt numbers the sources",
+        "code": "p = build_prompt(\"Q?\", [(\"a\", \"one\"), (\"b\", \"two\")])\nassert '<source id=\"1\">one</source>' in p and '<source id=\"2\">two</source>' in p\nassert p.rstrip().endswith(\"Question: Q?\")"
+      },
+      {
+        "name": "no passages, no prompt",
+        "code": "assert build_prompt('Q?', []) is None"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "For each scenario, choose **long context, RAG, fine-tuning or a live tool** (or a mix), and justify it in 2\nto 4 sentences. Include one rough number for each (size, cost per question, or update frequency).\n\n1. A law firm wants to ask questions about **one 60-page contract** at a time.\n2. A bike-hire company's support bot must answer from **300 help pages** that change weekly; staff see\n   extra internal pages.\n3. An app must reply to every customer email **in the company's tone**, in a fixed 3-part format.\n4. A bot answers \"where is my order?\" for **live orders**.\n5. A researcher asks questions across **80,000 PDF papers**.",
+    "rubric": "Contract: long context (about 40,000 tokens fits; cache it). Help centre: RAG with an access filter (too big and changing; RAG costs about 100 times less per question). Tone: fine-tuning or a strong system prompt with examples (style, not facts). Orders: a tool calling the orders API (live data). Papers: RAG, possibly with metadata filters (far too big for any context window). Each answer gives a number.",
+    "hints": [
+      "Estimate tokens: a page is roughly 500 tokens; 60 pages is about 30,000 to 40,000.",
+      "Ask: is it about knowledge or about style? Does it change? Does it fit? Do users have different permissions?",
+      "Live data that changes by the minute belongs behind an API tool, not in an index."
+    ],
+    "solutionMd": "1. **Long context.** 60 pages is roughly 30,000 to 40,000 tokens, which fits easily. Put the contract in a\n   cached system prompt; follow-up questions then reuse the cache. RAG would risk missing a clause.\n2. **RAG with metadata filters.** 300 pages is about 150,000 tokens per question if sent whole\n   (about $0.015 each on a small model) against about 2,000 tokens with RAG. Weekly changes mean incremental\n   re-indexing, and the `access` filter keeps staff pages away from customers.\n3. **A system prompt with examples first, fine-tuning if that isn't consistent enough.** This is style and\n   format, not knowledge, which is what fine-tuning is good at. Measure on 50 emails before training.\n4. **A tool.** Order status changes by the minute; the model should call `get_order(order_id)` (module C)\n   with the order id from the logged-in user's account, not search an index.\n5. **RAG**, with filters by year or field, and probably hybrid search (author names, gene names). 80,000\n   papers is hundreds of millions of tokens; no context window holds that, and re-sending it would be absurd."
+  },
+  "tags": [
+    "rag",
+    "architecture",
+    "long-context",
+    "fine-tuning"
+  ],
+  "resources": [
+    {
+      "title": "Anthropic: long context prompting tips",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/long-context-tips"
+    },
+    {
+      "title": "OpenAI: retrieval guide",
+      "url": "https://developers.openai.com/api/docs/guides/retrieval"
+    }
+  ],
+  "teacherTip": "Draw the pipeline on paper before writing code. Every bug you'll meet lives in one of its boxes.",
+  "nextStep": "Next: loading and chunking documents, the first offline step and the one people underestimate."
+}

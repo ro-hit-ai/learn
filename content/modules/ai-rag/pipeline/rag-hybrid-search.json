@@ -1,0 +1,99 @@
+{
+  "slug": "rag-hybrid-search",
+  "order": 2,
+  "title": "Hybrid search: keywords plus vectors",
+  "estMinutes": 90,
+  "objectives": [
+    "Explain when keyword search beats vector search and the other way round",
+    "Implement BM25 from scratch: term frequency saturation, inverse document frequency and length normalization",
+    "Fuse two rankings with reciprocal rank fusion, and fuse scores with min-max normalization",
+    "Write a Postgres full-text query that can sit next to a pgvector query"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Implement BM25 and reciprocal rank fusion.\n\n- `BM25(docs, k1=1.5, b=0.75)` where `docs` maps id to text. Tokens are lowercase runs of letters and digits.\n- `scores(query)` returns a dict of id to BM25 score for documents with a score above 0. Count each query\n  term once even if the query repeats it. Use `IDF = ln(1 + (N - df + 0.5) / (df + 0.5))`.\n- `search(query, k=5)` returns the ids of the best `k`, best first.\n- `rrf(rankings, k=60)` returns ids sorted by fused score, best first.",
+    "starterFiles": {
+      "main.py": "import math\nimport re\n\n\ndef tokenize(text):\n    return re.findall(r\"[a-z0-9]+\", text.lower())\n\n\nclass BM25:\n    def __init__(self, docs, k1=1.5, b=0.75):\n        self.k1, self.b = k1, b\n        # TODO: tokenize every document; count document frequencies; average length\n\n    def idf(self, term):\n        # TODO\n        return 0.0\n\n    def scores(self, query):\n        # TODO\n        return {}\n\n    def search(self, query, k=5):\n        # TODO\n        return []\n\n\ndef rrf(rankings, k=60):\n    # TODO\n    return []\n\n\nindex = BM25({\"a\": \"error E42 no signal\", \"b\": \"bike prices per hour\"})\nprint(index.search(\"what is E42\"))\n"
+    },
+    "tests": [
+      {
+        "name": "rare term wins",
+        "code": "ix = BM25({\"a\": \"bike bike rental\", \"b\": \"bike error E42\", \"c\": \"bike prices\"})\nassert ix.search(\"bike e42\")[0] == \"b\""
+      },
+      {
+        "name": "matches the formula",
+        "code": "ix = BM25({\"a\": \"red bike\", \"b\": \"blue car\"})\nidf = math.log(1 + (2 - 1 + 0.5) / (1 + 0.5))\nassert ix.scores(\"bike\")[\"a\"] == pytest.approx(idf * 1 * 2.5 / (1 + 1.5))\nassert set(ix.scores(\"bike\")) == {\"a\"}"
+      },
+      {
+        "name": "repeats saturate",
+        "code": "ix = BM25({\"x\": \"e42 \" + \"pad \" * 9, \"y\": \"e42 \" * 10}, b=0)\ns = ix.scores(\"e42\")\nassert s[\"x\"] < s[\"y\"] < 3 * s[\"x\"]"
+      },
+      {
+        "name": "longer documents are discounted",
+        "code": "ix = BM25({\"short\": \"refund policy\", \"long\": \"refund policy \" + \"other words \" * 10})\ns = ix.scores(\"refund\")\nassert s[\"short\"] > s[\"long\"] > 0"
+      },
+      {
+        "name": "no match and repeated query terms",
+        "code": "ix = BM25({\"a\": \"red bike\", \"b\": \"blue car\"})\nassert ix.scores(\"train\") == {} and ix.search(\"train\") == []\nassert ix.scores(\"bike bike\") == ix.scores(\"bike\")"
+      },
+      {
+        "name": "reciprocal rank fusion",
+        "code": "assert rrf([[\"a\", \"b\", \"c\"], [\"c\", \"a\"]]) == [\"a\", \"c\", \"b\"]\nassert rrf([[\"x\"], [\"y\"], [\"y\"]]) == [\"y\", \"x\"]\nassert rrf([]) == []"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "**Score fusion.** RRF throws away how far apart the scores are. Write\n`fuse_scores(keyword, vector, alpha=0.5, top_n=5)`:\n\n- `keyword` and `vector` are dicts of id to raw score (BM25 and cosine), possibly with different ids.\n- Min-max normalize each dict to 0..1. If all scores in a dict are equal, they all become 1.0. An empty dict\n  stays empty.\n- Fused score = `alpha × vector + (1 - alpha) × keyword`, where an id missing from a dict counts 0 there.\n- Return up to `top_n` pairs `(id, fused score rounded to 3 places)`, highest first; ties sorted by id.",
+    "starterCode": "def fuse_scores(keyword, vector, alpha=0.5, top_n=5):\n    # TODO\n    return []\n",
+    "tests": [
+      {
+        "name": "alpha picks the list",
+        "code": "kw = {\"a\": 12.0, \"b\": 3.0, \"c\": 0.5}\nvec = {\"a\": 0.2, \"b\": 0.9, \"c\": 0.5}\nassert [i for i, _ in fuse_scores(kw, vec, alpha=1.0)] == [\"b\", \"c\", \"a\"]\nassert [i for i, _ in fuse_scores(kw, vec, alpha=0.0)] == [\"a\", \"b\", \"c\"]"
+      },
+      {
+        "name": "normalization and missing ids",
+        "code": "out = dict(fuse_scores({\"a\": 10.0, \"b\": 0.0}, {\"c\": 0.8, \"a\": 0.4}, alpha=0.5))\nassert out == {\"a\": 0.5, \"c\": 0.5, \"b\": 0.0}"
+      },
+      {
+        "name": "ties sorted by id and top_n",
+        "code": "out = fuse_scores({\"b\": 1.0, \"a\": 1.0, \"c\": 1.0}, {}, alpha=0.5, top_n=2)\nassert out == [(\"a\", 0.5), (\"b\", 0.5)]"
+      },
+      {
+        "name": "both empty",
+        "code": "assert fuse_scores({}, {}) == []"
+      }
+    ],
+    "rubric": "Min-max normalizes each dict (equal scores -> 1.0, empty stays empty), treats missing ids as 0, applies alpha to the vector side, rounds to 3 places and sorts by score descending then id.",
+    "hints": [
+      "Write a small `minmax(scores)` helper first and test it alone.",
+      "The candidate ids are `set(keyword) | set(vector)`; use `.get(i, 0.0)` on each normalized dict.",
+      "Sort with `key=lambda i: (-fused[i], i)` to get score descending and id ascending for ties."
+    ],
+    "solutionMd": "```python\ndef minmax(scores):\n    if not scores:\n        return {}\n    lo, hi = min(scores.values()), max(scores.values())\n    if hi == lo:\n        return {k: 1.0 for k in scores}\n    return {k: (v - lo) / (hi - lo) for k, v in scores.items()}\n\n\ndef fuse_scores(keyword, vector, alpha=0.5, top_n=5):\n    kw, vec = minmax(keyword), minmax(vector)\n    ids = set(kw) | set(vec)\n    fused = {i: alpha * vec.get(i, 0.0) + (1 - alpha) * kw.get(i, 0.0) for i in ids}\n    ranked = sorted(ids, key=lambda i: (-fused[i], i))\n    return [(i, round(fused[i], 3)) for i in ranked[:top_n]]\n```\n\nMin-max normalization is sensitive to outliers: one huge BM25 score squashes every other keyword score\ntowards 0. That's one reason RRF is the safer default, and why you tune `alpha` on an evaluation set\nrather than guessing 0.5."
+  },
+  "tags": [
+    "rag",
+    "hybrid-search",
+    "bm25",
+    "rrf",
+    "full-text-search"
+  ],
+  "resources": [
+    {
+      "title": "Postgres: full text search",
+      "url": "https://www.postgresql.org/docs/current/textsearch.html"
+    },
+    {
+      "title": "pgvector README: hybrid search",
+      "url": "https://github.com/pgvector/pgvector#hybrid-search"
+    },
+    {
+      "title": "Reciprocal rank fusion paper (Cormack et al.)",
+      "url": "https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf"
+    }
+  ],
+  "teacherTip": "Put your product codes, error codes and names in your test questions. That's where pure vector search breaks.",
+  "nextStep": "Next: reranking. Fetch many candidates cheaply, then score them carefully against the question."
+}

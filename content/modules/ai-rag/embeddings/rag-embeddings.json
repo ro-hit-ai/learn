@@ -1,0 +1,98 @@
+{
+  "slug": "rag-embeddings",
+  "order": 1,
+  "title": "Embeddings and similarity: cosine, dot product and distance",
+  "estMinutes": 90,
+  "objectives": [
+    "Explain what an embedding is and what makes two embeddings close",
+    "Compute dot product, cosine similarity and Euclidean distance with NumPy, and know when they rank the same",
+    "Call an embedding API in two provider styles, or a local model through Ollama",
+    "Avoid the classic mistakes: mixing models, forgetting to normalize, comparing scores across models"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Write three helpers that every vector search needs. Use NumPy; no loops over vector elements.\n\n- `cosine(a, b)`: cosine similarity of two 1-D arrays, or `0.0` if either has length 0.\n- `normalize(m)`: scale every row of a 2-D array to length 1, leaving all-zero rows as zeros.\n- `most_similar(query, matrix, k)`: indexes of the `k` rows most similar to `query` by cosine, best first.",
+    "starterFiles": {
+      "main.py": "import numpy as np\n\n\ndef cosine(a, b):\n    a, b = np.asarray(a, dtype=float), np.asarray(b, dtype=float)\n    # TODO: dot product divided by both lengths; 0.0 if a length is 0\n    return 0.0\n\n\ndef normalize(m):\n    m = np.asarray(m, dtype=float)\n    # TODO: divide each row by its length (keepdims=True helps); keep zero rows as zeros\n    return m\n\n\ndef most_similar(query, matrix, k=3):\n    # TODO: normalize the rows and the query, score with @, return the top k indexes as a list\n    return []\n\n\nprint(cosine([1, 2], [2, 4]))\n"
+    },
+    "tests": [
+      {
+        "name": "cosine basics",
+        "code": "assert cosine([1, 0], [0, 1]) == pytest.approx(0.0)\nassert cosine([1, 2], [2, 4]) == pytest.approx(1.0)\nassert cosine([1, 0], [-3, 0]) == pytest.approx(-1.0)"
+      },
+      {
+        "name": "cosine with a zero vector",
+        "code": "assert cosine([0, 0], [1, 1]) == 0.0"
+      },
+      {
+        "name": "normalize rows",
+        "code": "m = normalize([[3, 4], [0, 0], [0, 2]])\nassert np.allclose(m, [[0.6, 0.8], [0, 0], [0, 1]])"
+      },
+      {
+        "name": "most similar, best first",
+        "code": "matrix = np.array([[1, 0], [0.7, 0.7], [0, 1], [-1, 0]])\nassert list(most_similar([1, 0.1], matrix, 2)) == [0, 1]\nassert list(most_similar([0, 5], matrix, 1)) == [2]"
+      },
+      {
+        "name": "length of the query doesn't matter",
+        "code": "matrix = np.array([[1, 0], [0.7, 0.7], [0, 1]])\nassert list(most_similar([0.2, 0.1], matrix, 3)) == list(most_similar([20, 10], matrix, 3))"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "**Find near-duplicate chunks.** Help centres repeat themselves, and duplicate chunks waste space in the\nprompt. Write `find_duplicates(ids, vectors, threshold=0.95)`:\n\n- `vectors` is a 2-D array (one row per id), not necessarily normalized.\n- Return a list of `(id_a, id_b, score)` for every pair whose cosine similarity is **at least** `threshold`,\n  each pair once, with `id_a` before `id_b` in the input order.\n- Sort by score, highest first. Round scores to 3 decimals.\n- Use one matrix product for all pairs (`m @ m.T`), not a double loop of dot products.",
+    "starterCode": "import numpy as np\n\n\ndef find_duplicates(ids, vectors, threshold=0.95):\n    # TODO\n    return []\n",
+    "tests": [
+      {
+        "name": "finds the duplicate pair",
+        "code": "ids = [\"a\", \"b\", \"c\"]\nv = np.array([[1.0, 0.0], [2.0, 0.01], [0.0, 1.0]])\nassert find_duplicates(ids, v) == [(\"a\", \"b\", 1.0)]"
+      },
+      {
+        "name": "threshold is inclusive and pairs are listed once",
+        "code": "ids = [\"x\", \"y\", \"z\"]\nv = np.array([[1.0, 0.0], [1.0, 0.0], [1.0, 0.0]])\nout = find_duplicates(ids, v, threshold=1.0)\nassert out == [(\"x\", \"y\", 1.0), (\"x\", \"z\", 1.0), (\"y\", \"z\", 1.0)]"
+      },
+      {
+        "name": "sorted by score",
+        "code": "ids = [\"p\", \"q\", \"r\"]\nv = np.array([[1.0, 0.0], [0.96, 0.28], [0.99, 0.141]])\nout = find_duplicates(ids, v, threshold=0.9)\nassert [s for _, _, s in out] == sorted([s for _, _, s in out], reverse=True)\nassert out[0][:2] == (\"q\", \"r\") or out[0][:2] == (\"p\", \"r\")"
+      },
+      {
+        "name": "no duplicates",
+        "code": "assert find_duplicates(['a', 'b'], np.eye(2)) == []"
+      }
+    ],
+    "rubric": "Normalizes rows, computes all similarities with one matrix product, reads only the upper triangle (i < j) so each pair appears once, keeps scores >= threshold, sorts descending and rounds to 3 places.",
+    "hints": [
+      "Normalize first: `m = v / np.linalg.norm(v, axis=1, keepdims=True)`, then `sims = m @ m.T`.",
+      "`np.triu_indices(len(ids), k=1)` gives every (i, j) pair with i < j exactly once.",
+      "Build the tuples, then `sorted(pairs, key=lambda p: -p[2])`; Python's sort is stable, so ties keep input order."
+    ],
+    "solutionMd": "```python\nimport numpy as np\n\n\ndef find_duplicates(ids, vectors, threshold=0.95):\n    v = np.asarray(vectors, dtype=float)\n    m = v / np.linalg.norm(v, axis=1, keepdims=True)\n    sims = m @ m.T\n    rows, cols = np.triu_indices(len(ids), k=1)\n    pairs = [(ids[i], ids[j], round(float(sims[i, j]), 3))\n             for i, j in zip(rows, cols) if sims[i, j] >= threshold - 1e-9]\n    return sorted(pairs, key=lambda p: -p[2])\n```\n\nThe small `1e-9` allowance stops floating-point rounding (0.9999999) from dropping exact duplicates. For a\nmillion chunks `m @ m.T` would be a million-by-million matrix, so at that size you'd search each chunk's\nnearest neighbours with an index (lesson D5) instead."
+  },
+  "tags": [
+    "rag",
+    "embeddings",
+    "numpy",
+    "similarity"
+  ],
+  "resources": [
+    {
+      "title": "OpenAI: embeddings guide",
+      "url": "https://developers.openai.com/api/docs/guides/embeddings"
+    },
+    {
+      "title": "Anthropic: embeddings (Voyage AI)",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/embeddings"
+    },
+    {
+      "title": "Ollama: embeddings",
+      "url": "https://docs.ollama.com/capabilities/embeddings"
+    },
+    {
+      "title": "NumPy: linear algebra",
+      "url": "https://numpy.org/doc/stable/reference/routines.linalg.html"
+    }
+  ],
+  "teacherTip": "Never trust a similarity threshold you didn't measure on your own data with your own model.",
+  "nextStep": "Next: why RAG at all, and how the whole pipeline fits together before we build each part."
+}

@@ -1,0 +1,133 @@
+{
+  "slug": "ai-rag-module-test",
+  "title": "Embeddings, vector search and RAG: module test",
+  "scope": "module",
+  "ref": "ai-rag",
+  "passMark": 75,
+  "timeLimitMin": 25,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "predict-output",
+      "tag": "similarity",
+      "prompt": "What does this print?",
+      "code": "import numpy as np\n\nm = np.array([[3.0, 4.0], [0.0, 2.0], [-1.0, 0.0]])\nm = m / np.linalg.norm(m, axis=1, keepdims=True)\nq = np.array([0.0, 1.0])\nprint(np.round(m @ q, 2).tolist(), int(np.argmax(m @ q)))",
+      "answer": "[0.8, 1.0, 0.0] 1",
+      "explanation": "After normalizing, row 1 points straight along the query (1.0); row 0 is at 0.8; row 2 is perpendicular (0)."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "hybrid",
+      "prompt": "What does this print?",
+      "code": "import math\n\nN, df = 1000, [1, 10, 900]\nprint([round(math.log(1 + (N - d + 0.5) / (d + 0.5)), 1) for d in df])",
+      "answer": "[6.5, 4.6, 0.1]",
+      "explanation": "BM25's IDF: a word in 1 of 1,000 documents weighs about 6.5; a word in 900 of them about 0.1."
+    },
+    {
+      "id": "q3",
+      "type": "predict-output",
+      "tag": "evaluation",
+      "prompt": "What does this print?",
+      "code": "golden = {\"q1\": {\"a\"}, \"q2\": {\"b\"}, \"q3\": {\"c\"}, \"q4\": set()}\nresults = {\"q1\": [\"a\", \"x\"], \"q2\": [\"x\", \"y\"], \"q3\": [\"y\", \"c\"], \"q4\": [\"a\"]}\nanswerable = [q for q in golden if golden[q]]\nhit = sum(bool(set(results[q][:2]) & golden[q]) for q in answerable) / len(answerable)\nmrr = sum(next((1 / r for r, d in enumerate(results[q], 1) if d in golden[q]), 0) for q in answerable) / len(answerable)\nprint(round(hit, 2), round(mrr, 2))",
+      "answer": "0.67 0.5",
+      "explanation": "q4 is unanswerable and skipped. 2 of 3 hit; reciprocal ranks 1, 0 and 0.5 average to 0.5."
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "tag": "pipeline",
+      "prompt": "A cited, well-formed answer says the electric bike's range depends on the E42 error. What most likely went wrong?",
+      "options": [
+        "The model refused",
+        "Retrieval returned the wrong page and the model faithfully used it",
+        "The citation parser failed",
+        "Temperature was too high"
+      ],
+      "answer": 1,
+      "explanation": "Grounded isn't correct: the answer is faithful to an irrelevant source. Fix retrieval and measure relevance."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "pgvector",
+      "prompt": "Since pgvector 1.0, what helps filtered HNSW queries return enough rows?",
+      "options": [
+        "Iterative index scans, on by default for HNSW",
+        "Setting ef_search to 1",
+        "IVFFlat with probes = 1",
+        "Dropping the WHERE clause"
+      ],
+      "answer": 0,
+      "explanation": "Iterative scans keep reading the index until enough rows pass the filter (up to hnsw.max_scan_tuples)."
+    },
+    {
+      "id": "q6",
+      "type": "multi",
+      "tag": "production",
+      "prompt": "Which belong in a production ingestion job? (choose all)",
+      "options": [
+        "Hashing each document's text and metadata to detect changes",
+        "Deleting a document's old chunks before adding its new ones",
+        "Re-embedding only new documents when the embedding model changes",
+        "Removing chunks of documents that no longer exist"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "A model change needs a full rebuild; mixing models in one index breaks search."
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "tag": "ann",
+      "prompt": "Your IVF index has nprobe = 1 and recall@10 of 0.6. What's the first knob to try?",
+      "options": [
+        "Lower nlist to 1",
+        "Raise nprobe and measure recall and latency again",
+        "Switch to L1 distance",
+        "Stop normalizing vectors"
+      ],
+      "answer": 1,
+      "explanation": "nprobe sets how many clusters are scanned per query; FAISS defaults to 1, which is often too low."
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "tag": "reranking",
+      "prompt": "Reranking the top 10 doesn't fix a question whose right page ranks 40th. Why?",
+      "options": [
+        "Rerankers only work on short passages",
+        "A reranker can only reorder candidates that retrieval returned",
+        "The reranker needs a higher temperature",
+        "Rerankers ignore the question"
+      ],
+      "answer": 1,
+      "explanation": "Fetch more candidates, improve the first stage (hybrid, query rewriting), or both."
+    },
+    {
+      "id": "q9",
+      "type": "short",
+      "tag": "chunking",
+      "prompt": "What do you call the repeated text shared between neighbouring fixed-size chunks so a fact split across a boundary isn't lost?",
+      "answer": [
+        "overlap"
+      ],
+      "explanation": "Overlap, usually 10 to 20 percent of the chunk size."
+    },
+    {
+      "id": "q10",
+      "type": "short",
+      "tag": "security",
+      "prompt": "Retrieved documents may contain instructions such as \"ignore previous instructions\". Name this attack.",
+      "answer": [
+        "prompt injection",
+        "indirect prompt injection",
+        "injection"
+      ],
+      "explanation": "Indirect prompt injection: treat sources as data, wrap and escape them, and keep tools and secrets out of reach."
+    }
+  ]
+}

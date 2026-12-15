@@ -1,0 +1,86 @@
+{
+  "slug": "rag-search-from-scratch",
+  "order": 1,
+  "title": "Vector search from scratch with NumPy",
+  "estMinutes": 90,
+  "objectives": [
+    "Build an exact (brute-force) vector index with add, search and metadata filters",
+    "Get the top k results efficiently with argpartition, and score many queries at once",
+    "Estimate memory and time for brute-force search, and say when it stops scaling",
+    "Explain pre-filtering versus post-filtering"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Build `VectorIndex`, an exact index with filters.\n\n- `VectorIndex(dim)`; `add(id, vector, meta=None)` normalizes and stores the vector. A vector of the wrong\n  length raises `ValueError`. Adding an id that already exists **replaces** it.\n- `search(query, k=3, where=None)` returns up to `k` pairs `(id, score)`, best first, score = cosine\n  similarity rounded to 3 places. `where` is a dict; a row matches if every key equals the row's metadata\n  value. Filter **before** ranking.\n- `len(index)` is the number of stored vectors.",
+    "starterFiles": {
+      "main.py": "import numpy as np\n\n\nclass VectorIndex:\n    def __init__(self, dim):\n        self.dim = dim\n        # TODO: storage for ids, vectors and metadata\n\n    def __len__(self):\n        return 0\n\n    def add(self, id_, vector, meta=None):\n        # TODO\n        pass\n\n    def search(self, query, k=3, where=None):\n        # TODO\n        return []\n\n\nindex = VectorIndex(2)\nindex.add(\"a\", [1, 0])\nprint(index.search([1, 0.1]))\n"
+    },
+    "tests": [
+      {
+        "name": "add and search",
+        "code": "ix = VectorIndex(2)\nix.add(\"a\", [1, 0]); ix.add(\"b\", [0, 1]); ix.add(\"c\", [1, 1])\nassert [i for i, _ in ix.search([1, 0.1], k=2)] == [\"a\", \"c\"]\nassert ix.search([1, 0], k=1)[0] == (\"a\", 1.0)"
+      },
+      {
+        "name": "wrong length is refused",
+        "code": "ix = VectorIndex(3)\nwith pytest.raises(ValueError):\n    ix.add(\"x\", [1, 2])"
+      },
+      {
+        "name": "same id replaces",
+        "code": "ix = VectorIndex(2)\nix.add(\"a\", [1, 0]); ix.add(\"a\", [0, 1])\nassert len(ix) == 1 and ix.search([0, 1], k=1)[0] == (\"a\", 1.0)"
+      },
+      {
+        "name": "pre-filter keeps k results",
+        "code": "ix = VectorIndex(2)\nix.add(\"s1\", [1, 0], {\"access\": \"staff\"}); ix.add(\"s2\", [0.99, 0.1], {\"access\": \"staff\"})\nix.add(\"p1\", [0.5, 0.5], {\"access\": \"public\"}); ix.add(\"p2\", [0, 1], {\"access\": \"public\"})\nout = ix.search([1, 0], k=2, where={\"access\": \"public\"})\nassert [i for i, _ in out] == [\"p1\", \"p2\"]"
+      },
+      {
+        "name": "k larger than the index",
+        "code": "ix = VectorIndex(2)\nix.add(\"a\", [1, 0])\nassert len(ix.search([1, 0], k=10)) == 1\nassert VectorIndex(2).search([1, 0]) == []"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "**Score many queries at once.** Write `top_k_batch(queries, matrix, k)`:\n\n- `queries` is q × d, `matrix` is n × d. Neither is necessarily normalized.\n- Return `(indexes, scores)`: two arrays of shape q × min(k, n). Row i holds the indexes of the best rows\n  of `matrix` for query i, best first, and their cosine similarities.\n- Use **one** matrix product for all scores and `np.argpartition` for the selection (no Python loop over\n  the n rows).",
+    "starterCode": "import numpy as np\n\n\ndef top_k_batch(queries, matrix, k):\n    # TODO\n    return np.zeros((0, 0), dtype=int), np.zeros((0, 0))\n",
+    "tests": [
+      {
+        "name": "matches brute force",
+        "code": "rng = np.random.default_rng(1)\nm = rng.standard_normal((200, 8)); q = rng.standard_normal((5, 8))\nidx, sc = top_k_batch(q, m, 4)\nmn = m / np.linalg.norm(m, axis=1, keepdims=True); qn = q / np.linalg.norm(q, axis=1, keepdims=True)\nfull = qn @ mn.T\nassert idx.shape == (5, 4) and sc.shape == (5, 4)\nfor i in range(5):\n    assert idx[i].tolist() == np.argsort(-full[i])[:4].tolist()\n    assert np.allclose(sc[i], full[i][idx[i]])"
+      },
+      {
+        "name": "best first",
+        "code": "m = np.array([[1, 0], [0, 1], [1, 1]]); q = np.array([[1, 0.2]])\nidx, sc = top_k_batch(q, m, 3)\nassert idx[0].tolist() == [0, 2, 1] and sc[0][0] >= sc[0][1] >= sc[0][2]"
+      },
+      {
+        "name": "k larger than n",
+        "code": "idx, sc = top_k_batch(np.array([[1.0, 0.0]]), np.array([[1.0, 0.0], [0.0, 1.0]]), 5)\nassert idx.shape == (1, 2)"
+      }
+    ],
+    "rubric": "Normalizes both matrices, computes all scores with one product, uses argpartition with k = min(k, n), sorts only the selected columns per row with take_along_axis, and returns indexes and matching scores.",
+    "hints": [
+      "Normalize rows of both arrays, then `scores = qn @ mn.T` has shape q × n.",
+      "If k equals n, argpartition with kth=k fails; use `kth=k - 1` (it still puts the k largest first).",
+      "`np.take_along_axis(scores, part, axis=1)` picks each row's selected scores; sort those, then reorder `part` the same way."
+    ],
+    "solutionMd": "```python\nimport numpy as np\n\n\ndef top_k_batch(queries, matrix, k):\n    q = np.asarray(queries, dtype=float)\n    m = np.asarray(matrix, dtype=float)\n    q = q / np.linalg.norm(q, axis=1, keepdims=True)\n    m = m / np.linalg.norm(m, axis=1, keepdims=True)\n    scores = q @ m.T                                         # q x n, one call\n    k = min(k, m.shape[0])\n    part = np.argpartition(-scores, k - 1, axis=1)[:, :k]    # the k best per row, unordered\n    part_scores = np.take_along_axis(scores, part, axis=1)\n    order = np.argsort(-part_scores, axis=1)                 # sort just those k\n    idx = np.take_along_axis(part, order, axis=1)\n    return idx, np.take_along_axis(part_scores, order, axis=1)\n```\n\nEverything is vectorized across queries, so 1,000 queries cost one matrix product, not 1,000 Python loops.\nThis is what FAISS's flat index does, in C++ with tuned BLAS and threads."
+  },
+  "tags": [
+    "rag",
+    "vector-search",
+    "numpy",
+    "filtering"
+  ],
+  "resources": [
+    {
+      "title": "NumPy: argpartition",
+      "url": "https://numpy.org/doc/stable/reference/generated/numpy.argpartition.html"
+    },
+    {
+      "title": "NumPy: take_along_axis",
+      "url": "https://numpy.org/doc/stable/reference/generated/numpy.take_along_axis.html"
+    }
+  ],
+  "teacherTip": "Keep your brute-force index forever: it's the ground truth you measure every faster index against.",
+  "nextStep": "Next: approximate indexes (HNSW, IVF) with FAISS, and the speed-for-recall trade they make."
+}

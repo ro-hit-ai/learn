@@ -1,0 +1,91 @@
+{
+  "slug": "rag-reranking",
+  "order": 3,
+  "title": "Reranking: retrieve wide, then choose carefully",
+  "estMinutes": 90,
+  "objectives": [
+    "Explain the difference between bi-encoders (embeddings) and cross-encoders (rerankers)",
+    "Design a two-stage retrieval: many cheap candidates, then a careful reranker, then a few for the prompt",
+    "Rerank with an LLM using structured output, with a safe fallback when the output is bad",
+    "Choose how many candidates to fetch and keep, and measure whether reranking helps"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Add reranking to `rag-lab` and test it with the fake LLM. Then compare retrieval with and without reranking on\na few questions, optionally with a real model as the reranker (one request per question, capped).",
+    "steps": [
+      {
+        "text": "Go back to the project",
+        "command": "cd rag-lab"
+      },
+      {
+        "text": "Activate the environment (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Create `rerank.py` and `test_rerank.py` from the lesson."
+      },
+      {
+        "text": "Run the reranking tests: 5 should pass",
+        "py": "test",
+        "args": "test_rerank.py -q"
+      },
+      {
+        "text": "Write `try_rerank.py` yourself: build the in-memory store (as in `ask_docs.py`), retrieve 10 candidates for \"Where can I return a bike?\", and print the ids before reranking, after `overlap_rerank`, and after `llm_rerank(make_client(), ...)`."
+      },
+      {
+        "text": "Run it with the fakes: the fake LLM's \"(fake) Hello!\" isn't JSON, so `llm_rerank` falls back to the vector order",
+        "py": "run",
+        "args": "try_rerank.py"
+      },
+      {
+        "text": "Optional: a real reranker. Local and free with Ollama (qwen3:0.6b, 523 MB, from lesson D7)",
+        "py": "env",
+        "args": "LLM_PROVIDER=ollama"
+      },
+      {
+        "text": "Or with your own key (about $0.0001 per question on a small model), e.g.",
+        "py": "env",
+        "args": "LLM_PROVIDER=anthropic"
+      },
+      {
+        "text": "Run it again: the stations page is 10th before reranking. Does it move up?",
+        "py": "run",
+        "args": "try_rerank.py"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Measure whether reranking helps, with a small **golden set**: questions paired with the page that answers them.\n\n1. Write `compare_rerank.py` with at least these 8 questions and the `doc_id` that answers each:\n   deposit released → `deposit`; LB-200 per day → `hire-prices`; error E42 → `unlock`; money back →\n   `refunds`; how far can the electric bike go → `battery`; how old must riders be → `children`; where can I\n   return a bike → `stations`; damage the bike → `accident`.\n2. For each, check whether the right page is in the top 3 for: (a) plain retrieval of 3, (b) retrieval of 10\n   then `overlap_rerank` to 3, and, optionally, (c) retrieval of 10 then `llm_rerank` with a real model.\n3. Print a hit count per method, and list the questions each one misses.\n4. In 3 to 5 sentences: what did reranking fix and not fix, and what would you try next?",
+    "rubric": "A golden dict of 8 questions; hit@3 by doc_id for each method; counts and misses printed. Plain and overlap reranking both get 6 of 8 with the fake embedder, missing the two meaning questions; the write-up explains that lexical reranking can't fix meaning, that a real LLM/cross-encoder reranker can only help if the page is among the 10 candidates, and proposes real embeddings, hybrid search or query rewriting (D10).",
+    "hints": [
+      "Compare `hit.meta[\"doc_id\"]`, not chunk ids: a page can have several chunks.",
+      "Use `retrieve(store, emb, q, k=10, min_score=0)` for the wide stage so nothing is dropped by the threshold.",
+      "Check first whether the right page is among the 10 candidates at all; if not, no reranker can help."
+    ],
+    "solutionMd": "```python\n# compare_rerank.py\nfrom chunks import chunk_all\nfrom corpus import DOCS\nfrom embed import FakeEmbedder\nfrom rag import retrieve\nfrom rerank import overlap_rerank\nfrom store import MemoryStore\n\nGOLDEN = {\n    \"When is my deposit released?\": \"deposit\",\n    \"How much is the LB-200 per day?\": \"hire-prices\",\n    \"What does error E42 mean?\": \"unlock\",\n    \"Can I get my money back?\": \"refunds\",\n    \"How far can the electric bike go?\": \"battery\",\n    \"How old must riders be?\": \"children\",\n    \"Where can I return a bike?\": \"stations\",\n    \"What happens if I damage the bike?\": \"accident\",\n}\n\nemb = FakeEmbedder()\nchunks = chunk_all(DOCS)\nstore = MemoryStore(256)\nstore.upsert(chunks, emb.embed([c[\"text\"] for c in chunks]))\n\nresults = {\"plain\": [], \"overlap\": []}\nfor question, want in GOLDEN.items():\n    plain = retrieve(store, emb, question, k=3, min_score=0)\n    wide = retrieve(store, emb, question, k=10, min_score=0)\n    reranked = overlap_rerank(question, wide, top_n=3)\n    for name, hits in ((\"plain\", plain), (\"overlap\", reranked)):\n        if want not in [h.meta[\"doc_id\"] for h in hits]:\n            results[name].append(question)\n    if want not in [h.meta[\"doc_id\"] for h in wide]:\n        print(f\"not even in the top 10: {question}\")\n\nfor name, misses in results.items():\n    print(f\"{name}: {len(GOLDEN) - len(misses)}/{len(GOLDEN)}  misses: {misses}\")\n```\n\nWith the fake embedder, both methods score 6 of 8; both miss \"How far can the electric bike go?\" and \"Where\ncan I return a bike?\". The script also prints `not even in the top 10: How far can the electric bike go?`:\nno reranker can fix that one, while the stations page is 10th for the other, within a reranker's reach.\n\nA good write-up: \"Word-overlap reranking changed the order inside the top 3 but fixed nothing, because both\nmisses are about meaning ('far' versus 'range', 'return' versus 'stations'), not wording. A real LLM or\ncross-encoder reranker could fix them only if the right page is among the 10 candidates, so I'd check that\nfirst. Next I'd try real embeddings, hybrid search, and query rewriting (multi-query or HyDE, lesson D10),\nand re-run this script after each change.\""
+  },
+  "tags": [
+    "rag",
+    "reranking",
+    "cross-encoder",
+    "llm"
+  ],
+  "resources": [
+    {
+      "title": "Sentence Transformers: cross-encoders",
+      "url": "https://sbert.net/docs/cross_encoder/usage/usage.html"
+    },
+    {
+      "title": "Voyage AI: reranker docs",
+      "url": "https://docs.voyageai.com/docs/reranker"
+    },
+    {
+      "title": "Anthropic: structured outputs",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+    }
+  ],
+  "teacherTip": "A reranker can only reorder what retrieval found. Measure first-stage recall before tuning the reranker.",
+  "nextStep": "Next: improve the question itself. Rewrite follow-ups, ask several ways, and route by metadata."
+}

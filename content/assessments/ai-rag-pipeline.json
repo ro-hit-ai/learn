@@ -1,0 +1,87 @@
+{
+  "slug": "ai-rag-pipeline",
+  "title": "The RAG pipeline",
+  "scope": "topic",
+  "ref": "ai-rag/pipeline",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "predict-output",
+      "tag": "citations",
+      "prompt": "What does this print?",
+      "code": "import re\n\ndef cites(text):\n    return [int(n) for g in re.findall(r\"\\[(\\d+(?:\\s*,\\s*\\d+)*)\\]\", text) for n in g.split(\",\")]\n\nshown = [\"deposit#0\", \"refunds#1\"]\nnums = cites(\"Held 50 euros [1]. Paid back in 5 days [2, 3].\")\nprint(nums, [n for n in nums if n > len(shown)])\nprint(list(dict.fromkeys(shown[n - 1] for n in nums if n <= len(shown))))",
+      "answer": "[1, 2, 3] [3]\n['deposit#0', 'refunds#1']",
+      "explanation": "Three citations; [3] points at a source that wasn't shown (a bad citation). The valid ones map back to chunk ids."
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "tag": "prompting",
+      "prompt": "Where should \"answer only from the sources, cite them, say I don't know\" go?",
+      "options": [
+        "Inside each source tag",
+        "In the system prompt, kept identical across requests",
+        "After the question, in capitals",
+        "Nowhere: models do it by default"
+      ],
+      "answer": 1,
+      "explanation": "Fixed rules belong in the system prompt, away from untrusted text, and an identical prefix can be cached."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "grounding",
+      "prompt": "Which of these make a RAG answer safer? (choose all)",
+      "options": [
+        "Skipping the model when no chunk passes the relevance threshold",
+        "Escaping `<` in retrieved text so a document can't close its own tag",
+        "Letting the model choose which access filter to apply",
+        "Checking that every cited number refers to a source that was shown"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Access filters come from the authenticated user on the server, never from the model."
+    },
+    {
+      "id": "q4",
+      "type": "predict-output",
+      "tag": "hybrid",
+      "prompt": "What does this print?",
+      "code": "def rrf(rankings, k=60):\n    s = {}\n    for r in rankings:\n        for rank, d in enumerate(r, 1):\n            s[d] = s.get(d, 0) + 1 / (k + rank)\n    return sorted(s, key=lambda d: -s[d])\n\nprint(rrf([[\"a\", \"b\", \"c\"], [\"b\", \"d\"], [\"b\", \"a\"]]))",
+      "answer": "['b', 'a', 'd', 'c']",
+      "explanation": "b is near the top of all three lists, so it wins; a appears in two; c and d once each, and d (rank 2) beats c (rank 3)."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "hybrid",
+      "prompt": "Which question benefits most from adding BM25 keyword search to vector search?",
+      "options": [
+        "\"Can I get my money back?\"",
+        "\"What does error E42 mean?\"",
+        "\"Is cycling good exercise?\"",
+        "\"Tell me something nice\""
+      ],
+      "answer": 1,
+      "explanation": "Exact codes and identifiers are where embeddings are weakest and keyword search is strongest."
+    },
+    {
+      "id": "q6",
+      "type": "short",
+      "tag": "reranking",
+      "prompt": "What kind of model reads the question and one passage together and outputs a relevance score?",
+      "answer": [
+        "cross-encoder",
+        "cross encoder",
+        "crossencoder",
+        "reranker"
+      ],
+      "explanation": "A cross-encoder (reranker): accurate, but it can't be precomputed, so it only scores the top candidates."
+    }
+  ]
+}

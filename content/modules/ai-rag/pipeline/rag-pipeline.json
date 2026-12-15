@@ -1,0 +1,117 @@
+{
+  "slug": "rag-pipeline",
+  "order": 1,
+  "title": "The RAG pipeline: prompts, citations and \"I don't know\"",
+  "estMinutes": 120,
+  "objectives": [
+    "Build a RAG prompt with rules, numbered sources and the question, within a size budget",
+    "Parse and validate citations, and map them back to chunks you can show the user",
+    "Return \"I don't know\" both before the model call (weak retrieval) and from it (missing answer)",
+    "Defend against conflicting, stale and malicious retrieved text"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Add the pipeline to `rag-lab`: retrieval, the prompt, citation checks and \"I don't know\", all tested with the\nfake LLM and the fake embedder. Then, optionally, ask a real model (about $0.0001 per question on a small\nmodel, capped at 20 requests).",
+    "steps": [
+      {
+        "text": "Go back to the project",
+        "command": "cd rag-lab"
+      },
+      {
+        "text": "Activate the environment (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Copy `llm.py` from your module C project (if you don't have it, create it from the lesson \"Your first LLM call\")",
+        "command": "cp ../llm-lab/llm.py .",
+        "powershell": "Copy-Item ..\\llm-lab\\llm.py .",
+        "cmd": "copy ..\\llm-lab\\llm.py ."
+      },
+      {
+        "text": "Create `rag.py`, `ask_docs.py` and `test_rag.py` from the lesson."
+      },
+      {
+        "text": "Run every test so far: 25 pass and 1 is skipped (the Postgres one)",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Ask a question with the fakes",
+        "py": "run",
+        "args": "ask_docs.py When is my deposit released?"
+      },
+      {
+        "text": "Ask the question retrieval gets wrong, and read the sources it used",
+        "py": "run",
+        "args": "ask_docs.py How far can the electric bike go?"
+      },
+      {
+        "text": "Ask something unrelated: no LLM call at all",
+        "py": "run",
+        "args": "ask_docs.py What is the capital of France?"
+      },
+      {
+        "text": "Optional, real answers. Free and local: with Ollama installed, download a 523 MB chat model and the 46 MB embedding model",
+        "command": "ollama pull qwen3:0.6b && ollama pull all-minilm",
+        "powershell": "ollama pull qwen3:0.6b; ollama pull all-minilm"
+      },
+      {
+        "text": "Ollama speaks the OpenAI style, so install the openai SDK (about 35 MB on disk)",
+        "py": "install",
+        "args": "openai"
+      },
+      {
+        "text": "Choose Ollama for answers",
+        "py": "env",
+        "args": "LLM_PROVIDER=ollama"
+      },
+      {
+        "text": "and for embeddings",
+        "py": "env",
+        "args": "EMBED_PROVIDER=ollama"
+      },
+      {
+        "text": "Or use your own key instead: install `anthropic` (about 40 MB) and set LLM_PROVIDER=anthropic, or `openai` with LLM_PROVIDER=openai. Keys go in this terminal only (or `ant auth login` for Claude), never in a file."
+      },
+      {
+        "text": "Ask the real model; compare the electric-bike answer with the fake's",
+        "py": "run",
+        "args": "ask_docs.py How far can the electric bike go?"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Make the answer structured and readable.\n\n1. In `rag.py`, add `ANSWER_SCHEMA` (an object with `answer`, a string, and `citations`, a list of integers,\n   both required, no other keys) and `answer_json(client, store, embedder, question, *, k=4, where=None,\n   min_score=0.15)`. It works like `answer`, but asks for the schema and reads the numbers from\n   `citations` instead of parsing the text. Invalid JSON means \"I don't know.\"\n2. Add `render(result)`: the answer text, then a `Sources:` list with **only the cited sources**, each as\n   `[n] Title (updated YYYY-MM-DD)` using the number the model saw. If the answer isn't grounded, add the line\n   `(Check this answer: its citations don't match the sources.)`\n3. Write three tests with `FakeLLM`: a valid JSON answer, invalid JSON, and `render` output. Paste the\n   test run.\n\nThen, in 2 to 3 sentences: what does structured output fix compared with `[n]` markers, and what doesn't it fix?",
+    "rubric": "ANSWER_SCHEMA requires answer and citations with additionalProperties false; answer_json passes schema=, validates numbers against the shown sources and falls back to I don't know on bad JSON; render lists only cited sources with their original numbers and flags ungrounded answers; three tests pass. The answer says parsing and format errors go away, but a valid citation can still point at an irrelevant source.",
+    "hints": [
+      "Reuse `retrieve` and `build_prompt`; only the model call and the reading of citations change.",
+      "`json.loads(reply.text)` inside `try`, catching `ValueError`, `KeyError` and `TypeError`.",
+      "In `render`, loop over `enumerate(result.sources, 1)` and keep those whose id is in `result.cited`, so the numbers match what the model saw."
+    ],
+    "solutionMd": "```python\nimport json\n\nANSWER_SCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\"answer\": {\"type\": \"string\"},\n                   \"citations\": {\"type\": \"array\", \"items\": {\"type\": \"integer\"}}},\n    \"required\": [\"answer\", \"citations\"],\n    \"additionalProperties\": False,\n}\n\n\ndef answer_json(client, store, embedder, question, *, k=4, where=None, min_score=0.15):\n    hits = retrieve(store, embedder, question, k, where, min_score)\n    if not hits:\n        return Answer(NO_ANSWER, [], [], called_llm=False)\n    message, shown = build_prompt(question, hits)\n    reply = client.complete([{\"role\": \"user\", \"content\": message}], system=SYSTEM,\n                            schema=ANSWER_SCHEMA, max_tokens=300)\n    try:\n        data = json.loads(reply.text)\n        text, numbers = data[\"answer\"].strip(), [int(n) for n in data[\"citations\"]]\n    except (ValueError, KeyError, TypeError):\n        return Answer(NO_ANSWER, [], shown, called_llm=True)\n    bad = sorted({n for n in numbers if not 1 <= n <= len(shown)})\n    cited = list(dict.fromkeys(shown[n - 1].id for n in numbers if 1 <= n <= len(shown)))\n    return Answer(text, cited, shown, called_llm=True, bad_citations=bad)\n\n\ndef render(result):\n    lines = [result.text]\n    used = [(n, h) for n, h in enumerate(result.sources, 1) if h.id in result.cited]\n    if used:\n        lines += [\"\", \"Sources:\"] + [f\"[{n}] {h.meta['title']} (updated {h.meta['updated']})\" for n, h in used]\n    if not result.grounded:\n        lines.append(\"(Check this answer: its citations don't match the sources.)\")\n    return \"\\n\".join(lines)\n```\n\n```python\n# test_answer_json.py (uses the `setup` fixture from test_rag.py: copy it, or move it to conftest.py)\nfrom llm import FakeLLM\nfrom rag import ANSWER_SCHEMA, NO_ANSWER, answer, answer_json, render\n\n\ndef test_answer_json_reads_the_citation_list(setup):\n    store, emb = setup\n    client = FakeLLM(['{\"answer\": \"When you return the bike undamaged.\", \"citations\": [1]}'])\n    result = answer_json(client, store, emb, \"When is my deposit released?\")\n    assert result.grounded and result.cited[0].startswith(\"deposit#\")\n    assert client.requests[0][\"schema\"] == ANSWER_SCHEMA\n\n\ndef test_invalid_json_means_i_dont_know(setup):\n    store, emb = setup\n    assert answer_json(FakeLLM([\"oops\"]), store, emb, \"When is my deposit released?\").text == NO_ANSWER\n\n\ndef test_render_lists_cited_sources_only(setup):\n    store, emb = setup\n    out = render(answer(FakeLLM([\"We hold 50 euros [1].\"]), store, emb, \"When is my deposit released?\"))\n    assert \"Sources:\\n[1] Deposit (updated 2026-02-20)\" in out and \"[2]\" not in out\n    assert \"Check this answer\" in render(answer(FakeLLM([\"Soon [9].\"]), store, emb, \"When is my deposit released?\"))\n```\n\nStructured output removes parsing problems: no missed `[ 1 ]` variants and no citation numbers hidden in prose,\nand the provider's strict mode guarantees the shape. It doesn't make citations **right**: the model can still\ncite source 1 for a claim source 1 doesn't support, or answer from the wrong source entirely, as the\nelectric-bike question shows. That needs evaluation (lesson D11)."
+  },
+  "tags": [
+    "rag",
+    "prompting",
+    "citations",
+    "grounding"
+  ],
+  "resources": [
+    {
+      "title": "Anthropic: reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "title": "Anthropic: long context prompting tips",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/long-context-tips"
+    },
+    {
+      "title": "OpenAI: retrieval guide",
+      "url": "https://developers.openai.com/api/docs/guides/retrieval"
+    }
+  ],
+  "teacherTip": "Read the retrieved sources before you read the answer. Most bad answers were decided by retrieval.",
+  "nextStep": "Next: hybrid search. Keyword search finds the codes, names and exact words that embeddings miss."
+}

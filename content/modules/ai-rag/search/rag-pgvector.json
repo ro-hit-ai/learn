@@ -1,0 +1,114 @@
+{
+  "slug": "rag-pgvector",
+  "order": 3,
+  "title": "Postgres and pgvector",
+  "estMinutes": 120,
+  "objectives": [
+    "Run Postgres with pgvector in Docker and create a table with a vector column",
+    "Query by cosine distance with the right operator, and build an HNSW index with the matching operator class",
+    "Filter by metadata safely, and understand iterative index scans",
+    "Write a Python store with psycopg that never builds SQL from user input"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Add `store.py` to `rag-lab` and run its tests with the in-memory store. Then, optionally, run the same tests\nagainst real Postgres with pgvector in Docker.",
+    "steps": [
+      {
+        "text": "Go back to the project",
+        "command": "cd rag-lab"
+      },
+      {
+        "text": "Activate the environment (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Install the Postgres client libraries (about 3 MB)",
+        "py": "install",
+        "args": "pgvector \"psycopg[binary]\""
+      },
+      {
+        "text": "Create `store.py` and `test_store.py` from the lesson."
+      },
+      {
+        "text": "Run the store tests: 5 pass and 1 is skipped (no database yet)",
+        "py": "test",
+        "args": "test_store.py -q -rs"
+      },
+      {
+        "text": "Optional, needs Docker Desktop (see the Docker lesson). Pick your own local password and set it for this terminal only:"
+      },
+      {
+        "text": "Set the password variable",
+        "py": "env",
+        "args": "PGPASSWORD=pick-your-own"
+      },
+      {
+        "text": "Start Postgres with pgvector (about a 175 MB download the first time), reachable only from your machine",
+        "command": "docker run --name rag-pg -e POSTGRES_PASSWORD=\"$PGPASSWORD\" -p 127.0.0.1:5432:5432 -d pgvector/pgvector:pg19-trixie",
+        "powershell": "docker run --name rag-pg -e POSTGRES_PASSWORD=\"$env:PGPASSWORD\" -p 127.0.0.1:5432:5432 -d pgvector/pgvector:pg19-trixie",
+        "cmd": "docker run --name rag-pg -e POSTGRES_PASSWORD=\"%PGPASSWORD%\" -p 127.0.0.1:5432:5432 -d pgvector/pgvector:pg19-trixie"
+      },
+      {
+        "text": "Tell the tests where the database is (no password in it: psycopg reads PGPASSWORD)",
+        "py": "env",
+        "args": "DATABASE_URL=postgresql://postgres@localhost:5432/postgres"
+      },
+      {
+        "text": "Run the tests again: now all 6 pass",
+        "py": "test",
+        "args": "test_store.py -q"
+      },
+      {
+        "text": "Look at the table and its indexes",
+        "command": "docker exec -it rag-pg psql -U postgres -c \"\\d chunks\""
+      },
+      {
+        "text": "Check the plan of a filtered vector query (with 19 rows Postgres may still choose a full scan; that's fine at this size)",
+        "command": "docker exec -it rag-pg psql -U postgres -c \"EXPLAIN SELECT id FROM chunks WHERE access = 'public' ORDER BY embedding <=> (SELECT embedding FROM chunks LIMIT 1) LIMIT 3\""
+      },
+      {
+        "text": "Stop the container when you're done (docker start rag-pg brings it back)",
+        "command": "docker stop rag-pg"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Write the SQL (and explain each in a sentence) for a `chunks` table holding **1,024-dimensional** embeddings:\n\n1. A `halfvec` **expression index** for cosine distance, and the matching query for the 5 nearest public\n   chunks, returning the cosine similarity.\n2. A query that returns at most 5 chunks **with cosine similarity of at least 0.75** that still uses the\n   index. (Hint: a plain `WHERE 1 - (embedding <=> $1) >= 0.75` can't use it.)\n3. A **partial HNSW index** for staff-only chunks, and when it's worth having.\n4. How you'd check with `EXPLAIN` that a query uses the HNSW index, and the two most likely reasons it doesn't.\n\nIf you ran the optional Docker steps, run your SQL and paste the output; otherwise say it's untested.",
+    "rubric": "halfvec(1024) expression index with halfvec_cosine_ops and a query that orders by the same expression; a MATERIALIZED CTE that orders and limits by distance first, then filters by distance; a partial index WHERE access = 'staff' justified for a frequent, selective filter; EXPLAIN shows an Index Scan using the hnsw index, and the usual culprits are a mismatched operator class/expression or a table too small.",
+    "hints": [
+      "The query must use exactly the indexed expression: `embedding::halfvec(1024) <=> $1::halfvec(1024)`.",
+      "pgvector's README uses `WITH nearest AS MATERIALIZED (... ORDER BY distance LIMIT 5) SELECT * FROM nearest WHERE distance < ...`.",
+      "Cosine similarity of at least 0.75 means cosine distance of at most 0.25."
+    ],
+    "solutionMd": "```sql\n-- 1. Half-precision copy in the index; the table keeps full vectors\nCREATE INDEX chunks_half_idx ON chunks USING hnsw ((embedding::halfvec(1024)) halfvec_cosine_ops);\n\nSELECT id, 1 - (embedding::halfvec(1024) <=> $1::halfvec(1024)) AS score\nFROM chunks\nWHERE access = 'public'\nORDER BY embedding::halfvec(1024) <=> $1::halfvec(1024)\nLIMIT 5;\n\n-- 2. Let the index find the nearest rows, then apply the threshold outside\nWITH nearest AS MATERIALIZED (\n    SELECT id, embedding <=> $1 AS distance\n    FROM chunks\n    ORDER BY embedding <=> $1\n    LIMIT 5\n)\nSELECT id, 1 - distance AS score FROM nearest WHERE distance <= 0.25 ORDER BY distance;\n\n-- 3. Only staff chunks; small and fast when staff searches are common and staff pages are few\nCREATE INDEX chunks_staff_idx ON chunks USING hnsw (embedding vector_cosine_ops) WHERE (access = 'staff');\n```\n\n4. `EXPLAIN ANALYZE <query>` should show `Index Scan using chunks_half_idx` (or the HNSW index name). The\nusual reasons it doesn't: the `ORDER BY` expression or operator doesn't match the index (for example `<->`\nagainst `vector_cosine_ops`, or no `::halfvec` cast), or the table is so small that a sequential scan is\ncheaper, which is correct behaviour.\n\nNot run in this course's checks (no Postgres on the checking machine); syntax from the pgvector 1.0 README."
+  },
+  "tags": [
+    "rag",
+    "pgvector",
+    "postgres",
+    "sql",
+    "docker"
+  ],
+  "resources": [
+    {
+      "title": "pgvector README",
+      "url": "https://github.com/pgvector/pgvector"
+    },
+    {
+      "title": "pgvector-python",
+      "url": "https://github.com/pgvector/pgvector-python"
+    },
+    {
+      "title": "pgvector Docker image tags",
+      "url": "https://hub.docker.com/r/pgvector/pgvector/tags"
+    },
+    {
+      "title": "psycopg 3: passing parameters",
+      "url": "https://www.psycopg.org/psycopg3/docs/basic/params.html"
+    }
+  ],
+  "teacherTip": "Run EXPLAIN on every vector query you ship. A silent sequential scan is the most common pgvector bug.",
+  "nextStep": "Next: the RAG pipeline itself. Retrieve, build a prompt with numbered sources, and check the citations."
+}

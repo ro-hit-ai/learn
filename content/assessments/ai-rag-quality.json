@@ -1,0 +1,88 @@
+{
+  "slug": "ai-rag-quality",
+  "title": "Retrieval quality and evaluation",
+  "scope": "topic",
+  "ref": "ai-rag/quality",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "predict-output",
+      "tag": "evaluation",
+      "prompt": "What does this print?",
+      "code": "import math\n\nretrieved = [\"x\", \"a\", \"y\", \"b\"]\nrelevant = {\"a\", \"b\"}\nrecall3 = len(set(retrieved[:3]) & relevant) / len(relevant)\nrr = next(1 / r for r, d in enumerate(retrieved, 1) if d in relevant)\ndcg = sum(1 / math.log2(r + 1) for r, d in enumerate(retrieved[:4], 1) if d in relevant)\nprint(recall3, rr, round(dcg, 2))",
+      "answer": "0.5 0.5 1.06",
+      "explanation": "Only a is in the top 3 (recall 0.5); the first relevant item is at rank 2 (0.5); DCG = 1/log2(3) + 1/log2(5)."
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "tag": "evaluation",
+      "prompt": "Retrieval recall@5 is 0.95, but users report wrong answers. Where do you look first?",
+      "options": [
+        "The embedding model",
+        "Generation: faithfulness, the prompt, stale or conflicting sources",
+        "The chunk size",
+        "The HNSW parameters"
+      ],
+      "answer": 1,
+      "explanation": "If the right chunk is retrieved almost always, the failure is in how the answer is produced from it."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "evaluation",
+      "prompt": "Which statements about LLM-as-judge are true? (choose all)",
+      "options": [
+        "It should be checked against human labels on a sample",
+        "It's free because it's automatic",
+        "Judges can prefer longer answers",
+        "A rubric and structured verdicts make it more consistent"
+      ],
+      "answer": [
+        0,
+        2,
+        3
+      ],
+      "explanation": "Every judged item costs a model call, and judges have biases that need calibrating."
+    },
+    {
+      "id": "q4",
+      "type": "predict-output",
+      "tag": "production",
+      "prompt": "What does this print?",
+      "code": "import hashlib, json\n\ndef h(doc):\n    return hashlib.sha256(json.dumps(doc, sort_keys=True).encode()).hexdigest()[:6]\n\nmanifest = {\"a\": h({\"text\": \"x\", \"access\": \"public\"}), \"b\": h({\"text\": \"y\", \"access\": \"public\"})}\ndocs = {\"a\": {\"text\": \"x\", \"access\": \"staff\"}, \"c\": {\"text\": \"z\", \"access\": \"public\"}}\nchanged = [i for i in docs if manifest.get(i) != h(docs[i])]\ndeleted = [i for i in manifest if i not in docs]\nprint(changed, deleted)",
+      "answer": "['a', 'c'] ['b']",
+      "explanation": "a changed access (re-index it), c is new, and b is gone from the source, so its chunks must be deleted."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "query",
+      "prompt": "What does HyDE embed?",
+      "options": [
+        "The user's question only",
+        "A short hypothetical answer written by a model",
+        "The reranker's scores",
+        "Every chunk twice"
+      ],
+      "answer": 1,
+      "explanation": "Answers look more like documents than questions do. Keep the original question too, and never show the invented text."
+    },
+    {
+      "id": "q6",
+      "type": "short",
+      "tag": "production",
+      "prompt": "A customer saw text from a staff-only page. Name this RAG failure mode in two words.",
+      "answer": [
+        "access leak",
+        "access-control",
+        "access control",
+        "permission",
+        "data leak"
+      ],
+      "explanation": "An access leak: fix it with server-side filters inside the search and a test that proves it can't recur."
+    }
+  ]
+}
