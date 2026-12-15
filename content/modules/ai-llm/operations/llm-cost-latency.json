@@ -1,0 +1,122 @@
+{
+  "slug": "llm-cost-latency",
+  "order": 1,
+  "title": "Cost and latency: pricing, caching, batching and routing",
+  "estMinutes": 65,
+  "objectives": [
+    "Calculate the cost of a request and of a month of traffic from token counts and prices",
+    "Use prompt caching on Anthropic and OpenAI, and structure prompts so the cache hits",
+    "Explain the parts of latency (time to first token, generation speed) and how to cut each",
+    "Pick the cheapest setup that meets the quality bar: model routing, effort, batching and output limits"
+  ],
+  "examples": [
+    {
+      "title": "Cost of one request",
+      "language": "python",
+      "code": "def cost(i, o, pi=0.10, po=0.50):\n    return (i * pi + o * po) / 1_000_000\nprint(f\"${cost(2000, 300):.6f}\")\nprint(f\"${cost(2000, 300) * 1_000_000:,.0f} for a million requests\")\n",
+      "explanation": "Cheap per request, real money at scale."
+    }
+  ],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Write a small cost and latency calculator. Prices are dollars **per million tokens**, in a dict with the keys\n`input`, `cache_read`, `cache_write` and `output`.\n\n- `request_cost(usage, prices)`: `usage` is a dict with `input` (fresh, uncached input tokens),\n  `cache_read`, `cache_write` and `output`. Missing keys count as 0. Return dollars, rounded to 8 places.\n- `latency_s(ttft_s, output_tokens, tokens_per_s)`: total seconds, rounded to 2 places.\n- `cheapest(models, usage)`: `models` maps a name to a prices dict. Return the name of the cheapest model\n  for this usage (first one wins a tie).",
+    "starterFiles": {
+      "main.py": "def request_cost(usage, prices):\n    # TODO\n    return 0.0\n\n\ndef latency_s(ttft_s, output_tokens, tokens_per_s):\n    # TODO\n    return 0.0\n\n\ndef cheapest(models, usage):\n    # TODO\n    return None\n\n\nHAIKU = {\"input\": 0.10, \"cache_read\": 0.01, \"cache_write\": 0.125, \"output\": 0.50}\nprint(request_cost({\"input\": 2000, \"output\": 300}, HAIKU))\nprint(latency_s(0.4, 300, 100))\n"
+    },
+    "tests": [
+      {
+        "name": "input and output",
+        "code": "p = {\"input\": 0.10, \"cache_read\": 0.01, \"cache_write\": 0.125, \"output\": 0.50}\nassert request_cost({\"input\": 2000, \"output\": 300}, p) == 0.00035"
+      },
+      {
+        "name": "cache reads and writes",
+        "code": "p = {\"input\": 0.10, \"cache_read\": 0.01, \"cache_write\": 0.125, \"output\": 0.50}\nassert request_cost({\"input\": 500, \"cache_read\": 2500, \"output\": 200}, p) == 0.000175\nassert request_cost({\"input\": 500, \"cache_write\": 2500, \"output\": 200}, p) == 0.0004625"
+      },
+      {
+        "name": "missing keys are zero",
+        "code": "p = {\"input\": 1.0, \"cache_read\": 0.1, \"cache_write\": 1.25, \"output\": 5.0}\nassert request_cost({\"output\": 1000}, p) == 0.005\nassert request_cost({}, p) == 0.0"
+      },
+      {
+        "name": "latency",
+        "code": "assert latency_s(0.4, 300, 100) == 3.4\nassert latency_s(1.0, 0, 50) == 1.0"
+      },
+      {
+        "name": "cheapest model",
+        "code": "small = {\"input\": 0.10, \"cache_read\": 0.01, \"cache_write\": 0.125, \"output\": 0.50}\nbig = {\"input\": 4.0, \"cache_read\": 0.4, \"cache_write\": 5.0, \"output\": 20.0}\nassert cheapest({\"big\": big, \"small\": small}, {\"input\": 1000, \"output\": 100}) == \"small\""
+      },
+      {
+        "name": "ties go to the first",
+        "code": "p = {\"input\": 1.0, \"cache_read\": 0.1, \"cache_write\": 1.25, \"output\": 5.0}\nassert cheapest({\"a\": p, \"b\": dict(p)}, {\"input\": 10}) == \"a\""
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Decide whether caching and batching are worth it for a feature. Write\n`monthly_report(per_day, prompt_tokens, shared_prefix, output_tokens, prices, batch_share=0.0, days=30)`:\n\n- Every request has `prompt_tokens` of input, of which the first `shared_prefix` tokens are identical in every\n  request, and `output_tokens` of output.\n- **No caching**: everything is fresh input.\n- **With caching**: assume one cache write of the prefix per hour (24 per day, at the `cache_write` price),\n  every other request reads the prefix at `cache_read`, and the rest of the prompt is fresh input.\n- `batch_share` (0 to 1) of the requests go through a batch API at **half** of the with-caching price.\n- Return a dict: `{\"no_cache\": ..., \"with_cache\": ..., \"with_cache_and_batch\": ..., \"saving_pct\": ...}`. Money\n  in dollars rounded to 2 places; `saving_pct` is the saving of `with_cache_and_batch` against `no_cache`,\n  as a percentage rounded to 1 place.\n- Raise `ValueError` if `shared_prefix > prompt_tokens` or `batch_share` is outside 0 to 1.",
+    "starterCode": "def monthly_report(per_day, prompt_tokens, shared_prefix, output_tokens, prices, batch_share=0.0, days=30):\n    pass\n",
+    "tests": [
+      {
+        "name": "no caching baseline",
+        "code": "p = {\"input\": 0.10, \"cache_read\": 0.01, \"cache_write\": 0.125, \"output\": 0.50}\nr = monthly_report(10_000, 3000, 0, 200, p)\nassert r[\"no_cache\"] == 120.0"
+      },
+      {
+        "name": "caching saves money",
+        "code": "p = {\"input\": 0.10, \"cache_read\": 0.01, \"cache_write\": 0.125, \"output\": 0.50}\nr = monthly_report(10_000, 3000, 2500, 200, p)\nassert r[\"with_cache\"] == 52.71\nassert r[\"with_cache_and_batch\"] == 52.71\nassert r[\"saving_pct\"] == 56.1"
+      },
+      {
+        "name": "batching halves part of it",
+        "code": "p = {\"input\": 0.10, \"cache_read\": 0.01, \"cache_write\": 0.125, \"output\": 0.50}\nr = monthly_report(10_000, 3000, 2500, 200, p, batch_share=0.5)\nassert r[\"with_cache_and_batch\"] == 39.53\nassert r[\"saving_pct\"] == 67.1"
+      },
+      {
+        "name": "returns all four keys",
+        "code": "p = {\"input\": 1.0, \"cache_read\": 0.1, \"cache_write\": 1.25, \"output\": 5.0}\nassert set(monthly_report(100, 100, 50, 10, p)) == {\"no_cache\", \"with_cache\", \"with_cache_and_batch\", \"saving_pct\"}"
+      },
+      {
+        "name": "bad inputs",
+        "code": "p = {\"input\": 1.0, \"cache_read\": 0.1, \"cache_write\": 1.25, \"output\": 5.0}\nwith pytest.raises(ValueError):\n    monthly_report(100, 100, 200, 10, p)\nwith pytest.raises(ValueError):\n    monthly_report(100, 100, 50, 10, p, batch_share=1.5)"
+      }
+    ],
+    "rubric": "All 5 tests pass. Costs are computed per day then multiplied by days; 24 cache writes per day and the rest as reads; batching halves only the batch_share fraction; rounding happens only at the end; invalid inputs raise ValueError.",
+    "hints": [
+      "Work in tokens per day first: total fresh input, cache writes, cache reads and output; convert to dollars with one helper.",
+      "Cache writes per day: `min(24, per_day)`; reads are the rest of the requests.",
+      "Round only the final numbers. Rounding in the middle makes the tests miss by a cent."
+    ],
+    "solutionMd": "```python\ndef monthly_report(per_day, prompt_tokens, shared_prefix, output_tokens, prices, batch_share=0.0, days=30):\n    if shared_prefix > prompt_tokens:\n        raise ValueError(\"shared_prefix can't be longer than the prompt\")\n    if not 0 <= batch_share <= 1:\n        raise ValueError(\"batch_share must be between 0 and 1\")\n\n    def dollars(tokens, kind):\n        return tokens * prices[kind] / 1_000_000\n\n    output = dollars(per_day * output_tokens, \"output\")\n    no_cache = (dollars(per_day * prompt_tokens, \"input\") + output) * days\n\n    writes = min(24, per_day) if shared_prefix else 0\n    reads = per_day - writes if shared_prefix else 0\n    fresh = per_day * (prompt_tokens - shared_prefix)\n    cached_day = (dollars(fresh, \"input\") + dollars(writes * shared_prefix, \"cache_write\")\n                  + dollars(reads * shared_prefix, \"cache_read\") + output)\n    with_cache = cached_day * days\n    with_batch = with_cache * (1 - batch_share) + with_cache * batch_share * 0.5\n    return {\n        \"no_cache\": round(no_cache, 2),\n        \"with_cache\": round(with_cache, 2),\n        \"with_cache_and_batch\": round(with_batch, 2),\n        \"saving_pct\": round((no_cache - with_batch) / no_cache * 100, 1),\n    }\n```\n\nThis simple model leaves out retries, tool steps and the fact that cache lifetimes depend on traffic. It's\ngood enough to decide whether caching is worth doing; real usage logs then tell you what you actually pay."
+  },
+  "tags": [
+    "llm",
+    "cost",
+    "latency",
+    "caching",
+    "batch"
+  ],
+  "resources": [
+    {
+      "title": "Anthropic: pricing",
+      "url": "https://docs.claude.com/en/docs/about-claude/pricing"
+    },
+    {
+      "title": "Anthropic: prompt caching",
+      "url": "https://docs.claude.com/en/docs/build-with-claude/prompt-caching"
+    },
+    {
+      "title": "OpenAI: pricing",
+      "url": "https://developers.openai.com/api/docs/pricing"
+    },
+    {
+      "title": "OpenAI: prompt caching",
+      "url": "https://developers.openai.com/api/docs/guides/prompt-caching"
+    },
+    {
+      "title": "Anthropic: batch processing",
+      "url": "https://docs.claude.com/en/docs/build-with-claude/batch-processing"
+    },
+    {
+      "title": "OpenAI: batch API",
+      "url": "https://developers.openai.com/api/docs/guides/batch"
+    }
+  ],
+  "teacherTip": "Put the cost and the TTFT of every call in your logs from day one. You can't optimise what you don't measure.",
+  "nextStep": "Next: errors and rate limits. Retries with backoff, timeouts and a fallback model."
+}

@@ -1,0 +1,92 @@
+{
+  "slug": "llm-errors-limits",
+  "order": 2,
+  "title": "Errors, rate limits, retries and fallbacks",
+  "estMinutes": 60,
+  "objectives": [
+    "Sort LLM API errors into ones to retry and ones to fix",
+    "Retry with exponential backoff and jitter, and honour Retry-After",
+    "Set timeouts and use the SDKs' built-in retries sensibly",
+    "Fall back to another model or a degraded answer when a provider keeps failing"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Add retries and a fallback model to `llm-lab`, tested with scripted failures. Nothing here needs a key.\nOptionally, see a real error: ask a real provider for a model name that doesn't exist (one failed request,\nno charge).",
+    "steps": [
+      {
+        "text": "Go back to the project",
+        "command": "cd llm-lab"
+      },
+      {
+        "text": "Activate the environment (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Create `reliable.py` and `test_reliable.py` from the lesson."
+      },
+      {
+        "text": "Run the new tests",
+        "py": "test",
+        "args": "test_reliable.py -q"
+      },
+      {
+        "text": "Run the whole project: everything should pass, with no network",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Optional: choose a real provider and a model that doesn't exist",
+        "py": "env",
+        "args": "LLM_MODEL=no-such-model"
+      },
+      {
+        "text": "Run `ask.py` and read the error: a 404 (not found), which should never be retried. Then unset LLM_MODEL.",
+        "py": "run",
+        "args": "ask.py hi"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Make `with_retries` honour **Retry-After**:\n\n1. Give `TransientError` an optional `retry_after` (seconds, a float or `None`).\n2. When an error has `retry_after`, wait **at least** that long: `max(retry_after, backoff)`.\n3. Add a `deadline` parameter (total seconds allowed, default `None`). If the next wait would go past the\n   deadline, raise the error straight away instead of waiting.\n4. Write tests: a `retry_after` of 3 seconds is respected; a deadline of 1 second stops a retry that would\n   wait 2 seconds. Use fake `sleep` and a fake clock; no real waiting.\n5. Paste your test output.\n\nIn 2 sentences: why should the server's Retry-After win over your own backoff, and why does a user-facing\nrequest need a deadline?",
+    "rubric": "TransientError stores retry_after; the wait is max(retry_after or 0, backoff); a deadline check uses an injected clock and raises before sleeping past it; tests use fake sleep and clock and pass. The answer says the server knows when capacity returns (retrying earlier just fails again), and that users won't wait indefinitely, so after the deadline a fallback or clear message is better.",
+    "hints": [
+      "`class TransientError(Exception):` with `def __init__(self, msg=\"\", retry_after=None): super().__init__(msg); self.retry_after = retry_after`.",
+      "Inject the clock like sleep: `clock=time.monotonic`. Record `start = clock()` before the loop.",
+      "Check `if deadline is not None and clock() - start + wait > deadline: raise` before calling sleep."
+    ],
+    "solutionMd": "```python\nimport random\nimport time\n\n\nclass TransientError(Exception):\n    def __init__(self, msg=\"\", retry_after=None):\n        super().__init__(msg)\n        self.retry_after = retry_after\n\n\nRETRYABLE = (TransientError, TimeoutError, ConnectionError)\n\n\ndef with_retries(call, attempts=3, base=0.5, sleep=time.sleep, rand=random.random,\n                 deadline=None, clock=time.monotonic):\n    start = clock()\n    for attempt in range(attempts):\n        try:\n            return call()\n        except RETRYABLE as err:\n            if attempt == attempts - 1:\n                raise\n            wait = base * 2 ** attempt * (0.5 + rand())\n            wait = max(getattr(err, \"retry_after\", None) or 0, wait)\n            if deadline is not None and clock() - start + wait > deadline:\n                raise\n            sleep(wait)\n```\n\n```python\ndef test_retry_after_is_respected():\n    waits = []\n    fake = FakeLLM([TransientError(\"429\", retry_after=3.0), \"ok\"])\n    with_retries(lambda: fake.complete(Q), sleep=waits.append, rand=lambda: 0.5)\n    assert waits == [3.0]\n\n\ndef test_deadline_stops_a_long_wait():\n    fake = FakeLLM([TransientError(\"529\", retry_after=2.0), \"ok\"])\n    with pytest.raises(TransientError):\n        with_retries(lambda: fake.complete(Q), sleep=lambda s: None, deadline=1.0, clock=lambda: 0.0)\n    assert len(fake.requests) == 1\n```\n\nThe server's Retry-After reflects when it will actually have capacity, so retrying sooner only adds load and\nfails again. A person waiting on a page gives up after a few seconds, so a deadline lets the app switch to a\nfallback or a clear message while the answer is still useful."
+  },
+  "tags": [
+    "llm",
+    "errors",
+    "retries",
+    "rate-limits",
+    "reliability"
+  ],
+  "resources": [
+    {
+      "title": "Anthropic: errors",
+      "url": "https://docs.claude.com/en/api/errors"
+    },
+    {
+      "title": "Anthropic: rate limits",
+      "url": "https://docs.claude.com/en/api/rate-limits"
+    },
+    {
+      "title": "OpenAI: error codes",
+      "url": "https://developers.openai.com/api/docs/guides/error-codes"
+    },
+    {
+      "title": "OpenAI: rate limits",
+      "url": "https://developers.openai.com/api/docs/guides/rate-limits"
+    },
+    {
+      "title": "AWS Architecture Blog: exponential backoff and jitter",
+      "url": "https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/"
+    }
+  ],
+  "teacherTip": "Write down, for each status code, whether your app retries it. If you can't, your code probably retries the wrong ones.",
+  "nextStep": "Next: safety. Prompt injection, personal data and when not to use an LLM at all."
+}

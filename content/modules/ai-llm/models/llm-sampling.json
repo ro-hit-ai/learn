@@ -1,0 +1,117 @@
+{
+  "slug": "llm-sampling",
+  "order": 3,
+  "title": "Sampling: temperature, top-p and getting repeatable answers",
+  "estMinutes": 55,
+  "objectives": [
+    "Turn scores (logits) into probabilities with softmax and temperature",
+    "Explain top-p (nucleus) sampling and implement it",
+    "Know which APIs accept temperature and top-p today, and which don't",
+    "Get consistent outputs with prompts, structured outputs and tests rather than sampling settings alone"
+  ],
+  "examples": [
+    {
+      "title": "Temperature changes the shape",
+      "language": "python",
+      "code": "import math\ndef softmax(xs, t):\n    exps = [math.exp(x / t) for x in xs]\n    return [round(e / sum(exps), 2) for e in exps]\nfor t in (0.5, 1.0, 2.0):\n    print(t, softmax([2.0, 1.0, 0.1], t))\n",
+      "explanation": "The same scores at three temperatures: lower is sharper, higher is flatter."
+    }
+  ],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Implement the two building blocks of sampling. Both take and return **dicts** of token to number, in the\nsame order as the input.\n\n- `softmax(logits, temperature=1.0)`: probabilities that add up to 1. Subtract the max score before `exp`\n  so large scores don't overflow. If `temperature` is `0`, give the highest-scoring token probability `1.0`\n  and the others `0.0` (the first one wins a tie).\n- `top_p(probs, p)`: keep the most likely tokens, highest first, until their total is **at least** `p`;\n  drop the rest and rescale the kept ones to add up to 1. Return them highest first.",
+    "starterFiles": {
+      "main.py": "import math\n\n\ndef softmax(logits, temperature=1.0):\n    # TODO\n    return {}\n\n\ndef top_p(probs, p):\n    # TODO\n    return probs\n\n\nprint(softmax({\"a\": 2.0, \"b\": 1.0, \"c\": 0.1}))\nprint(top_p({\"a\": 0.5, \"b\": 0.3, \"c\": 0.2}, 0.8))\n"
+    },
+    "tests": [
+      {
+        "name": "adds up to 1",
+        "code": "probs = softmax({\"a\": 2.0, \"b\": 1.0, \"c\": 0.1})\nassert sum(probs.values()) == pytest.approx(1.0)\nassert list(probs) == [\"a\", \"b\", \"c\"]\nassert probs[\"a\"] == pytest.approx(0.659, abs=1e-3)"
+      },
+      {
+        "name": "low temperature sharpens",
+        "code": "assert softmax({\"a\": 2.0, \"b\": 1.0}, 0.5)[\"a\"] > softmax({\"a\": 2.0, \"b\": 1.0}, 1.0)[\"a\"]"
+      },
+      {
+        "name": "large scores don't overflow",
+        "code": "probs = softmax({\"a\": 1000.0, \"b\": 1000.0})\nassert probs == {\"a\": pytest.approx(0.5), \"b\": pytest.approx(0.5)}"
+      },
+      {
+        "name": "temperature 0 is greedy",
+        "code": "assert softmax({\"a\": 1.0, \"b\": 3.0, \"c\": 3.0}, 0) == {\"a\": 0.0, \"b\": 1.0, \"c\": 0.0}"
+      },
+      {
+        "name": "top_p keeps the nucleus",
+        "code": "kept = top_p({\"a\": 0.5, \"b\": 0.3, \"c\": 0.2}, 0.8)\nassert kept == {\"a\": pytest.approx(0.625), \"b\": pytest.approx(0.375)}"
+      },
+      {
+        "name": "top_p sorts highest first",
+        "code": "assert list(top_p({\"x\": 0.1, \"y\": 0.6, \"z\": 0.3}, 0.95)) == [\"y\", \"z\", \"x\"]"
+      },
+      {
+        "name": "tiny p keeps only the favourite",
+        "code": "assert top_p({\"a\": 0.2, \"b\": 0.7, \"c\": 0.1}, 0.01) == {\"b\": 1.0}"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Put sampling together. Write `choose(logits, temperature, p, rng)` that returns one token:\n\n- If `temperature == 0`, return the highest-scoring token (first wins a tie) **without using `rng`**.\n- Otherwise: softmax with the temperature, apply top-p with `p`, then draw: walk the kept tokens in order\n  (highest first), adding their probabilities, and return the first token where the running total is\n  greater than `rng.random()`. If rounding means none is chosen, return the last kept token.\n\nInclude your own `softmax` and `top_p` (copy them from the practice). `rng` is a `random.Random`.",
+    "starterCode": "import math\nimport random\n\n\ndef choose(logits, temperature, p, rng):\n    pass\n",
+    "tests": [
+      {
+        "name": "temperature 0 is greedy and uses no randomness",
+        "code": "import random\nclass NoRandom(random.Random):\n    def random(self):\n        raise AssertionError(\"rng used\")\nassert choose({\"a\": 1.0, \"b\": 2.0}, 0, 1.0, NoRandom()) == \"b\""
+      },
+      {
+        "name": "tiny top-p always picks the favourite",
+        "code": "import random\nrng = random.Random(1)\nassert {choose({\"a\": 1.0, \"b\": 2.0, \"c\": 0.5}, 1.0, 0.01, rng) for _ in range(50)} == {\"b\"}"
+      },
+      {
+        "name": "samples roughly in proportion",
+        "code": "import random, math\nrng = random.Random(123)\npicks = [choose({\"a\": math.log(3), \"b\": 0.0}, 1.0, 1.0, rng) for _ in range(4000)]\nassert picks.count(\"a\") / 4000 == pytest.approx(0.75, abs=0.03)"
+      },
+      {
+        "name": "same seed, same choices",
+        "code": "import random\nlogits = {\"a\": 1.0, \"b\": 0.9, \"c\": 0.8}\nr1, r2 = random.Random(5), random.Random(5)\nassert [choose(logits, 1.2, 0.95, r1) for _ in range(20)] == [choose(logits, 1.2, 0.95, r2) for _ in range(20)]"
+      },
+      {
+        "name": "top-p removes the tail",
+        "code": "import random\nrng = random.Random(9)\nlogits = {\"good\": 5.0, \"ok\": 4.0, \"rare\": -5.0}\nassert \"rare\" not in {choose(logits, 1.0, 0.9, rng) for _ in range(500)}"
+      }
+    ],
+    "rubric": "All 5 tests pass. Greedy path returns before touching rng; softmax subtracts the max; top_p sorts and renormalises; the draw uses a running total with a last-token fallback.",
+    "hints": [
+      "Write `softmax` and `top_p` first and reuse them; `choose` is only a few lines on top.",
+      "In `top_p`, sort with `sorted(probs.items(), key=lambda kv: kv[1], reverse=True)` and stop once the total is at least p.",
+      "Call `rng.random()` once per choice, before the loop, then compare the running total against it."
+    ],
+    "solutionMd": "```python\nimport math\nimport random\n\n\ndef softmax(logits, temperature=1.0):\n    if temperature == 0:\n        best = max(logits, key=logits.get)\n        return {t: (1.0 if t == best else 0.0) for t in logits}\n    scaled = {t: s / temperature for t, s in logits.items()}\n    top = max(scaled.values())\n    exps = {t: math.exp(s - top) for t, s in scaled.items()}\n    total = sum(exps.values())\n    return {t: e / total for t, e in exps.items()}\n\n\ndef top_p(probs, p):\n    kept, total = {}, 0.0\n    for tok, prob in sorted(probs.items(), key=lambda kv: kv[1], reverse=True):\n        kept[tok] = prob\n        total += prob\n        if total >= p:\n            break\n    return {t: q / total for t, q in kept.items()}\n\n\ndef choose(logits, temperature, p, rng):\n    if temperature == 0:\n        return max(logits, key=logits.get)\n    kept = top_p(softmax(logits, temperature), p)\n    r, running = rng.random(), 0.0\n    for tok, prob in kept.items():\n        running += prob\n        if running > r:\n            return tok\n    return tok\n```\n\nThis is the same order real inference engines use: scale by temperature, filter (top-p or top-k), then draw."
+  },
+  "tags": [
+    "llm",
+    "sampling",
+    "temperature",
+    "top-p"
+  ],
+  "resources": [
+    {
+      "title": "OpenAI: Responses API reference (temperature, top_p)",
+      "url": "https://developers.openai.com/api/reference/resources/responses/methods/create"
+    },
+    {
+      "title": "Ollama: OpenAI compatibility (supported options)",
+      "url": "https://docs.ollama.com/api/openai-compatibility"
+    },
+    {
+      "title": "Anthropic: Messages API reference",
+      "url": "https://docs.claude.com/en/api/messages"
+    },
+    {
+      "title": "The Curious Case of Neural Text Degeneration (top-p paper)",
+      "url": "https://arxiv.org/abs/1904.09751"
+    }
+  ],
+  "teacherTip": "If you can't explain why you changed temperature, change it back. Fix the prompt and the output format first.",
+  "nextStep": "Next: your first real API call, through a small client that works with a fake, Claude, OpenAI or a local model."
+}

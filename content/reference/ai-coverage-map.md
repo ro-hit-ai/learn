@@ -117,7 +117,7 @@ one small `LLMClient` interface with a `FakeLLM` used in every test.
 
 | # | Slug | Topics | Run mode | Hours |
 |---|---|---|---|---|
-| C1 | `llm-how-models-work` | Next-token prediction, training vs inference, base vs instruction-tuned, picking a model | Reading | 1.5 |
+| C1 | `llm-how-models-work` | Next-token prediction, training vs inference, base vs instruction-tuned, picking a model | Pyodide (bigram model) | 1.5 |
 | C2 | `llm-tokens-context` | Tokens and tokenizers, counting tokens, context windows, "lost in the middle" | Pyodide | 1.5 |
 | C3 | `llm-sampling` | Temperature, top-p, max tokens, stop sequences, why outputs vary | Pyodide (simulated sampler) | 1 |
 | C4 | `llm-first-call` | Messages (system/user/assistant), SDKs, API keys from env, the `LLMClient` interface + `FakeLLM` | Local Lab, Fake LLM | 2 |
@@ -128,7 +128,7 @@ one small `LLMClient` interface with a `FakeLLM` used in every test.
 | C9 | `llm-conversations-multimodal` | Conversation state, trimming and summarising history, image and PDF inputs (brief) | Local Lab, Fake LLM | 1.5 |
 | C10 | `llm-cost-latency` | Pricing per token, time to first token, prompt caching, batch APIs, model routing | Pyodide (cost calculator) | 1.5 |
 | C11 | `llm-errors-limits` | 429 and 5xx errors, retry with jitter, timeouts, fallback models | Local Lab, Fake LLM | 1.5 |
-| C12 | `llm-safety-basics` | Hallucination, refusals, PII, usage policies, when *not* to use an LLM | Reading | 1 |
+| C12 | `llm-safety-basics` | Prompt injection (direct and indirect), least privilege, output handling, PII redaction, when *not* to use an LLM | Pyodide (redaction, tool policy) | 1 |
 
 ## Module D: Embeddings, vector search and RAG (CORE). 12 lessons, about 19.5 h
 

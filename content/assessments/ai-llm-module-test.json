@@ -1,0 +1,133 @@
+{
+ "slug": "ai-llm-module-test",
+ "title": "LLM fundamentals: module test",
+ "scope": "module",
+ "ref": "ai-llm",
+ "passMark": 75,
+ "timeLimitMin": 25,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "predict-output",
+   "tag": "sampling",
+   "prompt": "What does this print?",
+   "code": "import math\n\ndef softmax(xs, t):\n    top = max(xs)\n    exps = [math.exp((x - top) / t) for x in xs]\n    s = sum(exps)\n    return [round(e / s, 2) for e in exps]\n\nprint(softmax([2.0, 1.0], 1.0))\nprint(softmax([2.0, 1.0], 0.25))\nprint(softmax([5.0, 5.0], 0.1))",
+   "answer": "[0.73, 0.27]\n[0.98, 0.02]\n[0.5, 0.5]",
+   "explanation": "Lower temperature sharpens the distribution towards the top score; equal scores stay equal at any temperature."
+  },
+  {
+   "id": "q2",
+   "type": "predict-output",
+   "tag": "tokens",
+   "prompt": "What does this print?",
+   "code": "def chunk(items, size, overlap):\n    step = size - overlap\n    out = []\n    for i in range(0, len(items), step):\n        out.append(items[i:i + size])\n        if i + size >= len(items):\n            break\n    return out\n\nprint(chunk(list(range(7)), 3, 1))\nprint(len(chunk(list(range(100)), 10, 0)))",
+   "answer": "[[0, 1, 2], [2, 3, 4], [4, 5, 6]]\n10",
+   "explanation": "Each chunk starts size - overlap after the last, so neighbours share one item; the loop stops at the end."
+  },
+  {
+   "id": "q3",
+   "type": "predict-output",
+   "tag": "structured",
+   "prompt": "What does this print?",
+   "code": "import json\n\ndef portable(schema):\n    out = {k: v for k, v in schema.items() if k not in (\"default\", \"title\")}\n    if \"minimum\" in out:\n        out[\"description\"] = f\"minimum={out.pop('minimum')}\"\n    return out\n\ns = portable({\"type\": \"integer\", \"minimum\": 1, \"default\": 2, \"title\": \"Qty\"})\nprint(json.dumps(s, sort_keys=True))",
+   "answer": "{\"description\": \"minimum=1\", \"type\": \"integer\"}",
+   "explanation": "Keywords that not every strict mode accepts are dropped or moved into the description; validation in code still enforces them."
+  },
+  {
+   "id": "q4",
+   "type": "mcq",
+   "tag": "api",
+   "prompt": "Why put a fake LLM client behind the same interface as the real providers?",
+   "options": [
+    "So the fake can be used in production to save money",
+    "So tests are free, offline and exact, and can check what your code sends and how it handles each kind of reply",
+    "Because providers require it",
+    "To make real calls faster"
+   ],
+   "answer": 1,
+   "explanation": "A fake lets tests script replies (text, tool calls, errors, cut-offs) and inspect requests, with no key or network."
+  },
+  {
+   "id": "q5",
+   "type": "mcq",
+   "tag": "tools",
+   "prompt": "A reasoning model returns a tool call together with reasoning items. What must the next request include?",
+   "options": [
+    "Only your tool result",
+    "The model's output items unchanged (including reasoning), then your tool result",
+    "A summary of the reasoning in the system prompt",
+    "Nothing: the provider remembers"
+   ],
+   "answer": 1,
+   "explanation": "Pass the model's turn back exactly as it came (reasoning, thinking and call items), then the results matched by id."
+  },
+  {
+   "id": "q6",
+   "type": "multi",
+   "tag": "safety",
+   "prompt": "Which designs reduce the damage a prompt-injected model can do? (choose all)",
+   "options": [
+    "Least-privilege tools scoped to the current user",
+    "Human confirmation before sending, paying or deleting",
+    "A policy check in code on every tool call",
+    "Letting the model decide whether the user is an admin",
+    "Escaping model output before rendering it as HTML"
+   ],
+   "answer": [
+    0,
+    1,
+    2,
+    4
+   ],
+   "explanation": "Controls in code limit what a fooled model can do. Never let the model decide permissions."
+  },
+  {
+   "id": "q7",
+   "type": "short",
+   "tag": "streaming",
+   "prompt": "What does TTFT stand for?",
+   "answer": [
+    "time to first token"
+   ],
+   "explanation": "Time to first token: the wait before the first output appears, the main latency number for chat."
+  },
+  {
+   "id": "q8",
+   "type": "mcq",
+   "tag": "cost",
+   "prompt": "Which change usually cuts both cost and latency the most for a chat answer?",
+   "options": [
+    "Asking for a shorter answer and lowering reasoning effort",
+    "Raising max_tokens",
+    "Adding more few-shot examples",
+    "Switching to the largest model"
+   ],
+   "answer": 0,
+   "explanation": "Output tokens are the most expensive and take the longest to generate; reasoning tokens count as output too."
+  },
+  {
+   "id": "q9",
+   "type": "mcq",
+   "tag": "errors",
+   "prompt": "Your code retries 3 times, and the SDK under it also retries 2 times. How many requests can one failing call make?",
+   "options": [
+    "3",
+    "5",
+    "9",
+    "Up to 12: 4 attempts by your code × 3 attempts by the SDK each"
+   ],
+   "answer": 3,
+   "explanation": "Retries multiply across layers: 1 + 3 tries in your code, each making 1 + 2 SDK attempts. Decide on one layer that retries."
+  },
+  {
+   "id": "q10",
+   "type": "short",
+   "tag": "structured",
+   "prompt": "Which Pydantic method validates a JSON string from a model and returns an instance?",
+   "answer": [
+    "model_validate_json"
+   ],
+   "explanation": "`Model.model_validate_json(text)` parses and validates in one step, raising `ValidationError` on problems."
+  }
+ ]
+}

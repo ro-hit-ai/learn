@@ -1,0 +1,88 @@
+{
+ "slug": "ai-llm-models",
+ "title": "How models work: tokens, context and sampling",
+ "scope": "topic",
+ "ref": "ai-llm/models",
+ "passMark": 70,
+ "timeLimitMin": 15,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "predict-output",
+   "tag": "next-token",
+   "prompt": "What does this print?",
+   "code": "from collections import Counter, defaultdict\n\nwords = \"a b a c a b\".split()\nfollows = defaultdict(Counter)\nfor cur, nxt in zip(words, words[1:]):\n    follows[cur][nxt] += 1\nprint(follows[\"a\"].most_common(1)[0])\nprint(dict(follows[\"b\"]))\nprint(follows[\"c\"][\"z\"])",
+   "answer": "('b', 2)\n{'a': 1}\n0",
+   "explanation": "`a` is followed by `b` twice and `c` once. `b` is followed by `a` once (the last `b` has no follower). A missing key in a Counter is 0."
+  },
+  {
+   "id": "q2",
+   "type": "mcq",
+   "tag": "next-token",
+   "prompt": "A chat app sends only the user's newest message on each turn. What happens?",
+   "options": [
+    "The model remembers the conversation from its own memory",
+    "The model has no idea what was said before, because each request is independent",
+    "The API rejects the request",
+    "The provider adds the history automatically"
+   ],
+   "answer": 1,
+   "explanation": "Models are stateless. The app must resend the history (or use an optional server-side state feature)."
+  },
+  {
+   "id": "q3",
+   "type": "predict-output",
+   "tag": "tokens",
+   "prompt": "What does this print?",
+   "code": "import math\n\nwindow, reserve = 8000, 1000\nfor chars in [20_000, 28_000, 28_004]:\n    tokens = math.ceil(chars / 4)\n    print(tokens, tokens + reserve <= window)",
+   "answer": "5000 True\n7000 True\n7001 False",
+   "explanation": "At about 4 characters per token, 28,000 characters is 7,000 tokens, which exactly fits with 1,000 reserved for output; 4 more characters is one token too many."
+  },
+  {
+   "id": "q4",
+   "type": "multi",
+   "tag": "context-window",
+   "prompt": "What counts against a request's context window? (choose all)",
+   "options": [
+    "The system prompt",
+    "Earlier messages you resend",
+    "Tool definitions",
+    "The output the model writes, including hidden reasoning",
+    "Previous requests you didn't resend"
+   ],
+   "answer": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "explanation": "Everything in this request plus the output it generates. Earlier requests only count if you send them again."
+  },
+  {
+   "id": "q5",
+   "type": "short",
+   "tag": "sampling",
+   "prompt": "Which sampling method keeps only the most likely tokens whose probabilities add up to p? (two words or the short name)",
+   "answer": [
+    "top-p",
+    "top p",
+    "nucleus"
+   ],
+   "explanation": "Top-p, also called nucleus sampling, keeps the smallest set of tokens whose probabilities reach p."
+  },
+  {
+   "id": "q6",
+   "type": "mcq",
+   "tag": "sampling",
+   "prompt": "You need consistent JSON from a current Claude model that rejects non-default temperature. What's the best approach?",
+   "options": [
+    "Send temperature 0 anyway",
+    "Retry until two answers match",
+    "Use a clear prompt with a JSON schema (structured outputs) and validate the result",
+    "Switch to the highest temperature for more options"
+   ],
+   "answer": 2,
+   "explanation": "When sampling settings aren't available, consistency comes from the prompt, structured outputs and validation in code."
+  }
+ ]
+}

@@ -1,0 +1,96 @@
+{
+  "slug": "llm-streaming",
+  "order": 3,
+  "title": "Streaming: tokens as they arrive, in a terminal and through FastAPI",
+  "estMinutes": 60,
+  "objectives": [
+    "Explain why streaming improves perceived speed and what time to first token means",
+    "Read streaming events from Anthropic and OpenAI-style APIs",
+    "Forward a model stream to a browser with FastAPI and Server-Sent Events",
+    "Handle errors and cut-offs that happen in the middle of a stream"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Add streaming to `llm-lab`: in the terminal, and through a FastAPI endpoint tested with the fake. FastAPI\nand its test client were installed in module B; if this environment doesn't have them, the install step\ndownloads about 6 MB.",
+    "steps": [
+      {
+        "text": "Go back to the project",
+        "command": "cd llm-lab"
+      },
+      {
+        "text": "Activate the environment (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Install FastAPI with its test client and server",
+        "py": "install",
+        "args": "\"fastapi[standard]\""
+      },
+      {
+        "text": "Create `stream.py` and `test_stream.py` from the lesson."
+      },
+      {
+        "text": "Run the tests",
+        "py": "test",
+        "args": "test_stream.py -q"
+      },
+      {
+        "text": "Stream from the fake in your terminal",
+        "py": "run",
+        "args": "stream.py"
+      },
+      {
+        "text": "Start the server (leave it running)",
+        "command": "fastapi dev stream.py"
+      },
+      {
+        "text": "In a second terminal (Git Bash on Windows), watch the events arrive; -N turns off curl's buffering",
+        "command": "curl -N localhost:8000/ask/stream -H 'Content-Type: application/json' -d '{\"question\": \"hi\"}'"
+      },
+      {
+        "text": "Optional: stop the server, choose a real provider, start it again and repeat the curl (one request)",
+        "py": "env",
+        "args": "LLM_PROVIDER=anthropic"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Make the endpoint report **time to first token**:\n\n1. In `sse`, measure the time from the start of the generator to the first chunk with `time.perf_counter()`,\n   and send it as a final event before `[DONE]`: `event: stats` with `data: {\"ttft_ms\": ...}`.\n2. Write a test with a fake client whose `stream` sleeps 0.05 seconds before yielding, and check that\n   `ttft_ms` is at least 50.\n3. Paste your test output and the curl output from the fake (and a real model, if you tried one).\n\nIn 2 to 3 sentences: why is TTFT measured at the first chunk rather than when the request arrives, and what\nwould make TTFT worse on a real model?",
+    "rubric": "sse records the start time, captures the first chunk time once, and yields an `event: stats` block with ttft_ms before [DONE]; the test uses a slow fake stream and asserts ttft_ms >= 50; existing tests still pass (the format test may need updating). The answer explains that TTFT is what the user waits for before seeing anything, and names factors like long prompts, high reasoning effort, cold local models or a busy provider.",
+    "hints": [
+      "Set `start = time.perf_counter()` and `first = None` before the loop; set `first` on the first chunk only.",
+      "A slow fake: a small class with `def stream(self, messages, **kw): time.sleep(0.05); yield \"hi\"`.",
+      "Remember to update `test_sse_format`, which expects exactly three events."
+    ],
+    "solutionMd": "```python\nimport time\n\ndef sse(chunks):\n    start, first = time.perf_counter(), None\n    try:\n        for chunk in chunks:\n            if first is None:\n                first = time.perf_counter()\n            yield f\"data: {json.dumps({'delta': chunk})}\\n\\n\"\n    except Exception as err:\n        yield f\"event: error\\ndata: {json.dumps({'error': type(err).__name__})}\\n\\n\"\n        return\n    ttft = round(((first or time.perf_counter()) - start) * 1000)\n    yield f\"event: stats\\ndata: {json.dumps({'ttft_ms': ttft})}\\n\\n\"\n    yield \"data: [DONE]\\n\\n\"\n```\n\n```python\nclass SlowFake:\n    def stream(self, messages, **kwargs):\n        time.sleep(0.05)\n        yield \"hi\"\n\ndef test_reports_ttft():\n    events = list(sse(SlowFake().stream([])))\n    stats = next(e for e in events if e.startswith(\"event: stats\"))\n    assert json.loads(stats.split(\"data: \")[1])[\"ttft_ms\"] >= 50\n```\n\nTTFT is how long the user stares at nothing, so it's measured at the first visible chunk. On a real model it\ngets worse with long prompts (more input to read), higher reasoning effort (thinking before the first text),\na local model loading into memory, or a busy provider."
+  },
+  "tags": [
+    "llm",
+    "streaming",
+    "sse",
+    "fastapi",
+    "latency"
+  ],
+  "resources": [
+    {
+      "title": "Anthropic: streaming messages",
+      "url": "https://docs.claude.com/en/docs/build-with-claude/streaming"
+    },
+    {
+      "title": "OpenAI: streaming API responses",
+      "url": "https://developers.openai.com/api/docs/guides/streaming-responses"
+    },
+    {
+      "title": "MDN: using server-sent events",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events"
+    },
+    {
+      "title": "FastAPI: StreamingResponse",
+      "url": "https://fastapi.tiangolo.com/advanced/custom-response/#streamingresponse"
+    }
+  ],
+  "teacherTip": "Always test the unhappy stream: a fake that yields two chunks and then raises. That's the bug users find first.",
+  "nextStep": "Next: conversations and images. Keeping chat history inside a budget, summarising old turns, and sending pictures."
+}

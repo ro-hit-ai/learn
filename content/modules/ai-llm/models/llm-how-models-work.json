@@ -1,0 +1,124 @@
+{
+  "slug": "llm-how-models-work",
+  "order": 1,
+  "title": "How LLMs work: next-token prediction",
+  "estMinutes": 50,
+  "objectives": [
+    "Explain an LLM as a function that predicts the next token from the tokens so far",
+    "Describe pre-training, instruction tuning and why chat models follow a format",
+    "Build a tiny next-word model in Python and generate text with it",
+    "Explain why models make things up, and what that means for the apps you build"
+  ],
+  "examples": [
+    {
+      "title": "Most common next word",
+      "language": "python",
+      "code": "from collections import Counter\nfollows = Counter([\"cat\", \"mat\", \"cat\", \"dog\"])\nprint(follows.most_common(1))\n",
+      "explanation": "The core of the tiny model: count, then take the most common."
+    }
+  ],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Build a tiny next-word model, the same shape as an LLM: context in, a choice for the next word out.\n\n- `train(text)` returns a dict that maps each word to a `Counter` of the words that came right after it.\n- `next_word(model, word)` returns the most common next word, or `None` if the word never had a follower.\n  For ties, return the one that appeared first in the text (`Counter.most_common` already does this).\n- `generate(model, start, n)` returns a list of words: `start`, then up to `n` more, stopping early if a\n  word has no follower.",
+    "starterFiles": {
+      "main.py": "from collections import Counter, defaultdict\n\n\ndef train(text):\n    # TODO: count which word follows which\n    return {}\n\n\ndef next_word(model, word):\n    # TODO\n    return None\n\n\ndef generate(model, start, n):\n    # TODO: use next_word in a loop\n    return [start]\n\n\nmodel = train(\"the cat sat on the mat . the cat ate . the dog sat .\")\nprint(next_word(model, \"the\"))\nprint(generate(model, \"the\", 5))\n"
+    },
+    "tests": [
+      {
+        "name": "counts followers",
+        "code": "m = train(\"a b a c a b\")\nassert m[\"a\"] == Counter({\"b\": 2, \"c\": 1})\nassert m[\"b\"] == Counter({\"a\": 1})"
+      },
+      {
+        "name": "last word has no followers",
+        "code": "m = train(\"x y z\")\nassert \"z\" not in m or not m[\"z\"]"
+      },
+      {
+        "name": "most common next word",
+        "code": "m = train(\"the cat sat on the mat . the cat ate\")\nassert next_word(m, \"the\") == \"cat\""
+      },
+      {
+        "name": "ties go to the first seen",
+        "code": "m = train(\"a x a y\")\nassert next_word(m, \"a\") == \"x\""
+      },
+      {
+        "name": "unknown word gives None",
+        "code": "assert next_word(train(\"a b\"), \"q\") is None"
+      },
+      {
+        "name": "generate follows the chain",
+        "code": "m = train(\"the cat sat on the mat . the cat ate . the dog sat .\")\nassert generate(m, \"the\", 5) == [\"the\", \"cat\", \"sat\", \"on\", \"the\", \"cat\"]"
+      },
+      {
+        "name": "generate stops early",
+        "code": "assert generate(train(\"one two three\"), \"one\", 10) == [\"one\", \"two\", \"three\"]"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Real models output **probabilities**, not just one word. Extend the idea:\n\n- `next_word_probs(model, word)` returns a dict of next word to probability (count divided by the total for\n  that word), rounded to 3 places, ordered from most to least likely (ties keep first-seen order). Return\n  `{}` for an unknown word. `model` is a dict of `Counter`s like the practice.\n- `sequence_probability(model, words)` returns the probability of the whole list of words: the product of\n  each word's probability given the one before it. Return `0.0` if any step is impossible, and `1.0` for a\n  list with fewer than 2 words. Don't round this one.",
+    "starterCode": "from collections import Counter\n\n\ndef next_word_probs(model, word):\n    pass\n\n\ndef sequence_probability(model, words):\n    pass\n",
+    "tests": [
+      {
+        "name": "probabilities",
+        "code": "m = {\"the\": Counter({\"cat\": 2, \"mat\": 1, \"dog\": 1})}\nassert next_word_probs(m, \"the\") == {\"cat\": 0.5, \"mat\": 0.25, \"dog\": 0.25}"
+      },
+      {
+        "name": "ordered most likely first",
+        "code": "m = {\"a\": Counter({\"x\": 1, \"y\": 3})}\nassert list(next_word_probs(m, \"a\")) == [\"y\", \"x\"]"
+      },
+      {
+        "name": "rounded to 3 places",
+        "code": "m = {\"a\": Counter({\"x\": 1, \"y\": 1, \"z\": 1})}\nassert next_word_probs(m, \"a\") == {\"x\": 0.333, \"y\": 0.333, \"z\": 0.333}"
+      },
+      {
+        "name": "unknown word",
+        "code": "assert next_word_probs({}, \"q\") == {}"
+      },
+      {
+        "name": "sequence probability",
+        "code": "m = {\"the\": Counter({\"cat\": 2, \"dog\": 2}), \"cat\": Counter({\"sat\": 1, \"ate\": 1})}\nassert sequence_probability(m, [\"the\", \"cat\", \"sat\"]) == pytest.approx(0.25)"
+      },
+      {
+        "name": "impossible step is 0",
+        "code": "m = {\"the\": Counter({\"cat\": 1})}\nassert sequence_probability(m, [\"the\", \"dog\"]) == 0.0\nassert sequence_probability(m, [\"cat\", \"the\"]) == 0.0"
+      },
+      {
+        "name": "short lists",
+        "code": "assert sequence_probability({}, [\"hi\"]) == 1.0\nassert sequence_probability({}, []) == 1.0"
+      }
+    ],
+    "rubric": "All 7 tests pass. Probabilities divide by the total count for that word; ordering comes from most_common; the product stops at 0.0 for an unseen pair without a KeyError.",
+    "hints": [
+      "`total = sum(counter.values())`, then loop over `counter.most_common()`.",
+      "Pair each word with the next using `zip(words, words[1:])`.",
+      "Use `model.get(prev, Counter())[word]`, which is 0 for anything unseen, so you never get a KeyError."
+    ],
+    "solutionMd": "```python\nfrom collections import Counter\n\n\ndef next_word_probs(model, word):\n    counts = model.get(word)\n    if not counts:\n        return {}\n    total = sum(counts.values())\n    return {w: round(c / total, 3) for w, c in counts.most_common()}\n\n\ndef sequence_probability(model, words):\n    p = 1.0\n    for prev, word in zip(words, words[1:]):\n        counts = model.get(prev, Counter())\n        total = sum(counts.values())\n        if total == 0 or counts[word] == 0:\n            return 0.0\n        p *= counts[word] / total\n    return p\n```\n\nMultiplying many probabilities gets tiny fast; real systems add *log* probabilities instead. Some APIs can\nreturn per-token log probabilities (`logprobs`), which is useful for confidence scores and evaluation."
+  },
+  "tags": [
+    "llm",
+    "fundamentals",
+    "transformers"
+  ],
+  "resources": [
+    {
+      "title": "Anthropic: how Claude models work (glossary)",
+      "url": "https://docs.claude.com/en/docs/about-claude/glossary"
+    },
+    {
+      "title": "OpenAI: text generation guide",
+      "url": "https://developers.openai.com/api/docs/guides/text"
+    },
+    {
+      "title": "Attention Is All You Need (the transformer paper)",
+      "url": "https://arxiv.org/abs/1706.03762"
+    },
+    {
+      "title": "Python docs: collections.Counter",
+      "url": "https://docs.python.org/3/library/collections.html#collections.Counter"
+    }
+  ],
+  "teacherTip": "When an answer surprises you, ask: what in the input made this continuation likely? That question fixes most prompt problems.",
+  "nextStep": "Next you'll see what a token really is and why token counts decide cost and what fits in a request."
+}

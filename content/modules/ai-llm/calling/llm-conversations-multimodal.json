@@ -1,0 +1,88 @@
+{
+  "slug": "llm-conversations-multimodal",
+  "order": 4,
+  "title": "Conversations and images: history, summaries and multimodal input",
+  "estMinutes": 60,
+  "objectives": [
+    "Build a multi-turn chat where your app owns and resends the history",
+    "Keep long conversations inside a budget by trimming and summarising",
+    "Send an image with a question in both provider styles",
+    "Know the trade-offs of server-side conversation state"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Add a terminal chat with a budget, and the image helpers, to `llm-lab`. Everything is tested with the fake.\nOptionally chat with a real model; each line you type is one request (the cap stops you at 20).",
+    "steps": [
+      {
+        "text": "Go back to the project",
+        "command": "cd llm-lab"
+      },
+      {
+        "text": "Activate the environment (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Create `chat.py`, `test_chat.py`, `vision.py` and `test_vision.py` from the lesson."
+      },
+      {
+        "text": "Run every test in the project so far",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Chat with the fake (an empty line quits)",
+        "py": "run",
+        "args": "chat.py"
+      },
+      {
+        "text": "Optional: choose a real provider",
+        "py": "env",
+        "args": "LLM_PROVIDER=anthropic"
+      },
+      {
+        "text": "Chat for real: tell it your name, talk about something else, then ask for your name back",
+        "py": "run",
+        "args": "chat.py"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Make the chat **save and load** conversations, so a user can continue later:\n\n1. Add `save(history, summary, path)` and `load(path)` to `chat.py`, using JSON. `load` returns\n   `([], \"\")` if the file doesn't exist.\n2. Write two tests with pytest's `tmp_path`: a round trip (save then load gives the same data), and loading a\n   missing file.\n3. Paste the test output.\n\nIn 3 to 4 sentences: what personal data could end up in these files, how long would you keep them in a\nreal product, and what would you do differently if many users shared one server?",
+    "rubric": "save writes {'history': ..., 'summary': ...} as JSON; load returns the same structure or ([], '') for a missing file; both tests use tmp_path and pass. The answer mentions names, contact details and anything the user typed; a stated retention period with deletion; and per-user storage (a database keyed by user and conversation id, not one file) with access checks.",
+    "hints": [
+      "`json.dump({\"history\": history, \"summary\": summary}, f)` and the reverse with `json.load`.",
+      "Use `pathlib.Path(path).exists()` for the missing-file case.",
+      "`tmp_path` is a pytest fixture: add it as a test parameter and build `tmp_path / \"chat.json\"`."
+    ],
+    "solutionMd": "```python\nimport json\nfrom pathlib import Path\n\n\ndef save(history, summary, path):\n    Path(path).write_text(json.dumps({\"history\": history, \"summary\": summary}), encoding=\"utf-8\")\n\n\ndef load(path):\n    p = Path(path)\n    if not p.exists():\n        return [], \"\"\n    data = json.loads(p.read_text(encoding=\"utf-8\"))\n    return data[\"history\"], data[\"summary\"]\n\n\ndef test_round_trip(tmp_path):\n    history = [{\"role\": \"user\", \"content\": \"hi\"}, {\"role\": \"assistant\", \"content\": \"hello\"}]\n    save(history, \"- met Asha\", tmp_path / \"chat.json\")\n    assert load(tmp_path / \"chat.json\") == (history, \"- met Asha\")\n\n\ndef test_missing_file(tmp_path):\n    assert load(tmp_path / \"nope.json\") == ([], \"\")\n```\n\nAnything the user typed can be personal: names, emails, health or money details, other people's data. A real\nproduct would keep chats only as long as the user needs them (for example 30 days, or until they delete\nthem) and tell users that. With many users, one file per process is wrong: store conversations in a database\nkeyed by user and conversation id, and check that the person asking owns the conversation."
+  },
+  "tags": [
+    "llm",
+    "chat",
+    "conversation",
+    "multimodal",
+    "vision"
+  ],
+  "resources": [
+    {
+      "title": "Anthropic: vision",
+      "url": "https://docs.claude.com/en/docs/build-with-claude/vision"
+    },
+    {
+      "title": "OpenAI: images and vision",
+      "url": "https://developers.openai.com/api/docs/guides/images-vision"
+    },
+    {
+      "title": "OpenAI: conversation state",
+      "url": "https://developers.openai.com/api/docs/guides/conversation-state"
+    },
+    {
+      "title": "pytest: the tmp_path fixture",
+      "url": "https://docs.pytest.org/en/stable/how-to/tmp_path.html"
+    }
+  ],
+  "teacherTip": "Print the exact messages you send for one turn, at least once. Most chat bugs are visible in that list.",
+  "nextStep": "Next: structured outputs. JSON that matches a schema, validated with Pydantic, on both providers."
+}

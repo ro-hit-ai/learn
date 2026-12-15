@@ -1,0 +1,120 @@
+{
+  "slug": "llm-tokens-context",
+  "order": 2,
+  "title": "Tokens and context windows",
+  "estMinutes": 55,
+  "objectives": [
+    "Explain what a token is and estimate token counts for English text",
+    "Explain the context window and how input and output share it",
+    "Count tokens properly with each provider's tools",
+    "Keep a conversation inside a token budget by dropping the oldest turns"
+  ],
+  "examples": [
+    {
+      "title": "Estimate tokens",
+      "language": "python",
+      "code": "import math\ntext = \"Tokens are pieces of words.\"\nprint(len(text), math.ceil(len(text) / 4))\n",
+      "explanation": "27 characters is about 7 tokens by the English rule of thumb."
+    }
+  ],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Write three helpers that a chat app needs before every request:\n\n- `rough_tokens(text)`: the English estimate, `ceil(len(text) / 4)`. Empty text is `0`.\n- `room_for_output(window, prompt_tokens, wanted)`: how many output tokens you can actually ask for. That's\n  `wanted`, unless the window doesn't have that much room left, then whatever is left. Never negative.\n- `trim_to_fit(messages, budget)`: keep every `system` message, then as many of the **newest** other\n  messages as fit, counting `rough_tokens(m[\"content\"])`. Keep the original order.",
+    "starterFiles": {
+      "main.py": "import math\n\n\ndef rough_tokens(text):\n    # TODO\n    return 0\n\n\ndef room_for_output(window, prompt_tokens, wanted):\n    # TODO\n    return wanted\n\n\ndef trim_to_fit(messages, budget):\n    # TODO: keep system messages, then the newest messages that fit\n    return messages\n\n\nprint(rough_tokens(\"Hello world\"))\nprint(room_for_output(1000, 900, 300))\n"
+    },
+    "tests": [
+      {
+        "name": "rough tokens",
+        "code": "assert rough_tokens(\"Hello world\") == 3\nassert rough_tokens(\"abcd\") == 1\nassert rough_tokens(\"\") == 0"
+      },
+      {
+        "name": "enough room",
+        "code": "assert room_for_output(1000, 500, 300) == 300"
+      },
+      {
+        "name": "not enough room",
+        "code": "assert room_for_output(1000, 900, 300) == 100"
+      },
+      {
+        "name": "never negative",
+        "code": "assert room_for_output(1000, 1200, 300) == 0"
+      },
+      {
+        "name": "keeps everything when it fits",
+        "code": "msgs = [{\"role\": \"user\", \"content\": \"hi\"}, {\"role\": \"assistant\", \"content\": \"hello\"}]\nassert trim_to_fit(msgs, 100) == msgs"
+      },
+      {
+        "name": "drops the oldest and keeps the system message",
+        "code": "msgs = [{\"role\": \"system\", \"content\": \"s\" * 40},\n        {\"role\": \"user\", \"content\": \"a\" * 400},\n        {\"role\": \"assistant\", \"content\": \"b\" * 40},\n        {\"role\": \"user\", \"content\": \"c\" * 40}]\nkept = trim_to_fit(msgs, 40)\nassert [m[\"content\"][0] for m in kept] == [\"s\", \"b\", \"c\"]"
+      },
+      {
+        "name": "stops at the first message that doesn't fit",
+        "code": "msgs = [{\"role\": \"user\", \"content\": \"a\" * 4},\n        {\"role\": \"assistant\", \"content\": \"b\" * 400},\n        {\"role\": \"user\", \"content\": \"c\" * 4}]\nassert [m[\"content\"][0] for m in trim_to_fit(msgs, 10)] == [\"c\"]"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Long documents must be split into **chunks** before you send them to a model or index them for search\n(module D). Write `chunk(tokens, size, overlap)`:\n\n- `tokens` is a list (of words or token ids). Return a list of lists, each at most `size` long.\n- Each chunk starts `size - overlap` items after the previous one, so neighbouring chunks share `overlap`\n  items (that keeps sentences that cross a boundary readable in at least one chunk).\n- Stop once a chunk reaches the end of the list; don't emit a final chunk that is only overlap.\n- Raise `ValueError` if `size < 1`, `overlap < 0` or `overlap >= size`.\n- An empty list gives `[]`.",
+    "starterCode": "def chunk(tokens, size, overlap=0):\n    pass\n",
+    "tests": [
+      {
+        "name": "no overlap",
+        "code": "assert chunk(list(\"abcdefg\"), 3) == [list(\"abc\"), list(\"def\"), list(\"g\")]"
+      },
+      {
+        "name": "with overlap",
+        "code": "assert chunk(list(range(10)), 4, 1) == [[0, 1, 2, 3], [3, 4, 5, 6], [6, 7, 8, 9]]"
+      },
+      {
+        "name": "no chunk that is only overlap",
+        "code": "assert chunk(list(range(5)), 3, 1) == [[0, 1, 2], [2, 3, 4]]"
+      },
+      {
+        "name": "shorter than one chunk",
+        "code": "assert chunk([1, 2], 5, 2) == [[1, 2]]"
+      },
+      {
+        "name": "empty input",
+        "code": "assert chunk([], 3, 1) == []"
+      },
+      {
+        "name": "bad settings",
+        "code": "for args in [(0, 0), (3, 3), (3, -1), (2, 5)]:\n    with pytest.raises(ValueError):\n        chunk([1, 2, 3], *args)"
+      }
+    ],
+    "rubric": "All 6 tests pass. The step is size - overlap; the loop stops once a chunk reaches the end; invalid settings raise ValueError before any work.",
+    "hints": [
+      "Validate first: `if size < 1 or overlap < 0 or overlap >= size: raise ValueError(...)`.",
+      "Use `range(0, len(tokens), step)` where `step = size - overlap`, and slice `tokens[i:i + size]`.",
+      "After appending a chunk, `break` if `i + size >= len(tokens)`."
+    ],
+    "solutionMd": "```python\ndef chunk(tokens, size, overlap=0):\n    if size < 1 or overlap < 0 or overlap >= size:\n        raise ValueError(\"need size >= 1 and 0 <= overlap < size\")\n    step = size - overlap\n    out = []\n    for i in range(0, len(tokens), step):\n        out.append(tokens[i:i + size])\n        if i + size >= len(tokens):\n            break\n    return out\n```\n\nReal chunkers usually split on sentences or headings first, then by tokens, so chunks don't cut a sentence in\nhalf. You'll build one in module D."
+  },
+  "tags": [
+    "llm",
+    "tokens",
+    "context-window"
+  ],
+  "resources": [
+    {
+      "title": "Anthropic: token counting",
+      "url": "https://docs.claude.com/en/docs/build-with-claude/token-counting"
+    },
+    {
+      "title": "Anthropic: context windows",
+      "url": "https://docs.claude.com/en/docs/build-with-claude/context-windows"
+    },
+    {
+      "title": "OpenAI: tiktoken (tokenizer library)",
+      "url": "https://github.com/openai/tiktoken"
+    },
+    {
+      "title": "Ollama: API reference (token counts in replies)",
+      "url": "https://docs.ollama.com/api"
+    }
+  ],
+  "teacherTip": "Log input and output tokens for every call from day one. Real numbers beat estimates, and they are what you pay for.",
+  "nextStep": "Next: how the model chooses each token (temperature and top-p), and which APIs still let you set them."
+}

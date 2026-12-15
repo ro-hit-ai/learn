@@ -1,0 +1,137 @@
+{
+  "slug": "llm-first-call",
+  "order": 1,
+  "title": "Calling an LLM API: one interface, a fake and two provider styles",
+  "estMinutes": 75,
+  "objectives": [
+    "Describe what every LLM API request and response contains, across providers",
+    "Call Claude (Messages API) and OpenAI-style APIs (Responses API, including Ollama) from Python",
+    "Write a small client interface with a free fake for tests and a request cap for real calls",
+    "Keep keys out of code and Git, and check stop reasons and token usage on every reply"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Start the `llm-lab` project that the rest of this module builds on. Everything runs on the fake client\nfirst: no key, no cost. Downloads: Pydantic (about 5 MB) and pytest (about 3 MB), if you don't already have\nthem. The last steps are optional and use a real model.",
+    "steps": [
+      {
+        "text": "Make the project folder and go into it",
+        "command": "mkdir llm-lab && cd llm-lab"
+      },
+      {
+        "text": "Create the project's environment",
+        "py": "project-init"
+      },
+      {
+        "text": "Activate it (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Install the two packages the tests need",
+        "py": "install",
+        "args": "pydantic pytest"
+      },
+      {
+        "text": "Start a Git repository",
+        "command": "git init"
+      },
+      {
+        "text": "Create `.gitignore` with three lines: `.env`, `.venv/` and `__pycache__/`. Do this before anything else."
+      },
+      {
+        "text": "Check that Git ignores .env: it prints the matching line, `.gitignore:1:.env`",
+        "command": "git check-ignore -v .env"
+      },
+      {
+        "text": "Create `llm.py`, `ask.py` and `test_llm.py` from the lesson."
+      },
+      {
+        "text": "Run the tests: 6 should pass, with no network",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Ask the fake a question",
+        "py": "run",
+        "args": "ask.py What is a token?"
+      },
+      {
+        "text": "Optional, real model (choose one). Claude: install the SDK (about 40 MB on disk once installed)",
+        "py": "install",
+        "args": "anthropic"
+      },
+      {
+        "text": "Then sign in once with `ant auth login` (or set ANTHROPIC_API_KEY in this terminal only), and choose the provider",
+        "py": "env",
+        "args": "LLM_PROVIDER=anthropic"
+      },
+      {
+        "text": "Or OpenAI: install the SDK (about 35 MB on disk), set OPENAI_API_KEY in this terminal only, then",
+        "py": "install",
+        "args": "openai"
+      },
+      {
+        "text": "and choose the provider",
+        "py": "env",
+        "args": "LLM_PROVIDER=openai"
+      },
+      {
+        "text": "Or free and local: install the Ollama app from ollama.com (check the size on its download page), then download a 523 MB model",
+        "command": "ollama pull qwen3:0.6b"
+      },
+      {
+        "text": "Ollama speaks the OpenAI style, so it uses the openai SDK too: install openai as above, then",
+        "py": "env",
+        "args": "LLM_PROVIDER=ollama"
+      },
+      {
+        "text": "Ask the real model (one request, about $0.0002 at most)",
+        "py": "run",
+        "args": "ask.py What is a token?"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste the output of your test run and of `ask.py` with the fake (and with a real model, if you tried one).\nThen add one test of your own to `test_llm.py`: script the fake to raise `TimeoutError(\"slow\")` and check\nthat `fake.complete(...)` raises it **and** that the request was still recorded. Paste the test, and answer\nin 2 to 3 sentences: why is the fake the default provider, and what does the request cap protect you from?",
+    "rubric": "6 tests pass (7 with the new one). The fake answer shows `(fake) Hello!` and `fake-model`. The new test uses `pytest.raises(TimeoutError)` and checks `len(fake.requests) == 1`. The answer explains that a fake default means nothing costs money or needs a key by accident, and that the cap stops a bug (like a loop) from making many paid calls.",
+    "hints": [
+      "`FakeLLM([TimeoutError(\"slow\")])` raises it on the first call.",
+      "The request is recorded before the scripted reply is used. Look at the order of lines in `FakeLLM.complete`.",
+      "Think about what happens if a loop with a bug calls the model 10,000 times."
+    ],
+    "solutionMd": "```text\n......                                                                   [100%]\n6 passed in 0.05s\n(fake) Hello!\n[fake-model | 12 in, 3 out | about $0.000000 | stop: end]\n```\n\n```python\ndef test_fake_can_raise_and_still_records():\n    fake = FakeLLM([TimeoutError(\"slow\")])\n    with pytest.raises(TimeoutError, match=\"slow\"):\n        fake.complete(Q)\n    assert len(fake.requests) == 1\n```\n\nWith the fake as the default, running the code, the tests or a demo never spends money or needs a key; a\nreal provider is a deliberate choice. The request cap protects against bugs that call the model far more\noften than intended, such as a retry or tool loop that never ends."
+  },
+  "tags": [
+    "llm",
+    "api",
+    "anthropic",
+    "openai",
+    "ollama",
+    "testing"
+  ],
+  "resources": [
+    {
+      "title": "Anthropic: Messages API",
+      "url": "https://docs.claude.com/en/api/messages"
+    },
+    {
+      "title": "Anthropic: Python SDK",
+      "url": "https://github.com/anthropics/anthropic-sdk-python"
+    },
+    {
+      "title": "OpenAI: Responses API reference",
+      "url": "https://developers.openai.com/api/reference/resources/responses/methods/create"
+    },
+    {
+      "title": "OpenAI: Python SDK",
+      "url": "https://github.com/openai/openai-python"
+    },
+    {
+      "title": "Ollama: OpenAI compatibility",
+      "url": "https://docs.ollama.com/api/openai-compatibility"
+    }
+  ],
+  "teacherTip": "Write the fake first and keep it the default. Switch to a real model only to check something the fake can't tell you.",
+  "nextStep": "Next: prompting. You'll write prompts as tested code: instructions, examples, delimiters and output rules."
+}

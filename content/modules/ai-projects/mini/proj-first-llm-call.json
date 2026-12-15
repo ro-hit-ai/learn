@@ -1,0 +1,136 @@
+{
+  "slug": "proj-first-llm-call",
+  "order": 1,
+  "title": "Mini project: your first LLM call",
+  "estMinutes": 90,
+  "objectives": [
+    "Build a small command-line script that asks a language model one question",
+    "Run it free with a fake answer, then optionally with your own key or a local model",
+    "Keep the key out of code and Git, and cap cost with a token limit and a request cap",
+    "Test it with pytest without any network or key"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build the script in its own folder, test it with the fake, then optionally make one real call. Downloads:\npytest (about 3 MB) for the fake path; a provider SDK (35 to 40 MB) or Ollama plus a 523 MB model only if you\nchoose a real call.",
+    "steps": [
+      {
+        "text": "Make the project folder and go into it",
+        "command": "mkdir first-llm-call && cd first-llm-call"
+      },
+      {
+        "text": "Create the project's environment",
+        "py": "project-init"
+      },
+      {
+        "text": "Activate it (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Install pytest",
+        "py": "install",
+        "args": "pytest"
+      },
+      {
+        "text": "Start a Git repository",
+        "command": "git init"
+      },
+      {
+        "text": "Create `.gitignore` with `.env`, `.venv/` and `__pycache__/`, before any other file."
+      },
+      {
+        "text": "Check that .env is ignored: it prints `.gitignore:1:.env`",
+        "command": "git check-ignore -v .env"
+      },
+      {
+        "text": "Create `first_call.py` and `test_first_call.py` from the lesson."
+      },
+      {
+        "text": "Run the tests: 4 should pass",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Ask the fake",
+        "py": "run",
+        "args": "first_call.py What is a token?"
+      },
+      {
+        "text": "Optional, Claude: install the SDK",
+        "py": "install",
+        "args": "anthropic"
+      },
+      {
+        "text": "Sign in once with `ant auth login` (or set ANTHROPIC_API_KEY in this terminal only), then choose the provider",
+        "py": "env",
+        "args": "LLM_PROVIDER=anthropic"
+      },
+      {
+        "text": "Or OpenAI: install the SDK and set OPENAI_API_KEY in this terminal only",
+        "py": "install",
+        "args": "openai"
+      },
+      {
+        "text": "and choose the provider",
+        "py": "env",
+        "args": "LLM_PROVIDER=openai"
+      },
+      {
+        "text": "Or free and local: install Ollama from ollama.com, then download the 523 MB model",
+        "command": "ollama pull qwen3:0.6b"
+      },
+      {
+        "text": "Install the openai SDK as above (Ollama speaks its style), then",
+        "py": "env",
+        "args": "LLM_PROVIDER=ollama"
+      },
+      {
+        "text": "Ask the real model one question",
+        "py": "run",
+        "args": "first_call.py What is a token?"
+      },
+      {
+        "text": "Before committing, check what Git will include: no .env, no key",
+        "command": "git status --short"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste:\n\n1. Your test output (the 4 tests plus the tests for your three own features).\n2. The fake answer, and a real answer if you made one, with its token counts.\n3. The output of `git check-ignore -v .env` and `git status --short`.\n\nThen answer in 3 to 4 sentences: which provider did you choose (or why you stayed with the fake), what would it\ncost to ask 1,000 questions like yours, and what stops this script from leaking your key or running up a bill?",
+    "rubric": "Tests pass, including at least three for the learner's own features. The fake answer shows `(fake) You asked ... words` and `[fake: ...]`. git check-ignore prints the .gitignore line for .env and git status lists no .env. The cost estimate uses the printed token counts and the provider's prices (well under $1 per 1,000 short questions on the cheap hosted models, $0 with Ollama). The answer names the environment-variable key read by the SDK, the git-ignored .env, the 300-token cap and the request cap.",
+    "hints": [
+      "If `git check-ignore` prints nothing, `.gitignore` doesn't match: check its spelling and that it's in the project folder.",
+      "Cost: (input tokens × input price + output tokens × output price) ÷ 1,000,000, then × 1,000.",
+      "The request cap only counts real calls; the fake is free and never counted."
+    ],
+    "solutionMd": "```text\n....                                                                     [100%]\n4 passed in 0.02s\n(fake) You asked 4 words. A real model would answer here.\n[fake: 5 tokens in, 15 out]\n.gitignore:1:.env\t.env\n?? .gitignore\n?? first_call.py\n?? test_first_call.py\n```\n\nA good answer: \"I used Claude with `ant auth login`; one question used about 30 input and 60 output tokens,\nso 1,000 questions would cost about (30 × 0.10 + 60 × 0.50) ÷ 1,000,000 × 1,000 = $0.03. The key is never in my\ncode: the SDK reads it from my sign-in or the environment, `.env` is git-ignored (checked above), and the\n300-token output cap plus the 5-request cap per run limit what any bug can spend.\""
+  },
+  "tags": [
+    "project",
+    "llm",
+    "api",
+    "python",
+    "secrets"
+  ],
+  "resources": [
+    {
+      "title": "Anthropic: get started with the API",
+      "url": "https://docs.claude.com/en/docs/get-started"
+    },
+    {
+      "title": "OpenAI: developer quickstart",
+      "url": "https://developers.openai.com/api/docs/quickstart"
+    },
+    {
+      "title": "Ollama: download",
+      "url": "https://ollama.com/download"
+    },
+    {
+      "title": "Ollama: qwen3 models",
+      "url": "https://ollama.com/library/qwen3"
+    }
+  ],
+  "teacherTip": "Make the free path the default and the paid path a deliberate choice. That one habit prevents most surprise bills.",
+  "nextStep": "Keep this folder. In the LLM fundamentals module you'll turn it into a reusable client with tools, streaming and structured outputs."
+}

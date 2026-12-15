@@ -1,0 +1,91 @@
+{
+  "slug": "llm-tool-calling",
+  "order": 2,
+  "title": "Tool calling: letting the model ask your code to act",
+  "estMinutes": 75,
+  "objectives": [
+    "Describe a tool with a name, a description and a JSON schema for its arguments",
+    "Run the tool loop: model asks, your code runs, results go back, the model answers",
+    "Handle parallel calls, tool errors and a step limit, in both provider styles",
+    "Keep tools safe: an allowlist, validated arguments and confirmation for actions with side effects"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Add the tool loop to `llm-lab` and test it with scripted tool calls. Optionally, run it against a real model:\na weather question takes 2 requests, a two-city question 2 or 3.",
+    "steps": [
+      {
+        "text": "Go back to the project",
+        "command": "cd llm-lab"
+      },
+      {
+        "text": "Activate the environment (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Create `tools.py` and `test_tools.py` from the lesson."
+      },
+      {
+        "text": "Run the new tests",
+        "py": "test",
+        "args": "test_tools.py -q"
+      },
+      {
+        "text": "Run the whole project's tests",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Write `try_tools.py` that prints `ask_with_tools(make_client(), q)` for: \"Weather in Paris?\", \"Paris or Tokyo, which is warmer?\" and \"Weather in Atlantis?\"."
+      },
+      {
+        "text": "Optional: choose a real provider (qwen3:0.6b on Ollama supports tools)",
+        "py": "env",
+        "args": "LLM_PROVIDER=anthropic"
+      },
+      {
+        "text": "Run it for real and read how the model handles the Atlantis error",
+        "py": "run",
+        "args": "try_tools.py"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Add a second tool with a **side effect** and a confirmation step:\n\n1. Add `book_table(restaurant: str, people: int)` to the tools. It must not book anything itself unless\n   `confirmed=True` is passed by **your code**; when the model calls it, return\n   `{\"status\": \"needs_confirmation\", \"summary\": \"...\"}` instead.\n2. Reject `people` outside 1 to 12 with an error result.\n3. Write tests: the model's call returns needs_confirmation and nothing is booked (keep a `BOOKINGS` list),\n   `people=40` gives an error result, and an unknown tool name still never runs.\n4. Paste your test output.\n\nIn 2 to 3 sentences: why must the confirmation flag come from your code and never from the model's arguments?",
+    "rubric": "book_table is in TOOLS and REGISTRY; confirmed is not part of the tool's JSON schema; REGISTRY holds a wrapper without `confirmed`, so the model's call only returns needs_confirmation and BOOKINGS stays empty; out-of-range people raises ValueError which run_tool turns into an error result; tests pass. The answer explains the model can be manipulated (or mistaken), so anything it controls can't be the safety check; the human's yes must come through your app.",
+    "hints": [
+      "Keep `confirmed` as a Python parameter with a default of False, and leave it out of the tool's `parameters` schema.",
+      "Raise `ValueError` for a bad `people` value; `run_tool` already turns it into `(\"error: ...\", True)`.",
+      "Register a wrapper that takes only the schema's arguments: `lambda restaurant, people: book_table(restaurant, people)`. An extra `confirmed` then raises `TypeError`, which `run_tool` turns into an error result."
+    ],
+    "solutionMd": "```python\nBOOKINGS = []\n\nTOOLS.append({\n    \"name\": \"book_table\",\n    \"description\": \"Book a restaurant table. Always returns a summary for the user to confirm first.\",\n    \"parameters\": {\"type\": \"object\",\n                   \"properties\": {\"restaurant\": {\"type\": \"string\"}, \"people\": {\"type\": \"integer\"}},\n                   \"required\": [\"restaurant\", \"people\"], \"additionalProperties\": False},\n})\n\n\ndef book_table(restaurant: str, people: int, confirmed: bool = False) -> dict:\n    if not 1 <= people <= 12:\n        raise ValueError(\"people must be between 1 and 12\")\n    summary = f\"Table for {people} at {restaurant}\"\n    if not confirmed:\n        return {\"status\": \"needs_confirmation\", \"summary\": summary}\n    BOOKINGS.append(summary)\n    return {\"status\": \"booked\", \"summary\": summary}\n\n\n# The model can only reach this wrapper, which has no `confirmed` parameter.\n# Your app calls book_table(..., confirmed=True) itself after the user says yes.\nREGISTRY[\"book_table\"] = lambda restaurant, people: book_table(restaurant, people)\n```\n\n```python\ndef test_model_call_only_asks_for_confirmation():\n    content, is_error = run_tool(ToolCall(\"b\", \"book_table\", {\"restaurant\": \"Luigi's\", \"people\": 2}))\n    assert json.loads(content)[\"status\"] == \"needs_confirmation\" and not is_error\n    assert BOOKINGS == []\n\n\ndef test_people_out_of_range():\n    assert run_tool(ToolCall(\"b\", \"book_table\", {\"restaurant\": \"X\", \"people\": 40}))[1] is True\n\n\ndef test_model_cannot_confirm_itself():\n    content, is_error = run_tool(ToolCall(\"b\", \"book_table\", {\"restaurant\": \"X\", \"people\": 2, \"confirmed\": True}))\n    assert is_error and BOOKINGS == []\n```\n\nThe model's arguments are generated text: a confusing message, or text injected through a web page or\nemail, can make it send anything, including `confirmed: true`. A safety check has to sit outside what the\nmodel controls, so the confirmation comes from the user clicking \"yes\" in your app, which then calls\n`book_table(..., confirmed=True)` itself."
+  },
+  "tags": [
+    "llm",
+    "tool-calling",
+    "function-calling",
+    "agents",
+    "security"
+  ],
+  "resources": [
+    {
+      "title": "Anthropic: tool use overview",
+      "url": "https://docs.claude.com/en/docs/agents-and-tools/tool-use/overview"
+    },
+    {
+      "title": "OpenAI: function calling",
+      "url": "https://developers.openai.com/api/docs/guides/function-calling"
+    },
+    {
+      "title": "Ollama: tool calling",
+      "url": "https://docs.ollama.com/capabilities/tool-calling"
+    },
+    {
+      "title": "OWASP: Top 10 for LLM applications (excessive agency)",
+      "url": "https://genai.owasp.org/llm-top-10/"
+    }
+  ],
+  "teacherTip": "Write the tool's description as if it were the only documentation the model will ever see, because it is.",
+  "nextStep": "Next: streaming, so users see the answer as it's written."
+}

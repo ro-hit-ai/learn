@@ -1,0 +1,90 @@
+{
+  "slug": "llm-structured-outputs",
+  "order": 1,
+  "title": "Structured outputs: JSON schemas and Pydantic",
+  "estMinutes": 70,
+  "objectives": [
+    "Choose between prompting for JSON, JSON mode and schema-constrained structured outputs",
+    "Send a JSON schema to Anthropic and OpenAI-style APIs, and parse replies into Pydantic models",
+    "Write schemas that every provider's strict mode accepts",
+    "Validate every reply, retry once with the error, and handle cut-offs and refusals"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Add structured extraction to `llm-lab` and test the retry logic with the fake. Optionally, extract contacts\nfrom three emails you write yourself with a real model (up to 6 requests).",
+    "steps": [
+      {
+        "text": "Go back to the project",
+        "command": "cd llm-lab"
+      },
+      {
+        "text": "Activate the environment (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Create `extract.py` and `test_extract.py` from the lesson. (`llm.py` is unchanged.)"
+      },
+      {
+        "text": "Run the new tests",
+        "py": "test",
+        "args": "test_extract.py -q"
+      },
+      {
+        "text": "Write `try_extract.py`: three short emails you invent (one with no email address, one with two people), and print `extract(make_client(), e)` for each. Catch `ValidationError` and print it."
+      },
+      {
+        "text": "Run it with the fake: every email fails validation, because the fake replies `(fake) Hello!`",
+        "py": "run",
+        "args": "try_extract.py"
+      },
+      {
+        "text": "Optional: choose a real provider (Ollama works too, with the schema in the prompt)",
+        "py": "env",
+        "args": "LLM_PROVIDER=anthropic"
+      },
+      {
+        "text": "Run it for real",
+        "py": "run",
+        "args": "try_extract.py"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Extend the extractor for **support tickets**:\n\n1. Add a `Ticket` model: `summary` (string), `category` (one of `billing`, `bug`, `account`, `other`, using\n   `Literal`), `contact` (a nested `Contact`), and `order_ids` (a list of strings, possibly empty).\n2. Make `extract` generic: `extract(client, text, model=Contact, retries=1)`, so it works for both models.\n3. Write two tests: a valid nested ticket from the fake, and an invalid `category` that is retried and then\n   fixed. Check that `schema_for(Ticket)` marks the nested contact's fields as required too.\n4. Paste your test output.\n\nIn 2 to 3 sentences: which of your fields would a strict provider mode enforce, and which only Pydantic?",
+    "rubric": "Ticket uses Literal for category, a nested Contact and list[str]; extract takes the model class and uses model.model_validate_json; tests cover a valid nested reply, a retry after a bad category, and nested required fields (in $defs). The answer says the provider enforces structure, types and the enum, while Pydantic alone enforces the priority range (moved to the description).",
+    "hints": [
+      "`from typing import Literal`, then `category: Literal[\"billing\", \"bug\", \"account\", \"other\"]`.",
+      "Pydantic puts nested models under `$defs`; `_portable` walks every dict, so check `schema_for(Ticket)[\"$defs\"][\"Contact\"][\"required\"]`.",
+      "Pass the model class around like any value: `model.model_validate_json(reply.text)`."
+    ],
+    "solutionMd": "```python\nfrom typing import Literal\n\n\nclass Ticket(BaseModel):\n    summary: str\n    category: Literal[\"billing\", \"bug\", \"account\", \"other\"]\n    contact: Contact\n    order_ids: list[str]\n\n\ndef extract(client, text, model=Contact, retries=1):\n    messages = [{\"role\": \"user\", \"content\": f\"<email>\\n{text}\\n</email>\"}]\n    schema = schema_for(model)\n    for attempt in range(retries + 1):\n        reply = client.complete(messages, system=SYSTEM, schema=schema, max_tokens=300)\n        if reply.stop_reason == \"max_tokens\":\n            raise ValueError(\"reply was cut off; raise max_tokens\")\n        try:\n            return model.model_validate_json(reply.text)\n        except ValidationError as err:\n            if attempt == retries:\n                raise\n            messages = messages + [\n                {\"role\": \"assistant\", \"content\": reply.text},\n                {\"role\": \"user\", \"content\": f\"That JSON was invalid: {err.errors()[0]['msg']}. Reply with fixed JSON only.\"},\n            ]\n```\n\n```python\nTICKET = ('{\"summary\": \"Invoice wrong\", \"category\": \"billing\", \"order_ids\": [\"A1\"], '\n          '\"contact\": {\"name\": \"Asha\", \"email\": null, \"company\": null, \"priority\": 2}}')\n\n\ndef test_nested_ticket():\n    t = extract(FakeLLM([TICKET]), \"...\", model=Ticket)\n    assert t.contact.name == \"Asha\" and t.order_ids == [\"A1\"]\n\n\ndef test_bad_category_is_retried():\n    bad = TICKET.replace('\"billing\"', '\"refunds\"')\n    fake = FakeLLM([bad, TICKET])\n    assert extract(fake, \"...\", model=Ticket).category == \"billing\"\n    assert len(fake.requests) == 2\n\n\ndef test_nested_fields_are_required():\n    schema = schema_for(Ticket)\n    assert sorted(schema[\"$defs\"][\"Contact\"][\"required\"]) == [\"company\", \"email\", \"name\", \"priority\"]\n```\n\nA strict provider mode enforces the structure: every key present, the types, the nested object and the\n`category` enum. The `priority` range is only a description to the provider, so only Pydantic enforces it;\nand nothing but a human or a test set can check that the summary is accurate."
+  },
+  "tags": [
+    "llm",
+    "structured-outputs",
+    "json-schema",
+    "pydantic"
+  ],
+  "resources": [
+    {
+      "title": "Anthropic: structured outputs",
+      "url": "https://docs.claude.com/en/docs/build-with-claude/structured-outputs"
+    },
+    {
+      "title": "OpenAI: structured outputs",
+      "url": "https://developers.openai.com/api/docs/guides/structured-outputs"
+    },
+    {
+      "title": "Ollama: structured outputs",
+      "url": "https://docs.ollama.com/capabilities/structured-outputs"
+    },
+    {
+      "title": "Pydantic: JSON schema",
+      "url": "https://docs.pydantic.dev/latest/concepts/json_schema/"
+    }
+  ],
+  "teacherTip": "If you find yourself parsing an LLM reply with split() or a regex, stop and give it a schema.",
+  "nextStep": "Next: tool calling. The model asks your code to run a function, and your code decides whether to."
+}
