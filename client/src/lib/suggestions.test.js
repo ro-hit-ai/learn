@@ -6,16 +6,24 @@ const index = new Map([['a', lesson('a', 'not_started', 20)], ['b', lesson('b', 
 const days = [
   { day: 1, lessons: [{ slug: 'c' }] },
   { day: 2, lessons: [{ slug: 'a' }] },
-  { day: 3, lessons: [{ slug: 'b' }] },
+  { day: 3, title: 'Loops', lessons: [{ slug: 'b' }] },
   { day: 4, lessons: [{ slug: 'd' }] },
 ];
 const ids = (list) => list.map((s) => s.id);
 
 describe('suggestions', () => {
+  it('names the plan day and its title, never the module a borrowed lesson lives in', () => {
+    const started = new Map([...index, ['a', { ...index.get('a'), status: 'complete' }]]);
+    const next = buildSuggestions({ plan: { today: 1, days }, review: { due: [] }, index: started }).find((s) => s.id === 'next');
+    expect(next.text).toBe('Next on your plan (day 3, Loops): "B", about 40 min.');
+    expect(next.text).not.toMatch(/Web Foundations/);
+  });
+
+
   it('suggests the next lesson on the plan, with a link', () => {
     const [next] = buildSuggestions({ plan: { today: 1, days }, review: { due: [] }, index });
     expect(next.id).toBe('next');
-    expect(next.text).toBe('Next on your plan: "A" in Web Foundations, about 20 min.');
+    expect(next.text).toBe('Next on your plan (day 2): "A", about 20 min.');
     expect(next.link.to).toBe('/lessons/a');
   });
 

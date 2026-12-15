@@ -173,6 +173,10 @@ export default function Dashboard() {
   const index = trackIndex(modules, mods, plan.days);
   const next = nextLesson(plan.days, index);
   const shared = borrowedLessons(index, mods);
+  // A lesson the plan borrows from another track (Terminal, Git) is described by its plan day,
+  // so the card doesn't name a module that is hidden in AI-only mode.
+  const nextDay = next && shared.some((l) => l.slug === next.slug)
+    ? plan.days.find((d) => d.lessons.some((l) => l.slug === next.slug)) : null;
   const t = totals(mods, shared);
   const p = pace(plan.days, plan.today, index);
 
@@ -218,7 +222,7 @@ export default function Dashboard() {
           <div className="min-w-0 flex-1">
             <p className={`text-xs font-semibold uppercase tracking-wide ${soft}`}>{next.status === 'in_progress' ? 'Continue where you left off' : 'Up next'}</p>
             <h2 id="next-heading" className="text-xl font-bold">{next.title}</h2>
-            <p className={`text-sm ${soft}`}>{next.moduleTitle} · {next.topicTitle}{next.estMinutes ? ` · about ${formatMinutes(next.estMinutes)}` : ''}</p>
+            <p className={`text-sm ${soft}`}>{nextDay ? `Day ${nextDay.day} · ${nextDay.title}` : `${next.moduleTitle} · ${next.topicTitle}`}{next.estMinutes ? ` · about ${formatMinutes(next.estMinutes)}` : ''}</p>
           </div>
           <Link className="btn-primary px-5 py-2" to={`/lessons/${next.slug}`}>
             {next.status === 'in_progress' ? 'Continue' : 'Start lesson'} <Icon name="chevronRight" />

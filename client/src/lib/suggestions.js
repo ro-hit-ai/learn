@@ -58,9 +58,13 @@ export function buildSuggestions({ minutes = 0, plan, review, index }) {
 
   const next = plan && index ? nextLesson(plan.days, index) : null;
   if (next) {
+    // Name the plan day, not the module: the AI plan borrows a few lessons (Terminal, Git) from
+    // modules that are hidden in AI-only mode, and their module name would point at the old course.
+    const day = plan.days.find((d) => d.lessons.some((l) => l.slug === next.slug));
+    const where = day ? `day ${day.day}${day.title ? `, ${day.title}` : ''}` : next.moduleTitle;
     out.push({
       id: 'next',
-      text: `Next on your plan: "${next.title}" in ${next.moduleTitle}${next.estMinutes ? `, about ${formatMinutes(next.estMinutes)}` : ''}.`,
+      text: `Next on your plan (${where}): "${next.title}"${next.estMinutes ? `, about ${formatMinutes(next.estMinutes)}` : ''}.`,
       link: { to: `/lessons/${next.slug}`, label: 'Open lesson' },
     });
   }
