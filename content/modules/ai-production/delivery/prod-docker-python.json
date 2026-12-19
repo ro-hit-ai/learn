@@ -12,7 +12,7 @@
   "examples": [],
   "practice": {
     "mode": "local-lab",
-    "prompt": "Build the web service, test it, then pack it. The tests need no Docker. The Docker steps are optional: the next lesson builds the image on GitHub.",
+    "prompt": "Build the web service, test it, then write the files that pack it. You don't need Docker: steps 1 to 11 work without it, and GitHub builds the image in the next lesson. Steps 12 to 14 are optional and need Docker on your computer.",
     "steps": [
       {
         "text": "Go back to the project",
@@ -55,16 +55,19 @@
         "args": "-q"
       },
       {
-        "text": "Optional, needs Docker (the base images are a download of a few hundred MB, an estimate): build and start the app alone",
+        "text": "Read `Dockerfile` and `compose.yaml` and answer without running them: Which lines run again after a change in `app.py`? Why does the app use `db` and not `localhost` in `DATABASE_URL`? What happens if `DB_PASSWORD` is missing? The lesson has the answers. **Without Docker, you're done here.**"
+      },
+      {
+        "text": "Optional, needs Docker on your computer (the base images are a download of a few hundred MB, an estimate): build and start the app alone",
         "command": "docker build -t prod-lab . && docker run --rm -p 127.0.0.1:8000:8000 prod-lab",
         "powershell": "docker build -t prod-lab .; docker run --rm -p 127.0.0.1:8000:8000 prod-lab"
       },
       {
-        "text": "Optional, needs Docker: put `DB_PASSWORD=` and a password you made up into `.env`, check with `git check-ignore -v .env` that Git ignores it, then start the app with its database",
+        "text": "Optional, needs Docker on your computer: put `DB_PASSWORD=` and a password you made up into `.env`, check with `git check-ignore -v .env` that Git ignores it, then start the app with its database",
         "command": "docker compose up --build"
       },
       {
-        "text": "Clean up after Compose. With `-v` the database's data is deleted too",
+        "text": "Optional, only if you started Compose: clean up. With `-v` the database's data is deleted too",
         "command": "docker compose down -v"
       }
     ]

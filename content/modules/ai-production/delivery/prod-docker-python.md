@@ -32,6 +32,25 @@ A **packed lunch**. At home you have a whole kitchen (the builder). In the box g
 
 If Docker is new to you, or a while ago, skim "Docker" in the Node.js module first. The ideas are the same. This lesson is about what's different with Python and `uv`.
 
+## You don't need to install Docker
+
+**Installing Docker Desktop is optional.** It takes several GB of disk space with its images. On Windows it normally runs on WSL 2, and Docker asks for 8 GB of memory and virtualization switched on in the BIOS. If your
+disk is nearly full, skip it. You can finish this lesson, its assignment and the module test without it.
+
+**The path without Docker:**
+
+1. Write the `Dockerfile`, `.dockerignore` and `compose.yaml`, and read them line by line with the explanations below.
+2. Run `test_image.py`. It checks these files as text, with Python only.
+3. Let another computer build the image. In the next lesson, GitHub Actions builds it and checks that the container answers. In the deploy lesson, Render builds it from the same `Dockerfile`. You need a GitHub account for the first, and one at Render too for the second.
+
+| Exercise | Docker on your computer? |
+|---|---|
+| the web service and its tests | no |
+| writing and reading the Docker files, `uv lock`, `test_image.py` | no |
+| the assignment (repair a bad Dockerfile) | no |
+| `docker build` and `docker run` | **yes, optional**. GitHub Actions does the same job |
+| `docker compose up` and `docker compose down` | **yes, optional**. Nothing in this module runs it for you, so without Docker you only read the Compose file |
+
 ## First, a service to put in the box
 
 Until now `prod-lab` was a set of files. This small web app puts every layer together. First its settings:
@@ -322,6 +341,8 @@ conftest.py
 This file ignores everything and then lets in what's needed. The usual way (a list of things to leave out) fails on the day somebody adds a new secret file.
 
 ## Compose: the app with Postgres and pgvector
+
+Compose is for your own computer: GitHub Actions and Render don't use this file here. Without Docker, read it and answer the three questions in the practice.
 
 ```yaml
 # compose.yaml: the app and its database on your computer, with one command
