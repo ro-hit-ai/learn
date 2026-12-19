@@ -330,21 +330,22 @@ test('stats can be limited to one track', async () => {
 test("a lesson the AI plan borrows: Previous/Next follow the plan, and it counts in AI stats", async () => {
   const email = `borrow${Date.now()}@test.dev`;
   const agent = await newUser(email);
-  const ai = (await agent.get('/api/lessons/github-basics?track=ai')).body;
-  expect(ai.module.track).toBe('core');
-  expect([ai.prev?.slug, ai.next?.slug]).toEqual(['git-basics', 'py-setup-venv']);
-  expect((await agent.get('/api/lessons/terminal-basics?track=ai')).body.prev).toBeNull();
+  const ai = (await agent.get('/api/lessons/sdb-sql-indexes?track=ai')).body;
+  expect(ai.module.track).toBe('senior');
+  expect([ai.prev?.slug, ai.next?.slug]).toEqual(['sdb-joins', 'pyb-sql-python']);
+  // The AI plan starts with Python, not with the Web course's Terminal and Git lessons.
+  expect((await agent.get('/api/lessons/py-setup-venv?track=ai')).body.prev).toBeNull();
 
   // On its own track, or with no track, the module order is used as before.
-  const web = (await agent.get('/api/lessons/github-basics?track=core')).body;
-  expect(web.next?.slug).not.toBe('py-setup-venv');
-  expect((await agent.get('/api/lessons/github-basics')).body.next).toEqual(web.next);
+  const own = (await agent.get('/api/lessons/sdb-sql-indexes?track=senior')).body;
+  expect(own.next?.slug).not.toBe('pyb-sql-python');
+  expect((await agent.get('/api/lessons/sdb-sql-indexes')).body.next).toEqual(own.next);
   // An AI lesson keeps its module order.
   expect((await agent.get('/api/lessons/py-values-types?track=ai')).body.prev.slug).toBe('py-setup-venv');
 
   // Finishing it counts towards the AI track's stats.
   const user = await User.findOne({ email }).lean();
-  const lesson = await Lesson.findOne({ slug: 'terminal-basics' }).lean();
+  const lesson = await Lesson.findOne({ slug: 'sdb-joins' }).lean();
   await Progress.create({ userId: user._id, lessonId: lesson._id, status: 'complete' });
   expect((await agent.get('/api/stats?track=ai')).body.lessonsCompleted).toBe(1);
 });

@@ -13,11 +13,15 @@ export function topicProgress(topic) {
 const key = (moduleSlug) => `mern-sprint:last-lesson:${moduleSlug}`;
 
 const LAST_ANYWHERE = 'mern-sprint:last-lesson';
+const RECENT = 'mern-sprint:recent-lessons';
+export const RECENT_MAX = 3;
 
 export function saveLastLesson(moduleSlug, lessonSlug) {
   try {
     localStorage.setItem(key(moduleSlug), lessonSlug);
     localStorage.setItem(LAST_ANYWHERE, lessonSlug);
+    const recent = [lessonSlug, ...loadRecentLessons().filter((s) => s !== lessonSlug)].slice(0, RECENT_MAX);
+    localStorage.setItem(RECENT, JSON.stringify(recent));
   } catch {
     // storage unavailable: "continue" falls back to the first unfinished lesson
   }
@@ -53,4 +57,21 @@ export function loadLastLessonAnywhere() {
 // The sidebar's "Continue" button: the same rule as resumeLesson, across every module shown.
 export function nextLessonAnywhere(modules, lastSlug) {
   return resumeLesson(modules.flatMap((m) => m.topics ?? []), lastSlug);
+}
+
+// The lessons you opened most recently, newest first (slugs only).
+export function loadRecentLessons() {
+  try {
+    const list = JSON.parse(localStorage.getItem(RECENT) ?? '[]');
+    return Array.isArray(list) ? list.filter((s) => typeof s === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+// Lessons complete out of all lessons in these modules, as a whole percent.
+export function overallPercent(modules) {
+  const lessons = modules.flatMap((m) => (m.topics ?? []).flatMap((t) => t.lessons));
+  if (lessons.length === 0) return 0;
+  return Math.round((lessons.filter((l) => l.status === 'complete').length / lessons.length) * 100);
 }

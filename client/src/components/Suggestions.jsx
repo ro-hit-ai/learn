@@ -6,7 +6,7 @@ import { endpoints } from '../api/client.js';
 import { useCurriculum } from '../context/CurriculumContext.jsx';
 import { useTrack } from '../context/TrackContext.jsx';
 import { setTalking } from '../lib/assistant.js';
-import { trackIndex } from '../lib/dashboard.js';
+import { studyIndex } from '../lib/dashboard.js';
 import { modulesOfTrack } from '../lib/track.js';
 import { elapsed, loadTimer } from '../lib/sessionTimer.js';
 import { speak, stopSpeaking } from '../lib/speech.js';
@@ -34,7 +34,7 @@ export default function Suggestions({ onNavigate }) {
       .then(([plan, review]) => {
         if (!live) return;
         const minutes = Math.floor(elapsed(loadTimer()) / 60_000);
-        setList(buildSuggestions({ minutes, plan, review, index: trackIndex(modulesRef.current ?? [], modulesOfTrack(modulesRef.current ?? [], trackRef.current), plan.days) }));
+        setList(buildSuggestions({ minutes, plan, review, index: studyIndex(modulesRef.current ?? [], modulesOfTrack(modulesRef.current ?? [], trackRef.current), plan.days) }));
         setPosition(0);
       })
       .catch(() => live && setList(UNAVAILABLE));

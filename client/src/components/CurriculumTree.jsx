@@ -76,7 +76,8 @@ function TopicBranch({ moduleSlug, topic, open, onToggle }) {
 
 // Sidebar accordion: module -> topics -> lessons.
 // The module name is a link to its page; the chevron button beside it opens the dropdown.
-export default function CurriculumTree({ modules, pathname }) {
+// expandAll: open every dropdown (while the sidebar filter is in use).
+export default function CurriculumTree({ modules, pathname, expandAll = false }) {
   const baseId = useId();
   const toggles = useRef([]);
   const [open, setOpen] = useState(loadSidebarOpen);
@@ -117,7 +118,7 @@ export default function CurriculumTree({ modules, pathname }) {
   return (
     <ul className="space-y-0.5">
       {modules.map(({ module: mod, topics, percent }, i) => {
-        const isOpen = open.has(mod.slug);
+        const isOpen = expandAll || open.has(mod.slug);
         const buttonId = `${baseId}-m${i}`;
         const panelId = `${baseId}-p${i}`;
         return (
@@ -154,7 +155,7 @@ export default function CurriculumTree({ modules, pathname }) {
               <ul className="space-y-0.5 py-1">
                 {topics.map((topic) => (
                   <TopicBranch key={topic.slug} moduleSlug={mod.slug} topic={topic}
-                    open={open.has(`${mod.slug}/${topic.slug}`)} onToggle={toggle} />
+                    open={expandAll || open.has(`${mod.slug}/${topic.slug}`)} onToggle={toggle} />
                 ))}
               </ul>
             </div>

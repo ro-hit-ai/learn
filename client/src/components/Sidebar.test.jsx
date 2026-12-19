@@ -6,6 +6,7 @@ import { scrollToTrack } from '../lib/track.js';
 
 const mod = (slug, title, track) => ({ module: { slug, title, track }, percent: 0, topics: [] });
 
+vi.mock('../api/client.js', () => ({ endpoints: { review: () => Promise.resolve({ due: [] }) } }));
 vi.mock('../context/AuthContext.jsx', () => ({ useAuth: () => ({ user: { name: 'Learner' }, logout: () => {} }) }));
 vi.mock('../context/CurriculumContext.jsx', () => ({
   useCurriculum: () => ({

@@ -1,3 +1,4 @@
+import { tracksEnabled } from './track.js';
 // Pure calculations for the dashboard (no React), so they are easy to test.
 
 // Every lesson with where it lives: slug -> { ...lesson, moduleTitle, moduleSlug, topicTitle }
@@ -22,6 +23,13 @@ export function trackIndex(modules, trackModules, days = []) {
     if (!index.has(slug) && all.has(slug)) index.set(slug, all.get(slug));
   }
   return index;
+}
+
+// The lessons the assistant, dashboard and Continue button work from. With the Web tracks switched
+// off (AI-only mode) that is only the AI modules: the plan's borrowed Terminal and Git lessons
+// belong to the hidden Web course, so they are skipped and nothing points back at it.
+export function studyIndex(modules, trackModules, days = []) {
+  return tracksEnabled() ? trackIndex(modules, trackModules, days) : lessonIndex(trackModules);
 }
 
 // The lessons in a track's index that live in another track's modules (borrowed by its plan).

@@ -60,3 +60,23 @@ it("includes lessons from other tracks that a track's plan reuses", async () => 
   expect(shared.map((l) => l.slug)).toEqual(['git-basics']);
   expect(totals([ai], shared)).toMatchObject({ lessons: 2, completed: 0 });
 });
+
+it('in AI-only mode skips the borrowed Web lessons, so the next lesson is an AI one', async () => {
+  const { studyIndex } = await import('./dashboard.js');
+  const web = { module: { slug: 'web', title: 'Web', track: 'core' }, topics: [{ title: 'Tools', lessons: [{ slug: 'terminal-basics', status: 'not_started' }] }] };
+  const ai = { module: { slug: 'ai-python', title: 'Python', track: 'ai' }, topics: [{ title: 'Basics', lessons: [{ slug: 'py-setup', status: 'not_started' }] }] };
+  const days = [{ day: 1, lessons: [{ slug: 'terminal-basics' }] }, { day: 2, lessons: [{ slug: 'py-setup' }] }];
+  const index = studyIndex([web, ai], [ai], days);
+  expect([...index.keys()]).toEqual(['py-setup']);
+  expect(nextLesson(days, index).slug).toBe('py-setup');
+  expect(pace(days, 2, index).behind).toBe(0);
+});
+
+it('with the Web tracks on, keeps the borrowed lessons', async () => {
+  vi.stubEnv('VITE_TRACKS_ENABLED', 'true');
+  const { studyIndex } = await import('./dashboard.js');
+  const web = { module: { slug: 'web', title: 'Web', track: 'core' }, topics: [{ title: 'Tools', lessons: [{ slug: 'terminal-basics', status: 'not_started' }] }] };
+  const ai = { module: { slug: 'ai-python', title: 'Python', track: 'ai' }, topics: [{ title: 'Basics', lessons: [] }] };
+  expect([...studyIndex([web, ai], [ai], [{ day: 1, lessons: [{ slug: 'terminal-basics' }] }]).keys()]).toEqual(['terminal-basics']);
+  vi.unstubAllEnvs();
+});

@@ -12,7 +12,7 @@ import Icon from '../components/Icon.jsx';
 import { lessonStatus } from '../components/LessonCard.jsx';
 import { formatDate, formatDateTime } from '../lib/format.js';
 import { MOTIVATION_TIPS, tipOfTheDay } from '../lib/studyBuddy.js';
-import { borrowedLessons, formatMinutes, nextLesson, pace, totals, trackIndex } from '../lib/dashboard.js';
+import { borrowedLessons, formatMinutes, nextLesson, pace, totals, studyIndex } from '../lib/dashboard.js';
 import { modulesOfTrack, trackTitle } from '../lib/track.js';
 
 const textLink = 'tap font-medium text-indigo-700 hover:underline dark:text-indigo-300';
@@ -170,7 +170,7 @@ export default function Dashboard() {
   const today = plan.days.find((d) => d.day === plan.today);
   const mods = modulesOfTrack(modules, track);
   const hasPlan = plan.days.length > 0;
-  const index = trackIndex(modules, mods, plan.days);
+  const index = studyIndex(modules, mods, plan.days);
   const next = nextLesson(plan.days, index);
   const shared = borrowedLessons(index, mods);
   // A lesson the plan borrows from another track (Terminal, Git) is described by its plan day,

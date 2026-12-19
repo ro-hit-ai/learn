@@ -7,18 +7,21 @@ import { Loading } from './components/PageState.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 import Dashboard from './pages/Dashboard.jsx';
-import Roadmap from './pages/Roadmap.jsx';
-import ModulePage from './pages/ModulePage.jsx';
-import AssessmentPage from './pages/AssessmentPage.jsx';
-import ResultsPage from './pages/ResultsPage.jsx';
-import ReviewPage from './pages/ReviewPage.jsx';
-import ProjectPage from './pages/ProjectPage.jsx';
-import NotesPage from './pages/NotesPage.jsx';
 import NotFound from './pages/NotFound.jsx';
 
-// The lesson page pulls in Monaco and Sandpack, so it is loaded only when needed.
+// Each page below downloads only when you first open it, so the first screen loads faster.
+// (The lesson and scratchpad pages pull in Monaco and Sandpack; the others share the Markdown reader.)
 const LessonPage = lazy(() => import('./pages/LessonPage.jsx'));
 const ScratchpadPage = lazy(() => import('./pages/ScratchpadPage.jsx'));
+const Roadmap = lazy(() => import('./pages/Roadmap.jsx'));
+const ModulePage = lazy(() => import('./pages/ModulePage.jsx'));
+const AssessmentPage = lazy(() => import('./pages/AssessmentPage.jsx'));
+const ResultsPage = lazy(() => import('./pages/ResultsPage.jsx'));
+const ReviewPage = lazy(() => import('./pages/ReviewPage.jsx'));
+const ProjectPage = lazy(() => import('./pages/ProjectPage.jsx'));
+const NotesPage = lazy(() => import('./pages/NotesPage.jsx'));
+
+const later = (page) => <Suspense fallback={<Loading />}>{page}</Suspense>;
 
 function GuestOnly({ children }) {
   const { status } = useAuth();
@@ -33,15 +36,15 @@ export default function App() {
       <Route path="/register" element={<GuestOnly><RegisterPage /></GuestOnly>} />
       <Route element={<ProtectedRoute><AppShell /></ProtectedRoute>}>
         <Route index element={<Dashboard />} />
-        <Route path="roadmap" element={<Roadmap />} />
-        <Route path="modules/:slug" element={<ModulePage />} />
-        <Route path="modules/:slug/project" element={<ProjectPage />} />
-        <Route path="lessons/:slug" element={<Suspense fallback={<Loading />}><LessonPage /></Suspense>} />
-        <Route path="assessments/:id" element={<AssessmentPage />} />
-        <Route path="assessments/:id/attempts/:attemptId" element={<ResultsPage />} />
-        <Route path="review" element={<ReviewPage />} />
-        <Route path="notes" element={<NotesPage />} />
-        <Route path="scratchpad" element={<Suspense fallback={<Loading />}><ScratchpadPage /></Suspense>} />
+        <Route path="roadmap" element={later(<Roadmap />)} />
+        <Route path="modules/:slug" element={later(<ModulePage />)} />
+        <Route path="modules/:slug/project" element={later(<ProjectPage />)} />
+        <Route path="lessons/:slug" element={later(<LessonPage />)} />
+        <Route path="assessments/:id" element={later(<AssessmentPage />)} />
+        <Route path="assessments/:id/attempts/:attemptId" element={later(<ResultsPage />)} />
+        <Route path="review" element={later(<ReviewPage />)} />
+        <Route path="notes" element={later(<NotesPage />)} />
+        <Route path="scratchpad" element={later(<ScratchpadPage />)} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

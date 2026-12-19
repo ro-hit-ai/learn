@@ -1,16 +1,12 @@
 [
   {
     "day": 1,
-    "title": "Setup: terminal and Git",
+    "title": "Python setup",
     "goals": [
-      "Terminal basics",
-      "Git basics",
-      "GitHub basics"
+      "Python setup, venv, pip and uv"
     ],
     "lessonSlugs": [
-      "terminal-basics",
-      "git-basics",
-      "github-basics"
+      "py-setup-venv"
     ],
     "practiceTasks": [],
     "checklist": [
@@ -22,13 +18,11 @@
   },
   {
     "day": 2,
-    "title": "Python setup and values",
+    "title": "Values and types",
     "goals": [
-      "Python setup, venv, pip and uv",
       "Values and types"
     ],
     "lessonSlugs": [
-      "py-setup-venv",
       "py-values-types"
     ],
     "practiceTasks": [],

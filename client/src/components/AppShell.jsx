@@ -45,6 +45,22 @@ function useSidebarExpanded() {
   return [expanded, toggle];
 }
 
+// "[" collapses or expands the sidebar, like Gmail's keyboard shortcuts. Never while typing.
+const typing = (el) => el?.closest?.('input, textarea, select, [contenteditable=""], [contenteditable="true"], .monaco-editor, .cm-editor');
+function useToggleShortcut(enabled, toggle) {
+  useEffect(() => {
+    if (!enabled) return undefined;
+    const onKey = (e) => {
+      if (e.key !== '[' || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || typing(e.target)) return;
+      if (!window.matchMedia?.('(min-width: 1024px)').matches) return; // the phone menu has its own button
+      e.preventDefault();
+      toggle();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [enabled, toggle]);
+}
+
 // While collapsed, resting the pointer on the rail (or tabbing into it) slides the full sidebar
 // out over the page without moving it. Short delays stop it flickering as the mouse passes by.
 function usePeek(enabled) {
@@ -107,6 +123,7 @@ function Shell() {
   const focus = inLesson && focusWanted;
   const [expanded, toggleSidebar] = useSidebarExpanded();
   const [peeking, peekHandlers] = usePeek(!expanded && !focus);
+  useToggleShortcut(!focus, toggleSidebar);
   const [searching, setSearching] = usePalette();
   const { modules } = useCurriculum();
   const index = useMemo(() => buildIndex(visibleModules(modules ?? [])), [modules]);
@@ -131,7 +148,7 @@ function Shell() {
               style={{ width: expanded || peeking ? sidebarWidth : RAIL }}
               className={`sticky top-0 h-screen overflow-hidden border-r border-line bg-surface transition-[width,box-shadow,border-radius] duration-300 ease-soft ${peeking ? 'rounded-r-2xl shadow-2xl shadow-slate-900/20' : ''}`}>
               <Sidebar compact={!expanded && !peeking}
-                toggle={{ onClick: toggleSidebar, expanded, label: expanded ? 'Collapse sidebar' : 'Expand sidebar' }} />
+                toggle={{ onClick: toggleSidebar, expanded, shortcut: '[', label: expanded ? 'Collapse sidebar' : 'Expand sidebar' }} />
             </div>
           </aside>
           {inLesson && expanded && (
