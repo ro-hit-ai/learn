@@ -1,0 +1,69 @@
+{
+  "slug": "ag-tool-design",
+  "order": 3,
+  "title": "Designing tools a model uses well",
+  "estMinutes": 90,
+  "objectives": [
+    "Write names, descriptions and schemas that lead to right calls",
+    "Generate a schema and validation from a typed Python function",
+    "Return errors that tell the model what to do",
+    "Make a tool that changes data safe to repeat"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Add `make_tool` to `agent-lab`, and build two bike tools with it: a search with limits and a booking that's safe to repeat.",
+    "steps": [
+      {
+        "text": "Go back to the project",
+        "command": "cd agent-lab"
+      },
+      {
+        "text": "Activate the environment (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Create `tooling.py`, `booking.py` and `test_tooling.py` from the lesson."
+      },
+      {
+        "text": "Run every test so far: 13 should pass",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Look at the schema the model will see",
+        "py": "run",
+        "args": "-c \"from booking import BOOKING_TOOLS as t; print(t[0].parameters)\""
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Add a third tool, `cancel_booking`, in `cancel.py`.\n\n1. It takes a `booking_id` like `K1` (the schema must refuse anything else), marks the booking as cancelled and makes the bike free again.\n2. Cancelling the same booking twice must change nothing and say `already cancelled`. Careful: someone else may have booked that bike in between.\n3. An unknown booking is an error that tells the model what to do next.\n4. Write tests for all of this and paste the run.\n\nThen answer: why is \"set the bike to free\" on its own not enough to be idempotent here?",
+    "rubric": "make_tool with a typed, pattern-limited booking_id and a description that mentions repeating; a cancelled flag so the second cancel doesn't free the bike; a useful error for unknown ids; tests cover cancel, cancel twice, cancel after rebooking by someone else, unknown and malformed ids. Explains that repeating 'set to free' after a new booking would free another customer's bike.",
+    "hints": [
+      "Use `Annotated[str, Field(pattern=r\"^K\\d+$\", description=...)]`.",
+      "Keep the saved booking and add a `cancelled` flag. Check the flag before touching `BIKE_FREE`.",
+      "For the tricky test: book B3, cancel it, book B3 again with another `request_id`, cancel the **first** booking again. B3 must stay taken."
+    ],
+    "solutionMd": "```python\n# cancel.py\nfrom typing import Annotated\n\nfrom pydantic import Field\n\nimport booking\nfrom tooling import make_tool\n\n\ndef cancel_booking(\n    booking_id: Annotated[str, Field(pattern=r\"^K\\d+$\", description=\"The id book_bike returned, like K1.\")],\n) -> dict:\n    \"\"\"Cancel one booking and free its bike. Cancelling the same booking again changes nothing.\"\"\"\n    for saved in booking.BOOKINGS.values():\n        if saved[\"booking\"] == booking_id:\n            if saved.get(\"cancelled\"):\n                return {\"booking\": booking_id, \"status\": \"already cancelled\"}\n            saved[\"cancelled\"] = True\n            booking.BIKE_FREE[saved[\"bike_id\"]] = True\n            return {\"booking\": booking_id, \"status\": \"cancelled\"}\n    raise ValueError(f\"no booking {booking_id}. Ask the customer for the id that starts with K.\")\n\n\nCANCEL_TOOL = make_tool(cancel_booking)\n```\n\n```python\n# test_cancel.py\nimport booking\nfrom agent import Agent\nfrom cancel import CANCEL_TOOL\nfrom llm import FakeLLM, ToolCall\n\n\ndef call(name, **arguments):\n    return Agent(FakeLLM(), booking.BOOKING_TOOLS + [CANCEL_TOOL], \"\").call_tool(ToolCall(\"1\", name, arguments))\n\n\ndef setup_function():\n    booking.BIKE_FREE.update(B1=True, B2=False, B3=True)\n    booking.BOOKINGS.clear()\n\n\ndef test_cancel_frees_the_bike_once():\n    call(\"book_bike\", bike_id=\"B3\", hours=2, request_id=\"r-01\")\n    assert '\"status\": \"cancelled\"' in call(\"cancel_booking\", booking_id=\"K1\")[0]\n    assert booking.BIKE_FREE[\"B3\"] is True\n    assert \"already cancelled\" in call(\"cancel_booking\", booking_id=\"K1\")[0]\n\n\ndef test_cancelling_twice_does_not_free_someone_elses_bike():\n    call(\"book_bike\", bike_id=\"B3\", hours=2, request_id=\"r-01\")\n    call(\"cancel_booking\", booking_id=\"K1\")\n    call(\"book_bike\", bike_id=\"B3\", hours=1, request_id=\"r-02\")\n    call(\"cancel_booking\", booking_id=\"K1\")\n    assert booking.BIKE_FREE[\"B3\"] is False\n\n\ndef test_errors_say_what_to_do():\n    assert \"Ask the customer\" in call(\"cancel_booking\", booking_id=\"K9\")[0]\n    assert call(\"cancel_booking\", booking_id=\"nine\")[1] is True\n```\n\nSetting the bike to free is repeatable only while nothing else changes. After another customer books it, repeating the old cancel would free **their** bike. The `cancelled` flag remembers that this job is already done."
+  },
+  "tags": [
+    "agents",
+    "tools",
+    "json-schema",
+    "idempotency"
+  ],
+  "resources": [
+    {
+      "title": "Anthropic: writing tools for agents",
+      "url": "https://www.anthropic.com/engineering/writing-tools-for-agents"
+    },
+    {
+      "title": "Pydantic: JSON Schema",
+      "url": "https://docs.pydantic.dev/latest/concepts/json_schema/"
+    }
+  ],
+  "teacherTip": "If a person would need to ask a question before filling in your tool's arguments, the model will guess.",
+  "nextStep": "Next: five workflow patterns, for all the jobs that don't need an agent."
+}

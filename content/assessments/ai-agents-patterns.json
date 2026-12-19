@@ -1,0 +1,88 @@
+{
+  "slug": "ai-agents-patterns",
+  "title": "Patterns, planning and memory",
+  "scope": "topic",
+  "ref": "ai-agents/patterns",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "workflows",
+      "prompt": "Customer messages are about refunds, repairs or anything else, and each kind needs different instructions. Which pattern fits best?",
+      "options": [
+        "Evaluator and optimizer",
+        "Routing",
+        "Voting",
+        "Plan then execute"
+      ],
+      "answer": 1,
+      "explanation": "One cheap call picks the path, and each path has its own short prompt. Check the label in code before you use it."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "workflows",
+      "prompt": "What does this print?",
+      "code": "from concurrent.futures import ThreadPoolExecutor\nimport time\n\ndef work(n):\n    time.sleep(0.05 * n)\n    return n * 10\n\nwith ThreadPoolExecutor(max_workers=3) as pool:\n    print(list(pool.map(work, [3, 1, 2])))",
+      "answer": "[30, 10, 20]",
+      "explanation": "`map` returns results in the order of the inputs, not in the order they finish."
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "tag": "planning",
+      "prompt": "Step 3 of a 5-step plan fails. What's the best reaction?",
+      "options": [
+        "Start again from step 1 with the same plan",
+        "Skip step 3 and don't mention it",
+        "Keep the finished results, tell the planner what failed, and ask for new remaining steps, a limited number of times",
+        "Let the agent plan again until it works"
+      ],
+      "answer": 2,
+      "explanation": "Finished work is kept, and the failure is new information for the planner. The limit stops endless planning."
+    },
+    {
+      "id": "q4",
+      "type": "multi",
+      "tag": "reflection",
+      "prompt": "Which checks give a reflection loop real new information? (choose all)",
+      "options": [
+        "Running the tests",
+        "Validating the output against a JSON schema",
+        "Asking the same model \"are you sure?\"",
+        "Checking in the database that the quoted booking exists"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "\"Are you sure?\" adds nothing new. Models often approve their own mistakes, or change a right answer."
+    },
+    {
+      "id": "q5",
+      "type": "predict-output",
+      "tag": "memory",
+      "prompt": "What does this print?",
+      "code": "msgs = [\"user\", \"assistant+call\", \"tool\", \"assistant\", \"user\", \"assistant\"]\ngroups = []\nfor m in msgs:\n    if m == \"user\":\n        groups.append([])\n    groups[-1].append(m)\nprint(len(groups), len(groups[0]), groups[-1])",
+      "answer": "2 4 ['user', 'assistant']",
+      "explanation": "A turn starts at each user message. Cutting only between turns keeps a tool call together with its result."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "memory",
+      "prompt": "An agent has a tool `remember(user_id, text)`. What's the biggest problem?",
+      "options": [
+        "The model decides whose memory is changed, and can save any text, including injected instructions",
+        "SQLite is too slow for it",
+        "The text should be an embedding",
+        "Facts should be in the system prompt only"
+      ],
+      "answer": 0,
+      "explanation": "The user id must come from the login. Fixed keys and short values make it harder to save a malicious instruction."
+    }
+  ]
+}

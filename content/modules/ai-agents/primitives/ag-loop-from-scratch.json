@@ -1,0 +1,98 @@
+{
+  "slug": "ag-loop-from-scratch",
+  "order": 2,
+  "title": "The agent loop from scratch",
+  "estMinutes": 120,
+  "objectives": [
+    "Write an agent loop with several stop conditions",
+    "Record every step, and return the reason for stopping",
+    "Turn tool failures into messages the model can act on",
+    "Test a loop with a fake model, without network or cost"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Start the project for this module, `agent-lab`, and build the agent loop. Everything runs with the fake LLM: no key, no cost. You'll add to this project in every lesson of the module.",
+    "steps": [
+      {
+        "text": "Make the project folder next to `llm-lab`, and go into it",
+        "command": "mkdir agent-lab && cd agent-lab",
+        "powershell": "mkdir agent-lab; cd agent-lab"
+      },
+      {
+        "text": "Create the project's environment",
+        "py": "project-init"
+      },
+      {
+        "text": "Activate it (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Install the two packages the tests need",
+        "py": "install",
+        "args": "pydantic pytest"
+      },
+      {
+        "text": "Copy `llm.py` from your module C project (if you don't have it, create it from the lesson \"Your first LLM call\")",
+        "command": "cp ../llm-lab/llm.py .",
+        "powershell": "Copy-Item ..\\llm-lab\\llm.py .",
+        "cmd": "copy ..\\llm-lab\\llm.py ."
+      },
+      {
+        "text": "If you use Git, create `.gitignore` with `.env`, `.venv/`, `__pycache__/` and `*.db` before your first commit."
+      },
+      {
+        "text": "Create `agent.py`, `shop.py`, `try_agent.py` and `test_agent.py` from the lesson."
+      },
+      {
+        "text": "Run every test so far: 7 should pass",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Watch the scripted agent make a mistake and fix it",
+        "py": "run",
+        "args": "try_agent.py"
+      },
+      {
+        "text": "Optional, a real model: several requests per run, so use a small cheap model and keep `max_steps` low. Set it up as in \"Your first LLM call\" (your own key in this terminal only, or Ollama with its 523 MB model), then choose the provider",
+        "py": "env",
+        "args": "LLM_PROVIDER=ollama"
+      },
+      {
+        "text": "Run it again. Small local models often make odd tool calls; read the steps",
+        "py": "run",
+        "args": "try_agent.py"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "When the agent runs out of steps, the user gets nothing, though the tools already found useful facts. Write `careful.py` with a class `CarefulAgent(Agent)`:\n\n1. It overrides `run`. If the run stopped with `max_steps` or `budget`, make **one more call without tools**, with a message that asks for what was found and what is still unknown.\n2. Put that text in `run.answer`, but leave `run.stopped` as it was. Count its tokens.\n3. Write two tests: a run that hits the limit gets a partial answer and its last request has no tools; a normal run makes no extra call.\n\nPaste your code and the test run. Then, in one or two sentences: why should `stopped` not change to `answer`?",
+    "rubric": "CarefulAgent calls super().run, makes exactly one extra complete() without tools only for max_steps and budget, adds tokens, sets answer and keeps stopped. Two passing tests that check tools is None on the last request and no extra call on a normal run. Explains that the app must know the answer is partial, so it can say so, offer to continue, and count such runs.",
+    "hints": [
+      "`run = super().run(question)` gives you everything, including `run.messages`.",
+      "Add one user message to `run.messages` and call `self.client.complete(...)` without `tools=`.",
+      "In the tests, give `FakeLLM` a function: return a tool call with different arguments while `request[\"tools\"]` is set, and a text when it's `None`."
+    ],
+    "solutionMd": "```python\n# careful.py\nfrom agent import Agent\n\nLAST_CALL = (\"You are out of steps. Don't ask for tools. Say what you found, and what is still unknown.\")\n\n\nclass CarefulAgent(Agent):\n    def run(self, question):\n        run = super().run(question)\n        if run.stopped in (\"max_steps\", \"budget\"):\n            messages = run.messages + [{\"role\": \"user\", \"content\": LAST_CALL}]\n            reply = self.client.complete(messages, system=self.system, max_tokens=300)   # no tools this time\n            run.tokens += reply.usage.input_tokens + reply.usage.output_tokens\n            if reply.stop_reason == \"end\":\n                run.answer = reply.text\n        return run\n```\n\n```python\n# test_careful.py\nfrom careful import CarefulAgent\nfrom llm import FakeLLM, ToolCall\nfrom shop import SHOP_TOOLS\n\n\ndef brain(request):\n    if request[\"tools\"] is None:\n        return \"City bikes cost 4 euros an hour. I did not check electric bikes.\"\n    return ToolCall(\"1\", \"get_price\", {\"type\": \"city\", \"hours\": len(request[\"messages\"])})\n\n\ndef test_out_of_steps_still_gives_a_partial_answer():\n    fake = FakeLLM(brain)\n    run = CarefulAgent(fake, SHOP_TOOLS, \"\", max_steps=3).run(\"Compare prices\")\n    assert run.stopped == \"max_steps\" and \"did not check\" in run.answer\n    assert len(fake.requests) == 4 and fake.requests[-1][\"tools\"] is None\n\n\ndef test_a_normal_run_makes_no_extra_call():\n    fake = FakeLLM([\"Hi!\"])\n    assert CarefulAgent(fake, SHOP_TOOLS, \"\").run(\"Hello\").answer == \"Hi!\" and len(fake.requests) == 1\n```\n\n`stopped` must stay `max_steps`, because the answer is only partial. The app can then say \"this isn't complete\" and offer to continue, and you can count how often it happens."
+  },
+  "tags": [
+    "agents",
+    "agent-loop",
+    "tools",
+    "testing"
+  ],
+  "resources": [
+    {
+      "title": "Anthropic: building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+    },
+    {
+      "title": "ReAct: the 2022 paper behind the loop",
+      "url": "https://arxiv.org/abs/2210.03629"
+    }
+  ],
+  "teacherTip": "Read the trace before you change the prompt. Most agent bugs are visible in the first odd tool call.",
+  "nextStep": "Next: tools that a model uses well, built from typed functions."
+}

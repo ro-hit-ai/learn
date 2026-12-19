@@ -1,0 +1,92 @@
+{
+  "slug": "ai-agents-mcp",
+  "title": "Model Context Protocol",
+  "scope": "topic",
+  "ref": "ai-agents/mcp",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "mcp",
+      "prompt": "In MCP, which part creates one client for each server it connects to?",
+      "options": [
+        "The model",
+        "The server",
+        "The transport",
+        "The host (the AI app)"
+      ],
+      "answer": 3,
+      "explanation": "The host is the app the person uses. It holds the clients, and it passes the tools to the model. The model never talks to a server directly."
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "tag": "mcp",
+      "prompt": "The shop's opening hours are a fixed text that the app wants to load. What should the server offer?",
+      "options": [
+        "A tool",
+        "A resource",
+        "A prompt",
+        "A notification"
+      ],
+      "answer": 1,
+      "explanation": "A resource is data with an address (a URI). Tools are functions the model asks to run, and prompts are templates a user picks."
+    },
+    {
+      "id": "q3",
+      "type": "predict-output",
+      "tag": "json-rpc",
+      "prompt": "What does this print?",
+      "code": "import json\nm = json.loads('{\"jsonrpc\": \"2.0\", \"id\": 4, \"result\": {\"content\": [], \"isError\": true}}')\nprint(\"error\" in m, m[\"result\"][\"isError\"], m[\"id\"])",
+      "answer": "False True 4",
+      "explanation": "The tool failed, but the protocol worked: it's a normal `result` with `isError: true`. A protocol error would have an `error` key."
+    },
+    {
+      "id": "q4",
+      "type": "multi",
+      "tag": "mcp",
+      "prompt": "What's true since the 2026-07-28 version of MCP? (choose all)",
+      "options": [
+        "There's no `initialize` handshake any more",
+        "Sessions with an `Mcp-Session-Id` header were removed",
+        "HTTP+SSE is the recommended transport",
+        "Any copy of a server can answer any request"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "The core became stateless, so requests can go to any copy of the server. Use stdio or Streamable HTTP; the old HTTP+SSE transport is deprecated."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "mcp",
+      "prompt": "Your stdio server works in the tests, but a desktop app reports broken messages. What's the most likely cause?",
+      "options": [
+        "The docstrings are too long",
+        "The server needs a session id",
+        "A `print()` in the server writes to stdout",
+        "The app has no GPU"
+      ],
+      "answer": 2,
+      "explanation": "With stdio, stdout is the connection itself. Log to stderr, for example with `logging`."
+    },
+    {
+      "id": "q6",
+      "type": "short",
+      "tag": "mcp",
+      "prompt": "Which transport does an MCP server use when the host starts it as a program on the same computer? (one word)",
+      "answer": [
+        "stdio",
+        "stdin/stdout",
+        "standard input/output",
+        "standard io"
+      ],
+      "explanation": "The host starts the program and talks to it over standard input and output."
+    }
+  ]
+}

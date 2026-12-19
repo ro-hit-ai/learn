@@ -1,0 +1,78 @@
+{
+  "slug": "ag-frameworks-overview",
+  "order": 3,
+  "title": "Frameworks: when to use one, and which",
+  "estMinutes": 60,
+  "objectives": [
+    "Describe what LangChain, LangGraph, LlamaIndex and the provider agent SDKs are for",
+    "Decide between plain code and a framework with reasons",
+    "Keep tools independent of any framework"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Frameworks and providers mostly disagree about labels. Keep one neutral tool definition and write thin adapters.\n\n- `to_anthropic(tool)`: `name`, `description`, `input_schema`.\n- `to_openai(tool)`: the Responses API shape: `type` `\"function\"`, `name`, `description`, `parameters`.\n- `from_mcp(tool)`: an MCP tool has `name`, `inputSchema` and maybe a `description`. Return our neutral shape, with `\"\"` for a missing description.\n\nDon't change the original tool.",
+    "starterFiles": {
+      "main.py": "PRICE = {\n    \"name\": \"get_price\",\n    \"description\": \"Price in euros for a number of hours.\",\n    \"parameters\": {\"type\": \"object\", \"properties\": {\"hours\": {\"type\": \"integer\"}}, \"required\": [\"hours\"]},\n}\n\n\ndef to_anthropic(tool):\n    # TODO: name, description, input_schema\n    return {}\n\n\ndef to_openai(tool):\n    # TODO: the Responses API shape: type \"function\", name, description, parameters\n    return {}\n\n\ndef from_mcp(tool):\n    # TODO: an MCP tool has name, inputSchema and maybe a description. Return our neutral shape.\n    return {}\n\n\nprint(to_anthropic(PRICE))\nprint(to_openai(PRICE))\n"
+    },
+    "tests": [
+      {
+        "name": "Anthropic shape",
+        "code": "assert to_anthropic(PRICE) == {'name': 'get_price', 'description': PRICE['description'], 'input_schema': PRICE['parameters']}"
+      },
+      {
+        "name": "OpenAI Responses shape",
+        "code": "assert to_openai(PRICE) == {'type': 'function', 'name': 'get_price', 'description': PRICE['description'], 'parameters': PRICE['parameters']}"
+      },
+      {
+        "name": "MCP tools become neutral tools",
+        "code": "s = {'type': 'object', 'properties': {}}\nassert from_mcp({'name': 'a', 'description': 'A.', 'inputSchema': s}) == {'name': 'a', 'description': 'A.', 'parameters': s}"
+      },
+      {
+        "name": "a missing MCP description becomes an empty string",
+        "code": "assert from_mcp({'name': 'a', 'inputSchema': {}})['description'] == ''"
+      },
+      {
+        "name": "the original tool isn't changed",
+        "code": "to_anthropic(PRICE); to_openai(PRICE)\nassert set(PRICE) == {'name', 'description', 'parameters'}"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "For each case, choose **plain code**, **LangGraph**, **LlamaIndex** or a **provider agent SDK**. Give two sentences of reasons, and say what would change your mind.\n\n1. An endpoint that turns a customer email into JSON.\n2. An expense agent that sometimes waits two days for a manager's yes.\n3. A question-answering tool over 40,000 documents in many formats.\n4. An internal tool that reads a code repository and proposes fixes.\n\nThen describe in three or four sentences how you'd keep the option to switch later.",
+    "rubric": "1 plain code. 2 LangGraph or similar durable state with interrupts. 3 LlamaIndex for loading and indexing, or plain RAG from module D, well argued. 4 a coding-agent SDK such as the Claude Agent SDK, in a sandbox. Reasons come from needs, not popularity, with a condition that would change the choice. Switching: tools and prompts in own modules, thin adapters, tests with a fake model, pinned versions.",
+    "hints": [
+      "Write down what plain code would make hard in each case. If nothing, choose plain code.",
+      "Case 2 is about time, not about intelligence. Which lesson had a pause that survives the end of the program?",
+      "For the last part, think about which files in `agent-lab` would change if you replaced the loop."
+    ],
+    "solutionMd": "1. **Plain code.** One call with structured output (module C). A framework adds layers and solves nothing. I'd change my mind if it grew into a long process with several steps.\n2. **LangGraph.** The state has to survive two days and server restarts, and pause and resume is exactly its strength. With a simple process, a `status` column in a database would also do.\n3. **LlamaIndex**, mainly for its document loaders and indexing. If most files are plain text or Markdown, the module D pipeline with pgvector is enough.\n4. **A provider agent SDK**, such as the Claude Agent SDK, because the file, search and command tools are already there. It runs in a sandbox, and a person reviews the diff. If the company needs to switch between model providers, I'd look for something neutral.\n\n**Keeping the option to switch:** tools are ordinary typed functions in their own module and know nothing about the framework. Prompts are in my own files. One thin adapter connects them. Tests with a fake model check behaviour, so after a switch I can see what broke, and I pin versions, so nothing changes by itself."
+  },
+  "tags": [
+    "agents",
+    "frameworks",
+    "langchain",
+    "llamaindex"
+  ],
+  "resources": [
+    {
+      "title": "LangChain: agents",
+      "url": "https://docs.langchain.com/oss/python/langchain/agents"
+    },
+    {
+      "title": "LlamaIndex: agents",
+      "url": "https://developers.llamaindex.ai/python/framework/use_cases/agents/"
+    },
+    {
+      "title": "OpenAI Agents SDK",
+      "url": "https://openai.github.io/openai-agents-python/"
+    },
+    {
+      "title": "Claude Agent SDK",
+      "url": "https://code.claude.com/docs/en/agent-sdk/overview"
+    }
+  ],
+  "teacherTip": "Say in interviews that you built the loop yourself first. It makes every framework answer more believable.",
+  "nextStep": "Next: take the module test, then build Project P4, an agent of your own."
+}

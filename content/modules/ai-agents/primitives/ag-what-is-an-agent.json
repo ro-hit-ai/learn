@@ -1,0 +1,62 @@
+{
+  "slug": "ag-what-is-an-agent",
+  "order": 1,
+  "title": "What an agent is, and when you need one",
+  "estMinutes": 60,
+  "objectives": [
+    "Tell a workflow from an agent by asking who picks the next step",
+    "Choose between one call, a workflow and an agent for a real task",
+    "Estimate how errors and tokens grow with the number of steps"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Put the lesson's two sums and its decision into code.\n\n- `success_rate(per_step, steps)`: the chance that **every** step works, rounded to 2 decimals.\n- `total_input_tokens(start, added, steps)`: call 1 sends `start` tokens, and each later call sends `added` more than the one before. Return the total.\n- `pick_design(known_steps, needs_tools, can_check)` returns:\n  - `\"single call\"` if the steps are known and no tools are needed\n  - `\"workflow\"` if the steps are known and tools are needed\n  - `\"agent\"` if the steps aren't known but the result can be checked\n  - `\"not yet\"` if the steps aren't known and nobody can check the result",
+    "starterFiles": {
+      "main.py": "def success_rate(per_step, steps):\n    # TODO: every step has to work. Round to 2 decimals.\n    return 0\n\n\ndef total_input_tokens(start, added, steps):\n    # TODO: call 1 sends `start` tokens; every later call sends `added` more than the one before\n    return 0\n\n\ndef pick_design(known_steps, needs_tools, can_check):\n    # TODO: return \"single call\", \"workflow\", \"agent\" or \"not yet\"\n    return \"\"\n\n\nfor steps in (1, 5, 10, 20):\n    print(steps, success_rate(0.95, steps), total_input_tokens(1000, 500, steps))\n"
+    },
+    "tests": [
+      {
+        "name": "success rates multiply",
+        "code": "assert success_rate(0.95, 1) == 0.95\nassert success_rate(0.95, 10) == 0.6\nassert success_rate(0.99, 20) == 0.82"
+      },
+      {
+        "name": "every call re-sends the history",
+        "code": "assert total_input_tokens(1000, 500, 1) == 1000\nassert total_input_tokens(1000, 500, 3) == 1000 + 1500 + 2000\nassert total_input_tokens(1000, 500, 20) == 115000"
+      },
+      {
+        "name": "known steps don't need an agent",
+        "code": "assert pick_design(True, False, True) == 'single call'\nassert pick_design(True, True, False) == 'workflow'"
+      },
+      {
+        "name": "unknown steps need a way to check the result",
+        "code": "assert pick_design(False, True, True) == 'agent'\nassert pick_design(False, True, False) == 'not yet'"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "For each task, choose **one call**, **workflow**, **agent** or **don't automate yet**. Give one or two sentences of reasons, and name the biggest risk.\n\n1. Sort incoming support emails into five folders.\n2. Every Monday: read last week's sales table, write a summary, translate it into two languages.\n3. A test fails in a code project. Find the cause and fix it.\n4. Answer staff questions from 300 pages of company rules.\n5. Choose which job applicants to reject, and send the emails.",
+    "rubric": "1 one call (classification). 2 workflow: fixed steps, chaining. 3 agent: unknown steps, tests check the result, git undoes mistakes. 4 RAG, a fixed workflow of retrieve then answer. 5 don't automate yet: high cost of error, hard to check, bias and legal risk; at most help a person. Each has a reason based on known steps, checkability and cost of mistakes, and a sensible risk. Other choices are fine if well argued.",
+    "hints": [
+      "Ask first: could I write the steps on paper before seeing the input?",
+      "Then ask: who or what would notice a wrong result, and can it be undone?",
+      "Number 4 is something you already built in module D. Who decided the steps there?"
+    ],
+    "solutionMd": "1. **One call.** One step, with a fixed list of answers. Risk: emails that fit no folder, so add \"other\".\n2. **Workflow.** The three steps are the same every week: chaining, with the two translations in parallel. Risk: a wrong number in the summary, so let code check the figures against the table.\n3. **Agent.** Nobody knows the steps before looking. The tests check the result, and git undoes mistakes. Risk: it \"fixes\" the test and not the bug, so review the diff.\n4. **Workflow** (RAG): retrieve, then answer with sources. Your code fixes the steps. Risk: an answer from an old version of the rules. An agent that searches several times can come later, if evaluation shows that one search isn't enough.\n5. **Don't automate yet.** A mistake harms a person, it's hard to see, and an email can't be unsent. The model may also repeat unfair patterns, and many countries have laws about this. It could summarise applications for a person who decides.\n\nOnly one of the five needs an agent. That's typical."
+  },
+  "tags": [
+    "agents",
+    "workflows",
+    "design",
+    "cost"
+  ],
+  "resources": [
+    {
+      "title": "Anthropic: building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+    }
+  ],
+  "teacherTip": "When someone says \"we need an agent\", ask them to write down the steps. If they can, you need a workflow.",
+  "nextStep": "Next: build the agent loop yourself, with limits and a record of every step."
+}

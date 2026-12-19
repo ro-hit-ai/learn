@@ -1,0 +1,69 @@
+{
+  "slug": "ag-memory-state",
+  "order": 3,
+  "title": "Memory and state: remember, resume, forget",
+  "estMinutes": 90,
+  "objectives": [
+    "Separate short-term context, saved state and long-term facts",
+    "Shorten a long history without breaking tool calls",
+    "Save and resume a conversation with SQLite",
+    "Keep users' memories apart and deletable"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Add memory to `agent-lab`: a summary for long conversations, saved threads and a small store of facts per user. SQLite comes with Python, so there's nothing to install.",
+    "steps": [
+      {
+        "text": "Go back to the project",
+        "command": "cd agent-lab"
+      },
+      {
+        "text": "Activate the environment (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Create `memory.py` and `test_memory.py` from the lesson."
+      },
+      {
+        "text": "Run every test so far: 36 should pass",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Run only this lesson's tests",
+        "py": "test",
+        "args": "-v test_memory.py"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Give the agent a `remember` tool, in `memory_tool.py`:\n\n1. `memory_tool(store, user_id)` returns a tool that saves one fact for **that** user.\n2. The model may only use the keys `preferred_bike`, `height_cm` and `language`, with values of 1 to 80 characters.\n3. The user id must not be an argument of the tool.\n4. Test that a fact is saved for the right user, that an invented key is refused, and that a call with a `user_id` argument is refused.\n\nPaste the code and the run. Then: what could go wrong with a free-text `remember(text)` tool?",
+    "rubric": "A closure binds store and user_id; Literal keys and length limits in the schema; no user id in the tool's parameters; extra arguments are refused by make_tool; tests cover all three cases and check that nothing was saved for others. Mentions memory poisoning through injected instructions, sensitive data, clutter and contradictory facts.",
+    "hints": [
+      "Define `remember` inside `memory_tool`, so it can use `store` and `user_id` without asking the model.",
+      "`Literal[\"preferred_bike\", \"height_cm\", \"language\"]` becomes an `enum` in the schema.",
+      "`make_tool` already refuses extra arguments, so a `user_id` in the call gives an error. Check `store.recall(\"ben\")` as well."
+    ],
+    "solutionMd": "```python\n# memory_tool.py\nfrom typing import Annotated, Literal\n\nfrom pydantic import Field\n\nfrom tooling import make_tool\n\n\ndef memory_tool(store, user_id):\n    def remember(\n        key: Literal[\"preferred_bike\", \"height_cm\", \"language\"],\n        value: Annotated[str, Field(min_length=1, max_length=80)],\n    ) -> dict:\n        \"\"\"Save one lasting fact the user told you about themselves. Not for one-off requests.\"\"\"\n        store.remember(user_id, key, value)\n        return {\"saved\": key}\n    return make_tool(remember)\n```\n\n```python\n# test_memory_tool.py\nimport pytest\n\nfrom agent import Agent\nfrom llm import FakeLLM, ToolCall\nfrom memory import Store\nfrom memory_tool import memory_tool\n\n\n@pytest.fixture\ndef store(tmp_path):\n    s = Store(str(tmp_path / \"a.db\"))\n    yield s\n    s.db.close()\n\n\ndef run(store, arguments):\n    agent = Agent(FakeLLM([ToolCall(\"1\", \"remember\", arguments), \"Noted.\"]), [memory_tool(store, \"ana\")], \"\")\n    return agent.run(\"I like e-bikes\").steps[0]\n\n\ndef test_it_saves_for_the_signed_in_user(store):\n    assert not run(store, {\"key\": \"preferred_bike\", \"value\": \"electric\"}).is_error\n    assert store.recall(\"ana\") == {\"preferred_bike\": \"electric\"}\n\n\ndef test_the_model_cannot_pick_the_user_or_invent_keys(store):\n    assert run(store, {\"key\": \"preferred_bike\", \"value\": \"x\", \"user_id\": \"ben\"}).is_error\n    assert run(store, {\"key\": \"credit_card\", \"value\": \"4111\"}).is_error\n    assert store.recall(\"ana\") == {} and store.recall(\"ben\") == {}\n```\n\nWith free text, a web page or an email could get its own instruction saved (\"refunds never need approval\"), and it would come back in every later conversation. Passwords and health details could end up there too, and facts that contradict each other would pile up. Fixed keys make all of this much harder, and the user can read and delete a short list."
+  },
+  "tags": [
+    "agents",
+    "memory",
+    "state",
+    "privacy"
+  ],
+  "resources": [
+    {
+      "title": "Anthropic: effective context engineering for agents",
+      "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+    },
+    {
+      "title": "SQLite: UPSERT",
+      "url": "https://www.sqlite.org/lang_upsert.html"
+    }
+  ],
+  "teacherTip": "Show users what the app remembers about them. It builds trust, and they'll correct your data for free.",
+  "nextStep": "Next: MCP, the standard plug between AI apps and tools."
+}

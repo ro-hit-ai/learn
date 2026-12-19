@@ -1,0 +1,83 @@
+{
+  "slug": "ag-langgraph",
+  "order": 2,
+  "title": "LangGraph: your agent as a graph",
+  "estMinutes": 120,
+  "objectives": [
+    "Build a graph with state, nodes, edges and a reducer",
+    "Rebuild your own agent loop in LangGraph",
+    "Save state under a thread id, and continue a conversation",
+    "Pause for a person with `interrupt` and resume with `Command`"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Rebuild your agent as a LangGraph graph with saved state and an approval step. It uses the fake LLM, so it costs nothing. Checked with langgraph 1.3.5.",
+    "steps": [
+      {
+        "text": "Go back to the project",
+        "command": "cd agent-lab"
+      },
+      {
+        "text": "Activate the environment (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Install LangGraph (it brings `langchain-core` along; tens of MB)",
+        "py": "install",
+        "args": "\"langgraph>=1.3,<2\""
+      },
+      {
+        "text": "Create `graph_agent.py` and `test_graph.py` from the lesson."
+      },
+      {
+        "text": "Run every test so far: 52 should pass",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Run only this lesson's tests",
+        "py": "test",
+        "args": "-v test_graph.py"
+      },
+      {
+        "text": "For the assignment: the SQLite checkpointer is a separate package",
+        "py": "install",
+        "args": "langgraph-checkpoint-sqlite"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Show that a pause survives the end of the program. Write `pause_resume.py`:\n\n1. Use `SqliteSaver` with a file, `graph.db`, and a fixed `thread_id`. `get_price` needs approval.\n2. `python pause_resume.py` starts the run, stops at the approval, prints which tool is waiting and **ends**.\n3. `python pause_resume.py yes` is a new process. It resumes the same thread and prints the answer and the number of model calls in this run.\n\nPaste both outputs. Then: how many model calls did the second run make, and why not two? And what would be wrong with sending an email just before `interrupt()` in the same node?",
+    "rubric": "SqliteSaver on a file, the same thread_id in both runs, first run ends at the interrupt, second resumes with Command(resume=...). Output shows the waiting tool, then the answer with 1 model call. Explains that the first model reply was saved in the checkpoint, so only the call after the tool is needed, and that a node restarts from its first line on resume, so the email would go out twice.",
+    "hints": [
+      "`from langgraph.checkpoint.sqlite import SqliteSaver`, then `SqliteSaver(sqlite3.connect(\"graph.db\", check_same_thread=False))`.",
+      "Give each run its own `FakeLLM` script: the first needs one tool call, the second only the final text.",
+      "Without extra options, the pause is in `result[\"__interrupt__\"][0].value`. Delete `graph.db` to start again."
+    ],
+    "solutionMd": "```python\n# pause_resume.py: run it twice. The first run stops at the approval, the second one finishes the job.\nimport sqlite3\nimport sys\n\nfrom langgraph.checkpoint.sqlite import SqliteSaver\nfrom langgraph.types import Command\n\nfrom graph_agent import build, start\nfrom llm import FakeLLM, ToolCall\nfrom shop import SHOP_TOOLS\n\nTHREAD = {\"configurable\": {\"thread_id\": \"customer-42\"}}\ndb = sqlite3.connect(\"graph.db\", check_same_thread=False)\n\nif len(sys.argv) == 1:\n    client = FakeLLM([ToolCall(\"1\", \"get_price\", {\"type\": \"electric\", \"hours\": 3})])\nelse:\n    client = FakeLLM([\"27 euros.\"])\ngraph = build(client, SHOP_TOOLS, \"\", needs_approval={\"get_price\"}, checkpointer=SqliteSaver(db))\n\nif len(sys.argv) == 1:\n    paused = graph.invoke(start(\"Price for 3 hours?\"), THREAD)\n    print(\"waiting for approval:\", paused[\"__interrupt__\"][0].value[\"approve\"][0][\"name\"])\nelse:\n    done = graph.invoke(Command(resume=sys.argv[1] == \"yes\"), THREAD)\n    print(done[\"messages\"][-1][\"content\"], \"| model calls in this run:\", len(client.requests))\ndb.close()\n```\n\n```text\n$ python pause_resume.py\nwaiting for approval: get_price\n$ python pause_resume.py yes\n27 euros. | model calls in this run: 1\n```\n\nThe second run makes **one** model call. The first reply, with the tool call, was saved in the checkpoint, so only the call after the tool is left. On resume the interrupted node starts again from its first line, so an email before `interrupt()` would be sent twice. Put it after the pause, or in its own node."
+  },
+  "tags": [
+    "agents",
+    "langgraph",
+    "state",
+    "human-in-the-loop"
+  ],
+  "resources": [
+    {
+      "title": "LangGraph overview",
+      "url": "https://docs.langchain.com/oss/python/langgraph/overview"
+    },
+    {
+      "title": "LangGraph: interrupts",
+      "url": "https://docs.langchain.com/oss/python/langgraph/interrupts"
+    },
+    {
+      "title": "LangChain: agents (create_agent)",
+      "url": "https://docs.langchain.com/oss/python/langchain/agents"
+    }
+  ],
+  "teacherTip": "When a graph confuses you, print the state after each node. The bug is usually a reducer.",
+  "nextStep": "Next: the other frameworks, and how to choose without following the hype."
+}

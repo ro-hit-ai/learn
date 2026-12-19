@@ -1,0 +1,147 @@
+{
+  "slug": "ai-agents-module-test",
+  "title": "Agents: module test",
+  "scope": "module",
+  "ref": "ai-agents",
+  "passMark": 75,
+  "timeLimitMin": 25,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "design",
+      "prompt": "Who picks the next step in an agent?",
+      "options": [
+        "Your code",
+        "The user, after every step",
+        "The model, based on the results so far",
+        "The framework"
+      ],
+      "answer": 2,
+      "explanation": "That's the difference from a workflow, where your code fixes the path."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "loop",
+      "prompt": "What does this print?",
+      "code": "calls = [\"a\", \"b\", \"b\", \"c\"]\nlast = None\nfor n, c in enumerate(calls, 1):\n    if c == last:\n        print(\"stuck\", n)\n        break\n    last = c\nelse:\n    print(\"done\", n)",
+      "answer": "stuck 3",
+      "explanation": "Call 3 repeats call 2, so the loop breaks, and the `else` branch is skipped."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "tools",
+      "prompt": "Which of these make a tool easier for a model to use well? (choose all)",
+      "options": [
+        "An enum for a fixed set of choices",
+        "An error that says what to do instead",
+        "Returning every column of every row",
+        "A description that says when to use it"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Big results cost tokens and hide the useful part. Return only what the next step needs."
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "tag": "idempotency",
+      "prompt": "Why does a booking tool need an idempotency key?",
+      "options": [
+        "Because a retry after a timeout could otherwise book twice",
+        "To encrypt the booking",
+        "To make the model faster",
+        "Because JSON schema requires it"
+      ],
+      "answer": 0,
+      "explanation": "The first call may have worked although the reply was lost. With the key, the second call returns the first booking."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "workflows",
+      "prompt": "You ask three times whether a message is abusive, and go with the majority. What's this pattern called?",
+      "options": [
+        "Routing",
+        "Chaining",
+        "Orchestrator and workers",
+        "Voting (a kind of parallelization)"
+      ],
+      "answer": 3,
+      "explanation": "The same question runs several times in parallel, and the code counts the answers."
+    },
+    {
+      "id": "q6",
+      "type": "predict-output",
+      "tag": "memory",
+      "prompt": "What does this print?",
+      "code": "facts = {}\n\ndef remember(user, key, value):\n    facts[(user, key)] = value\n\nremember(\"ana\", \"bike\", \"city\")\nremember(\"ben\", \"bike\", \"city\")\nremember(\"ana\", \"bike\", \"electric\")\nprint(len(facts), facts[(\"ana\", \"bike\")], facts[(\"ben\", \"bike\")])",
+      "answer": "2 electric city",
+      "explanation": "The key is user plus fact name, so a new value replaces the old one for that user only."
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "tag": "mcp",
+      "prompt": "An MCP tool ran, but the bike doesn't exist. How should the server answer?",
+      "options": [
+        "With a JSON-RPC `error`, code -32601",
+        "With a normal result and `isError: true`",
+        "With no reply",
+        "By closing the connection"
+      ],
+      "answer": 1,
+      "explanation": "The model should see this and react. A protocol error is for requests that were invalid in the first place."
+    },
+    {
+      "id": "q8",
+      "type": "multi",
+      "tag": "safety",
+      "prompt": "An agent reads private emails, opens web pages and can send messages. Which changes really lower the risk? (choose all)",
+      "options": [
+        "A person approves every message before it's sent",
+        "Take away the tool that sends",
+        "Tell the model to ignore instructions on web pages",
+        "Let one agent read the web and a separate one, without web content, handle the private data"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Private data, untrusted text and a way out are dangerous together. Break the combination in code; an instruction alone isn't reliable."
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "tag": "langgraph",
+      "prompt": "What do you need so that a paused LangGraph run can continue after the program was restarted?",
+      "options": [
+        "`InMemorySaver` and a new `thread_id`",
+        "A larger context window",
+        "A checkpointer that writes to a database or file, and the same `thread_id`",
+        "A `recursion_limit`"
+      ],
+      "answer": 2,
+      "explanation": "`InMemorySaver` forgets everything when the program ends. The thread id tells LangGraph which saved state to load."
+    },
+    {
+      "id": "q10",
+      "type": "short",
+      "tag": "langgraph",
+      "prompt": "In LangGraph, what do you call the function that says how a node's update is merged into a state field? (one word)",
+      "answer": [
+        "reducer",
+        "a reducer",
+        "reducers",
+        "reducer function"
+      ],
+      "explanation": "`operator.add` is a common reducer for lists. Without a reducer, the new value replaces the old one."
+    }
+  ]
+}

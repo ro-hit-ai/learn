@@ -1,0 +1,81 @@
+{
+  "slug": "ag-mcp-server",
+  "order": 2,
+  "title": "Build an MCP server and use it from your agent",
+  "estMinutes": 120,
+  "objectives": [
+    "Build a server with tools, a resource and a prompt, using the official Python SDK",
+    "Connect your own agent to an MCP server through an adapter",
+    "Test a server in memory, with the real protocol",
+    "Run it over stdio and know what a remote server needs"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Put the bike shop behind an MCP server and let your agent use it. Needs Python 3.11 or newer. The `mcp` package and what it brings along take tens of MB. Checked with mcp 2.4.0.",
+    "steps": [
+      {
+        "text": "Go back to the project",
+        "command": "cd agent-lab"
+      },
+      {
+        "text": "Activate the environment (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Install the MCP SDK, version 2",
+        "py": "install",
+        "args": "\"mcp>=2,<3\""
+      },
+      {
+        "text": "Create `shop_server.py`, `mcp_tools.py` and `test_mcp.py` from the lesson."
+      },
+      {
+        "text": "Run every test so far: 41 should pass",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Let the agent use the server as a separate program over stdio",
+        "py": "run",
+        "args": "mcp_tools.py"
+      },
+      {
+        "text": "Optional (not run in this course's checks): the MCP Inspector shows your server in the browser. It needs Node.js and the `mcp[cli]` extra; then run `mcp dev shop_server.py`."
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Extend the server:\n\n1. A tool `is_open(day, hour)`: Monday to Saturday from 9 to 18, closed on Sunday. The schema must allow only seven short day names and hours from 0 to 23.\n2. A resource **template** `shop://bikes/{bike_id}` with one bike's details.\n3. Three tests with the in-memory client: the opening times (also at the edges, 9 and 18), a bad day, and one bike's page. Update the test that checks the list of tools.\n\nPaste the code and the run. Then: why is `is_open` a tool, while the opening hours are a resource?",
+    "rubric": "Typed arguments with a Literal for days and limits for hours, a docstring, a correct rule (open at 9, closed at 18 and on Sunday); a resource template with a parameter; three in-memory tests and an updated tool list; all tests pass. Explains that the model calls is_open with arguments and gets an exact answer, while hours are fixed text the app can load.",
+    "hints": [
+      "`Literal[\"mon\", \"tue\", ...]` for the day and `Annotated[int, Field(ge=0, le=23)]` for the hour.",
+      "The name in the curly brackets of the URI has to match the function's parameter.",
+      "A `bool` comes back in `result.structured_content[\"result\"]`, and a resource's text in `page.contents[0].text`."
+    ],
+    "solutionMd": "```python\n# add to shop_server.py, above the `if __name__` line\nfrom shop import BIKES\n\nDay = Literal[\"mon\", \"tue\", \"wed\", \"thu\", \"fri\", \"sat\", \"sun\"]\n\n\n@server.tool()\ndef is_open(day: Day, hour: Annotated[int, Field(ge=0, le=23)]) -> bool:\n    \"\"\"Whether the shop is open at a full hour (24-hour clock) on a day.\"\"\"\n    return day != \"sun\" and 9 <= hour < 18\n\n\n@server.resource(\"shop://bikes/{bike_id}\")\ndef bike_page(bike_id: str) -> str:\n    \"\"\"One bike's details.\"\"\"\n    for bike in BIKES:\n        if bike[\"id\"] == bike_id:\n            return f\"{bike_id}: {bike['type']}, {'free' if bike['free'] else 'hired out'}\"\n    raise ValueError(f\"no bike {bike_id}\")\n```\n\n```python\n# add to test_mcp.py\ndef test_opening_times():\n    def is_open(day, hour):\n        result = with_client(lambda c: c.call_tool(\"is_open\", {\"day\": day, \"hour\": hour}))\n        return result.structured_content[\"result\"]\n    assert [is_open(\"mon\", 9), is_open(\"mon\", 18), is_open(\"sun\", 12)] == [True, False, False]\n\n\ndef test_a_bad_day_is_an_error():\n    assert with_client(lambda c: c.call_tool(\"is_open\", {\"day\": \"someday\", \"hour\": 9})).is_error\n\n\ndef test_bike_pages():\n    page = with_client(lambda c: c.read_resource(\"shop://bikes/B2\"))\n    assert page.contents[0].text == \"B2: city, hired out\"\n```\n\nIn `test_mcp.py`, the expected set of tool names now includes `\"is_open\"`.\n\n`is_open` takes arguments and gives an exact answer, and the model decides when it needs one. Models sometimes get comparisons like \"is 18:00 still open?\" wrong, so let code decide. The opening hours are a fixed text, so the app can load them without a call from the model."
+  },
+  "tags": [
+    "mcp",
+    "agents",
+    "tools",
+    "asyncio"
+  ],
+  "resources": [
+    {
+      "title": "MCP Python SDK",
+      "url": "https://py.sdk.modelcontextprotocol.io/"
+    },
+    {
+      "title": "MCP specification 2026-07-28",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28"
+    },
+    {
+      "title": "Python: asyncio tasks and threads",
+      "url": "https://docs.python.org/3/library/asyncio-task.html"
+    }
+  ],
+  "teacherTip": "If a stdio server behaves strangely, look for a print() first. Stdout belongs to the protocol.",
+  "nextStep": "Next: safety. Permissions, approvals and limits around the agent."
+}

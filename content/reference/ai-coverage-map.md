@@ -153,17 +153,17 @@ Primitives first, in plain Python. Frameworks come last.
 
 | # | Slug | Topics | Run mode | Hours |
 |---|---|---|---|---|
-| E1 | `ag-what-is-an-agent` | Workflows vs agents, when an agent is worth the cost | Reading | 1 |
+| E1 | `ag-what-is-an-agent` | Workflows vs agents, when an agent is worth the cost | Pyodide | 1 |
 | E2 | `ag-loop-from-scratch` | The agent loop, stop conditions, max steps, logging each step | Local Lab, Fake LLM | 2 |
 | E3 | `ag-tool-design` | Names, descriptions and schemas that models use well, errors as results, idempotent tools | Local Lab, Fake LLM | 1.5 |
 | E4 | `ag-workflow-patterns` | Chaining, routing, parallel calls, orchestrator-workers, evaluator-optimizer | Local Lab, Fake LLM | 2 |
 | E5 | `ag-planning-reflection` | Plan-then-execute, ReAct, self-critique and its limits | Local Lab, Fake LLM | 1.5 |
 | E6 | `ag-memory-state` | Short-term context, long-term memory store, summaries, saving and resuming state | Local Lab, Fake LLM | 1.5 |
-| E7 | `ag-mcp-concepts` | MCP hosts, clients, servers; tools, resources, prompts; stdio and Streamable HTTP; what changed in 2026-07-28 | Reading | 1.5 |
+| E7 | `ag-mcp-concepts` | MCP hosts, clients, servers; tools, resources, prompts; stdio and Streamable HTTP; what changed in 2026-07-28 | Pyodide | 1.5 |
 | E8 | `ag-mcp-server` | Build a small MCP server in Python with the official SDK and call it from a client | Local Lab | 2 |
 | E9 | `ag-safety-human-in-loop` | Approval steps, budgets, tool permissions, sandboxing | Local Lab, Fake LLM | 1.5 |
 | E10 | `ag-langgraph` | Rebuild the E2 agent as a LangGraph state graph: nodes, edges, checkpoints | Local Lab, Fake LLM | 2 |
-| E11 | `ag-frameworks-overview` | LangChain, LlamaIndex, provider agent SDKs: plain code or framework? | Reading | 1 |
+| E11 | `ag-frameworks-overview` | LangChain, LlamaIndex, provider agent SDKs: plain code or framework? | Pyodide | 1 |
 
 ## Module F: Evaluation and production (CORE). 12 lessons, about 19 h
 

@@ -1,0 +1,88 @@
+{
+  "slug": "ai-agents-primitives",
+  "title": "Agent primitives",
+  "scope": "topic",
+  "ref": "ai-agents/primitives",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "design",
+      "prompt": "A job always has the same four steps, and two of them call a model. What should you build?",
+      "options": [
+        "An agent with four tools",
+        "Four agents that talk to each other",
+        "A workflow: your code runs the four steps",
+        "One agent with a planner"
+      ],
+      "answer": 2,
+      "explanation": "When you can write the steps down in advance, code should decide the path. It's cheaper, faster and easier to test."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "cost",
+      "prompt": "What does this print?",
+      "code": "start, added = 800, 200\nprint(sum(start + added * i for i in range(5)))\nprint(round(0.9 ** 3, 2))",
+      "answer": "6000\n0.73",
+      "explanation": "The calls send 800, 1000, 1200, 1400 and 1600 tokens, because each one re-sends the history. Three steps at 90% succeed together about 73% of the time."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "loop",
+      "prompt": "Which of these are good reasons for an agent loop to stop? (choose all)",
+      "options": [
+        "The model answers in text",
+        "The token budget is used up",
+        "The model asks for exactly the same call again",
+        "One tool call returned an error"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "An error should go back to the model, which can often fix its own call. The other three end the run."
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "tag": "loop",
+      "prompt": "The loop ran out of steps. What should your code return?",
+      "options": [
+        "The result with a reason such as `max_steps`, so the app can say it isn't finished",
+        "The last text it has, as the answer",
+        "An empty string",
+        "Nothing; start again with more steps"
+      ],
+      "answer": 0,
+      "explanation": "An unfinished run shown as an answer is a silent error. The reason lets the app react, and you can count how often it happens."
+    },
+    {
+      "id": "q5",
+      "type": "predict-output",
+      "tag": "idempotency",
+      "prompt": "What does this print?",
+      "code": "saved = {}\n\ndef book(bike, key):\n    if key not in saved:\n        saved[key] = {\"id\": len(saved) + 1, \"bike\": bike}\n    return saved[key][\"id\"]\n\nprint(book(\"B1\", \"x\"), book(\"B1\", \"x\"), book(\"B2\", \"y\"), len(saved))",
+      "answer": "1 1 2 2",
+      "explanation": "The second call has a known key, so it returns the first booking instead of making a new one."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "tools",
+      "prompt": "A model keeps calling `find_bikes(type=\"e-bike\")`, but only `city` and `electric` exist. What's the best fix?",
+      "options": [
+        "Raise the temperature",
+        "Return an empty list for unknown types",
+        "Write NEVER USE E-BIKE in the system prompt",
+        "Make `type` an enum, and let the error name the allowed values"
+      ],
+      "answer": 3,
+      "explanation": "The schema prevents most wrong calls, and a useful error fixes the rest. An empty list would look like \"no bikes are free\", which is wrong."
+    }
+  ]
+}

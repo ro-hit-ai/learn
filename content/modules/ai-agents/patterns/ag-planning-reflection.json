@@ -1,0 +1,69 @@
+{
+  "slug": "ag-planning-reflection",
+  "order": 2,
+  "title": "Planning and reflection: think first, check after",
+  "estMinutes": 90,
+  "objectives": [
+    "Explain ReAct and plan-then-execute, and choose between them",
+    "Run a plan step by step and replan after a failure, with a limit",
+    "Build a reflection loop around a real check",
+    "Say why \"are you sure?\" is a weak check"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Add a planner with replanning, and a reflection loop, to `agent-lab`.",
+    "steps": [
+      {
+        "text": "Go back to the project",
+        "command": "cd agent-lab"
+      },
+      {
+        "text": "Activate the environment (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Create `planner.py` and `test_planner.py` from the lesson."
+      },
+      {
+        "text": "Run every test so far: 29 should pass",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Run only this lesson's tests",
+        "py": "test",
+        "args": "-v test_planner.py"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Use `reflect` with a real check. In `email_check.py`:\n\n1. `email_check(booking_id, max_words=40)` returns a `check(text)` function. It returns `None` if the email is fine, or one sentence with **every** problem: the booking id is missing, the text is too long (say how long), or it mentions a booking that isn't theirs.\n2. `confirmation_email(client, booking_id)` writes the email with `reflect` and that check.\n3. Test the check on its own, a run that's fixed on the second try, and a run that gives up.\n\nPaste the code and the run. Then: why report every problem at once, and why is this better than asking the model to check its own email?",
+    "rubric": "A closure that returns None or a combined message with specific details (missing id, word count against limit, foreign ids found with a regex); reflect is reused, not rewritten; three kinds of test pass. Explains that all problems in one message save rounds, and that code brings outside evidence, is free and gives the same result every time.",
+    "hints": [
+      "A function that returns a function: the inner one remembers `booking_id` and `max_words`.",
+      "`re.findall(r\"\\bK\\d+\\b\", text)` finds every booking id. Remove the right one, and see what's left.",
+      "Collect problems in a list, then `\"; \".join(problems) or None`."
+    ],
+    "solutionMd": "```python\n# email_check.py\nimport re\n\nfrom planner import reflect\n\n\ndef email_check(booking_id, max_words=40):\n    def check(text):\n        problems = []\n        if booking_id not in text:\n            problems.append(f\"it must mention booking {booking_id}\")\n        words = len(text.split())\n        if words > max_words:\n            problems.append(f\"it has {words} words, the limit is {max_words}\")\n        others = sorted(set(re.findall(r\"\\bK\\d+\\b\", text)) - {booking_id})\n        if others:\n            problems.append(f\"it mentions a booking that isn't theirs: {', '.join(others)}\")\n        return \"; \".join(problems) or None\n    return check\n\n\ndef confirmation_email(client, booking_id):\n    return reflect(client, f\"Write a short confirmation email for booking {booking_id}.\", email_check(booking_id))\n```\n\n```python\n# test_email_check.py\nfrom email_check import confirmation_email, email_check\nfrom llm import FakeLLM\n\n\ndef test_the_check_names_every_problem():\n    check = email_check(\"K1\", max_words=5)\n    assert check(\"Booking K1 is confirmed\") is None\n    problem = check(\"Your booking K2 is all ready for you\")\n    assert \"must mention booking K1\" in problem and \"8 words\" in problem and \"isn't theirs: K2\" in problem\n\n\ndef test_the_problem_is_sent_back_and_fixed():\n    fake = FakeLLM([\"All set!\", \"Booking K1 is confirmed.\"])\n    assert confirmation_email(fake, \"K1\") == (\"Booking K1 is confirmed.\", True)\n    assert \"must mention booking K1\" in fake.requests[1][\"messages\"][0][\"content\"]\n\n\ndef test_it_gives_up_and_says_so():\n    assert confirmation_email(FakeLLM([\"All set!\"]), \"K1\") == (\"All set!\", False)\n```\n\nWith one problem at a time, three problems need three more rounds, and a fix can break something that was right. Code finds the missing id **every** time and costs nothing. The model that forgot the id will probably not notice it when it checks its own text. Tone is different: code can't judge that, so use an evaluator call with clear criteria."
+  },
+  "tags": [
+    "agents",
+    "planning",
+    "react",
+    "reflection"
+  ],
+  "resources": [
+    {
+      "title": "ReAct: reasoning and acting in language models",
+      "url": "https://arxiv.org/abs/2210.03629"
+    },
+    {
+      "title": "Reflexion: learning from verbal feedback",
+      "url": "https://arxiv.org/abs/2303.11366"
+    }
+  ],
+  "teacherTip": "Before you add a reflection step, ask what it knows that the first call didn't. If the answer is nothing, write a check instead.",
+  "nextStep": "Next: memory. What to keep, what to summarise and what to forget."
+}

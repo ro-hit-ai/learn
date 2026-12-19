@@ -1,0 +1,69 @@
+{
+  "slug": "ag-safety-human-in-loop",
+  "order": 1,
+  "title": "Agent safety: permissions, approvals and limits",
+  "estMinutes": 90,
+  "objectives": [
+    "Give each tool a level: automatic, ask a person, or deny",
+    "Build an approval gate with limits and an audit log, outside the model",
+    "Check file paths safely",
+    "Explain what a sandbox must limit when an agent runs code"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Put a guard around your agent: a policy, approvals, call limits and an audit log. Then test it with a fake model that tries to break the rules.",
+    "steps": [
+      {
+        "text": "Go back to the project",
+        "command": "cd agent-lab"
+      },
+      {
+        "text": "Activate the environment (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Create `guard.py` and `test_guard.py` from the lesson."
+      },
+      {
+        "text": "Run every test so far: 47 should pass",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Run only this lesson's tests",
+        "py": "test",
+        "args": "-v test_guard.py"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Asking about every refund leads to people clicking yes without reading. Let a rule depend on the **arguments**:\n\n1. Change `Policy.decide` so a rule can be a level (as now) **or a function** that gets the arguments and returns a level. Pass the arguments from `GuardedAgent.call_tool`.\n2. In `limits.py`, write `small_refunds(arguments)`: up to 20 euros is automatic, everything else goes to a person, also when the value is missing, negative or not a number.\n3. Test 20, 20.5, -5 and the text `\"5\"`. The old tests must still pass.\n\nPaste the code and the run. Then: an attacker now asks for twenty refunds of 19 euros. What stops that?",
+    "rubric": "decide accepts callables and still denies unlisted tools and applies max_calls first; small_refunds is automatic only for real numbers above 0 and up to 20, and treats odd input as ask; tests cover the edges and the old tests still pass. Says a per-tool call limit, a total or daily amount limit per customer and the audit log stop many small refunds, enforced in code on the server.",
+    "hints": [
+      "`callable(rule)` tells you whether a rule is a function.",
+      "In Python `True` is an `int`. Exclude `bool`, and don't compare text with numbers.",
+      "For the last question, think about a total for each customer and each day, not only about single calls."
+    ],
+    "solutionMd": "```python\n# guard.py: the two changed methods\n    def decide(self, name: str, used: int, arguments: dict) -> str:\n        if name in self.max_calls and used >= self.max_calls[name]:\n            return DENY\n        rule = self.rules.get(name, DENY)\n        return rule(arguments) if callable(rule) else rule\n\n    # in GuardedAgent.call_tool\n        decision = self.policy.decide(call.name, self.used.get(call.name, 0), call.arguments)\n```\n\n```python\n# limits.py\nfrom guard import ASK, AUTO\n\n\ndef small_refunds(arguments):\n    \"\"\"Refunds up to 20 euros are automatic. Anything else, or anything odd, goes to a person.\"\"\"\n    euros = arguments.get(\"euros\")\n    ok = isinstance(euros, (int, float)) and not isinstance(euros, bool) and 0 < euros <= 20\n    return AUTO if ok else ASK\n```\n\n```python\n# test_limits.py\nimport pytest\n\nfrom guard import GuardedAgent, Policy\nfrom limits import small_refunds\nfrom llm import FakeLLM, ToolCall\nfrom test_guard import SENT, TOOLS\n\n\n@pytest.mark.parametrize(\"euros, asked\", [(20, 0), (20.5, 1), (-5, 1), (\"5\", 1)])\ndef test_only_small_refunds_are_automatic(euros, asked):\n    SENT.clear()\n    questions = []\n    agent = GuardedAgent(FakeLLM([ToolCall(\"1\", \"refund\", {\"euros\": euros}), \"ok\"]), TOOLS, \"\",\n                       policy=Policy({\"refund\": small_refunds}), approve=questions.append)\n    agent.run(\"?\")\n    assert len(questions) == asked and SENT == ([] if asked else [euros])\n```\n\nIn this code, `max_calls={\"refund\": 1}` stops the second refund of a conversation. But the attacker can open new conversations, so a real shop also needs a **total per customer and per day** in the database, checked inside the refund function. The audit log helps you notice the pattern. The function only moves money inside limits that the code controls, whatever the model was told."
+  },
+  "tags": [
+    "agents",
+    "safety",
+    "human-in-the-loop",
+    "prompt-injection"
+  ],
+  "resources": [
+    {
+      "title": "OWASP: Top 10 for LLM applications",
+      "url": "https://genai.owasp.org/llm-top-10/"
+    },
+    {
+      "title": "Simon Willison: the lethal trifecta",
+      "url": "https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/"
+    }
+  ],
+  "teacherTip": "For every tool, ask: what if a stranger could call this? Through prompt injection, one day they might.",
+  "nextStep": "Next: LangGraph. The same agent as a graph that can pause and resume."
+}

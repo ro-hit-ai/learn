@@ -1,0 +1,88 @@
+{
+  "slug": "ai-agents-frameworks",
+  "title": "Safety and frameworks",
+  "scope": "topic",
+  "ref": "ai-agents/frameworks",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "safety",
+      "prompt": "Your policy has a rule for three tools. The model calls a fourth one. What should happen?",
+      "options": [
+        "Deny it",
+        "Run it and write a log entry",
+        "Ask the model if it's safe",
+        "Run it if it only takes text"
+      ],
+      "answer": 0,
+      "explanation": "Deny by default. If someone adds a tool and forgets the rule, nothing dangerous happens."
+    },
+    {
+      "id": "q2",
+      "type": "multi",
+      "tag": "safety",
+      "prompt": "Which of these protect you even when the model has been fooled? (choose all)",
+      "options": [
+        "A limit of 50 euros per day, checked inside the refund function",
+        "\"Never refund more than 50 euros\" in the system prompt",
+        "A person approves the real arguments",
+        "No network access in the sandbox"
+      ],
+      "answer": [
+        0,
+        2,
+        3
+      ],
+      "explanation": "The prompt is only a request to the model. The others are enforced outside it."
+    },
+    {
+      "id": "q3",
+      "type": "predict-output",
+      "tag": "safety",
+      "prompt": "What does this print?",
+      "code": "import posixpath\np = posixpath.normpath(\"/work/notes/../../etc/passwd\")\nprint(p, p.startswith(\"/work/\"))",
+      "answer": "/etc/passwd False",
+      "explanation": "Each `..` removes one folder, so the path leaves `/work`. Work out the real path first, then check it."
+    },
+    {
+      "id": "q4",
+      "type": "predict-output",
+      "tag": "langgraph",
+      "prompt": "What does this print?",
+      "code": "import operator\n\nstate = {\"log\": [\"a\"], \"last\": \"a\"}\nupdate = {\"log\": [\"b\"], \"last\": \"b\"}\nreducers = {\"log\": operator.add}\nnew = {k: reducers[k](state[k], v) if k in reducers else v for k, v in update.items()}\nprint(new)",
+      "answer": "{'log': ['a', 'b'], 'last': 'b'}",
+      "explanation": "This is what LangGraph does with a node's update: with a reducer the values are joined, without one the new value replaces the old one."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "langgraph",
+      "prompt": "A node sends an email and then calls `interrupt()`. What happens when the run is resumed?",
+      "options": [
+        "It continues on the line after `interrupt()`",
+        "The whole graph starts again",
+        "LangGraph notices the email and skips it",
+        "The node starts again from its first line, so the email is sent twice"
+      ],
+      "answer": 3,
+      "explanation": "A resumed node runs again from the top. Put side effects after the interrupt, or in another node."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "frameworks",
+      "prompt": "Which task is the best reason to add LangGraph?",
+      "options": [
+        "One call that returns JSON",
+        "A run that waits two days for an approval and survives restarts",
+        "Two prompts, one after the other",
+        "Making the model more accurate"
+      ],
+      "answer": 1,
+      "explanation": "Saved state with pause and resume is its strength. The first two are simpler in plain code, and no framework makes the model itself better."
+    }
+  ]
+}

@@ -132,7 +132,7 @@ distribution. A fixed `random.Random(seed)` makes it repeatable, which is what `
 
 - Raising temperature to fix a bad prompt. It adds noise, not understanding.
 - Copying `temperature=0` into code for a model that rejects it, and getting a 400 error. Read the model's docs.
-- Testing a prompt once and assuming it always works. Run it on many examples (module E).
+- Testing a prompt once and assuming it always works. Run it on many examples (module F).
 - Treating `seed` as a guarantee on hosted APIs.
 - Using greedy decoding for long creative text: it tends to repeat itself.
 

@@ -22,7 +22,7 @@
 
 - *What makes a good prompt?* A clear role and task, explicit rules, the output format, examples, and the data clearly separated.
 - *Zero-shot vs few-shot?* Zero-shot gives only instructions; few-shot adds worked examples of input and output.
-- *How do you test a prompt?* Unit-test the prompt builder with a fake; evaluate quality on a labelled set of real examples (module E).
+- *How do you test a prompt?* Unit-test the prompt builder with a fake; evaluate quality on a labelled set of real examples (module F).
 
 ---
 
@@ -152,14 +152,14 @@ def test_unexpected_output_becomes_other():
 ```
 
 These tests can't tell you whether the classifier is **accurate**. That needs a set of real tickets with
-correct labels and a score (module E). Unit tests protect the plumbing; evaluations measure quality.
+correct labels and a score (module F). Unit tests protect the plumbing; evaluations measure quality.
 
 ## Common mistakes
 
 - Putting user data in the system prompt, mixed with your rules, so the model can't tell them apart.
 - Long, contradictory prompts built up over time ("ALWAYS do X", later "never do X when Y"). Review prompts like code.
 - Shouting in capitals. Current models over-apply emphasised rules; calm, specific wording works better.
-- Changing a prompt to fix one example without checking the others (module E: evaluations).
+- Changing a prompt to fix one example without checking the others (module F: evaluations).
 - Parsing the reply with string tricks instead of asking for a strict format (lesson 6).
 
 ## Interview questions

@@ -1,0 +1,69 @@
+{
+  "slug": "ag-workflow-patterns",
+  "order": 1,
+  "title": "Workflow patterns: five shapes that cover most jobs",
+  "estMinutes": 120,
+  "objectives": [
+    "Build chaining, routing, parallel, orchestrator and evaluator workflows in plain Python",
+    "Choose a pattern from the shape of the job",
+    "Validate routes and plans that come from a model",
+    "Test parallel calls without relying on their order"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Add the five patterns to `agent-lab`, and test each with the fake LLM.",
+    "steps": [
+      {
+        "text": "Go back to the project",
+        "command": "cd agent-lab"
+      },
+      {
+        "text": "Activate the environment (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Create `workflows.py` and `test_workflows.py` from the lesson."
+      },
+      {
+        "text": "Run every test so far: 24 should pass",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Run only this lesson's tests, and read each name as a sentence",
+        "py": "test",
+        "args": "-v test_workflows.py"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "In `parallel`, one failed call raises an error and you lose all the other answers. Write `robust.py`:\n\n1. `parallel_safe(client, prompts, workers=4)` returns a list of `(text, error)` pairs in the order of the prompts. For a success `error` is `None`; for a failure `text` is `None`.\n2. `summarise_reviews(client, reviews)` summarises each review in parallel and combines the good ones in a last call. If some failed, add a line such as `(1 of 20 reviews could not be read.)`. If all failed, raise an error.\n3. Test it with a fake that fails for one prompt, and paste the run.\n\nThen: which pattern is this, and why is the line about missing reviews important?",
+    "rubric": "Catches the exception inside the worker function, keeps input order, returns text/error pairs; the combine call uses only good summaries; the count of missing reviews comes from code; all-failed raises. Tests cover order, partial and total failure using a function-based fake. Names parallelization (sectioning) plus a combining step, and explains that silent gaps mislead the reader.",
+    "hints": [
+      "Put the `try` inside a small function that handles **one** prompt, and give that function to `pool.map`.",
+      "A `FakeLLM` function can return an exception object, for example `TimeoutError(\"slow\")`, and the fake raises it.",
+      "Let your code write the line about missing reviews. Don't ask the model to count."
+    ],
+    "solutionMd": "```python\n# robust.py\nfrom concurrent.futures import ThreadPoolExecutor\n\nfrom workflows import ask\n\n\ndef parallel_safe(client, prompts, workers=4):\n    def one(prompt):\n        try:\n            return ask(client, prompt), None\n        except Exception as err:\n            return None, f\"{type(err).__name__}: {err}\"\n    with ThreadPoolExecutor(max_workers=workers) as pool:\n        return list(pool.map(one, prompts))\n\n\ndef summarise_reviews(client, reviews):\n    results = parallel_safe(client, [f\"Summarise in one line.\\n<review>{r}</review>\" for r in reviews])\n    good = [text for text, error in results if error is None]\n    if not good:\n        raise RuntimeError(\"every review failed\")\n    answer = ask(client, \"Combine these into one paragraph.\\n\" + \"\\n\".join(f\"- {t}\" for t in good))\n    missing = len(reviews) - len(good)\n    return answer + (f\"\\n({missing} of {len(reviews)} reviews could not be read.)\" if missing else \"\")\n```\n\n```python\n# test_robust.py\nimport pytest\n\nfrom llm import FakeLLM\nfrom robust import parallel_safe, summarise_reviews\n\n\ndef brain(request):\n    text = request[\"messages\"][0][\"content\"]\n    if \"BROKEN\" in text:\n        return TimeoutError(\"slow\")\n    return \"Mostly happy.\" if \"Combine\" in text else \"fine\"\n\n\ndef test_one_failure_keeps_the_others_in_order():\n    out = parallel_safe(FakeLLM(brain), [\"a\", \"BROKEN\", \"c\"])\n    assert out == [(\"fine\", None), (None, \"TimeoutError: slow\"), (\"fine\", None)]\n\n\ndef test_the_summary_says_what_is_missing():\n    assert summarise_reviews(FakeLLM(brain), [\"good\", \"BROKEN\"]).endswith(\"(1 of 2 reviews could not be read.)\")\n    assert summarise_reviews(FakeLLM(brain), [\"good\"]) == \"Mostly happy.\"\n\n\ndef test_all_failed_is_an_error():\n    with pytest.raises(RuntimeError):\n        summarise_reviews(FakeLLM(brain), [\"BROKEN\"])\n```\n\nThis is **parallelization** (sectioning) with a combining step. Without the line, a summary of 12 reviews looks like a summary of 20, and nobody knows to look again. In a real app you'd also retry each call first (module C)."
+  },
+  "tags": [
+    "agents",
+    "workflows",
+    "routing",
+    "parallel"
+  ],
+  "resources": [
+    {
+      "title": "Anthropic: building effective agents (the five patterns)",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+    },
+    {
+      "title": "Python: concurrent.futures",
+      "url": "https://docs.python.org/3/library/concurrent.futures.html"
+    }
+  ],
+  "teacherTip": "Draw the boxes and arrows before you write code. If the drawing never changes, it's a workflow.",
+  "nextStep": "Next: planning before acting, and checks that really find mistakes."
+}
