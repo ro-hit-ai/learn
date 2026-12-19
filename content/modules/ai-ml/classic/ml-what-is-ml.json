@@ -1,0 +1,71 @@
+{
+  "slug": "ml-what-is-ml",
+  "order": 1,
+  "title": "What is machine learning",
+  "estMinutes": 90,
+  "objectives": [
+    "Tell supervised from unsupervised learning, and classification from regression",
+    "Name features and labels, and find a leak",
+    "Split data into train, validation and test for a good reason",
+    "Compare a first model with a baseline"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Build the parts of a first experiment in plain Python. A row is `(x, label)`, and `x` is a tuple of numbers.\n\n- `split(rows, test_share, seed)`: shuffle a **copy** with `random.Random(seed)`, then return `(train, test)`. The test part has `round(len(rows) * test_share)` rows.\n- `predict(train, x, k)`: the majority label of the `k` nearest rows (add up the squared differences of all numbers).\n- `accuracy(train, test, k)`: the share of test rows that `predict` gets right.\n- `baseline(train, test)`: the share of test rows you'd get right by always saying the most common **train** label.",
+    "starterFiles": {
+      "main.py": "import random\nfrom collections import Counter\n\n\ndef split(rows, test_share, seed):\n    # TODO: shuffle a copy, then cut it in two\n    return rows, []\n\n\ndef predict(train, x, k):\n    # TODO: sort by distance, take the first k, count the labels\n    return None\n\n\ndef accuracy(train, test, k):\n    # TODO\n    return 0.0\n\n\ndef baseline(train, test):\n    # TODO: the most common label comes from train, the share is measured on test\n    return 0.0\n\n\nrows = [((n, n % 3), \"kept\" if n < 12 else \"cancelled\") for n in range(20)]\ntrain, test = split(rows, 0.25, seed=1)\nprint(len(train), len(test), accuracy(train, test, 3), baseline(train, test))\n"
+    },
+    "tests": [
+      {
+        "name": "the split keeps every row once",
+        "code": "data = [((i,), \"a\") for i in range(20)]\ntr, te = split(data, 0.25, 1)\nassert len(tr) == 15 and len(te) == 5 and sorted(tr + te) == data\nassert data == [((i,), \"a\") for i in range(20)], \"shuffle a copy, not the original list\""
+      },
+      {
+        "name": "the split is shuffled and repeatable",
+        "code": "data = [((i,), \"a\") for i in range(20)]\nassert split(data, 0.25, 1) == split(data, 0.25, 1) and len(split(data, 0.25, 1)[1]) == 5\nassert split(data, 0.25, 1)[1] != data[:5] and split(data, 0.25, 1)[1] != data[-5:]"
+      },
+      {
+        "name": "the nearest rows vote",
+        "code": "tr = [((0, 0), \"a\"), ((1, 0), \"a\"), ((0, 9), \"b\"), ((9, 9), \"b\"), ((8, 9), \"b\")]\nassert predict(tr, (0, 1), 3) == \"a\" and predict(tr, (9, 8), 3) == \"b\"\nassert predict(tr, (0, 8), 1) == \"b\""
+      },
+      {
+        "name": "accuracy and baseline",
+        "code": "tr = [((0,), \"a\"), ((1,), \"a\"), ((2,), \"a\"), ((10,), \"b\")]\nte = [((0.5,), \"a\"), ((11,), \"b\"), ((12,), \"b\"), ((13,), \"b\")]\nassert accuracy(tr, te, 1) == 1.0\nassert baseline(tr, te) == 0.25, \"the most common label must come from train\""
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "The bike shop wants to predict **on the day of booking** whether a customer will cancel. This is the table:\n\n| Column | Content |\n|---|---|\n| `customer_id` | number of the customer |\n| `days_ahead` | days between booking and start |\n| `bike_kind` | city, electric or cargo |\n| `refund_euros` | money paid back |\n| `reminder_opened` | was the reminder (sent one day before the start) opened? |\n| `past_cancellations` | how often this customer cancelled before this booking |\n| `cancelled` | yes or no |\n\nWrite about one page:\n\n1. Is this supervised or unsupervised, classification or regression? What's the label?\n2. For each other column: use it, change it, or drop it, with one reason.\n3. How do you split three years of bookings? Think about time **and** customers.\n4. What's your baseline, and what will the shop **do** with the prediction?",
+    "rubric": "Supervised classification, label cancelled. Drops refund_euros and reminder_opened as leaks (written after the decision), doesn't use customer_id as a number, keeps days_ahead, bike_kind (encoded) and past_cancellations counted only up to the booking. Split by time with a late test period and a word about customers in several parts. Baseline: always 'kept' or a simple rule, plus an action with the cost of mistakes.",
+    "hints": [
+      "Go through the columns with one question: do I know this value on the day of booking?",
+      "A number can be just a name. What would it mean that customer 900 is three times customer 300?",
+      "The model will be used on bookings from next month. Which split looks most like that?"
+    ],
+    "solutionMd": "**1.** Supervised (we have past answers), classification, and the label is `cancelled`.\n\n**2.**\n\n| Column | Decision | Reason |\n|---|---|---|\n| `customer_id` | drop as a feature, keep it for the split | it's a name, not an amount |\n| `days_ahead` | use | known at booking, and it makes sense |\n| `bike_kind` | change: one 0/1 column for each kind | it's a word without an order |\n| `refund_euros` | drop | **leak**: it's written after a cancellation |\n| `reminder_opened` | drop | **leak** for this question: the reminder goes out one day before the start, long after booking |\n| `past_cancellations` | use, with care | count only what happened **before** this booking, not today's total |\n\n**3.** By time: for example, the first two years for training, the next six months for validation, and the last six months for the test. That's how it'll be used. The same customer can appear in several parts. That's realistic for regular customers, but I'd also measure new customers alone, because the model knows nothing about their past.\n\n**4.** Baseline: always say \"kept\", and a simple rule such as \"cancelled if booked more than 20 days ahead\". The action: the shop sends a friendly question to risky bookings. A wrong alarm costs one message, and a missed cancellation costs an empty bike. If the action were \"give the bike to somebody else\", a wrong alarm would be much worse, and I'd need a far better model."
+  },
+  "tags": [
+    "machine-learning",
+    "supervised",
+    "train-test-split",
+    "leakage"
+  ],
+  "resources": [
+    {
+      "title": "Google: introduction to machine learning",
+      "url": "https://developers.google.com/machine-learning/intro-to-ml"
+    },
+    {
+      "title": "scikit-learn: common pitfalls and data leakage",
+      "url": "https://scikit-learn.org/stable/common_pitfalls.html"
+    },
+    {
+      "title": "Wikipedia: k-nearest neighbors algorithm",
+      "url": "https://en.wikipedia.org/wiki/K-nearest_neighbors_algorithm"
+    }
+  ],
+  "teacherTip": "Before any model, write down what the stupidest possible answer would score. That's your baseline.",
+  "nextStep": "Next: your first scikit-learn model. Four lines of code, and a pipeline that keeps you honest."
+}

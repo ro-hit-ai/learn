@@ -1,0 +1,142 @@
+{
+  "slug": "ai-ml-module-test",
+  "title": "Light ML foundations: module test",
+  "scope": "module",
+  "ref": "ai-ml",
+  "passMark": 75,
+  "timeLimitMin": 25,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "supervised",
+      "prompt": "Which task is unsupervised?",
+      "options": [
+        "Predict tomorrow's hires from past days",
+        "Group customers who behave alike, without given groups",
+        "Sort messages into 6 groups from labelled examples",
+        "Predict if a booking will be cancelled"
+      ],
+      "answer": 1,
+      "explanation": "There's no label to learn from, so you look for structure."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "baseline",
+      "prompt": "What does this print?",
+      "code": "actual = [0] * 9 + [1]\npredicted = [0] * 10\nright = sum(a == p for a, p in zip(actual, predicted))\nfound = sum(a == p == 1 for a, p in zip(actual, predicted))\nprint(right / len(actual), found)",
+      "answer": "0.9 0",
+      "explanation": "90% accuracy and not a single case found. That's why accuracy needs a baseline next to it."
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "tag": "threshold",
+      "prompt": "A missed broken brake is dangerous, a needless check takes one minute. What do you do with the limit for the alarm?",
+      "options": [
+        "Raise it: more precision",
+        "Leave it at 0.5, the mathematically right value",
+        "Lower it: more recall, more false alarms",
+        "Choose the one with the best accuracy"
+      ],
+      "answer": 2,
+      "explanation": "The cost of the two mistakes decides. Here a miss is far worse."
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "tag": "roc-auc",
+      "prompt": "What does a ROC-AUC of 0.5 mean?",
+      "options": [
+        "The model ranks no better than a coin",
+        "Half of all predictions are right, so it's acceptable",
+        "The limit must be 0.5",
+        "Precision and recall are equal"
+      ],
+      "answer": 0,
+      "explanation": "AUC is the chance that a random positive gets a higher score than a random negative."
+    },
+    {
+      "id": "q5",
+      "type": "multi",
+      "tag": "overfitting",
+      "prompt": "What helps against overfitting? (choose all)",
+      "options": [
+        "More training data",
+        "Stronger regularisation",
+        "A more flexible model",
+        "Stopping the training earlier"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "More flexibility helps against underfitting and makes overfitting worse."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "cross-validation",
+      "prompt": "How often is each row used for testing in 5-fold cross-validation?",
+      "options": [
+        "Five times",
+        "Never",
+        "It depends on chance",
+        "Exactly once"
+      ],
+      "answer": 3,
+      "explanation": "Each row is in the test part of one fold and in the train part of the other four."
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "tag": "linear-models",
+      "prompt": "What does logistic regression return with `predict_proba`?",
+      "options": [
+        "The number of hires",
+        "The chance of each class",
+        "The importance of each feature",
+        "The accuracy on new data"
+      ],
+      "answer": 1,
+      "explanation": "You choose the limit at which a chance becomes a yes."
+    },
+    {
+      "id": "q8",
+      "type": "predict-output",
+      "tag": "lora",
+      "prompt": "What does this print?",
+      "code": "size, rank = 1000, 4\nfull = size * size\nlora = 2 * size * rank\nprint(full, lora, f\"{lora / full:.1%}\")",
+      "answer": "1000000 8000 0.8%",
+      "explanation": "Two matrices of 1000 x 4 and 4 x 1000 replace training a million numbers."
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "tag": "attention",
+      "prompt": "What do query, key and value stand for in attention?",
+      "options": [
+        "Question, password and answer of the API",
+        "Input, hidden layer and output",
+        "What a token looks for, what it offers, and what it hands over",
+        "Prompt, context and temperature"
+      ],
+      "answer": 2,
+      "explanation": "Query and key give the weights, and the weights mix the values."
+    },
+    {
+      "id": "q10",
+      "type": "short",
+      "tag": "fine-tuning",
+      "prompt": "Which technique trains two small matrices next to a frozen model? Write the short name.",
+      "answer": [
+        "LoRA",
+        "low-rank adaptation",
+        "low rank adaptation"
+      ],
+      "explanation": "LoRA means low-rank adaptation. Often less than 1% of the numbers are trained."
+    }
+  ]
+}

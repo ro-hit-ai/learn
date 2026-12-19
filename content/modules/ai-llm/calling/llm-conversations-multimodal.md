@@ -45,7 +45,7 @@ history.append({"role": "user", "content": "What's my name?"})
 print(len(history), history[0]["content"])
 ```
 
-Store history per conversation (in memory for a demo, a database for a product: module G), and decide how
+Store history per conversation (in memory for a demo, a database for a product), and decide how
 long to keep it, because it often contains personal data (lesson 12).
 
 ## Worked example: a chat that stays in budget

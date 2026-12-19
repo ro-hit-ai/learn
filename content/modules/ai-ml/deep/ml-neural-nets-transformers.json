@@ -1,0 +1,75 @@
+{
+  "slug": "ml-neural-nets-transformers",
+  "order": 1,
+  "title": "Neural networks and transformers in plain words",
+  "estMinutes": 90,
+  "objectives": [
+    "Explain a neuron, layers and why they need a bend",
+    "Train one neuron with gradient descent in NumPy",
+    "Calculate attention with query, key and value",
+    "Connect the transformer to what you see when you use an LLM"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Three small pieces that sit inside every language model, in NumPy.\n\n- `softmax(x)`: turn the **last** axis into positive numbers that add up to 1. Subtract the maximum first, so large numbers don't overflow.\n- `attention(Q, K, V, causal=False)`: return `(output, weights)`. Scores are `Q @ K.T / sqrt(columns of K)`. With `causal=True`, a word can't look at later words.\n- `train_step(w, b, X, y, step)`: one step for one neuron with the sigmoid. Return the new `(w, b)` and don't change `w` in place. The slopes are `X.T @ (p - y) / n` and the mean of `p - y`.",
+    "starterFiles": {
+      "main.py": "import numpy as np\n\n\ndef softmax(x):\n    # TODO\n    return x\n\n\ndef attention(Q, K, V, causal=False):\n    # TODO: scores, then the mask, then softmax, then mix the rows of V\n    return V, np.eye(len(Q))\n\n\ndef train_step(w, b, X, y, step):\n    # TODO: predict with the sigmoid, then go a step against the slope\n    return w, b\n\n\nx = np.eye(3)\nprint(attention(x, x, x, causal=True)[1])\n"
+    },
+    "tests": [
+      {
+        "name": "softmax adds up to 1 and survives big numbers",
+        "code": "s = softmax(np.array([[1.0, 2.0, 3.0], [1000.0, 1000.0, 0.0]]))\nassert np.allclose(s.sum(axis=1), 1) and np.allclose(s[1], [0.5, 0.5, 0])\nassert s[0, 2] > s[0, 1] > s[0, 0]"
+      },
+      {
+        "name": "attention mixes the values",
+        "code": "K = np.array([[10.0, 0.0], [0.0, 10.0]])\nV = np.array([[1.0], [5.0]])\nout, weights = attention(K, K, V)\nassert np.allclose(out, V, atol=1e-6) and weights.shape == (2, 2)\nassert np.allclose(attention(np.zeros((1, 2)), K, V)[0], [[3.0]])"
+      },
+      {
+        "name": "the scores are scaled",
+        "code": "Q = K = np.eye(4)\nassert np.allclose(attention(Q, K, K)[1][0, 0], np.exp(0.5) / (np.exp(0.5) + 3))"
+      },
+      {
+        "name": "causal words don't look ahead",
+        "code": "x = np.random.default_rng(0).normal(size=(4, 3))\nw = attention(x, x, x, causal=True)[1]\nassert np.allclose(np.triu(w, 1), 0) and np.allclose(w.sum(axis=1), 1) and w[0, 0] == 1 and w[1, 0] > 0"
+      },
+      {
+        "name": "the neuron learns",
+        "code": "rng = np.random.default_rng(0)\nX = rng.uniform(-1, 1, (100, 2)); y = (X[:, 0] > 0).astype(float)\nstart = np.zeros(2); w, b = start, 0.0\nfor _ in range(200):\n    w, b = train_step(w, b, X, y, 1.0)\nassert np.all(start == 0), \"don't change w in place\"\nassert np.mean((X @ w + b > 0) == y) > 0.95 and w[0] > 5 * abs(w[1])"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "The smallest problem one neuron can't solve is **XOR**: the answer is 1 if exactly one of two inputs is 1.\n\n1. Train one neuron (sigmoid, gradient descent, start at zero) on the four rows `[0,0] [0,1] [1,0] [1,1]` with the answers `0 1 1 0`. Print its four chances.\n2. Add a hidden layer with 8 neurons and `np.tanh` as the bend. Start with random weights from `np.random.default_rng(0)`. Train with 5,000 steps, and print the four chances.\n3. Explain in plain words why the first one fails, and why the hidden weights may not all start at zero.\n\nYou can use the browser editor of this lesson. If you get stuck on the slopes of the hidden layer, take the hint: that line is the whole of backpropagation.",
+    "rubric": "One neuron ends at 0.5 for all four; the hidden layer reaches about 0, 1, 1, 0. Explains that one neuron draws one straight border and no line separates the two classes. Explains that identical starting weights get identical slopes, so the neurons stay copies of each other (and with all zeros nothing moves at all).",
+    "hints": [
+      "Draw the four points on paper and try to separate the 1s from the 0s with one straight line.",
+      "Forward: `hidden = np.tanh(X @ W1 + b1)`, then a normal neuron on `hidden`.",
+      "The error for the hidden layer is `np.outer(wrong, w2) * (1 - hidden ** 2)`. Then `X.T @ back` is the slope for `W1`."
+    ],
+    "solutionMd": "```python\n# xor.py: one neuron can only draw a straight line. A hidden layer can bend it.\nimport numpy as np\n\nX = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], dtype=float)\ny = np.array([0, 1, 1, 0], dtype=float)\n\n\ndef sigmoid(z):\n    return 1 / (1 + np.exp(-z))\n\n\n# one neuron\nw, b = np.zeros(2), 0.0\nfor _ in range(5000):\n    wrong = sigmoid(X @ w + b) - y\n    w, b = w - X.T @ wrong / 4, b - wrong.mean()\nprint(\"one neuron:  \", sigmoid(X @ w + b).round(2))\n\n# a hidden layer with 8 neurons, then one neuron on top\nrng = np.random.default_rng(0)\nW1, b1, w2, b2 = rng.normal(0, 1, (2, 8)), np.zeros(8), rng.normal(0, 1, 8), 0.0\nfor _ in range(5000):\n    hidden = np.tanh(X @ W1 + b1)                       # forwards\n    wrong = sigmoid(hidden @ w2 + b2) - y\n    back = np.outer(wrong, w2) * (1 - hidden ** 2)      # backwards: how much did each hidden neuron add to the error?\n    w2, b2 = w2 - hidden.T @ wrong / 4, b2 - wrong.mean()\n    W1, b1 = W1 - X.T @ back / 4, b1 - back.mean(axis=0)\nprint(\"hidden layer:\", sigmoid(np.tanh(X @ W1 + b1) @ w2 + b2).round(2))\n```\n\n```text\none neuron:   [0.5 0.5 0.5 0.5]\nhidden layer: [0. 1. 1. 0.]\n```\n\n**Why one neuron fails.** It draws one straight border. The 1s sit on two opposite corners of a square, and no line has both on one side and the 0s on the other. The best it can do is to say 50% for all four.\n\n**Why not start at zero.** If all hidden neurons start the same, they get the same slopes and stay the same for ever: eight copies of one neuron. With everything at zero it's even worse: the error reaches the hidden layer multiplied by `w2`, which is zero, so nothing moves. Random numbers make them different from the start. In LoRA you'll meet a similar question again."
+  },
+  "tags": [
+    "neural-networks",
+    "gradient-descent",
+    "attention",
+    "transformers"
+  ],
+  "resources": [
+    {
+      "title": "Attention Is All You Need (2017)",
+      "url": "https://arxiv.org/abs/1706.03762"
+    },
+    {
+      "title": "Jay Alammar: The Illustrated Transformer",
+      "url": "https://jalammar.github.io/illustrated-transformer/"
+    },
+    {
+      "title": "3Blue1Brown: neural networks",
+      "url": "https://www.3blue1brown.com/topics/neural-networks"
+    }
+  ],
+  "teacherTip": "Draw attention as a table, words by words. Fill in one row by hand and the formula stops being scary.",
+  "nextStep": "Last one: Hugging Face, fine-tuning and LoRA, and when to leave all of it alone."
+}

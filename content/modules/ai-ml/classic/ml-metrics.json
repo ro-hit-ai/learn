@@ -1,0 +1,71 @@
+{
+  "slug": "ml-metrics",
+  "order": 3,
+  "title": "Accuracy, precision, recall and F1",
+  "estMinutes": 90,
+  "objectives": [
+    "Read a confusion matrix and calculate precision, recall and F1",
+    "Show when accuracy misleads",
+    "Explain ROC-AUC as the quality of a ranking",
+    "Choose a threshold from the cost of mistakes"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Write the metrics yourself, then choose a limit by what mistakes cost. `actual` is a list of 0 and 1, `chances` are numbers from 0 to 1.\n\n- `confusion(actual, predicted)`: return `(tp, fp, fn, tn)`.\n- `precision_recall_f1(actual, predicted)`: three numbers, rounded to 2 decimals. If a division by zero would happen, that number is `0.0`.\n- `cost(actual, chances, limit, fp_cost, fn_cost)`: predict 1 when the chance is **at least** `limit`, and add up the cost of all mistakes.\n- `cheapest_limit(actual, chances, limits, fp_cost, fn_cost)`: the limit with the lowest cost. On a tie, the first in the list.",
+    "starterFiles": {
+      "main.py": "def confusion(actual, predicted):\n    # TODO: return (tp, fp, fn, tn)\n    return 0, 0, 0, 0\n\n\ndef precision_recall_f1(actual, predicted):\n    # TODO: round to 2 decimals, 0.0 instead of dividing by zero\n    return 0.0, 0.0, 0.0\n\n\ndef cost(actual, chances, limit, fp_cost, fn_cost):\n    # TODO\n    return 0\n\n\ndef cheapest_limit(actual, chances, limits, fp_cost, fn_cost):\n    # TODO\n    return limits[0]\n\n\nactual = [1, 1, 1, 0, 0, 0, 0, 0, 0, 0]\nchances = [0.9, 0.7, 0.3, 0.8, 0.4, 0.2, 0.2, 0.1, 0.1, 0.1]\nprint(confusion(actual, [int(c >= 0.5) for c in chances]))\nprint(cheapest_limit(actual, chances, [0.25, 0.5, 0.85], fp_cost=1, fn_cost=10))\n"
+    },
+    "tests": [
+      {
+        "name": "the four counts",
+        "code": "assert confusion([1, 1, 0, 0, 0], [1, 0, 1, 0, 0]) == (1, 1, 1, 2)\nassert sum(confusion([1, 0, 1], [0, 0, 1])) == 3"
+      },
+      {
+        "name": "precision, recall and F1",
+        "code": "assert precision_recall_f1([1, 1, 1, 0, 0], [1, 1, 0, 1, 0]) == (0.67, 0.67, 0.67)\nassert precision_recall_f1([1, 1, 1, 1, 0], [1, 0, 0, 0, 0]) == (1.0, 0.25, 0.4)"
+      },
+      {
+        "name": "no division by zero",
+        "code": "assert precision_recall_f1([1, 0], [0, 0]) == (0.0, 0.0, 0.0)\nassert precision_recall_f1([1, 1], [1, 1]) == (1.0, 1.0, 1.0)\nassert precision_recall_f1([0, 0], [1, 0]) == (0.0, 0.0, 0.0)"
+      },
+      {
+        "name": "the cost decides the limit",
+        "code": "a = [1, 1, 1, 0, 0, 0, 0, 0, 0, 0]\nc = [0.9, 0.7, 0.3, 0.8, 0.4, 0.2, 0.2, 0.1, 0.1, 0.1]\nassert cost(a, c, 0.5, 1, 10) == 11 and cost([1], [0.5], 0.5, 1, 10) == 0\nassert cheapest_limit(a, c, [0.25, 0.5, 0.85], 1, 10) == 0.25\nassert cheapest_limit(a, c, [0.25, 0.5, 0.85], 10, 1) == 0.85\nassert cheapest_limit(a, c, [0.25, 0.5, 0.85], 1, 1) == 0.25"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "A model marks reviews in the shop as **spam** or not. On 1,000 test reviews, 50 are really spam. Two limits are possible:\n\n| | Alarms | of these really spam |\n|---|---|---|\n| limit A | 120 | 45 |\n| limit B | 40 | 36 |\n\n1. Fill in the confusion matrix for both, and calculate accuracy, precision, recall and F1 (two decimals, accuracy with three).\n2. What's the accuracy of \"nothing is spam\"?\n3. Case one: marked reviews are **deleted automatically**. Case two: marked reviews go to a person who needs 20 seconds for each. Which limit do you choose in each case, and why?\n4. Next year only 10 of 1,000 reviews are spam, and the model stays equally good at each kind (same recall, same share of false alarms). What happens to the precision of limit A?",
+    "rubric": "A: TP 45, FP 75, FN 5, TN 875; accuracy 0.920, precision 0.38, recall 0.90, F1 0.53. B: 36, 4, 14, 946; 0.982, 0.90, 0.72, 0.80. Baseline 0.950, better than A. B for automatic deletion because deleting good reviews is serious; A for human review at about 40 minutes per 1,000, or a reasoned alternative. Precision of A drops to about 0.10 because there are fewer real cases.",
+    "hints": [
+      "FN is all real spam minus the found spam. TN is what's left of the 1,000.",
+      "The baseline finds nothing, and it's right for every normal review.",
+      "For question 4: expect 0.9 * 10 found, and the old share of false alarms, 75 / 950, of 990 normal reviews."
+    ],
+    "solutionMd": "**1.**\n\n| | TP | FP | FN | TN | Accuracy | Precision | Recall | F1 |\n|---|---|---|---|---|---|---|---|---|\n| A | 45 | 75 | 5 | 875 | 0.920 | 0.38 | 0.90 | 0.53 |\n| B | 36 | 4 | 14 | 946 | 0.982 | 0.90 | 0.72 | 0.80 |\n\n**2.** 950 of 1,000 = 0.950. So \"nothing is spam\" has a **better accuracy than limit A**, and it finds nothing.\n\n**3.** Automatic deletion: **B**. Each false alarm deletes an honest review, and customers notice. A deletes 75 of them, B only 4. With a person: **A**. It finds 45 of 50, and 120 alarms × 20 seconds are 40 minutes. The person corrects the 75 false ones. You could also use both limits: above B delete, between A and B ask the person.\n\n**4.** Found: 0.9 × 10 = 9. False alarms: 75 / 950 × 990 = about 78. Precision: 9 / 87 = **0.10**, after 0.38. The model isn't worse. There's just less spam to find. That's why you keep watching precision after the launch."
+  },
+  "tags": [
+    "metrics",
+    "precision-recall",
+    "confusion-matrix",
+    "roc-auc"
+  ],
+  "resources": [
+    {
+      "title": "Google: classification metrics",
+      "url": "https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall"
+    },
+    {
+      "title": "scikit-learn: metrics and scoring",
+      "url": "https://scikit-learn.org/stable/modules/model_evaluation.html"
+    },
+    {
+      "title": "scikit-learn: tuning the decision threshold",
+      "url": "https://scikit-learn.org/stable/modules/classification_threshold.html"
+    }
+  ],
+  "teacherTip": "Never report one number alone. Give the metric, the baseline and how many cases were in the test.",
+  "nextStep": "Next: overfitting. What to do when the training score is wonderful and the real one isn't."
+}

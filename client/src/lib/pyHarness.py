@@ -8,6 +8,7 @@
 import ast
 import builtins
 import contextlib
+import importlib
 import io
 import json
 import math
@@ -187,3 +188,21 @@ def missing_imports(source):
         elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
             names.add(node.module.split(".")[0])
     return json.dumps(sorted(n for n in names if n not in sys.modules))
+
+
+def warm_imports(source, names):
+    """Import the freshly downloaded packages once, before the 5-second limit counts (scikit-learn needs longer)."""
+    wanted = set(json.loads(names)) - sys.stdlib_module_names
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.Import):
+            modules = [alias.name for alias in node.names]
+        elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+            modules = [node.module]
+        else:
+            continue
+        for module in modules:
+            if module.split(".")[0] in wanted:
+                try:
+                    importlib.import_module(module)
+                except Exception:
+                    pass  # the learner's own run shows the error in the right place

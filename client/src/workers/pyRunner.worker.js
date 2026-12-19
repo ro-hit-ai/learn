@@ -19,7 +19,7 @@ async function init(indexURL) {
     pyodide = await loadPyodide({ indexURL, stdout: () => {}, stderr: () => {} });
     pyodide.runPython(HARNESS);
     const get = (name) => pyodide.globals.get(name);
-    harness = { runCode: get('run_code'), runTest: get('run_test'), missingImports: get('missing_imports') };
+    harness = { runCode: get('run_code'), runTest: get('run_test'), missingImports: get('missing_imports'), warmImports: get('warm_imports') };
     const python = pyodide.runPython("import sys; sys.version.split()[0]");
     self.postMessage({ type: 'ready', pyodide: pyodide.version, python });
   } catch (error) {
@@ -35,6 +35,8 @@ async function run({ code, tests }) {
     self.postMessage({ type: 'packages', names: missing });
     try {
       await pyodide.loadPackagesFromImports(missing.map((n) => `import ${n}`).join('\n'));
+      // The first import of scikit-learn takes longer than the 5-second limit, so do it while that limit is off.
+      harness.warmImports(all, JSON.stringify(missing));
     } catch (error) {
       self.postMessage({ type: 'packages-failed', message: String(error?.message ?? error) });
     }

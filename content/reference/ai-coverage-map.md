@@ -190,11 +190,15 @@ before F11 (deploy, Day 66), so a green check comes before the first release.
 | # | Slug | Topics | Run mode | Hours |
 |---|---|---|---|---|
 | G1 | `ml-what-is-ml` | Supervised vs unsupervised, features and labels, train/validation/test split | Pyodide | 1.5 |
-| G2 | `ml-sklearn-first-model` | scikit-learn: linear and logistic regression, pipelines | Pyodide (if supported) | 2 |
+| G2 | `ml-sklearn-first-model` | scikit-learn: linear and logistic regression, pipelines | Pyodide (supported; about 21 MB the first time) | 2 |
 | G3 | `ml-metrics` | Accuracy, precision, recall, F1, confusion matrix, ROC-AUC | Pyodide | 1.5 |
 | G4 | `ml-overfitting` | Bias and variance, cross-validation, regularisation | Pyodide | 1.5 |
-| G5 | `ml-neural-nets-transformers` | Neurons, gradient descent and attention in plain words | Reading | 1.5 |
-| G6 | `ml-fine-tuning-hf` | Hugging Face Hub, `transformers` pipelines; fine-tuning vs prompting vs RAG; LoRA idea | Local Lab | 1.5 |
+| G5 | `ml-neural-nets-transformers` | Neurons, gradient descent and attention in plain words | Reading + Pyodide (NumPy) | 1.5 |
+| G6 | `ml-fine-tuning-hf` | Hugging Face Hub, `transformers` pipelines; fine-tuning vs prompting vs RAG; LoRA idea | Local Lab (LoRA in NumPy; the Hugging Face part is optional) | 1.5 |
+
+**Status: written.** Six lessons, two topic tests and a module test. Everything runs on a normal processor with small data made
+in code. PyTorch isn't needed: the LoRA lab uses NumPy, and the `transformers` and `peft` examples are marked "not run", with
+their download size (over 420 MB).
 
 ## Module H: Guided build-from-scratch projects (CORE). 1 mini project + 5 projects, 11 lessons, about 40 h
 

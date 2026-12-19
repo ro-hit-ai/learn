@@ -1,0 +1,93 @@
+{
+  "slug": "ai-ml-deep",
+  "title": "Neural networks and fine-tuning",
+  "scope": "topic",
+  "ref": "ai-ml/deep",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "decision",
+      "prompt": "A bot should know prices that change every week. What fits best?",
+      "options": [
+        "Fine-tuning every week",
+        "RAG or a tool",
+        "A higher temperature",
+        "A longer tone description in the prompt"
+      ],
+      "answer": 1,
+      "explanation": "Facts that change belong in the context, not in the weights."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "gradient-descent",
+      "prompt": "What does this print?",
+      "code": "w = 8.0\nfor _ in range(3):\n    w = w - 0.25 * 2 * w\nprint(w)",
+      "answer": "1.0",
+      "explanation": "The slope of w * w is 2 * w. Each step takes away half of w: 8, 4, 2, 1."
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "tag": "attention",
+      "prompt": "What does causal attention prevent?",
+      "options": [
+        "A token looks at itself",
+        "Two tokens have the same embedding",
+        "A token looks at later tokens",
+        "The model repeats a word"
+      ],
+      "answer": 2,
+      "explanation": "A model that learns to predict the next token must not see it."
+    },
+    {
+      "id": "q4",
+      "type": "multi",
+      "tag": "lora",
+      "prompt": "What's true about LoRA? (choose all)",
+      "options": [
+        "The original weights stay frozen",
+        "Two thin matrices learn the change",
+        "It needs no training examples",
+        "You can store only the small matrices"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "LoRA makes training cheaper. You still need good examples and an evaluation."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "hub",
+      "prompt": "You want to load a model from a publisher you don't know. Which file is the safest?",
+      "options": [
+        "A `safetensors` file",
+        "A pickle file",
+        "A `.bin` file made with pickle",
+        "A repository that needs `trust_remote_code=True`"
+      ],
+      "answer": 0,
+      "explanation": "safetensors holds only numbers. Pickle files and remote code can run code on your machine."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "activation",
+      "prompt": "Why is there an activation function between the layers of a network?",
+      "options": [
+        "It makes the numbers whole",
+        "It removes rows with errors",
+        "It chooses the learning rate",
+        "Without it, many layers are worth only one linear layer"
+      ],
+      "answer": 3,
+      "explanation": "Sums of sums are one big sum. The bend lets the network learn curves."
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "slug": "ml-fine-tuning-hf",
+  "order": 2,
+  "title": "Hugging Face and fine-tuning vs prompting vs RAG",
+  "estMinutes": 90,
+  "objectives": [
+    "Choose between prompting, RAG and fine-tuning, with reasons",
+    "Read a model card: licence, size, file format",
+    "Explain LoRA and build it in NumPy",
+    "Check training data before paying for training"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build LoRA in NumPy and watch it learn a new task while the big matrix stays frozen. It needs about 15 MB of downloads, runs on any laptop, and needs no graphics card, key or account.",
+    "steps": [
+      {
+        "text": "Create a new folder for this lab",
+        "command": "mkdir lora-lab"
+      },
+      {
+        "text": "Go into it",
+        "command": "cd lora-lab"
+      },
+      {
+        "text": "Create an environment",
+        "py": "venv-create"
+      },
+      {
+        "text": "Activate it",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Install NumPy and pytest",
+        "py": "install",
+        "args": "numpy pytest"
+      },
+      {
+        "text": "Create `lora.py` from the lesson, and `test_lora.py` with this content:\n\n```python\n# test_lora.py: what makes LoRA LoRA\nimport numpy as np\nimport pytest\n\nfrom lora import LoRALayer, new_task\n\n\n@pytest.fixture\ndef task():\n    return new_task(size=32, rank=2, examples=200, seed=1)\n\n\ndef train(layer, x, target, epochs=400):\n    return [layer.train_step(x, target, step=3.0) for _ in range(epochs)]\n\n\ndef test_at_the_start_nothing_changes(task):\n    W, x, _ = task\n    assert np.allclose(LoRALayer(W, rank=4, alpha=8).forward(x), x @ W.T)\n\n\ndef test_it_learns_the_new_task_and_the_big_matrix_stays_frozen(task):\n    W, x, target = task\n    before, layer = W.copy(), LoRALayer(W, rank=4, alpha=8)\n    errors = train(layer, x, target)\n    assert errors[-1] < errors[0] / 100 and np.array_equal(layer.W, before)\n\n\ndef test_it_trains_far_fewer_numbers():\n    layer = LoRALayer(np.zeros((1000, 1000)), rank=8, alpha=16)\n    assert layer.trainable() == 16_000 and layer.W.size == 1_000_000\n\n\ndef test_a_rank_that_is_too_small_cannot_learn_it(task):\n    W, x, target = task\n    good = train(LoRALayer(W, rank=2, alpha=4), x, target)[-1]\n    small = train(LoRALayer(W, rank=1, alpha=2), x, target)[-1]\n    assert small > 20 * good\n\n\ndef test_merging_gives_the_same_answers(task):\n    W, x, target = task\n    layer = LoRALayer(W, rank=4, alpha=8)\n    train(layer, x, target, epochs=50)\n    assert np.allclose(x @ layer.merged().T, layer.forward(x))\n\n\ndef test_the_slopes_are_right(task):\n    \"\"\"Change one number a tiny bit and look at the error: that's the slope, without any formula.\"\"\"\n    W, x, target = task\n    layer = LoRALayer(W, rank=2, alpha=4)\n    layer.B += 0.1\n    error = lambda: np.mean((layer.forward(x) - target) ** 2)\n    a_before, tiny = layer.A[0, 0], 1e-6\n    layer.A[0, 0] = a_before + tiny\n    up = error()\n    layer.A[0, 0] = a_before - tiny\n    measured = (up - error()) / (2 * tiny)\n    layer.A[0, 0] = a_before\n    layer.train_step(x, target, step=1.0)\n    assert a_before - layer.A[0, 0] == pytest.approx(measured, rel=1e-4)\n```"
+      },
+      {
+        "text": "Run the tests: 6 should pass",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Watch it learn: the error should fall from 0.02278 to about 0.00005",
+        "py": "run",
+        "args": "lora.py"
+      },
+      {
+        "text": "In `lora.py`, start `A` with zeros too (`np.zeros((rank, in_size))`) and run it again. What happens to the error, and why? Put it back afterwards."
+      },
+      {
+        "text": "In the last block try `rank=1, alpha=2`, then `rank=2, alpha=4` and `rank=16, alpha=32`. Write down the last error and the number of trained values for each. Now try `rank=1` with `alpha=8`: you get `nan`, because the scale is 8 and the steps jump out of the valley."
+      },
+      {
+        "text": "Open a model on the Hugging Face Hub and read its card: licence, languages, size, file format. Would you use it in the bike shop? (You don't download anything.)"
+      },
+      {
+        "text": "Optional, not needed for the course: run the `pipeline` example from the lesson. It downloads over 420 MB and probably needs more than 1 GB on your disk."
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "**Part 1: decide.** For each case choose prompting, RAG or tools, fine-tuning, or a classic model, and give one or two sentences why:\n\n1. The assistant should answer questions about 300 pages of repair manuals that change every month.\n2. Replies should always be in the friendly style of the shop. You have 15 good examples.\n3. Two million short messages a day must be sorted into 6 groups. You have 40,000 labelled ones.\n4. The bot should say how many cargo bikes are free tomorrow.\n5. Predict from a table which bookings will be cancelled.\n\n**Part 2: check the data.** Write `check(lines, min_examples=50)` in `check_data.py`. `lines` are the lines of a JSONL file with `{\"messages\": [{\"role\": ..., \"content\": ...}, ...]}`. Return a list of problems as texts (an empty list if all is fine):\n\n- the line isn't valid, or the last two messages aren't `user` and then `assistant`, or a text is empty\n- the same example twice\n- the same question (ignoring capitals and spaces) with **another** answer\n- fewer than `min_examples` lines\n\nWrite at least two tests.",
+    "rubric": "Part 1: RAG; prompt with examples; fine-tuned small model or a classic classifier on embeddings, with cost and volume as the reason; a tool or database query; classic model on the table. Reasons matter more than labels. Part 2: survives broken JSON and missing keys, names the line, separates duplicates from contradictions, normalises questions; tests cover good data and each problem.",
+    "hints": [
+      "For part 1 ask: does it need knowledge, behaviour, an action, or a number from a table?",
+      "Put `json.loads` and the reading of `role` and `content` in one `try`. A broken line becomes a problem in the list, not a crash.",
+      "Keep a dictionary from the normalised question to its first answer. Same answer: duplicate. Another answer: contradiction."
+    ],
+    "solutionMd": "**Part 1**\n\n1. **RAG.** The knowledge changes every month, and the mechanic wants to see the page.\n2. **Prompting**, with a few of the 15 examples in the system prompt. Fifteen are far too few for training.\n3. **A small model of your own**: a classic classifier on embeddings, or a small fine-tuned model. The task is fixed, there are enough labels, and at this volume each call counts. Compare it with a cheap LLM on the same golden set.\n4. **A tool** that asks the database. No text contains tomorrow's number.\n5. **A classic model**, such as logistic regression or boosting. It's a table with labels.\n\n**Part 2**\n\n```python\n# check_data.py: look at the training examples before you pay for training\nimport json\n\n\ndef check(lines: list[str], min_examples: int = 50) -> list[str]:\n    \"\"\"Problems in a JSONL file where each line is {\"messages\": [{\"role\": ..., \"content\": ...}, ...]}.\"\"\"\n    problems, answers, seen = [], {}, set()\n    for n, line in enumerate(lines, 1):\n        try:\n            messages = json.loads(line)[\"messages\"]\n            roles = [m[\"role\"] for m in messages]\n            texts = [m[\"content\"].strip() for m in messages]\n        except (ValueError, KeyError, TypeError, AttributeError):\n            problems.append(f\"line {n}: not a valid example\")\n            continue\n        if len(roles) < 2 or roles[-2:] != [\"user\", \"assistant\"] or not all(texts):\n            problems.append(f\"line {n}: must end with a user message and an answer, both with text\")\n            continue\n        question, answer = \" \".join(texts[-2].lower().split()), texts[-1]\n        if (question, answer) in seen:\n            problems.append(f\"line {n}: the same example twice\")\n        elif answers.get(question, answer) != answer:\n            problems.append(f\"line {n}: another answer to a question from before\")\n        seen.add((question, answer))\n        answers.setdefault(question, answer)\n    if len(lines) < min_examples:\n        problems.append(f\"only {len(lines)} examples, want at least {min_examples}\")\n    return problems\n```\n\n```python\n# test_check_data.py\nimport json\n\nfrom check_data import check\n\n\ndef line(question, answer):\n    return json.dumps({\"messages\": [{\"role\": \"user\", \"content\": question}, {\"role\": \"assistant\", \"content\": answer}]})\n\n\ndef test_good_data_has_no_problems():\n    assert check([line(\"Open?\", \"9 to 18\"), line(\"Price?\", \"4 euros\")], min_examples=2) == []\n\n\ndef test_every_kind_of_problem_is_named():\n    lines = [line(\"Open?\", \"9 to 18\"), line(\"open? \", \"9 to 18\"), line(\"Open?\", \"All day\"), \"not json\", line(\"Price?\", \" \")]\n    found = check(lines, min_examples=10)\n    assert [p.split(\":\")[0] for p in found[:4]] == [\"line 2\", \"line 3\", \"line 4\", \"line 5\"]\n    assert \"twice\" in found[0] and \"another answer\" in found[1] and \"only 5\" in found[-1]\n```\n\nBoth tests pass. Contradictions are the nastiest problem: the model sees two answers to one question and learns to guess. This check only finds **equal** questions. For similar ones you could compare embeddings, as you did for the semantic cache."
+  },
+  "tags": [
+    "fine-tuning",
+    "lora",
+    "hugging-face",
+    "rag"
+  ],
+  "resources": [
+    {
+      "title": "Hugging Face: pipelines",
+      "url": "https://huggingface.co/docs/transformers/pipeline_tutorial"
+    },
+    {
+      "title": "Hugging Face: PEFT quicktour (LoRA)",
+      "url": "https://huggingface.co/docs/peft/quicktour"
+    },
+    {
+      "title": "LoRA: Low-Rank Adaptation (2021)",
+      "url": "https://arxiv.org/abs/2106.09685"
+    },
+    {
+      "title": "Hugging Face: pickle scanning and safetensors",
+      "url": "https://huggingface.co/docs/hub/security-pickle"
+    },
+    {
+      "title": "OpenAI: fine-tuning guide and its status",
+      "url": "https://developers.openai.com/api/docs/guides/supervised-fine-tuning"
+    }
+  ],
+  "teacherTip": "If somebody asks for fine-tuning, ask to see the prompt and the golden set first. Often the talk ends there.",
+  "nextStep": "Take the Light ML module test. It's the last one of this optional module."
+}

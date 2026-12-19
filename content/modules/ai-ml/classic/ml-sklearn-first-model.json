@@ -1,0 +1,71 @@
+{
+  "slug": "ml-sklearn-first-model",
+  "order": 2,
+  "title": "Your first scikit-learn model",
+  "estMinutes": 120,
+  "objectives": [
+    "Train a linear and a logistic regression with scikit-learn",
+    "Build a pipeline that scales numbers and encodes categories",
+    "Read weights and chances without overselling them",
+    "Beat a baseline on rows the model hasn't seen"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Build and judge a model that predicts cancelled bookings. `make_bookings` is given. **The first run downloads scikit-learn and SciPy for the browser (about 21 MB, once) and can take a while.**\n\n- `build_model()`: a pipeline with `StandardScaler` and `LogisticRegression`, not fitted yet.\n- `evaluate(X, y)`: split with `test_size=0.25, random_state=0, stratify=y`, fit on the train part, and return `(model accuracy, baseline accuracy)` on the test part. The baseline is `DummyClassifier(strategy=\"most_frequent\")`.\n- `risky(model, X, limit)`: the row numbers (a list of ints) whose chance of class 1 is at least `limit`.",
+    "starterFiles": {
+      "main.py": "import numpy as np\nfrom sklearn.dummy import DummyClassifier\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\n\ndef make_bookings(n, seed):\n    \"\"\"Days ahead and price in euros -> cancelled (1) or kept (0).\"\"\"\n    rng = np.random.default_rng(seed)\n    X = np.column_stack([rng.uniform(0, 30, n), rng.uniform(500, 8000, n)])\n    chance = 1 / (1 + np.exp(-(0.25 * (X[:, 0] - 15) + 0.0003 * (X[:, 1] - 4000))))\n    return X, (rng.random(n) < chance).astype(int)\n\n\ndef build_model():\n    # TODO: scaler, then logistic regression, in one pipeline\n    return None\n\n\ndef evaluate(X, y):\n    # TODO: split, fit on train, score on test\n    return 0.0, 0.0\n\n\ndef risky(model, X, limit):\n    # TODO: predict_proba has one column for each class; you need the second one\n    return []\n\n\nX, y = make_bookings(400, seed=1)\nprint(evaluate(X, y))\n"
+    },
+    "tests": [
+      {
+        "name": "the pipeline has both steps",
+        "code": "from sklearn.pipeline import Pipeline\nm = build_model()\nassert isinstance(m, Pipeline)\nassert [type(s).__name__ for _, s in m.steps] == [\"StandardScaler\", \"LogisticRegression\"]\nassert not hasattr(m[-1], \"coef_\"), \"build_model must not fit anything\""
+      },
+      {
+        "name": "the model beats the baseline on the test part",
+        "code": "X, y = make_bookings(400, seed=1)\ngood, base = evaluate(X, y)\nassert good > base + 0.15 and 0.4 < base < 0.7"
+      },
+      {
+        "name": "the score comes from unseen rows",
+        "code": "rng = np.random.default_rng(0)\nX, y = rng.normal(size=(60, 40)), rng.integers(0, 2, 60)\ngood, _ = evaluate(X, y)\nassert 0 < good < 0.85, \"random data can't be predicted: are you scoring the train part?\""
+      },
+      {
+        "name": "risky returns row numbers",
+        "code": "X, y = make_bookings(400, seed=1)\nm = build_model().fit(X, y)\nrows = np.array([[1, 600], [29, 7900], [15, 4000]])\nassert risky(m, rows, 0.9) == [1] and risky(m, rows, 0.0) == [0, 1, 2]"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Does the kind of bike help to predict cancellations? Make 2,000 bookings in code (nothing to download):\n\n- `ahead`: whole numbers from 0 to 29, `price`: 5 to 80, `kind`: city, electric or cargo.\n- The chance to cancel is the sigmoid of `-2 + 0.1 * ahead + 1.5 * (kind is cargo)`. **The price has no effect.**\n\nTrain two pipelines with logistic regression: one with the two numbers only, one that also has the kind (`OneHotEncoder`). Print both scores on the same test part, and the weights with their names.\n\nAnswer in two or three sentences each:\n\n1. Was the kind worth it? How big is the gain?\n2. What does the model say about the price?\n3. Why is the score not close to 100%, although the model has every feature we used to make the data?\n\nYou can write it in the browser editor of this lesson: it has scikit-learn.",
+    "rubric": "Same split for both models, pipeline with ColumnTransformer, StandardScaler and OneHotEncoder. Reports a small gain for the kind, a price weight near zero, and cargo with the largest positive kind weight. Explains that outcomes are drawn at random from a chance, so even the true rule can't predict each case.",
+    "hints": [
+      "Make `X` with `np.column_stack` and use `.astype(object)` for each column, so numbers and words can live in one table.",
+      "Build the list for `ColumnTransformer` first, and append the encoder only when you want it.",
+      "`model[0].get_feature_names_out()` and `model[-1].coef_[0]` belong together."
+    ],
+    "solutionMd": "```python\n# more_features.py: does the kind of bike help?\nimport numpy as np\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nrng = np.random.default_rng(5)\nn = 2000\nahead, price = rng.integers(0, 30, n), rng.uniform(5, 80, n)\nkind = rng.choice([\"city\", \"electric\", \"cargo\"], n)\nscore = -2 + 0.1 * ahead + 1.5 * (kind == \"cargo\")              # the price has no effect at all\ny = (rng.random(n) < 1 / (1 + np.exp(-score))).astype(int)\nX = np.column_stack([ahead.astype(object), price.astype(object), kind.astype(object)])\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=0, stratify=y)\n\n\ndef build(with_kind):\n    parts = [(\"numbers\", StandardScaler(), [0, 1])]\n    if with_kind:\n        parts.append((\"kinds\", OneHotEncoder(handle_unknown=\"ignore\"), [2]))\n    return make_pipeline(ColumnTransformer(parts), LogisticRegression()).fit(X_train, y_train)\n\n\nfor with_kind in (False, True):\n    print(\"with kind:   \" if with_kind else \"without kind:\", round(build(with_kind).score(X_test, y_test), 2))\nmodel = build(True)\nfor name, weight in zip(model[0].get_feature_names_out(), model[-1].coef_[0], strict=True):\n    print(f\"  {name:18} {weight:+.2f}\")\n```\n\nOutput with scikit-learn 1.10:\n\n```text\nwithout kind: 0.66\nwith kind:    0.69\n  numbers__x0        +0.75\n  numbers__x1        -0.05\n  kinds__x2_cargo    +0.96\n  kinds__x2_city     -0.57\n  kinds__x2_electric -0.46\n```\n\n1. Yes, but the gain is small: 0.66 to 0.69, on 500 test rows. That's about 15 more bookings right. I'd check it with other splits before I promise anything.\n2. The weight is close to 0 (the inputs are scaled, so the weights can be compared). The model found by itself that the price doesn't matter.\n3. The data has a **chance** in it. A booking with a chance of 60% is kept in 4 of 10 cases, and no model can know which ones. Even our own rule would be wrong there."
+  },
+  "tags": [
+    "scikit-learn",
+    "regression",
+    "classification",
+    "pipelines"
+  ],
+  "resources": [
+    {
+      "title": "scikit-learn: getting started",
+      "url": "https://scikit-learn.org/stable/getting_started.html"
+    },
+    {
+      "title": "scikit-learn: pipelines and column transformers",
+      "url": "https://scikit-learn.org/stable/modules/compose.html"
+    },
+    {
+      "title": "scikit-learn: model persistence and its security",
+      "url": "https://scikit-learn.org/stable/model_persistence.html"
+    }
+  ],
+  "teacherTip": "Say a weight out loud with its unit: 'three more hires for each degree'. If it sounds silly, look at the data.",
+  "nextStep": "Next: metrics. Accuracy hides a lot, and the confusion matrix shows it."
+}

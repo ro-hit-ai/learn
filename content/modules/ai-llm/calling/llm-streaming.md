@@ -185,7 +185,7 @@ def test_endpoint_streams_from_the_fake():
 ```
 
 In the browser, `EventSource` only does GET requests, so for a POST endpoint like this one you read the stream
-with `fetch()` and a reader, then split on blank lines. Module G builds that front end.
+with `fetch()` and a reader, then split on blank lines. You can build that front end later, when your project needs one.
 
 ## Common mistakes
 

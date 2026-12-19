@@ -1,0 +1,92 @@
+{
+  "slug": "ai-ml-classic",
+  "title": "Classic machine learning",
+  "scope": "topic",
+  "ref": "ai-ml/classic",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "leakage",
+      "prompt": "You predict **at booking time** whether a customer will cancel. Which feature is a leak?",
+      "options": [
+        "Days between booking and start",
+        "The kind of bike",
+        "The refund amount",
+        "Earlier cancellations of this customer"
+      ],
+      "answer": 2,
+      "explanation": "A refund is written after a cancellation, so you don't have it when you book."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "metrics",
+      "prompt": "What does this print?",
+      "code": "tp, fp, fn = 30, 10, 20\np = tp / (tp + fp)\nr = tp / (tp + fn)\nprint(p, r, round(2 * p * r / (p + r), 2))",
+      "answer": "0.75 0.6 0.67",
+      "explanation": "Precision is 30 of 40 alarms, recall 30 of 50 real cases. F1 lies between them, nearer to the lower one."
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "tag": "overfitting",
+      "prompt": "The error on train is 2, on validation 20. What's the best next step?",
+      "options": [
+        "More regularisation, a simpler model or more data",
+        "A more flexible model",
+        "Train longer",
+        "Publish it, because the train error is low"
+      ],
+      "answer": 0,
+      "explanation": "A big gap means overfitting. A more flexible model or more training makes it worse."
+    },
+    {
+      "id": "q4",
+      "type": "multi",
+      "tag": "pipelines",
+      "prompt": "Why put the scaler and the model into one scikit-learn pipeline? (choose all)",
+      "options": [
+        "The scaler learns only from training rows, also in cross-validation",
+        "New data gets exactly the same steps as training data",
+        "The model no longer needs a test set",
+        "You can save and load one object"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "A pipeline prevents leaks and differences between training and production. You still need a test set."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "splits",
+      "prompt": "You compare 50 settings. Which data do you use to pick the winner?",
+      "options": [
+        "The test set",
+        "The training error",
+        "All rows together",
+        "Validation data or cross-validation"
+      ],
+      "answer": 3,
+      "explanation": "If you choose with the test set, its score is no longer an honest estimate."
+    },
+    {
+      "id": "q6",
+      "type": "short",
+      "tag": "recall",
+      "prompt": "Of 80 real cases of fraud, a model finds 60. What's the recall? Write it as a decimal number.",
+      "answer": [
+        "0.75",
+        ".75",
+        "75%",
+        "75 %"
+      ],
+      "explanation": "60 / 80 = 0.75. False alarms don't matter for recall, but they do for precision."
+    }
+  ]
+}
