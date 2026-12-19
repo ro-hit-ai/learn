@@ -1,0 +1,152 @@
+{
+  "slug": "proj-agent-m1",
+  "order": 1,
+  "title": "P4 milestone 1: an agent for your notes, with a trace of every run",
+  "estMinutes": 240,
+  "objectives": [
+    "Build an agent project in stages, with tests for each stage",
+    "Write three typed tools that can't leave their folder",
+    "Trace every model and tool call, also when a run crashes",
+    "Keep the fake model as the default and a real one optional"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build `notes-agent` in its own folder, next to `llm-lab` and `agent-lab`. The fake model is the default, so the whole milestone costs nothing and needs no key.",
+    "steps": [
+      {
+        "text": "Make the project folder and go into it",
+        "command": "mkdir notes-agent && cd notes-agent",
+        "powershell": "mkdir notes-agent; cd notes-agent"
+      },
+      {
+        "text": "Create the project's environment",
+        "py": "project-init"
+      },
+      {
+        "text": "Activate it (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Install the three packages it needs (a few MB)",
+        "py": "install",
+        "args": "pytest pydantic python-dotenv"
+      },
+      {
+        "text": "Start a Git repository",
+        "command": "git init"
+      },
+      {
+        "text": "Create `.gitignore` with these lines before any other file: `.env`, `.venv/`, `__pycache__/`, `desk/`, `traces/`."
+      },
+      {
+        "text": "Check that Git ignores the private things: it prints one line for each",
+        "command": "git check-ignore -v .env desk/ traces/"
+      },
+      {
+        "text": "Copy `llm.py` from module C (or create it from the lesson \"Your first LLM call\")",
+        "command": "cp ../llm-lab/llm.py .",
+        "powershell": "Copy-Item ..\\llm-lab\\llm.py .",
+        "cmd": "copy ..\\llm-lab\\llm.py ."
+      },
+      {
+        "text": "Copy `tooling.py` from module E (or create it from the lesson \"Designing tools a model uses well\")",
+        "command": "cp ../agent-lab/tooling.py .",
+        "powershell": "Copy-Item ..\\agent-lab\\tooling.py .",
+        "cmd": "copy ..\\agent-lab\\tooling.py ."
+      },
+      {
+        "text": "Stage 1: create `agent.py` and `tracing.py` from the lesson."
+      },
+      {
+        "text": "Stage 2: create `sample_notes.py`, `desk.py` and `test_desk.py`."
+      },
+      {
+        "text": "Test the tools, still without a model: 11 should pass",
+        "py": "test",
+        "args": "-q test_desk.py"
+      },
+      {
+        "text": "Stage 3: create `desk_agent.py` and `test_agent.py`."
+      },
+      {
+        "text": "Run every test: 18 should pass",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Write the practice notes",
+        "py": "run",
+        "args": "sample_notes.py"
+      },
+      {
+        "text": "Ask a question. The fake replays its script",
+        "py": "run",
+        "args": "desk_agent.py \"What did we promise Nora? Add the first one to my tasks.\""
+      },
+      {
+        "text": "Read the trace of that run",
+        "py": "run",
+        "args": "tracing.py"
+      },
+      {
+        "text": "Stop it too early on purpose, and see what it says",
+        "py": "run",
+        "args": "desk_agent.py \"What did we promise Nora?\" --max-steps 2"
+      },
+      {
+        "text": "Build your own three features, tests first."
+      },
+      {
+        "text": "Optional, a real model with your own key: install one SDK (35 to 40 MB)",
+        "py": "install",
+        "args": "anthropic"
+      },
+      {
+        "text": "Create `.env` as in the lesson, after the check above. Then run the command again and read the token numbers in the trace."
+      },
+      {
+        "text": "Before you commit, check what Git will include: no .env, no desk, no traces",
+        "command": "git status --short"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste:\n\n1. Your test run: the 18 tests plus the tests for your three features.\n2. The trace of one run (from `python tracing.py`), with the fake or a real model.\n3. The output of `git check-ignore -v .env desk/ traces/`.\n\nThen answer in 4 to 6 sentences: what do your three features do, which limit or check in the tools would you never remove, and what in the trace would you look at first if an answer were wrong?",
+    "rubric": "All tests pass, including at least one for each own feature. The trace shows model calls, tool calls and an end reason. All three paths are ignored by Git. The answer describes the features, names a real safeguard (fixed folder, name pattern, real date, existing source, duplicate key, max steps) with a reason, and checks the tool calls and their results before blaming the model. No key appears anywhere.",
+    "hints": [
+      "If `test_desk.py` fails while importing, check that `agent.py` exists: `tooling.py` needs its `Tool` class.",
+      "Write a new tool as another function inside `desk_functions`, add it to the returned list, and test it without a model.",
+      "For a wrong answer, look at the first tool call whose arguments or result surprise you."
+    ],
+    "solutionMd": "Your features are your own, so your output will differ. A good submission looks like this:\n\n```text\n$ python tracing.py\nQ: What did we promise Nora? Add the first one to my tasks.\n1. model  10 in, 5 out, 0 ms -> tool_use\n   search_notes({\"words\": \"promised Nora\", \"limit\": 50}) FAILED: error: ValueError: limit: Input should be less than or equal to 20\n2. model  10 in, 5 out, 0 ms -> tool_use\n   search_notes({\"words\": \"promised Nora\"}) ok: {\"matches\": [{\"note\": \"2026-12-07-design.md\", \"line\": \"We promised Nora the new menu page \n3. model  10 in, 5 out, 0 ms -> tool_use\n   add_task({\"title\": \"Send Nora the photo list\", \"due\": \"2026-12-11\", \"source\": \"2026-12-07-design.md\"}) ok: {\"status\": \"added\", \"title\": \"Send Nora the photo list\", \"due\": \"2026-12-11\"}\n4. model  179 in, 37 out, 0 ms -> end\nEND answer: 4 model calls, 261 tokens\n```\n\n\"My features are `list_tasks`, a chat mode that passes `history`, and `finish_task`. I'd never remove the fixed folder: the model gives a file name that must match a pattern, so it can't reach my other files. If an answer were wrong, I'd first look at the search: did it use good words, and did the right line come back? If the right note was in the result and the answer is still wrong, the model or the prompt is the problem. If it wasn't, my tool is.\""
+  },
+  "tags": [
+    "project",
+    "agents",
+    "tools",
+    "tracing",
+    "python"
+  ],
+  "resources": [
+    {
+      "title": "Anthropic: building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+    },
+    {
+      "title": "Anthropic: writing tools for agents",
+      "url": "https://www.anthropic.com/engineering/writing-tools-for-agents"
+    },
+    {
+      "title": "JSON Lines",
+      "url": "https://jsonlines.org/"
+    },
+    {
+      "title": "python-dotenv",
+      "url": "https://pypi.org/project/python-dotenv/"
+    }
+  ],
+  "teacherTip": "Commit after each stage. Three small commits that each pass their tests tell a better story than one big one.",
+  "nextStep": "Next: milestone 2. The same tools behind your own MCP server, with approvals and a budget."
+}
