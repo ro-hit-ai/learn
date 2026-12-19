@@ -169,18 +169,21 @@ Primitives first, in plain Python. Frameworks come last.
 
 | # | Slug | Topics | Run mode | Hours |
 |---|---|---|---|---|
-| F1 | `prod-evals-intro` | Why evals, error analysis, building a golden dataset, eval-driven development | Reading + Pyodide | 1.5 |
+| F1 | `prod-evals-intro` | Why evals, error analysis, building a golden dataset, eval-driven development | Pyodide | 1.5 |
 | F2 | `prod-eval-methods` | Exact and regex checks, assertions, LLM-as-judge (biases, calibration), pairwise, human review | Local Lab, Fake LLM | 2 |
-| F3 | `prod-evals-in-ci` | Evals as pytest tests, regression thresholds, overview of Promptfoo, DeepEval, RAGAS | Local Lab, Fake LLM | 2 |
-| F4 | `prod-tracing` | Logging LLM calls, traces and spans, OpenTelemetry, Langfuse overview | Local Lab | 1.5 |
+| F3 | `prod-evals-in-ci` | Evals as pytest tests, baselines and regression thresholds, overview of Promptfoo, DeepEval, RAGAS | Local Lab, Fake LLM | 2 |
+| F4 | `prod-tracing` | Logging LLM calls, traces and spans, OpenTelemetry, Langfuse overview | Local Lab, Fake LLM | 1.5 |
 | F5 | `prod-guardrails` | Input and output checks, moderation, PII redaction, schema checks | Local Lab, Fake LLM | 1.5 |
 | F6 | `prod-prompt-injection` | Direct and indirect injection, data exfiltration, tool abuse, layered defences | Local Lab, Fake LLM | 2 |
 | F7 | `prod-caching-cost` | Exact and semantic caches, prompt caching, per-user budgets, cost dashboards | Local Lab, Fake LLM | 1.5 |
-| F8 | `prod-rate-limits-fallbacks` | Concurrency limits, queues, per-user quotas, provider fallback | Local Lab, Fake LLM | 1.5 |
-| F9 | `prod-prompt-management` | Prompts as versioned files, config, comparing versions | Local Lab | 1 |
-| F10 | `prod-docker-python` | Dockerfile for FastAPI with `uv`, multi-stage builds, compose with Postgres + pgvector | Local Lab | 1.5 |
-| F11 | `prod-deploy` | Deploying to a free tier, secrets, health checks, logs | Local Lab | 1.5 |
-| F12 | `prod-ci-python` | GitHub Actions: ruff, mypy, pytest, evals with the fake client | Local Lab | 1.5 |
+| F8 | `prod-rate-limits-fallbacks` | Concurrency limits, queues, per-user quotas, circuit breaker, provider fallback | Local Lab, Fake LLM | 1.5 |
+| F9 | `prod-prompt-management` | Prompts as versioned files, config, comparing versions, gradual rollout | Local Lab, Fake LLM | 1 |
+| F10 | `prod-docker-python` | Dockerfile for FastAPI with `uv`, multi-stage builds, compose with Postgres + pgvector | Local Lab, Fake LLM (Docker optional) | 1.5 |
+| F11 | `prod-deploy` | Deploying to a free tier, secrets, health checks, logs, smoke test, rollback | Local Lab, Fake LLM (hosting optional) | 1.5 |
+| F12 | `prod-ci-python` | GitHub Actions: ruff, mypy, pytest, evals with the fake client | Local Lab, Fake LLM (GitHub optional) | 1.5 |
+
+The lessons share one project, `prod-lab`: a support assistant that gets one more layer in each lesson. The plan does F12 (CI, Day 65)
+before F11 (deploy, Day 66), so a green check comes before the first release.
 
 ## Module G: Light ML foundations (STRETCH). 6 lessons, about 9.5 h
 

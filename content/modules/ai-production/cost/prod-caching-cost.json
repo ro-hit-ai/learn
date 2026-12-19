@@ -1,0 +1,79 @@
+{
+  "slug": "prod-caching-cost",
+  "order": 1,
+  "title": "Caching, budgets and cost reports",
+  "estMinutes": 90,
+  "objectives": [
+    "Build an exact cache with a safe key and a time limit",
+    "Explain why a semantic cache can be wrong, and where it's fine",
+    "Calculate when prompt caching pays",
+    "Record costs by user and feature, and stop at a budget"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build two caches and a cost ledger, then see in numbers what a cache saves and how a similar question gets the wrong price.",
+    "steps": [
+      {
+        "text": "Go back to the project",
+        "command": "cd prod-lab"
+      },
+      {
+        "text": "Activate the environment (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Create `cache.py`, `costs.py`, `cost_demo.py` and `test_costs.py` from the lesson."
+      },
+      {
+        "text": "Run every test so far: 51 should pass (1 is skipped)",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Run 300 questions with and without a cache",
+        "py": "run",
+        "args": "cost_demo.py"
+      },
+      {
+        "text": "In a Python session, put three questions into a `SemanticCache` and try thresholds from 0.5 to 0.95. Write down one wrong hit and one missed hit for each."
+      },
+      {
+        "text": "Look up today's prices for the model you'd use. Are the numbers in `PRICES` still right?"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "\"How much does a **city** bike cost for 2 hours?\" and \"... a **cargo** bike for 2 hours?\" are very similar and have different answers.\n\nWrite `CarefulCache(SemanticCache)` in `careful_cache.py`. It gets a set of `key_words` (such as `{\"city\", \"electric\", \"cargo\"}`). A hit counts only if both questions contain the same key words **and** the same numbers. Test a good hit, a wrong bike and a wrong number.\n\nThen decide, with one sentence each, whether you'd put this cache in front of: opening hours, \"where's my order?\", today's free bikes, and help texts in an online shop.",
+    "rubric": "Subclass reuses get and compares a signature of key words and digits from the saved and the new question; tests cover a good hit, another bike type and another number. Decisions: opening hours yes with a time limit; my order no (personal); free bikes no (changes every minute); help texts yes, cleared when the texts change.",
+    "hints": [
+      "`SemanticCache.get` returns the saved question as the second value.",
+      "Build the signature as a `set`: the words that are in `key_words`, plus everything where `word.isdigit()` is true.",
+      "For the decisions ask two questions: is the answer the same for everybody, and how long does it stay true?"
+    ],
+    "solutionMd": "```python\n# careful_cache.py: close isn't enough when one word changes the answer\nimport re\n\nfrom cache import SemanticCache\n\n\nclass CarefulCache(SemanticCache):\n    \"\"\"A hit counts only if both questions name the same important words and the same numbers.\"\"\"\n\n    def __init__(self, threshold: float, key_words: set[str], **kwargs):\n        super().__init__(threshold, **kwargs)\n        self.key_words = key_words\n\n    def signature(self, question: str) -> set[str]:\n        words = set(re.findall(r\"[a-z]+|\\d+\", question.lower()))\n        return {w for w in words if w in self.key_words or w.isdigit()}\n\n    def get(self, question):\n        hit = super().get(question)\n        return hit if hit and self.signature(hit[1]) == self.signature(question) else None\n```\n\n```python\n# test_careful_cache.py\nimport pytest\n\nfrom careful_cache import CarefulCache\n\n\n@pytest.mark.parametrize(\"question, hit\", [\n    (\"How much does a city bike cost for 2 hours please?\", True),\n    (\"How much does a cargo bike cost for 2 hours?\", False),\n    (\"How much does a city bike cost for 3 hours?\", False),\n])\ndef test_important_words_must_match(question, hit):\n    cache = CarefulCache(0.8, {\"city\", \"electric\", \"cargo\"})\n    cache.put(\"How much does a city bike cost for 2 hours?\", \"8 euros\")\n    assert (cache.get(question) is not None) is hit\n```\n\n- **Opening hours**: yes, with a time limit of some hours, because they're the same for everybody and change rarely.\n- **Where's my order?**: no. The answer belongs to one person.\n- **Today's free bikes**: no. It's out of date after a minute.\n- **Help texts**: yes, and empty the cache when the texts change.\n\nThis class still misses differences it doesn't know, such as \"per day\" and \"per hour\". Only labelled pairs from real questions show you which words belong in the list."
+  },
+  "tags": [
+    "caching",
+    "cost",
+    "budgets",
+    "prompt-caching"
+  ],
+  "resources": [
+    {
+      "title": "Anthropic: prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+    },
+    {
+      "title": "OpenAI: prompt caching",
+      "url": "https://developers.openai.com/api/docs/guides/prompt-caching"
+    },
+    {
+      "title": "Python docs: sqlite3",
+      "url": "https://docs.python.org/3/library/sqlite3.html"
+    }
+  ],
+  "teacherTip": "Put a price next to each feature in your app. People optimise what they can see.",
+  "nextStep": "Next: limits and fallbacks. What happens when everybody comes at once, or the provider is down?"
+}

@@ -43,7 +43,7 @@ the till keeps a record. You don't write "please don't steal" in the contract an
 | Too much power | the "read orders" tool uses an admin login | least privilege |
 
 There is **no prompt that reliably stops injection**. Better models resist it more often, not always. So design it so that a
-fooled agent can't do much harm. Module F has a whole lesson on this.
+fooled agent can't do much harm. "Prompt injection and layered defences" in module F shows how.
 
 ## Which level for which tool?
 

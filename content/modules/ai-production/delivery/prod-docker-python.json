@@ -1,0 +1,106 @@
+{
+  "slug": "prod-docker-python",
+  "order": 1,
+  "title": "Docker for Python: uv, multi-stage builds and Compose",
+  "estMinutes": 90,
+  "objectives": [
+    "Put all layers of the module into one FastAPI service",
+    "Write a multi-stage Dockerfile with uv and a lock file",
+    "Keep secrets and tests out of the image",
+    "Run the app with Postgres and pgvector in Compose"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build the web service, test it, then pack it. The tests need no Docker. The Docker steps are optional: the next lesson builds the image on GitHub.",
+    "steps": [
+      {
+        "text": "Go back to the project",
+        "command": "cd prod-lab"
+      },
+      {
+        "text": "Activate the environment (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Install what the service and its tests need (a few MB)",
+        "py": "install",
+        "args": "fastapi uvicorn httpx pyyaml"
+      },
+      {
+        "text": "Create `settings.py`, `app.py`, `main.py` and `test_app.py` from the lesson."
+      },
+      {
+        "text": "Run every test so far: 71 should pass (1 is skipped)",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Start the server",
+        "command": "uvicorn main:app --port 8000"
+      },
+      {
+        "text": "Open http://127.0.0.1:8000/docs in a browser, try `/ask`, `/livez` and `/readyz`, then stop the server with Ctrl+C. Which prompt version does `/readyz` show?"
+      },
+      {
+        "text": "Create `pyproject.toml`, `Dockerfile`, `.dockerignore`, `compose.yaml` and `test_image.py` from the lesson."
+      },
+      {
+        "text": "Write the lock file. If you don't have uv, install it first (about 16 MB): see its website, or `pip install uv`",
+        "command": "uv lock"
+      },
+      {
+        "text": "Run every test so far: 74 should pass (1 is skipped)",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Optional, needs Docker (the base images are a download of a few hundred MB, an estimate): build and start the app alone",
+        "command": "docker build -t prod-lab . && docker run --rm -p 127.0.0.1:8000:8000 prod-lab",
+        "powershell": "docker build -t prod-lab .; docker run --rm -p 127.0.0.1:8000:8000 prod-lab"
+      },
+      {
+        "text": "Optional, needs Docker: put `DB_PASSWORD=` and a password you made up into `.env`, check with `git check-ignore -v .env` that Git ignores it, then start the app with its database",
+        "command": "docker compose up --build"
+      },
+      {
+        "text": "Clean up after Compose. With `-v` the database's data is deleted too",
+        "command": "docker compose down -v"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "A colleague sends you this Dockerfile for the same app:\n\n```dockerfile\nFROM python:latest\nENV ANTHROPIC_API_KEY=sk-ant-real-key\nCOPY . .\nRUN pip install fastapi uvicorn anthropic openai\nCMD uvicorn main:app --host 127.0.0.1 --port 8000 --reload\n```\n\n1. Find at least **seven** problems. For each: what goes wrong, and the fix.\n2. Two of them are urgent even before the next build. Which, and what do you do?\n3. Add one test to `test_image.py`: no `FROM` line may use `latest` or have no tag.",
+    "rubric": "Seven or more real problems with effects: latest, key in ENV, COPY . . (secrets, cache), code copied before install, unpinned packages, 127.0.0.1, --reload, root user, no WORKDIR, shell form of CMD, no health check, full image. Urgent: the key must be replaced at the provider (removing the line isn't enough) and images/repos that contain it found. The test reads FROM lines and rejects missing tags and latest.",
+    "hints": [
+      "Go line by line and ask: what if I build this again in six months? What if a stranger gets the image?",
+      "`CMD uvicorn ...` without brackets runs in a shell. What happens to the stop signal?",
+      "For the test: `re.findall(r\"^FROM (\\S+)\", text, re.MULTILINE)`, then look at what comes after the last `:`."
+    ],
+    "solutionMd": "**1. Problems**\n\n| Problem | What goes wrong | Fix |\n|---|---|---|\n| key in `ENV` | everybody with the image can read it | give it at run time |\n| `python:latest` | another Python version next month | `python:3.14-slim-trixie` |\n| `COPY . .` | `.env`, `.git` and tests are in the image | copy named files, allow-list in `.dockerignore` |\n| code copied before the install | each code change installs everything again | copy the lock file first |\n| packages without versions | every build is different | `uv sync --locked` |\n| `--host 127.0.0.1` | nobody outside the container can reach it | `0.0.0.0` |\n| `--reload` | for development only: it watches files and costs memory | leave it out |\n| runs as root | a break-in has more power | `USER app` |\n| `CMD` in shell form | the server may not get the stop signal, so requests are cut off | `exec`, or the form with brackets |\n| no `WORKDIR` | files land in `/` | `WORKDIR /app` |\n\n**2. Urgent: the key.** It's public to everybody who got the file or the image. Make a new key at the provider **now** and switch off the old one. Then check the provider's usage page, and find images and commits that have it. Deleting the line doesn't help, because the history keeps it.\n\n**3. The test**\n\n```python\ndef test_every_base_image_has_a_fixed_tag():\n    images = re.findall(r\"^FROM (\\S+)\", Path(\"Dockerfile\").read_text(encoding=\"utf-8\"), re.MULTILINE)\n    assert images\n    for image in images:\n        name, _, tag = image.rpartition(\":\")\n        assert name and tag != \"latest\", image\n```\n\n(Add `import re` at the top.)"
+  },
+  "tags": [
+    "docker",
+    "uv",
+    "fastapi",
+    "compose",
+    "pgvector"
+  ],
+  "resources": [
+    {
+      "title": "uv: using uv in Docker",
+      "url": "https://docs.astral.sh/uv/guides/integration/docker/"
+    },
+    {
+      "title": "Docker: multi-stage builds",
+      "url": "https://docs.docker.com/build/building/multi-stage/"
+    },
+    {
+      "title": "FastAPI in containers",
+      "url": "https://fastapi.tiangolo.com/deployment/docker/"
+    }
+  ],
+  "teacherTip": "Ask of every file in the image: would I give this to a stranger? Someone will pull it one day.",
+  "nextStep": "Next: CI. Every push gets the same checks, and the image is built on a clean machine."
+}

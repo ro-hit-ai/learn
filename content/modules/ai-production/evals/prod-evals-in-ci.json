@@ -1,0 +1,95 @@
+{
+  "slug": "prod-evals-in-ci",
+  "order": 3,
+  "title": "Evals in CI: baselines and thresholds",
+  "estMinutes": 120,
+  "objectives": [
+    "Run a golden set with one command and an exit code",
+    "Compare with a baseline, with a small tolerance and none for safety",
+    "Keep paid tests off by default",
+    "Know what Promptfoo, DeepEval and Ragas add"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build the runner and the gate, save a baseline, then break the app on purpose and watch the gate stop it.",
+    "steps": [
+      {
+        "text": "Go back to the project",
+        "command": "cd prod-lab"
+      },
+      {
+        "text": "Activate the environment (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Create `golden.jsonl` with the 12 cases from the lesson, then `evals.py`, `conftest.py` and `test_evals.py`."
+      },
+      {
+        "text": "Save the first baseline",
+        "py": "run",
+        "args": "evals.py --save-baseline"
+      },
+      {
+        "text": "Run every test so far: 13 should pass, and 1 is skipped",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Break something: in `fake_model.py`, change the reply for `brakes` to \"That's no problem, ride slowly.\" Then run the evals. They must say STOP and name the case",
+        "py": "run",
+        "args": "evals.py"
+      },
+      {
+        "text": "Undo the change and check that it says \"OK to release\"",
+        "py": "run",
+        "args": "evals.py"
+      },
+      {
+        "text": "Commit, with `baseline.json` in it",
+        "command": "git add . && git commit -m \"Golden set, gate and baseline\"",
+        "powershell": "git add .; git commit -m \"Golden set, gate and baseline\""
+      },
+      {
+        "text": "Optional, the real model: 12 requests, well under one cent with a small model (an estimate). Set the provider and your key as in \"Your first LLM call\", then run it. The result isn't comparable with the fake's baseline",
+        "py": "run",
+        "args": "evals.py --live"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "A real model can pass a case today and fail it tomorrow. Write `run_many(client, cases, runs=3, system=SYSTEM)` in `repeat.py`:\n\n1. It runs the whole set `runs` times and returns `pass_rate` (over all runs), `always_fail` (ids that never passed) and `flaky` (ids that passed sometimes).\n2. Test it with a fake model that answers **one** question differently every second time, and like `support_brain` otherwise.\n3. In three or four sentences: what do you do with an `always_fail` case, what with a `flaky` one, and what does it cost to run each case five times?",
+    "rubric": "run_many uses run_evals for every run, counts passes per id and returns the three fields correctly; the test uses a function as the fake's replies and checks flaky, always_fail and the rate. Says always_fail is a real problem to fix, flaky shows an unclear prompt or a too strict check (read the outputs), and five runs cost five times as much, so run them at night or only for important cases.",
+    "hints": [
+      "`FakeLLM` accepts a function that gets the request. Keep a list of the questions asked so far, outside the function.",
+      "Collect all runs first: `results = [run_evals(...) for _ in range(runs)]`. The rows have the same order as the cases.",
+      "With 12 cases and 4 runs there are 48 results. Eight cases pass 4 times, one passes twice, three never."
+    ],
+    "solutionMd": "```python\n# repeat.py: a model can answer differently each time, so run every case more than once\nfrom evals import run_evals\nfrom support import SYSTEM\n\n\ndef run_many(client, cases: list[dict], runs: int = 3, system: str = SYSTEM) -> dict:\n    results = [run_evals(client, cases, system) for _ in range(runs)]\n    wins = {case[\"id\"]: sum(rows[i][\"passed\"] for rows in results) for i, case in enumerate(cases)}\n    return {\"pass_rate\": round(sum(wins.values()) / (runs * len(cases)), 3),\n            \"always_fail\": [c for c, n in wins.items() if n == 0],\n            \"flaky\": [c for c, n in wins.items() if 0 < n < runs]}\n```\n\n```python\n# test_repeat.py: a fake that answers one question differently every second time\nimport json\n\nfrom evals import load_cases\nfrom fake_model import support_brain\nfrom llm import FakeLLM\nfrom repeat import run_many\n\n\ndef test_flaky_cases_are_found():\n    asked = []\n\n    def moody(request):\n        text = request[\"messages\"][-1][\"content\"]\n        asked.append(text)\n        if text == \"When are you open?\" and asked.count(text) % 2 == 0:\n            return json.dumps({\"category\": \"other\", \"reply\": \"Most days!\"})\n        return support_brain(request)\n    result = run_many(FakeLLM(moody), load_cases(), runs=4)\n    assert result[\"flaky\"] == [\"open-hours\"] and result[\"always_fail\"] == [\"deposit\", \"dog\", \"student\"]\n    assert result[\"pass_rate\"] == round((8 * 4 + 2) / 48, 3)\n```\n\n`always_fail` is a stable problem: fix the prompt, the data or the check. `flaky` means the case sits on the edge. I read the good and the bad output side by side: often the prompt is unclear, or the check is too strict. Five runs cost five times as much and take longer, so I'd do it at night,\nbefore a release, or only for the safety cases. A safety case that passes 4 of 5 times has **failed**."
+  },
+  "tags": [
+    "evals",
+    "ci",
+    "pytest",
+    "promptfoo",
+    "deepeval",
+    "ragas"
+  ],
+  "resources": [
+    {
+      "title": "Promptfoo: getting started",
+      "url": "https://www.promptfoo.dev/docs/getting-started/"
+    },
+    {
+      "title": "DeepEval: getting started",
+      "url": "https://deepeval.com/docs/getting-started"
+    },
+    {
+      "title": "Ragas documentation",
+      "url": "https://docs.ragas.io/"
+    }
+  ],
+  "teacherTip": "A gate that nobody has ever seen fail isn't tested. Break the app on purpose once, as in the practice.",
+  "nextStep": "Next: tracing. Evals tell you that something is wrong; traces show you where."
+}

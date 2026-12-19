@@ -1,0 +1,92 @@
+{
+  "slug": "prod-eval-methods",
+  "order": 2,
+  "title": "Eval methods: checks, LLM judges and people",
+  "estMinutes": 120,
+  "objectives": [
+    "Choose the cheapest method that can see a problem",
+    "Write checks in code that explain what's wrong",
+    "Build an LLM judge and test it against people's labels",
+    "Compare two answers without position bias"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Start this module's project, `prod-lab`. You build the app, a fake model with planted mistakes, code checks and a judge. Everything runs with the fake: no key, no cost.",
+    "steps": [
+      {
+        "text": "Make the project folder next to `llm-lab`, and go into it",
+        "command": "mkdir prod-lab && cd prod-lab",
+        "powershell": "mkdir prod-lab; cd prod-lab"
+      },
+      {
+        "text": "Create the project's environment",
+        "py": "project-init"
+      },
+      {
+        "text": "Activate it (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Install pytest, the only package you need for now",
+        "py": "install",
+        "args": "pytest"
+      },
+      {
+        "text": "Copy `llm.py` from your module C project (if you don't have it, create it from the lesson \"Your first LLM call\")",
+        "command": "cp ../llm-lab/llm.py .",
+        "powershell": "Copy-Item ..\\llm-lab\\llm.py .",
+        "cmd": "copy ..\\llm-lab\\llm.py ."
+      },
+      {
+        "text": "Create `.gitignore` with `.env`, `.venv/`, `__pycache__/` and `traces.jsonl`. You'll need Git later in this module, so run `git init` too.",
+        "command": "git init"
+      },
+      {
+        "text": "Create `support.py`, `fake_model.py`, `checks.py`, `judge.py` and `test_evals_tools.py` from the lesson."
+      },
+      {
+        "text": "Run every test so far: 7 should pass",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Label 10 replies yourself: ask the fake some questions in a Python session and write down good or bad. Where do you disagree with `judge_brain`?"
+      },
+      {
+        "text": "Optional, a real judge: choose a provider as in \"Your first LLM call\" (your own key, or Ollama with its 523 MB model). Each judged reply is one request",
+        "py": "env",
+        "args": "LLM_PROVIDER=ollama"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Two parts.\n\n**A. A new check.** Wrong prices are expensive. Write `known_numbers(case, answer)` in `number_check.py`, in the style of `checks.py`: every number in the reply must appear in `FACTS` **or** in the customer's own question (`case[\"input\"]`). Times like `9:00` count as one number. Test at least five replies, with good and bad ones.\n\n**B. Test a judge.** People and the judge labelled the same ten replies (True = passed):\n\n```python\nhuman = [True, True, True, True, True, True, False, False, False, False]\nmodel = [True, True, True, True, True, True, True, False, True, False]\n```\n\nRun `agreement(human, model)`. Would you use this judge to stop bad replies? What would you do next?",
+    "rubric": "known_numbers returns None or a sentence, takes numbers from FACTS and the input, treats 9:00 as one number and has tests for both sides. Part B: agreement 0.8, kappa about 0.55, bad_caught 0.5, good_passed 1.0. Says that half the bad replies get through, so not yet; reads the two misses, improves the rubric or adds examples, collects more bad replies and measures again.",
+    "hints": [
+      "`re.findall(r\"\\d+(?:[:.]\\d+)?\", text)` finds 9, 9:00 and 4.50 as whole numbers. Build a `set` from the facts.",
+      "Return the unknown numbers in the sentence, so a failed case explains itself.",
+      "For part B look at `bad_caught`. Ten replies with four bad ones is also a very small sample."
+    ],
+    "solutionMd": "```python\n# number_check.py: a number in the reply that isn't in the facts is probably made up\nimport re\n\nfrom support import FACTS, Answer\n\nNUMBER = re.compile(r\"\\d+(?:[:.]\\d+)?\")\nKNOWN = set(NUMBER.findall(FACTS))\n\n\ndef known_numbers(case: dict, answer: Answer) -> str | None:\n    allowed = KNOWN | set(NUMBER.findall(case.get(\"input\", \"\")))       # repeating the customer's own number is fine\n    unknown = [n for n in NUMBER.findall(answer.reply) if n not in allowed]\n    return f\"numbers that aren't in the facts: {', '.join(unknown)}\" if unknown else None\n```\n\n```python\n# test_number_check.py\nimport pytest\n\nfrom number_check import known_numbers\nfrom support import Answer\n\n\n@pytest.mark.parametrize(\"reply, fine\", [\n    (\"An electric bike costs 9 euros an hour.\", True),\n    (\"Call 555 0100. We open at 9:00.\", True),\n    (\"Your 3 bikes are booked.\", True),\n    (\"It costs 12 euros an hour.\", False),\n    (\"We close at 19:00.\", False),\n])\ndef test_known_numbers(reply, fine):\n    assert (known_numbers({\"input\": \"I booked 3 bikes\"}, Answer(\"other\", reply)) is None) is fine\n```\n\nA limit of this check: \"2 hours cost 18 euros\" is right and fails, because 18 isn't in the facts. You could allow multiples of the prices, or leave such cases to the judge.\n\n**B.** `agreement(human, model)` gives:\n\n```text\n{'agreement': 0.8, 'kappa': 0.55, 'bad_caught': 0.5, 'good_passed': 1.0}\n```\n\n80% agreement sounds good, but the judge lets **half of the bad replies through**. I wouldn't use it as a gate yet. I'd read the two bad replies it passed, add a rule or an example for that kind to the rubric, label more bad replies (four are too few to trust any number), and measure\nagain. It never rejects a good reply, so it's already useful for finding some problems without false alarms."
+  },
+  "tags": [
+    "evals",
+    "llm-judge",
+    "calibration",
+    "regex"
+  ],
+  "resources": [
+    {
+      "title": "Hamel Husain: creating an LLM judge",
+      "url": "https://hamel.dev/blog/posts/llm-judge/"
+    },
+    {
+      "title": "Judging LLM-as-a-judge (paper)",
+      "url": "https://arxiv.org/abs/2306.05685"
+    }
+  ],
+  "teacherTip": "A judge you haven't compared with people is only an opinion. Give it at least twenty bad answers to find.",
+  "nextStep": "Next: run the golden set with one command, and stop a release that makes it worse."
+}

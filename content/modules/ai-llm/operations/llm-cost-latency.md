@@ -13,7 +13,7 @@
 - Latency ≈ **time to first token** + output tokens ÷ generation speed. Fewer output tokens and less reasoning
   are the biggest wins; streaming hides the rest.
 - **Route**: send easy requests to a small, cheap model and only hard ones to a bigger model. Measure that
-  quality holds (module F).
+  quality holds ("Evals in CI", module F).
 
 **3 gotchas**
 

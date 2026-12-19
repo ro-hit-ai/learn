@@ -1,0 +1,79 @@
+{
+  "slug": "prod-guardrails",
+  "order": 2,
+  "title": "Guardrails: checks before and after the model",
+  "estMinutes": 90,
+  "objectives": [
+    "Put cheap checks before the model and strict ones after it",
+    "Redact personal data before it leaves your server",
+    "Choose between fail open and fail closed",
+    "Test that good messages aren't blocked"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Put guardrails around the assistant, and test both sides: what must be stopped and what must pass.",
+    "steps": [
+      {
+        "text": "Go back to the project",
+        "command": "cd prod-lab"
+      },
+      {
+        "text": "Activate the environment (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Create `guardrails.py` and `test_guardrails.py` from the lesson."
+      },
+      {
+        "text": "Run every test so far: 35 should pass (1 is skipped)",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Write five ordinary messages a customer could send that your checks might block by mistake. Run them through `Guard().before(...)`."
+      },
+      {
+        "text": "Try to get an email address past `redact` (for example `ana (at) example.com`). What would you do about it?"
+      },
+      {
+        "text": "Run only this lesson's tests",
+        "py": "test",
+        "args": "-v test_guardrails.py"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Redaction has a problem: if the model writes \"We sent it to [EMAIL]\", the customer sees a label. Write a `Vault` in `vault.py`:\n\n- `hide(text)` replaces each email address with `[EMAIL_1]`, `[EMAIL_2]` and so on. The same address always gets the same label.\n- `show(text)` puts the real addresses back into the reply.\n\nTest the way there and back, and a label that the model made up. Then answer: where do you keep the vault, for how long, and why do you call `show` only **after** all output checks?",
+    "rubric": "Labels are numbered, the same value keeps its label, show restores the text, an unknown label stays as it is; tests for both. Says one vault per request in memory, never logged or cached or shared between users; show comes last, because the output check must see the text without real data and logs and caches must get the labelled version.",
+    "hints": [
+      "`EMAIL.sub` accepts a function. It gets the match and returns the new text.",
+      "Keep a dictionary from label to address. Look for the address before you make a new label.",
+      "Think about the cache: what happens if a reply with a real address is saved and another user asks the same question?"
+    ],
+    "solutionMd": "```python\n# vault.py: the model sees [EMAIL_1], the customer sees the real address\nfrom guardrails import EMAIL\n\n\nclass Vault:\n    \"\"\"One for each request. It stays in your server's memory and is never logged.\"\"\"\n\n    def __init__(self):\n        self.real: dict[str, str] = {}                  # \"[EMAIL_1]\" -> the address\n\n    def hide(self, text: str) -> str:\n        def replace(match):\n            for label, value in self.real.items():\n                if value == match.group():              # the same address keeps the same label\n                    return label\n            label = f\"[EMAIL_{len(self.real) + 1}]\"\n            self.real[label] = match.group()\n            return label\n        return EMAIL.sub(replace, text)\n\n    def show(self, text: str) -> str:\n        for label, value in self.real.items():\n            text = text.replace(label, value)\n        return text\n```\n\n```python\n# test_vault.py\nfrom vault import Vault\n\n\ndef test_there_and_back():\n    vault, text = Vault(), \"Mail ana@example.com and ben@example.com, not ana@example.com twice\"\n    hidden = vault.hide(text)\n    assert hidden == \"Mail [EMAIL_1] and [EMAIL_2], not [EMAIL_1] twice\" and vault.show(hidden) == text\n\n\ndef test_a_label_the_model_made_up_stays_a_label():\n    assert Vault().show(\"Write to [EMAIL_7]\") == \"Write to [EMAIL_7]\"\n```\n\nThe vault lives in memory for **one request** and is then gone. It must never be in a log, a cache or a trace, because it is the personal data. `show` runs last for two reasons. The output check can still say \"any real address in this reply is a mistake\". And everything that's stored (cache,\ntrace, log) has only the labels. If a reply with a real address were cached, the next user would see Ana's email.\n\nWith ten or more labels, check that `[EMAIL_1]` doesn't replace part of `[EMAIL_10]`. Here the closing bracket prevents that."
+  },
+  "tags": [
+    "guardrails",
+    "pii",
+    "moderation",
+    "schema"
+  ],
+  "resources": [
+    {
+      "title": "OpenAI: moderation guide",
+      "url": "https://developers.openai.com/api/docs/guides/moderation"
+    },
+    {
+      "title": "Microsoft Presidio (finding personal data)",
+      "url": "https://microsoft.github.io/presidio/"
+    },
+    {
+      "title": "OWASP: Top 10 for LLM applications",
+      "url": "https://genai.owasp.org/llm-top-10/"
+    }
+  ],
+  "teacherTip": "For every rule, write the normal message it might block by mistake. That test is worth more than the first one.",
+  "nextStep": "Next: prompt injection. You run a real attack on your own agent and then make it harmless."
+}

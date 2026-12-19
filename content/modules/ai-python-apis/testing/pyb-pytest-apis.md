@@ -19,7 +19,7 @@
 **3 interview one-liners**
 
 - *How do you unit-test code that calls an LLM?* Replace the HTTP layer or the client with a fake that returns fixed replies and records the requests.
-- *What do you test with the real model, then?* A few slow, opt-in smoke tests, plus evaluations (module F), not unit tests.
+- *What do you test with the real model, then?* A few slow, opt-in smoke tests, plus evaluations ("Evals in CI", module F), not unit tests.
 - *How do you test error handling?* Make the fake return 429, 500 or raise a connection error, and assert your API's response.
 
 ---

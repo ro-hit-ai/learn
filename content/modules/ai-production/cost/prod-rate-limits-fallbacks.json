@@ -1,0 +1,80 @@
+{
+  "slug": "prod-rate-limits-fallbacks",
+  "order": 2,
+  "title": "Rate limits, queues and fallbacks",
+  "estMinutes": 90,
+  "objectives": [
+    "Give every user a fair share with a token bucket",
+    "Limit running calls and keep the queue short",
+    "Use a circuit breaker and a fallback client",
+    "Answer with the right status: 429 or 503"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build a quota, a gate with a short queue, a circuit breaker and a fallback. A clock you can move makes the tests fast.",
+    "steps": [
+      {
+        "text": "Go back to the project",
+        "command": "cd prod-lab"
+      },
+      {
+        "text": "Activate the environment (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Create `reliable.py` (from \"Errors, rate limits, retries and fallbacks\" in module C, or copy it from `llm-lab`)",
+        "command": "cp ../llm-lab/reliable.py .",
+        "powershell": "Copy-Item ..\\llm-lab\\reliable.py .",
+        "cmd": "copy ..\\llm-lab\\reliable.py ."
+      },
+      {
+        "text": "Create `limits.py` and `test_limits.py` from the lesson."
+      },
+      {
+        "text": "Run every test so far: 60 should pass (1 is skipped)",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "In a Python session, send 30 tasks of one second through `Gate(running=5, waiting=10)` with `asyncio.gather`. How many are refused, and how long does it take? Guess first."
+      },
+      {
+        "text": "Draw your own app's request path: which of the four parts does it need, and with which numbers?"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "The quota counts requests per minute. But one user who sends five **slow** requests at once takes all five places in the gate.\n\nWrite `UserSlots(each=2)` in `user_slots.py`, used like this: `async with slots.hold(\"ana\"): ...`. If Ana already has two requests running, a third raises `TooMany`. Her place must be free again after a crash, and the dictionary must not keep users who left.\n\nTest three requests from Ana and one from Ben at the same time, and a crash. Then: in which order do you put `UserQuota`, `UserSlots` and `Gate`, and why?",
+    "rubric": "An async context manager with try/finally, a limit per user, TooMany without waiting and cleanup of empty entries; tests with gather and with a crash. Order: UserQuota and UserSlots before Gate, because they're cheap and refuse at once, so one user can't fill the shared queue.",
+    "hints": [
+      "`contextlib.asynccontextmanager` turns a function with one `yield` into something for `async with`.",
+      "No lock is needed: between the check and the `+ 1` there's no `await`, so no other task can run in between.",
+      "`asyncio.gather(..., return_exceptions=True)` returns the exceptions as results, so you can count them."
+    ],
+    "solutionMd": "```python\n# user_slots.py: one person can't take all the places\nfrom contextlib import asynccontextmanager\n\nfrom limits import TooMany\n\n\nclass UserSlots:\n    def __init__(self, each: int = 2):\n        self.each = each\n        self.running: dict[str, int] = {}\n\n    @asynccontextmanager\n    async def hold(self, user: str):\n        if self.running.get(user, 0) >= self.each:\n            raise TooMany(\"too many at once\", 1)\n        self.running[user] = self.running.get(user, 0) + 1\n        try:\n            yield\n        finally:\n            self.running[user] -= 1\n            if not self.running[user]:\n                del self.running[user]                  # or the dictionary grows for ever\n```\n\n```python\n# test_user_slots.py\nimport asyncio\n\nimport pytest\n\nfrom limits import TooMany\nfrom user_slots import UserSlots\n\n\ndef test_two_at_once_for_each_user():\n    async def scene():\n        slots = UserSlots(each=2)\n\n        async def work(user):\n            async with slots.hold(user):\n                await asyncio.sleep(0.01)\n        results = await asyncio.gather(*(work(u) for u in (\"ana\", \"ana\", \"ana\", \"ben\")), return_exceptions=True)\n        assert [isinstance(r, TooMany) for r in results] == [False, False, True, False] and slots.running == {}\n    asyncio.run(scene())\n\n\ndef test_a_crash_gives_the_place_back():\n    async def scene():\n        slots = UserSlots(each=1)\n        with pytest.raises(ValueError):\n            async with slots.hold(\"ana\"):\n                raise ValueError\n        async with slots.hold(\"ana\"):\n            return \"ok\"\n    assert asyncio.run(scene()) == \"ok\"\n```\n\n**Order**: `UserQuota`, then `UserSlots`, then `Gate`. The first two cost nothing and answer at once. If the gate came first, Ana's extra requests would sit in the shared queue and take places from everybody else, only to be refused at the end.\n\nThis works in **one** server process. With several, the counts must live in a shared store."
+  },
+  "tags": [
+    "rate-limiting",
+    "concurrency",
+    "circuit-breaker",
+    "fallback"
+  ],
+  "resources": [
+    {
+      "title": "Anthropic: rate limits",
+      "url": "https://platform.claude.com/docs/en/api/rate-limits"
+    },
+    {
+      "title": "Python docs: asyncio synchronization",
+      "url": "https://docs.python.org/3/library/asyncio-sync.html"
+    },
+    {
+      "title": "MDN: 429 Too Many Requests",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429"
+    }
+  ],
+  "teacherTip": "Saying no in ten milliseconds is good service. Saying no after two minutes isn't.",
+  "nextStep": "Next: prompts as versioned files, so you always know which text gave which answer."
+}

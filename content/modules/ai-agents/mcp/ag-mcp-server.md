@@ -216,7 +216,7 @@ Use full paths, and the Python from your virtual environment. Most "server faile
 (This lesson's checks didn't run a desktop app.)
 
 For a remote server, `server.run("streamable-http")` serves `http://localhost:8000/mcp` by default. Before you put it on the
-internet you need HTTPS, login and rate limits. Module F covers deployment.
+internet you need HTTPS, login and rate limits. Module F covers limits, secrets and deployment.
 
 ## Common mistakes
 

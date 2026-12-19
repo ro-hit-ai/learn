@@ -1,0 +1,88 @@
+{
+  "slug": "ai-production-observability",
+  "title": "Tracing and guardrails",
+  "scope": "topic",
+  "ref": "ai-production/observability",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "tracing",
+      "prompt": "One request makes a search and two model calls. How do you see that the second model call was the slow one?",
+      "options": [
+        "A counter of all requests for each minute",
+        "The average time of all requests today",
+        "A trace with one span for each step, all with the same trace id",
+        "A log line that says \"request finished\""
+      ],
+      "answer": 2,
+      "explanation": "Spans show the steps of one request with their durations. Metrics tell you that something is slow, traces show where."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "latency",
+      "prompt": "What does this print?",
+      "code": "import math\ntimes = sorted([100] * 18 + [3000, 5000])\nprint(sum(times) // 20, times[math.ceil(0.5 * 20) - 1], times[math.ceil(0.95 * 20) - 1])",
+      "answer": "490 100 3000",
+      "explanation": "The average, 490 ms, is a time nobody had. The median is 100 ms, and the p95 shows that some people wait 3 seconds."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "privacy",
+      "prompt": "What is fine to store in every trace by default? (choose all)",
+      "options": [
+        "The number of tokens",
+        "The full text of the user's message",
+        "The prompt version",
+        "The type of an error"
+      ],
+      "answer": [
+        0,
+        2,
+        3
+      ],
+      "explanation": "Messages contain personal data. Store text only after a decision, with redaction, few readers and a deletion date."
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "tag": "guardrails",
+      "prompt": "Where should \"never show an unknown link\" be enforced?",
+      "options": [
+        "In code that checks the reply before the user sees it",
+        "In the system prompt, in capital letters",
+        "In the user's browser history",
+        "In a weekly report"
+      ],
+      "answer": 0,
+      "explanation": "A prompt is a request to the model. Code runs every time, and you can test it."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "guardrails",
+      "prompt": "Your moderation service is down, and the app goes on without it and writes a log entry. What's this called?",
+      "options": [
+        "Fail closed",
+        "Fallback model",
+        "Half-open",
+        "Fail open"
+      ],
+      "answer": 3,
+      "explanation": "It's fine when one bad message does little harm. For high-risk apps choose fail closed: no check, no answer."
+    },
+    {
+      "id": "q6",
+      "type": "predict-output",
+      "tag": "redaction",
+      "prompt": "What does this print?",
+      "code": "import re\ntext = \"Mail a.b@x.com or call +44 20 7946 0958\"\ntext = re.sub(r\"[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+\", \"[EMAIL]\", text)\nprint(re.sub(r\"\\+?\\d[\\d ()-]{8,}\\d\", \"[PHONE]\", text))",
+      "answer": "Mail [EMAIL] or call [PHONE]",
+      "explanation": "Both patterns match a format. A name or a street address has no fixed format, so this kind of check misses it."
+    }
+  ]
+}

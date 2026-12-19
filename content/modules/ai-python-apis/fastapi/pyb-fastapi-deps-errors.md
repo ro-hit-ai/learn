@@ -131,7 +131,7 @@ async def add_request_id(request: Request, call_next):
 ```
 
 Log the request id with every line about that request, and return it to the client: when a user reports a
-problem, the id finds the right log lines. You'll use this for LLM call tracing in module F.
+problem, the id finds the right log lines. You'll use this in "Tracing" and "Deploy" in module F.
 
 ## CORS
 

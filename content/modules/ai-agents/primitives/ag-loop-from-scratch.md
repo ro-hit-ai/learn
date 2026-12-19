@@ -223,7 +223,7 @@ A good error message is worth more than a longer prompt.
 
 The fake plays the model's part, so each test can force one situation: a tool that fails, a model that loops for
 ever, a reply that's cut off. You're testing **your loop**, not the model's intelligence. Judging how good the
-answers are is a different job, called evaluation (module F).
+answers are is a different job, called evaluation ("Evals in CI", module F).
 
 ```python
 # test_agent.py

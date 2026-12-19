@@ -117,5 +117,5 @@
     }
   ],
   "teacherTip": "In an interview, show the test with the fooled model first. It says more about you than the demo does.",
-  "nextStep": "Next: module F, where you measure how good your agent's answers really are."
+  "nextStep": "Next: module F starts with \"Why evals\". You measure how good a model's answers really are."
 }

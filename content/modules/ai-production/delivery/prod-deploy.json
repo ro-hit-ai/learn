@@ -1,0 +1,99 @@
+{
+  "slug": "prod-deploy",
+  "order": 3,
+  "title": "Deploy: secrets, health checks, logs and rollback",
+  "estMinutes": 90,
+  "objectives": [
+    "Write request logs that help without personal data",
+    "Deploy a container with secrets and a health check",
+    "Run a smoke test after each release",
+    "Plan the rollback before you need it"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Add logs and a smoke test, run the real server on your computer, then (optional) deploy it to a free service. Keep the fake model until everything works.",
+    "steps": [
+      {
+        "text": "Go back to the project",
+        "command": "cd prod-lab"
+      },
+      {
+        "text": "Activate the environment (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Create `logs.py`, `smoke.py`, `render.yaml` and `test_release.py`, and replace `main.py` with the new version."
+      },
+      {
+        "text": "Run every test so far: 85 should pass (1 is skipped)",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Run the linter and the type checker over the new files",
+        "command": "ruff check . && mypy .",
+        "powershell": "ruff check .; mypy ."
+      },
+      {
+        "text": "Start the server with a token (for this test only, so it may be simple)",
+        "command": "APP_TOKENS=me:local-test-token-123 uvicorn main:app --port 8000",
+        "powershell": "$env:APP_TOKENS='me:local-test-token-123'; uvicorn main:app --port 8000",
+        "cmd": "set APP_TOKENS=me:local-test-token-123&& uvicorn main:app --port 8000"
+      },
+      {
+        "text": "In a **second** terminal in the same folder, with the environment active, run the smoke test",
+        "command": "SMOKE_TOKEN=local-test-token-123 python smoke.py http://127.0.0.1:8000",
+        "powershell": "$env:SMOKE_TOKEN='local-test-token-123'; python smoke.py http://127.0.0.1:8000",
+        "cmd": "set SMOKE_TOKEN=local-test-token-123&& python smoke.py http://127.0.0.1:8000"
+      },
+      {
+        "text": "Look at the log lines in the first terminal. Find the request of the stranger. Then stop the server with Ctrl+C."
+      },
+      {
+        "text": "Optional, needs accounts at GitHub and Render: follow \"Step by step\" in the lesson, with a long random token. Then run the smoke test against the public address."
+      },
+      {
+        "text": "Delete the service when you don't need it any more. An address that nobody watches is a risk."
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Two parts.\n\n**A. Is the right version live?** A smoke test can pass on the **old** version, if the deploy didn't happen. `/readyz` reports the prompt id, such as `support@v2#6c5e2d1a`. Add a function `right_version(http, expected)` to `smoke.py` that returns a list of problems: empty if the id starts with `expected` followed by `#`, else one sentence that names both. Test both cases.\n\n**B. A runbook.** Write one page for your app, with clear steps for three situations:\n\n1. Users report wrong prices since this morning's release.\n2. The provider's status page is red.\n3. Today's cost is ten times the normal amount.",
+    "rubric": "right_version compares the prompt id from /readyz including the #, so v2 doesn't match v20, with tests for match and mismatch. Runbook: 1 go back to the old prompt or deploy first, then find the cause and add golden cases; 2 check breaker/fallback, tell users, don't restart; 3 limit or switch off first, find the user/feature in the ledger and logs, then fix. Each has where to look, what to do and whom to tell.",
+    "hints": [
+      "`http.get(\"/readyz\").json()[\"prompt\"]` gives the id. Compare with `startswith(expected + \"#\")`.",
+      "In the tests, `service()` from `test_release.py` gives you a client for the real app.",
+      "In each situation ask first: how do I stop the damage? Only then: what was the cause?"
+    ],
+    "solutionMd": "**A.**\n\n```python\n# smoke.py: add this function\ndef right_version(http: httpx.Client, expected: str) -> list[str]:\n    live = http.get(\"/readyz\").json().get(\"prompt\", \"unknown\")\n    return [] if live.startswith(expected + \"#\") else [f\"prompt {live} is live, expected {expected}\"]\n```\n\n```python\n# test_release.py: add this test, and import right_version from smoke\ndef test_the_smoke_test_notices_an_old_version(monkeypatch):\n    monkeypatch.setenv(\"PROMPT_SUPPORT\", \"v2\")\n    assert right_version(service(), \"support@v2\") == []\n    assert \"expected support@v20\" in right_version(service(), \"support@v20\")[0]\n```\n\nWithout the `#`, `support@v2` would also match `support@v20`.\n\n**B. Runbook**\n\n1. **Wrong prices since the release.** Look at the log: which prompt id do the new answers have? Go back first: `PROMPT_SUPPORT=v1`, or roll back to the last good deploy. Run the smoke test. Then find the cause, add the wrong answers to the golden set, and tell the shop which customers got a wrong price.\n2. **The provider is down.** Don't restart anything, it doesn't help. Check in the logs that the fallback answers, or that users see \"The assistant is busy\". Put a note on the website with the phone number. Watch the status page, and look at error rates again when it's green.\n3. **Ten times the cost.** Stop it first: lower `DAILY_TOTAL`, or switch off the key if it keeps rising. Then look at the ledger by user and by feature. One user: block the token. One feature: look for a loop or a prompt that grew. Unknown calls: the key has leaked, so replace it. Then set an alert at\ntwice the normal amount."
+  },
+  "tags": [
+    "deploy",
+    "health-checks",
+    "logging",
+    "secrets",
+    "rollback"
+  ],
+  "resources": [
+    {
+      "title": "Render: deploy for free",
+      "url": "https://render.com/docs/free"
+    },
+    {
+      "title": "Render: health checks",
+      "url": "https://render.com/docs/health-checks"
+    },
+    {
+      "title": "Render: Blueprint specification",
+      "url": "https://render.com/docs/blueprint-spec"
+    },
+    {
+      "title": "The Twelve-Factor App: config",
+      "url": "https://12factor.net/config"
+    }
+  ],
+  "teacherTip": "Practise the rollback once, on a quiet day. The first time shouldn't be the emergency.",
+  "nextStep": "Next: take the module test. Then the capstone, where you build your own app with all of this."
+}

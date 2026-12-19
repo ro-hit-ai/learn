@@ -97,7 +97,7 @@ the unusual ones reach the agent.
 ## Common mistakes
 
 - Starting with an agent framework before trying one good prompt.
-- Measuring an agent by its best demo. Run it 20 times on real tasks (module F).
+- Measuring an agent by its best demo. Run it 20 times on real tasks ("Why evals", module F).
 - No limits: no maximum number of steps, no token budget.
 - Giving it 40 tools at once. More choices mean more wrong choices.
 - Several agents talking to each other when one agent with good tools would do.

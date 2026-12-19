@@ -1,0 +1,93 @@
+{
+  "slug": "ai-production-cost",
+  "title": "Cost and reliability",
+  "scope": "topic",
+  "ref": "ai-production/cost",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "caching",
+      "prompt": "What's the main danger of a semantic cache?",
+      "options": [
+        "It's slower than calling the model",
+        "It returns a wrong answer for a question that is similar but not the same",
+        "It can store only 1,000 entries",
+        "It works only with English text"
+      ],
+      "answer": 1,
+      "explanation": "\"City bike\" and \"cargo bike\" are close in meaning and have different prices. Measure wrong hits, not only the hit rate."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "prompt-caching",
+      "prompt": "What does this print?",
+      "code": "write, read = 1.25, 0.1\nfor n in (1, 3):\n    print(n, round(write + (n - 1) * read, 2), \"cached\", n, \"normal\")",
+      "answer": "1 1.25 cached 1 normal\n3 1.45 cached 3 normal",
+      "explanation": "One request costs more with caching. With three requests it's 1.45 units against 3."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "caching",
+      "prompt": "Which of these belong in the key of an exact response cache? (choose all)",
+      "options": [
+        "The model",
+        "The system prompt or its version",
+        "The time of the request",
+        "The messages"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Everything that can change the answer belongs in the key. With the time in it, there would never be a hit."
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "tag": "limits",
+      "prompt": "Your server already runs all the model calls it can, and its short queue is full. What should the next request get?",
+      "options": [
+        "A place in a longer queue",
+        "A 429, because the user did something wrong",
+        "A quick 503 with `Retry-After`",
+        "A 200 with an empty answer"
+      ],
+      "answer": 2,
+      "explanation": "503 says \"we're busy\", 429 says \"you sent too much\". A quick no is better than an answer after four minutes."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "fallback",
+      "prompt": "The first provider answers 400 (bad request). What should your fallback code do?",
+      "options": [
+        "Raise the error: the request is wrong, and plan B would fail too",
+        "Send it to the second provider",
+        "Retry five times with backoff",
+        "Open the circuit breaker"
+      ],
+      "answer": 0,
+      "explanation": "Fallbacks are for temporary problems: 429, 5xx and timeouts. Hiding your own bug makes it harder to find."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "prompts",
+      "prompt": "A new prompt version fixes five cases and breaks two. What do you look at before you decide?",
+      "options": [
+        "Only the new average",
+        "The length of the new prompt",
+        "Whether the model says it prefers the new prompt",
+        "Which two cases broke, for example whether one is a safety case"
+      ],
+      "answer": 3,
+      "explanation": "The average says +3. One broken safety case can still make it a step back."
+    }
+  ]
+}

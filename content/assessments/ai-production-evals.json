@@ -1,0 +1,93 @@
+{
+  "slug": "ai-production-evals",
+  "title": "Evaluation",
+  "scope": "topic",
+  "ref": "ai-production/evals",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "error-analysis",
+      "prompt": "Your new support bot gives some bad answers. What do you do first?",
+      "options": [
+        "Install an eval tool and switch on all its metrics",
+        "Ask the model to rate its own answers from 1 to 10",
+        "Read 50 to 100 real answers, name what went wrong in each bad one, and count the names",
+        "Change to a bigger model and see if it feels better"
+      ],
+      "answer": 2,
+      "explanation": "The counted failures tell you what to measure and what to fix first. Ready-made metrics measure what somebody else thought was important."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "metrics",
+      "prompt": "What does this print?",
+      "code": "rows = [(\"faq\", 1)] * 18 + [(\"refund\", 0)] * 2\nprint(sum(ok for _, ok in rows) / len(rows))\nprint(sum(ok for t, ok in rows if t == \"refund\"))",
+      "answer": "0.9\n0",
+      "explanation": "90% overall, and every refund question is wrong. Tags make that visible."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "golden-set",
+      "prompt": "What belongs in a good golden set? (choose all)",
+      "options": [
+        "Questions that the data can't answer",
+        "Cases made from bugs that users reported",
+        "Only questions the app already answers well",
+        "Cases with tags, such as `price` or `safety`"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "A set that always scores 100% teaches you nothing."
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "tag": "llm-judge",
+      "prompt": "90% of the answers in your sample are good. Your judge passes all of them, good and bad. Which number shows that it's useless?",
+      "options": [
+        "The share of bad answers it caught: 0",
+        "The agreement with people: 90%",
+        "The share of good answers it passed: 100%",
+        "The number of answers it judged"
+      ],
+      "answer": 0,
+      "explanation": "Agreement looks fine because most answers are good. A judge that never says no can't protect you."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "pairwise",
+      "prompt": "You ask a judge which of two answers is better. Why do you ask twice with the order swapped?",
+      "options": [
+        "The second call is cheaper",
+        "It makes the judge's reasons longer",
+        "Otherwise the judge can't see both answers",
+        "Judges often favour a position, so only an answer that wins in both orders counts"
+      ],
+      "answer": 3,
+      "explanation": "Position bias is one of the best-known weaknesses of LLM judges. A split result counts as a tie."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "ci",
+      "prompt": "A change raises the pass rate from 80% to 90%, but one case with the tag `safety` now fails. What should the gate do?",
+      "options": [
+        "Let it pass, because the average went up",
+        "Stop the release, because safety cases have no tolerance",
+        "Let it pass and save a new baseline",
+        "Run the evals again until the case passes"
+      ],
+      "answer": 1,
+      "explanation": "An average can't make up for one dangerous answer. Running again until it's green only hides the problem."
+    }
+  ]
+}

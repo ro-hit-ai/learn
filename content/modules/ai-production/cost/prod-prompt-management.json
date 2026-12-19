@@ -1,0 +1,100 @@
+{
+  "slug": "prod-prompt-management",
+  "order": 3,
+  "title": "Prompt management: versions and comparisons",
+  "estMinutes": 60,
+  "objectives": [
+    "Keep prompts in versioned files with their settings",
+    "Choose a version by argument, environment or config",
+    "Compare two versions case by case",
+    "Roll out and roll back a prompt safely"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Move the prompt into files, write a second version, compare them, and make the better one live.",
+    "steps": [
+      {
+        "text": "Go back to the project",
+        "command": "cd prod-lab"
+      },
+      {
+        "text": "Activate the environment (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Make the folder for the prompt",
+        "command": "mkdir -p prompts/support",
+        "powershell": "mkdir prompts/support",
+        "cmd": "mkdir prompts\\support"
+      },
+      {
+        "text": "Create `prompts/support/v1.md`, `prompts/support/v2.md`, `prompts/support/config.toml`, `prompts.py`, `compare.py` and `test_prompts.py` from the lesson."
+      },
+      {
+        "text": "Run every test so far: 65 should pass (1 is skipped)",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Compare the two versions",
+        "py": "run",
+        "args": "compare.py v1 v2"
+      },
+      {
+        "text": "Make v2 live: do the changes in the section \"Make v2 live\", then save the new baseline. It must say 92%",
+        "py": "run",
+        "args": "evals.py --save-baseline"
+      },
+      {
+        "text": "Run every test so far: 65 should pass again",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Try a rollback without touching a file: which version is it?",
+        "command": "PROMPT_SUPPORT=v1 python -c \"from prompts import load_prompt; print(load_prompt('support', facts='').id)\"",
+        "powershell": "$env:PROMPT_SUPPORT='v1'; python -c \"from prompts import load_prompt; print(load_prompt('support', facts='').id)\"; Remove-Item Env:PROMPT_SUPPORT",
+        "cmd": "set PROMPT_SUPPORT=v1&& python -c \"from prompts import load_prompt; print(load_prompt('support', facts='').id)\"& set PROMPT_SUPPORT="
+      },
+      {
+        "text": "Optional, a real model: the comparison makes 24 requests, so raise the cap with `LLM_MAX_REQUESTS=30`. Well under one cent with a small model (an estimate)",
+        "py": "run",
+        "args": "compare.py v1 v2 --live"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Give v2 to a small share of the users first. Write `version_for(user, old, new, percent)` in `rollout.py`:\n\n- The same user always gets the same version, on every server and after every restart.\n- With `percent=10` about 10% of the users get `new`; with 0 nobody, with 100 everybody.\n- When you go from 10 to 50, the first 10% **keep** the new version.\n\nTest these three points with 2,000 made-up users. Then: why can't you use Python's `hash()` or `random.random()`?",
+    "rubric": "Hashes the user (with the version name) to a stable number from 0 to 99 and compares it with percent; tests for share, stability and growing groups. Explains that hash() of text changes with every Python process and random gives another version at each request.",
+    "hints": [
+      "`int(hashlib.sha256(text.encode()).hexdigest(), 16) % 100` is a number from 0 to 99 that never changes for the same text.",
+      "Put the name of the new version in the hashed text. Otherwise the same people are the test group every time.",
+      "`number < percent` makes the groups grow: everybody below 10 is also below 50."
+    ],
+    "solutionMd": "```python\n# rollout.py: give a new version to a small, steady group of users first\nimport hashlib\n\n\ndef version_for(user: str, old: str, new: str, percent: int) -> str:\n    \"\"\"The same user always lands on the same number from 0 to 99, on every server and after every restart.\"\"\"\n    number = int(hashlib.sha256(f\"{new}:{user}\".encode()).hexdigest(), 16) % 100\n    return new if number < percent else old\n```\n\n```python\n# test_rollout.py\nfrom rollout import version_for\n\nUSERS = [f\"user-{n}\" for n in range(2000)]\n\n\ndef group(percent):\n    return {u for u in USERS if version_for(u, \"v1\", \"v2\", percent) == \"v2\"}\n\n\ndef test_the_share_is_about_right_and_steady():\n    assert 150 < len(group(10)) < 250 and group(10) == group(10)\n\n\ndef test_the_group_only_grows():\n    assert group(0) == set() and group(10) < group(50) and len(group(100)) == 2000\n```\n\n`hash(\"ana\")` gives another number in each Python process (on purpose, for security), so the user would switch version with every restart and from server to server. `random.random()` would switch at **every request**, so one conversation could mix both versions, and you couldn't measure the effect for each\nuser.\n\nLog the version with each request. Then compare thumbs down, tokens and errors for both groups before you raise the share."
+  },
+  "tags": [
+    "prompts",
+    "versioning",
+    "rollout",
+    "configuration"
+  ],
+  "resources": [
+    {
+      "title": "Python docs: string.Template",
+      "url": "https://docs.python.org/3/library/string.html#template-strings-strings"
+    },
+    {
+      "title": "Anthropic: prompt engineering overview",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview"
+    },
+    {
+      "title": "Langfuse: prompt management",
+      "url": "https://langfuse.com/docs/prompt-management/overview"
+    }
+  ],
+  "teacherTip": "Every prompt change gets one sentence in the commit: which failure does it fix? If you can't name one, don't change it.",
+  "nextStep": "Next: Docker. You put all the layers into one web service and pack it."
+}

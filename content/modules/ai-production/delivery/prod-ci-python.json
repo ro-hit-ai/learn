@@ -1,0 +1,99 @@
+{
+  "slug": "prod-ci-python",
+  "order": 2,
+  "title": "CI for Python: ruff, mypy, pytest and evals",
+  "estMinutes": 90,
+  "objectives": [
+    "Set up ruff and mypy in an existing project",
+    "Write a GitHub Actions workflow with the fewest rights",
+    "Run evals in CI without a key, and live evals by hand",
+    "Protect the workflow itself with tests"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Add a linter and a type checker, fix what they find, and write the workflow. It runs on GitHub after your first push, with the fake model.",
+    "steps": [
+      {
+        "text": "Go back to the project",
+        "command": "cd prod-lab"
+      },
+      {
+        "text": "Activate the environment (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Install the two tools (together about 23 MB)",
+        "py": "install",
+        "args": "ruff mypy"
+      },
+      {
+        "text": "Add the settings for ruff and mypy to the end of `pyproject.toml`."
+      },
+      {
+        "text": "Let ruff look at everything",
+        "command": "ruff check ."
+      },
+      {
+        "text": "Repair what it can repair by itself, then read the rest",
+        "command": "ruff check --fix ."
+      },
+      {
+        "text": "Check the types",
+        "command": "mypy ."
+      },
+      {
+        "text": "Create `.github/workflows/ci.yml`, `.github/workflows/evals-live.yml` and `test_ci.py` from the lesson."
+      },
+      {
+        "text": "Run every test so far: 78 should pass (1 is skipped)",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Optional, if you use GitHub: push to your own repository (private is fine) and open the Actions tab. Public repositories run for free; private ones have free minutes each month."
+      },
+      {
+        "text": "Break a type on purpose in a branch, for example `max_chars: int = \"2000\"`, open a pull request and watch the check stop it."
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "The last net before a key becomes public: write `test_no_keys.py`.\n\n1. `keys_in(text)` returns everything that looks like an API key (reuse `KEY` from `guardrails.py`). Values that contain the word `test` are allowed, because the tests need examples.\n2. One test goes through **all files that Git tracks** (`git ls-files`) and fails if it finds a key.\n3. One test proves that `keys_in` finds a key. Write it so that the file itself doesn't contain one.\n\nThen: a real key was pushed ten minutes ago. Write your steps, in order.",
+    "rubric": "Uses git ls-files with check=True, skips the lock file and binary problems, fails if nothing is tracked, and has a test that builds a fake key from parts. Steps: switch off or replace the key at the provider first, check usage, put the new key in the secret store, then clean up the code and history, and find out how it happened (hook or secret scanning). Doesn't start with deleting the commit.",
+    "hints": [
+      "`subprocess.run([\"git\", \"ls-files\"], capture_output=True, text=True, check=True).stdout`",
+      "Build the example key with `\"sk-\" + \"a1B2\" * 6`. Then the text of the file has no match.",
+      "Bots search public commits for keys within minutes. So what must happen before any cleaning?"
+    ],
+    "solutionMd": "```python\n# test_no_keys.py: the last net before a key becomes public\nimport subprocess\nfrom pathlib import Path\n\nfrom guardrails import KEY\n\n\ndef keys_in(text: str) -> list[str]:\n    return [k for k in KEY.findall(text) if \"test\" not in k]        # test values must say that they are\n\n\ndef test_no_tracked_file_contains_a_key():\n    names = subprocess.run([\"git\", \"ls-files\"], capture_output=True, text=True, check=True).stdout.split(\"\\n\")\n    assert len(names) > 1, \"nothing is tracked yet: commit first\"\n    files = [Path(n) for n in names if n and Path(n).suffix != \".lock\" and Path(n).is_file()]\n    assert [str(f) for f in files if keys_in(f.read_text(encoding=\"utf-8\", errors=\"ignore\"))] == []\n\n\ndef test_the_scan_finds_a_key():\n    assert keys_in(\"key = 'sk-\" + \"a1B2\" * 6 + \"'\") and not keys_in(\"sk-test_abcdefghij1234567890\")\n```\n\nSteps after a leak:\n\n1. **Switch off the key** at the provider, or replace it. This comes first: copies may exist already.\n2. Look at the usage page: did somebody use it? If yes, tell the provider.\n3. Put the new key in the platform's secret store and restart the app.\n4. Remove it from the code. Cleaning the Git history is optional now, because the key is dead.\n5. Find the cause: why was it in a file? Add this test, and switch on GitHub's secret scanning with push protection.\n\nDeleting the commit first feels right and is wrong. The commit may live on in forks, caches and other people's copies."
+  },
+  "tags": [
+    "ci",
+    "github-actions",
+    "ruff",
+    "mypy",
+    "security"
+  ],
+  "resources": [
+    {
+      "title": "uv: GitHub Actions guide",
+      "url": "https://docs.astral.sh/uv/guides/integration/github/"
+    },
+    {
+      "title": "GitHub: secure use of Actions",
+      "url": "https://docs.github.com/en/actions/reference/security/secure-use"
+    },
+    {
+      "title": "Ruff: rules",
+      "url": "https://docs.astral.sh/ruff/rules/"
+    },
+    {
+      "title": "mypy: using mypy with an existing codebase",
+      "url": "https://mypy.readthedocs.io/en/stable/existing_code.html"
+    }
+  ],
+  "teacherTip": "Make the checks fast. People run what takes ten seconds and skip what takes ten minutes.",
+  "nextStep": "Next: deploy. A green check puts the new version online."
+}

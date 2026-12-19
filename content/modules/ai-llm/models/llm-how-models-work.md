@@ -100,7 +100,7 @@ difference is the context (one word here, a million tokens in a large model) and
 There are many models: large and small, hosted (Claude, OpenAI and others) and **open-weight** ones you can run
 yourself (through Ollama, for example). Choose with these questions, in this order:
 
-1. **Does it do the task well enough?** Test on 20 to 50 of your own examples, not on benchmarks (module F).
+1. **Does it do the task well enough?** Test on 20 to 50 of your own examples, not on benchmarks ("Why evals", module F).
 2. **Does it have the features you need?** Tool calling, structured outputs, images, a big enough context window.
 3. **What does it cost and how fast is it?** Per token, at your volume (lesson 10).
 4. **Where may the data go?** Hosted models send data to a provider; local models keep it on your machine.

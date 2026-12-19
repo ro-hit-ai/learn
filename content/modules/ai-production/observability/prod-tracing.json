@@ -1,0 +1,87 @@
+{
+  "slug": "prod-tracing",
+  "order": 1,
+  "title": "Tracing: OpenTelemetry for LLM calls",
+  "estMinutes": 90,
+  "objectives": [
+    "Explain logs, metrics, traces and spans",
+    "Wrap a model client so every call becomes a span",
+    "Decide what text you store, and test that decision",
+    "Read a trace and turn many traces into numbers"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Give every request a trace with OpenTelemetry. Spans go to a file on your computer; nothing is sent anywhere.",
+    "steps": [
+      {
+        "text": "Go back to the project",
+        "command": "cd prod-lab"
+      },
+      {
+        "text": "Activate the environment (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Install the OpenTelemetry SDK (under 1 MB)",
+        "py": "install",
+        "args": "opentelemetry-sdk"
+      },
+      {
+        "text": "Create `tracing.py`, `ask.py` and `test_tracing.py` from the lesson. Check that `traces.jsonl` is in `.gitignore`."
+      },
+      {
+        "text": "Run every test so far: 18 should pass (1 is skipped)",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Ask a question and read its trace",
+        "py": "run",
+        "args": "ask.py \"What does an electric bike cost?\""
+      },
+      {
+        "text": "Open `traces.jsonl`. Is your question in it? Now run the same with the text switched on, and look again",
+        "command": "TRACE_TEXT=1 python ask.py \"My name is Ana, when are you open?\"",
+        "powershell": "$env:TRACE_TEXT='1'; python ask.py \"My name is Ana, when are you open?\"; Remove-Item Env:TRACE_TEXT",
+        "cmd": "set TRACE_TEXT=1&& python ask.py \"My name is Ana, when are you open?\"& set TRACE_TEXT="
+      },
+      {
+        "text": "Delete `traces.jsonl`. It has a name in it now."
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "One trace explains one request. For a dashboard you need numbers. Write `stats(path)` in `trace_stats.py`. It reads `traces.jsonl` and returns, for each `app.prompt_version`:\n\n- `requests`: the number of traces (a trace starts with the span that has no parent)\n- `error_rate`: the share of traces with an error in **any** span\n- `tokens_each`: input plus output tokens for each request, rounded\n- `p95_ms`: the p95 of the root span's time\n\nTest it with a small made-up file. Then write two alerts you'd set on these numbers, and one you would **not** set.",
+    "rubric": "Groups spans by trace id, finds the root span, counts a trace once even with several errors, sums tokens over all its spans and computes p95 by position; a test with made-up spans. Alerts are about things users feel or that cost money (error rate, p95, tokens per request rising); the rejected alert is noisy or not actionable (every single error, average time).",
+    "hints": [
+      "Two steps: first group the spans by `trace`, then group the traces by the version on their root span.",
+      "`any(s[\"status\"] == \"ERROR\" for s in parts)` counts a trace once.",
+      "p95 by position: sort the times and take number `ceil(0.95 * n)`, counted from 1."
+    ],
+    "solutionMd": "```python\n# trace_stats.py: from single traces to numbers you can watch\nimport json\nimport math\nfrom collections import defaultdict\nfrom pathlib import Path\n\n\ndef stats(path: str | Path) -> dict[str, dict]:\n    \"\"\"For each prompt version: requests, share with an error, tokens for each request, and the p95 time.\"\"\"\n    spans = [json.loads(line) for line in Path(path).read_text(encoding=\"utf-8\").splitlines()]\n    traces = defaultdict(list)\n    for span in spans:\n        traces[span[\"trace\"]].append(span)\n    groups = defaultdict(list)\n    for parts in traces.values():\n        root = next((s for s in parts if s[\"parent\"] is None), None)\n        if root:\n            groups[root[\"attributes\"].get(\"app.prompt_version\", \"unknown\")].append((root, parts))\n    out = {}\n    for version, requests in groups.items():\n        times = sorted(root[\"ms\"] for root, _ in requests)\n        every = [s for _, parts in requests for s in parts]\n        tokens = sum(s[\"attributes\"].get(f\"gen_ai.usage.{k}_tokens\", 0) for s in every for k in (\"input\", \"output\"))\n        errors = sum(any(s[\"status\"] == \"ERROR\" for s in parts) for _, parts in requests)\n        out[version] = {\"requests\": len(requests),\n                        \"error_rate\": round(errors / len(requests), 3),\n                        \"tokens_each\": round(tokens / len(requests)), \"p95_ms\": times[math.ceil(0.95 * len(times)) - 1]}\n    return out\n```\n\n```python\n# test_trace_stats.py\nimport json\n\nfrom trace_stats import stats\n\n\ndef span(trace, parent, ms, status=\"UNSET\", **attributes):\n    return json.dumps({\"trace\": trace, \"span\": \"s\", \"parent\": parent, \"name\": \"n\", \"start\": 0, \"ms\": ms,\n                       \"status\": status, \"attributes\": attributes})\n\n\ndef test_stats_for_each_version(tmp_path):\n    file = tmp_path / \"t.jsonl\"\n    lines = []\n    for n in range(20):\n        lines.append(span(str(n), None, n + 1, **{\"app.prompt_version\": \"v1\"}))\n        lines.append(span(str(n), \"s\", 1, \"ERROR\" if n == 0 else \"UNSET\",\n                          **{\"gen_ai.usage.input_tokens\": 90, \"gen_ai.usage.output_tokens\": 10}))\n    lines.append(span(\"x\", None, 500, **{\"app.prompt_version\": \"v2\"}))\n    file.write_text(\"\\n\".join(lines), encoding=\"utf-8\")\n    assert stats(file) == {\"v1\": {\"requests\": 20, \"error_rate\": 0.05, \"tokens_each\": 100, \"p95_ms\": 19},\n                           \"v2\": {\"requests\": 1, \"error_rate\": 0.0, \"tokens_each\": 0, \"p95_ms\": 500}}\n```\n\nAlerts I'd set: **error rate above 5% for 10 minutes** (users feel it), and **tokens per request 50% above last week** (a growing history or a loop, and it costs money). I wouldn't alert on each single error: providers have short hiccups, retries handle them, and after a week of messages nobody\nreads them. The average time isn't useful either, because it hides the slow requests."
+  },
+  "tags": [
+    "tracing",
+    "opentelemetry",
+    "observability",
+    "langfuse"
+  ],
+  "resources": [
+    {
+      "title": "OpenTelemetry: Python instrumentation",
+      "url": "https://opentelemetry.io/docs/languages/python/instrumentation/"
+    },
+    {
+      "title": "OpenTelemetry: conventions for generative AI",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai"
+    },
+    {
+      "title": "Langfuse: observability",
+      "url": "https://langfuse.com/docs/observability/get-started"
+    }
+  ],
+  "teacherTip": "Before you store a prompt, ask: would I show this log to the customer who wrote it?",
+  "nextStep": "Next: guardrails, the checks that can stop a bad message or a bad answer while it happens."
+}

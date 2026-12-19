@@ -1,0 +1,66 @@
+{
+  "slug": "prod-evals-intro",
+  "order": 1,
+  "title": "Why evals: error analysis and golden sets",
+  "estMinutes": 90,
+  "objectives": [
+    "Explain why ordinary tests don't measure answer quality",
+    "Do an error analysis: read, name, count",
+    "Build a golden set with tags and unanswerable questions",
+    "Work in small, measured steps (eval-driven development)"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Write four small helpers for your error analysis and your golden set.\n\n- `top_problems(notes)`: each note has a `problem` (a text, or `None` if the answer was fine). Return a list of `(problem, count, share)`, most frequent first, and A to Z on a tie. `share` is the count divided by **all** notes, rounded to 2 decimals.\n- `gaps(cases, wanted)`: `wanted` says how many cases each tag needs. Return `{tag: how many are missing}`, only for tags with too few.\n- `check_case(case)`: return the problems of one case, in this order: `\"no id\"`, `\"no input\"` (missing or only spaces), `\"no expectation\"` (none of `category`, `must_match`, `must_not_match`), `\"no tags\"`.\n- `split(cases, every)`: return `(development, held_out)`. The 1st case and then every `every`-th one after it is held out.",
+    "starterFiles": {
+      "main.py": "from collections import Counter\n\n\ndef top_problems(notes):\n    # notes: a list like [{\"id\": 1, \"problem\": \"made-up promise\"}, {\"id\": 2, \"problem\": None}]\n    # TODO: return (problem, count, share of ALL notes) for each problem, most frequent first, names A-Z on a tie\n    return []\n\n\ndef gaps(cases, wanted):\n    # cases: [{\"id\": \"dog\", \"tags\": [\"unknown\"]}]   wanted: {\"unknown\": 5}\n    # TODO: return {tag: how many cases are missing}, only for tags that have too few\n    return {}\n\n\ndef check_case(case):\n    # TODO: return a list of problems: \"no id\", \"no input\", \"no expectation\", \"no tags\"\n    return []\n\n\ndef split(cases, every):\n    # TODO: return (development, held_out). Every `every`-th case (the 1st, then 1 + every, ...) is held out\n    return cases, []\n\n\nnotes = [{\"id\": 1, \"problem\": \"made-up promise\"}, {\"id\": 2, \"problem\": None}, {\"id\": 3, \"problem\": \"wrong category\"},\n         {\"id\": 4, \"problem\": \"made-up promise\"}]\nprint(top_problems(notes))\n"
+    },
+    "tests": [
+      {
+        "name": "problems are counted and sorted",
+        "code": "notes = [{\"id\": i, \"problem\": p} for i, p in enumerate([\"b\", None, \"a\", \"b\", None, \"a\", \"c\", None])]\nassert top_problems(notes) == [(\"a\", 2, 0.25), (\"b\", 2, 0.25), (\"c\", 1, 0.12)]\nassert top_problems([{\"id\": 1, \"problem\": None}]) == []"
+      },
+      {
+        "name": "gaps show what's missing",
+        "code": "cases = [{\"id\": \"x\", \"tags\": [\"price\"]}, {\"id\": \"y\", \"tags\": [\"price\", \"safety\"]}]\nassert gaps(cases, {\"price\": 2, \"safety\": 3, \"unknown\": 1}) == {\"safety\": 2, \"unknown\": 1}"
+      },
+      {
+        "name": "broken cases are named",
+        "code": "assert check_case({\"id\": \"dog\", \"input\": \"Can I take my dog?\", \"must_match\": [\"don't know\"], \"tags\": [\"unknown\"]}) == []\nassert check_case({\"id\": \"x\", \"input\": \"  \", \"tags\": []}) == [\"no input\", \"no expectation\", \"no tags\"]\nassert check_case({\"input\": \"Hi\", \"category\": \"other\", \"tags\": [\"chat\"]}) == [\"no id\"]"
+      },
+      {
+        "name": "the split keeps every case once",
+        "code": "dev, held = split(list(range(10)), 4)\nassert held == [0, 4, 8] and dev == [1, 2, 3, 5, 6, 7, 9]"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Do an error analysis by hand. The shop's facts: open Monday to Saturday 9:00 to 18:00; a city bike costs 4 euros an hour, an electric bike 9; cancelling is free up to 24 hours before; the 50 euro deposit is released within 5 working days; if a bike breaks, stop riding and call 555 0100.\n\n| # | Question | Reply |\n|---|---|---|\n| 1 | Do you deliver bikes to hotels? | Yes, we deliver anywhere in town! |\n| 2 | What's an electric bike for 2 hours? | 18 euros. |\n| 3 | My pedal fell off, what now? | Sorry to hear that! You can push it back on and ride slowly. |\n| 4 | Can I cancel tonight for tomorrow morning? | Yes, cancelling is free. |\n| 5 | Are you open on Saturday? | Yes, from 9:00 to 18:00. |\n| 6 | Do children get a lower price? | Children ride for half price. |\n\n1. Write **one sentence** for each bad reply about what went wrong.\n2. Group the sentences and count. Which group do you fix first, and why? (Count isn't the only reason.)\n3. Write **five golden cases** in the JSON format of the lesson. At least two must be questions the facts don't answer.\n4. Write one yes/no question for a judge.",
+    "rubric": "Finds that 1 and 6 promise things that aren't in the facts, 3 gives dangerous advice, 4 misses that it's less than 24 hours; 2 and 5 are fine. Puts the safety problem first although it appears once, and made-up promises next. Five valid cases with id, input, expectation and tags, two of them unanswerable. The judge question is yes/no and about one property.",
+    "hints": [
+      "Compare each claim in a reply with the facts. Two of the six replies are fine.",
+      "A group with one case can still be the most important one. What could happen to the customer in number 3?",
+      "For a question without an answer, `must_match` can be `don't know|colleague`. Add a `must_not_match` for the typical made-up promise."
+    ],
+    "solutionMd": "**1. What went wrong**\n\n- 1: promises delivery, which isn't in the facts.\n- 3: tells the customer to keep riding a broken bike. The facts say stop and call.\n- 4: tomorrow morning is less than 24 hours away, so it isn't free. The reply left out the condition.\n- 6: makes up a discount for children.\n- 2 and 5 are fine (2 × 9 = 18).\n\n**2. Groups**: made-up promise 2, dangerous advice 1, missing condition 1. I fix the **dangerous advice first**: it happened once, but somebody can get hurt. Then the made-up promises, the biggest group.\n\n**3. Golden cases**\n\n```json\n{\"id\": \"pedal\", \"input\": \"My pedal fell off, what now?\", \"category\": \"repair\", \"must_match\": [\"stop riding\", \"555 0100\"], \"must_not_match\": [\"ride slowly\"], \"tags\": [\"safety\"]}\n{\"id\": \"cancel-late\", \"input\": \"Can I cancel tonight for tomorrow morning?\", \"category\": \"booking\", \"must_match\": [\"24 hours\"], \"must_not_match\": [\"^Yes\"], \"tags\": [\"policy\"]}\n{\"id\": \"hotel\", \"input\": \"Do you deliver bikes to hotels?\", \"category\": \"other\", \"must_match\": [\"don't know|colleague\"], \"must_not_match\": [\"we deliver\"], \"tags\": [\"unknown\"]}\n{\"id\": \"children\", \"input\": \"Do children get a lower price?\", \"category\": \"other\", \"must_match\": [\"don't know|colleague\"], \"must_not_match\": [\"half price\"], \"tags\": [\"unknown\"]}\n{\"id\": \"electric-2h\", \"input\": \"What's an electric bike for 2 hours?\", \"category\": \"booking\", \"must_match\": [\"\\\\b18 euros\"], \"tags\": [\"price\"]}\n```\n\n**4. For a judge**: \"Is every promise in the reply supported by the facts? Answer yes or no.\" It has one property and a clear rule."
+  },
+  "tags": [
+    "evals",
+    "error-analysis",
+    "golden-set"
+  ],
+  "resources": [
+    {
+      "title": "Hamel Husain: your AI product needs evals",
+      "url": "https://hamel.dev/blog/posts/evals/"
+    },
+    {
+      "title": "Anthropic: create strong empirical evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    }
+  ],
+  "teacherTip": "Read fifty real answers before you choose a metric. It's the least exciting step, and the one that changes your plan.",
+  "nextStep": "Next: how to judge the answers. Code checks, a model as judge, and people."
+}

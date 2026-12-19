@@ -152,14 +152,14 @@ def test_unexpected_output_becomes_other():
 ```
 
 These tests can't tell you whether the classifier is **accurate**. That needs a set of real tickets with
-correct labels and a score (module F). Unit tests protect the plumbing; evaluations measure quality.
+correct labels and a score ("Eval methods", module F). Unit tests protect the plumbing; evaluations measure quality.
 
 ## Common mistakes
 
 - Putting user data in the system prompt, mixed with your rules, so the model can't tell them apart.
 - Long, contradictory prompts built up over time ("ALWAYS do X", later "never do X when Y"). Review prompts like code.
 - Shouting in capitals. Current models over-apply emphasised rules; calm, specific wording works better.
-- Changing a prompt to fix one example without checking the others (module F: evaluations).
+- Changing a prompt to fix one example without checking the others ("Prompt management", module F, compares two versions case by case).
 - Parsing the reply with string tricks instead of asking for a strict format (lesson 6).
 
 ## Interview questions

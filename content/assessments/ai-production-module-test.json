@@ -1,0 +1,143 @@
+{
+  "slug": "ai-production-module-test",
+  "title": "Evaluation and production: module test",
+  "scope": "module",
+  "ref": "ai-production",
+  "passMark": 75,
+  "timeLimitMin": 25,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "error-analysis",
+      "prompt": "You read 60 bad answers. 30 have a made-up promise, 25 are too long, and 5 tell people to ride a broken bike. What do you fix first?",
+      "options": [
+        "The 30 made-up promises",
+        "The 5 dangerous answers",
+        "The 25 long answers",
+        "All of them in one new prompt"
+      ],
+      "answer": 1,
+      "explanation": "Count matters, and harm matters more. Then come the made-up promises, one change at a time."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "llm-judge",
+      "prompt": "What does this print?",
+      "code": "human = [1, 1, 1, 0, 0]\njudge = [1, 1, 1, 1, 0]\nsame = sum(h == j for h, j in zip(human, judge))\ncaught = sum(h == 0 and j == 0 for h, j in zip(human, judge))\nprint(same / 5, caught / 2)",
+      "answer": "0.8 0.5",
+      "explanation": "80% agreement, and half of the bad answers get through."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "ci",
+      "prompt": "Which of these make an eval gate weaker without anybody noticing? (choose all)",
+      "options": [
+        "Crashed cases are skipped and not counted as failures",
+        "Hard cases are deleted from the golden set",
+        "The baseline is saved again after every run, good or bad",
+        "Safety cases must all pass"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Count crashes as failures, compare the number of cases, and change the baseline only on purpose, in a reviewed commit."
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "tag": "tracing",
+      "prompt": "\"The answers got worse on Tuesday.\" Which detail in your traces helps most?",
+      "options": [
+        "The name of the server",
+        "The total number of requests",
+        "The prompt version and the model of each request",
+        "The colour of the chat window"
+      ],
+      "answer": 2,
+      "explanation": "Group the requests by version and compare before and after. Without the version you can only guess."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "guardrails",
+      "prompt": "Your guard wrongly blocks 1% of good messages. 10,000 good messages arrive each day. What does that mean?",
+      "options": [
+        "About 100 annoyed customers a day, so test with normal messages too",
+        "Nothing, 1% is a rounding error",
+        "The guard is 99% safe against attacks",
+        "100 attacks were stopped"
+      ],
+      "answer": 0,
+      "explanation": "When bad messages are rare, most blocked messages can be false alarms. Measure both sides."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "injection",
+      "prompt": "An assistant reads customer emails, can look up customers and can send mail. What's the best change?",
+      "options": [
+        "Add \"be careful with emails\" to the prompt",
+        "Block every email that contains the word \"ignore\"",
+        "Use a bigger model",
+        "Split the work, so the run that reads emails can't send with private data in it"
+      ],
+      "answer": 3,
+      "explanation": "Private data, strangers' text and a way out should never meet in one run. The other ideas lower the risk but don't remove it."
+    },
+    {
+      "id": "q7",
+      "type": "predict-output",
+      "tag": "caching",
+      "prompt": "What does this print?",
+      "code": "cache = {}\ncalls = 0\nfor user, q in [(\"ana\", \"open?\"), (\"ben\", \"open?\"), (\"ana\", \"my order?\"), (\"ben\", \"my order?\")]:\n    key = q if q == \"open?\" else (user, q)\n    if key not in cache:\n        calls += 1\n        cache[key] = True\nprint(calls)",
+      "answer": "3",
+      "explanation": "The public question is shared, so it's one call. The personal one has the user in its key, so it's one call for each person."
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "tag": "limits",
+      "prompt": "A provider has been down for ten minutes. What does a circuit breaker do for your users?",
+      "options": [
+        "It repairs the connection to the provider",
+        "It skips the broken provider, so they get the fallback at once and don't wait for a timeout",
+        "It retries the provider for each request until it works",
+        "It saves all requests and sends them tomorrow"
+      ],
+      "answer": 1,
+      "explanation": "After a rest one call tries again. If it works, everything goes back to normal."
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "tag": "secrets",
+      "prompt": "A real API key was pushed to a public repository a minute ago. What's the first step?",
+      "options": [
+        "Delete the commit",
+        "Make the repository private",
+        "Switch off the key at the provider",
+        "Add the file to `.gitignore`"
+      ],
+      "answer": 2,
+      "explanation": "Bots find keys within minutes, and copies live on. Only a dead key is harmless. Clean up afterwards."
+    },
+    {
+      "id": "q10",
+      "type": "short",
+      "tag": "deploy",
+      "prompt": "What do you call a few quick checks against the real address right after a release? (two words)",
+      "answer": [
+        "smoke test",
+        "smoke tests",
+        "smoke testing",
+        "a smoke test"
+      ],
+      "explanation": "Is it up, does the main thing work, and is it closed to strangers?"
+    }
+  ]
+}

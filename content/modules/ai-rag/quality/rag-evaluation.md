@@ -88,8 +88,8 @@ trusting it. Judges like longer answers and their own style; keep rubrics concre
 
 **Tools.** RAGAS packages these ideas (faithfulness, answer relevancy, context precision and recall) as
 ready-made metrics; DeepEval and Promptfoo run evals as tests. They save time, but every LLM-graded metric
-costs model calls on every run, and their APIs change often, so check the current docs. Module F covers running
-evals in CI. The metrics in this lesson are plain Python and free.
+costs model calls on every run, and their APIs change often, so check the current docs. "Evals in CI" in module F
+shows how to run them on every change. The metrics in this lesson are plain Python and free.
 
 ## Worked example: metrics and a claim check
 
