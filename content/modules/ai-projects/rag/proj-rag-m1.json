@@ -1,0 +1,140 @@
+{
+  "slug": "proj-rag-m1",
+  "order": 1,
+  "title": "P3 milestone 1: ask your own documents",
+  "estMinutes": 240,
+  "objectives": [
+    "Load a folder of pages with title, date and access level",
+    "Keep the index in step with the files",
+    "Answer with sources that a reader can open",
+    "Keep staff pages away from customers, with a test"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Join the parts of Module D into `docs-qa`, a program that answers questions about a folder. It runs in memory with fakes: no database, no key.",
+    "steps": [
+      {
+        "text": "Make the project folder and go into it",
+        "command": "mkdir docs-qa && cd docs-qa",
+        "powershell": "mkdir docs-qa; cd docs-qa"
+      },
+      {
+        "text": "Create the project's environment",
+        "py": "project-init"
+      },
+      {
+        "text": "Activate it (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Install the packages (a few MB)",
+        "py": "install",
+        "args": "numpy pytest python-dotenv"
+      },
+      {
+        "text": "Start a Git repository",
+        "command": "git init"
+      },
+      {
+        "text": "Create `.gitignore` with these lines before any other file: `.env`, `.venv/`, `__pycache__/`, `manifest.json`, `private-docs/`"
+      },
+      {
+        "text": "Check that Git ignores your key file: it must print a line",
+        "command": "git check-ignore -v .env"
+      },
+      {
+        "text": "Copy `llm.py` from module C",
+        "command": "cp ../llm-lab/llm.py .",
+        "powershell": "Copy-Item ..\\llm-lab\\llm.py .",
+        "cmd": "for %f in (llm.py) do copy ..\\llm-lab\\%f ."
+      },
+      {
+        "text": "Copy eight files from module D (or create them from its lessons)",
+        "command": "cp ../rag-lab/{embed,chunks,index,store,rag,ingest,rerank,corpus}.py .",
+        "powershell": "Copy-Item ..\\rag-lab\\embed.py,..\\rag-lab\\chunks.py,..\\rag-lab\\index.py,..\\rag-lab\\store.py,..\\rag-lab\\rag.py,..\\rag-lab\\ingest.py,..\\rag-lab\\rerank.py,..\\rag-lab\\corpus.py .",
+        "cmd": "for %f in (embed.py chunks.py index.py store.py rag.py ingest.py rerank.py corpus.py) do copy ..\\rag-lab\\%f ."
+      },
+      {
+        "text": "Stage 1: create `sample_docs.py` and `load_docs.py` from the lesson."
+      },
+      {
+        "text": "Stage 2: create `ask.py` and `test_docs_qa.py`."
+      },
+      {
+        "text": "Run the tests: 13 should pass",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Write the practice pages",
+        "py": "run",
+        "args": "sample_docs.py"
+      },
+      {
+        "text": "Ask a question",
+        "py": "run",
+        "args": "ask.py \"When is my deposit released?\""
+      },
+      {
+        "text": "Ask as a customer for something internal",
+        "py": "run",
+        "args": "ask.py \"What is the goodwill discount code?\""
+      },
+      {
+        "text": "Ask the same as staff",
+        "py": "run",
+        "args": "ask.py \"What is the goodwill discount code?\" --staff"
+      },
+      {
+        "text": "Break one page: write `access: pubic`. What does the program say? Repair it."
+      },
+      {
+        "text": "Put 10 to 20 pages of your own into `private-docs/` and ask three questions with `--docs private-docs`."
+      },
+      {
+        "text": "Build your own two features, tests first."
+      },
+      {
+        "text": "Optional: Postgres with pgvector, as in the lesson. Nothing else needs it."
+      },
+      {
+        "text": "Before you commit, check what Git will include: no `.env` and no private files",
+        "command": "git status --short"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste:\n\n1. Your test run: the 13 tests plus your own.\n2. Three questions about your **own** pages with the answers and sources (leave out private details).\n3. The two answers about the goodwill code.\n\nThen answer in 5 to 7 sentences: for one of your questions with a bad answer, was it the search or the answer that failed, and how do you know? Why is the access filter inside the search, and not a sentence in the prompt?",
+    "rubric": "All tests pass. Three own questions with sources. Separates retrieval from generation by looking at the hits. Explains that text the model never sees can't leak, while a rule in a prompt can be talked away, and filtering afterwards leaves too few results.",
+    "hints": [
+      "Print `result.sources`, also the ones that weren't cited. Was the right page there?",
+      "The fake embedder compares spelling. Does your question share a word with the page?",
+      "What could somebody write in a question to make a model ignore a rule?"
+    ],
+    "solutionMd": "Your questions are your own. A good answer: \"I asked 'How do I hand in late homework?', and the program said 'I don't know'. I printed the hits, and the right page wasn't among them. It says 'submission after the deadline', so it shares no word with my question, and the fake embedder only knows spelling. So the search failed and not the answer. With a real embedding model I'd expect it to be found, and I'll measure that. The filter is inside the search because a text that never reaches the prompt can't leak. A sentence such as 'don't show staff pages' can be argued away by a clever question. And if I filtered the results afterwards, the best four could all be forbidden, and the customer would get nothing although a public page has the answer.\""
+  },
+  "tags": [
+    "project",
+    "rag",
+    "citations",
+    "access-control"
+  ],
+  "resources": [
+    {
+      "title": "pgvector",
+      "url": "https://github.com/pgvector/pgvector"
+    },
+    {
+      "title": "Anthropic: citations",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/citations"
+    },
+    {
+      "title": "OWASP: Top 10 for LLM applications",
+      "url": "https://genai.owasp.org/llm-top-10/"
+    }
+  ],
+  "teacherTip": "When an answer is wrong, cover it with your hand and look at the sources first.",
+  "nextStep": "Next: three kinds of search, one set of questions, and a surprise about which one wins."
+}

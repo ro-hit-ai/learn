@@ -1,0 +1,71 @@
+{
+  "slug": "aiint-sd-llm-gateway",
+  "order": 2,
+  "title": "System design: an LLM gateway",
+  "estMinutes": 90,
+  "objectives": [
+    "Say what belongs in a gateway and what doesn't",
+    "Choose a route by health, size, region and price",
+    "Hold budgets with a reservation",
+    "Plan what happens when each part fails"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Build the decision at the heart of a gateway. A route is `{\"model\", \"ok\", \"price\", \"max_tokens\", \"regions\"}`.\n\n- `pick(routes, tokens, region, budget)`: the **cheapest** route that's healthy (`ok`), big enough (`max_tokens >= tokens`), allowed in the region, and costs at most `budget` dollars for this request (`price` is dollars per million tokens). `None` if there isn't one.\n- `reserve(spent, limit, worst)`: before the call, return `(allowed, new_spent)`. Add the worst case only if the total stays within the limit.\n- `settle(spent, worst, real)`: after the call, replace the worst case by the real cost.\n- `redact(record)`: a copy of a log record without the keys `prompt` and `reply`, with their lengths as `prompt_chars` and `reply_chars`.",
+    "starterFiles": {
+      "main.py": "def pick(routes, tokens, region, budget):\n    # TODO\n    return None\n\n\ndef reserve(spent, limit, worst):\n    # TODO\n    return True, spent\n\n\ndef settle(spent, worst, real):\n    # TODO\n    return spent\n\n\ndef redact(record):\n    # TODO: don't change the original\n    return record\n\n\nprint(reserve(9, 10, 2))\n"
+    },
+    "tests": [
+      {
+        "name": "the cheapest route that fits",
+        "code": "R = [{\"model\": \"big\", \"ok\": True, \"price\": 4, \"max_tokens\": 1_000_000, \"regions\": [\"eu\", \"us\"]},\n     {\"model\": \"small\", \"ok\": True, \"price\": 1, \"max_tokens\": 100_000, \"regions\": [\"us\"]},\n     {\"model\": \"down\", \"ok\": False, \"price\": 0.1, \"max_tokens\": 1_000_000, \"regions\": [\"eu\", \"us\"]}]\nassert pick(R, 1000, \"us\", 1)[\"model\"] == \"small\" and pick(R, 1000, \"eu\", 1)[\"model\"] == \"big\"\nassert pick(R, 200_000, \"us\", 1)[\"model\"] == \"big\" and pick(R, 200_000, \"us\", 0.5) is None and pick(R, 10, \"asia\", 1) is None"
+      },
+      {
+        "name": "the budget is reserved first",
+        "code": "assert reserve(9, 10, 2) == (False, 9) and reserve(8, 10, 2) == (True, 10)"
+      },
+      {
+        "name": "then the real cost counts",
+        "code": "assert settle(10, 2, 0.5) == 8.5"
+      },
+      {
+        "name": "logs without texts",
+        "code": "r = {\"user\": \"ana\", \"prompt\": \"my secret\", \"reply\": \"ok\"}\nassert redact(r) == {\"user\": \"ana\", \"prompt_chars\": 9, \"reply_chars\": 2} and \"prompt\" in r\nassert redact({\"user\": \"ben\"}) == {\"user\": \"ben\"}"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Your gateway serves 30 teams. On Monday at 9:00 provider A becomes slow: replies take 40 seconds and not 4. At 9:05 the shop's chat is down, although provider B works.\n\n1. Explain step by step how a **slow** provider can bring down a gateway, also for teams that use provider B. Use numbers: 100 requests per second.\n2. Name four changes that would have prevented it, in the order in which you'd build them.\n3. Write the first message to the teams at 9:06 (at most five sentences).\n4. Which three numbers belong on a dashboard, so that you see it at 9:01 next time?",
+    "rubric": "Explains the pile-up: open requests = rate × duration, from 400 to 4,000, and a shared pool or memory is used up. Changes: time limits, separate pools per provider, a breaker with fallback, a limit for open requests with early refusal. The message says what, who, what to do, next update. Numbers such as open requests, time to first token per provider, share of errors or fallbacks.",
+    "hints": [
+      "Requests that are open at the same time = requests per second × seconds for each.",
+      "What do requests for A and for B share inside the gateway?",
+      "The teams don't want to know whose fault it is. What do they need at 9:06?"
+    ],
+    "solutionMd": "**1.** Open requests are rate × duration. Normally 100 × 4 = 400. With 40 seconds it's up to 100 × 40 = 4,000. All of them hold a connection and memory, from the **same** pool. After some minutes the pool is full, and requests for provider B wait in the same line. Apps then run into their own time limits and try again, so the rate grows too. A slow provider is worse than a dead one: errors free the place at once.\n\n**2.** (1) **Time limits**: no first token after 10 seconds means stop. (2) **A pool for each provider**, so A can only use up its own places. (3) **A breaker** that also counts slow replies, with B as the next route where the team allows it. (4) **A limit for all open requests**: above it, refuse at once with 503 and `Retry-After`, and important teams first.\n\n**3.** \"Since 9:00 replies from provider A are very slow, and the gateway is overloaded by it. This affects all teams, also those with provider B. We're now switching traffic away from A, and expect normal times for B by 9:15. Please don't add retries in your apps. Next message at 9:20.\"\n\n**4.** Open requests for each provider (that's the first to grow), time to the first token (p95) for each provider, and the share of refused and redirected requests. An alarm on the first: more than twice the usual number for a minute."
+  },
+  "tags": [
+    "interview",
+    "system-design",
+    "gateway",
+    "budgets"
+  ],
+  "resources": [
+    {
+      "title": "Microsoft: gateway routing pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/gateway-routing"
+    },
+    {
+      "title": "Martin Fowler: circuit breaker",
+      "url": "https://martinfowler.com/bliki/CircuitBreaker.html"
+    },
+    {
+      "title": "LiteLLM: an open-source gateway",
+      "url": "https://docs.litellm.ai/docs/"
+    }
+  ],
+  "teacherTip": "Ask what happens when the limit store is down. There's no right answer, but there must be a decision.",
+  "nextStep": "Next: caches and limits, with the numbers behind them."
+}

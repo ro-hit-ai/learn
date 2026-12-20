@@ -1,0 +1,127 @@
+{
+  "slug": "proj-capstone-m1",
+  "order": 1,
+  "title": "P5 milestone 1: design your capstone and build its core",
+  "estMinutes": 480,
+  "objectives": [
+    "Choose a small problem of a real person",
+    "Write a one-page design with numbers",
+    "Build a thin line through the whole app first",
+    "Put every question through one measured door"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Days 67 to 69. Design, skeleton, core. The lesson gives you the frame; the app inside is yours.",
+    "steps": [
+      {
+        "text": "**Day 67.** Write down three ideas and ask the five questions of the lesson for each. Choose one."
+      },
+      {
+        "text": "Make the project folder and go into it",
+        "command": "mkdir my-capstone && cd my-capstone",
+        "powershell": "mkdir my-capstone; cd my-capstone"
+      },
+      {
+        "text": "Create the project's environment",
+        "py": "project-init"
+      },
+      {
+        "text": "Activate it (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Install the packages (a few MB)",
+        "py": "install",
+        "args": "fastapi uvicorn httpx pytest python-dotenv"
+      },
+      {
+        "text": "Start a Git repository",
+        "command": "git init"
+      },
+      {
+        "text": "Create `.gitignore` with these lines before any other file: `.env`, `.venv/`, `__pycache__/`, `traces/`, and the folder with private data"
+      },
+      {
+        "text": "Check that Git ignores your key file: it must print a line",
+        "command": "git check-ignore -v .env"
+      },
+      {
+        "text": "Create `DESIGN.md` and `check_design.py` from the lesson, and fill in the design."
+      },
+      {
+        "text": "Is something missing?",
+        "py": "run",
+        "args": "check_design.py"
+      },
+      {
+        "text": "Read it aloud to somebody who isn't a programmer. Improve what they didn't understand. Commit it."
+      },
+      {
+        "text": "**Day 68.** Copy `llm.py`",
+        "command": "cp ../llm-lab/llm.py .",
+        "powershell": "Copy-Item ..\\llm-lab\\llm.py .",
+        "cmd": "for %f in (llm.py) do copy ..\\llm-lab\\%f ."
+      },
+      {
+        "text": "Create `core.py`, `myapp.py` and `test_contract.py`."
+      },
+      {
+        "text": "Run the tests: 8, still with the example should pass",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Replace the inside of `myapp.py` by your own app, with one question that goes all the way through. Change the two questions at the top of the tests."
+      },
+      {
+        "text": "Run the tests: the same 8, now with your app should pass",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "**Day 69.** Write 10 golden questions, two of them without an answer. Then improve what makes most of them fail."
+      },
+      {
+        "text": "Add tests for your own parts: tools, chunking, rules."
+      },
+      {
+        "text": "Before you commit, check what Git will include: no `.env` and no private files",
+        "command": "git status --short"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste:\n\n1. Your `DESIGN.md`.\n2. Your test run, with the 8 contract tests and your own.\n3. Your 10 golden questions, and which ones pass today.\n\nThen answer in 5 to 7 sentences: what did you cut from your first idea, and why? What's the worst answer your app could give, and what stops it? What is the first thing you'll do tomorrow?",
+    "rubric": "The design names one user and one problem, has targets with numbers, a cost estimate, risks and what's left out. Contract tests run against the own app, not the example. At least 2 of 10 questions must be refused, and failures are reported honestly. Names a concrete bad answer with a safeguard outside the prompt.",
+    "hints": [
+      "If the design is longer than a page, the idea may be too big.",
+      "For the worst answer, write the exact sentence that your user would read.",
+      "Questions that fail are fine. Questions that are missing aren't."
+    ],
+    "solutionMd": "Your capstone is your own. This is what a good short version looks like:\n\n> **User and problem.** Ben answers 30 mails a day in a bike shop. 20 of them ask the same 10 things, and he types each reply new.\n>\n> **What it won't do.** Send mails, make bookings, answer complaints.\n>\n> **Design.** Mail -> sort (booking, price, hours, complaint) -> search in 14 help pages -> suggested reply with its source -> Ben edits and sends. RAG, because the answers are in documents and prices change. No agent: the steps are always the same.\n>\n> **How I know it works.** 15 real questions with invented names. 10 of 12 suggestions need at most one small change, 3 of 3 complaints are left to Ben, p95 under 6 seconds.\n>\n> **Cost.** 1,500 tokens in and 150 out per mail, about $0.0002. 30 mails a day are less than a dollar a month.\n\nA good answer: \"I cut the automatic sending, because a wrong price in a mail costs more than Ben's ten seconds. The worst answer would be 'Your booking is cancelled, you'll get your money back.' Ben reads each suggestion, mails about money never get one, and that rule is in code with a test. Today 7 of 10 pass. Two fail in the search and one in the sorting. Tomorrow I start with the search, because it costs the most questions.\""
+  },
+  "tags": [
+    "project",
+    "capstone",
+    "design",
+    "testing"
+  ],
+  "resources": [
+    {
+      "title": "Industrial Empathy: design docs at Google",
+      "url": "https://www.industrialempathy.com/posts/design-docs-at-google/"
+    },
+    {
+      "title": "Anthropic: building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+    },
+    {
+      "title": "Anthropic: define your success criteria",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/define-success"
+    }
+  ],
+  "teacherTip": "Ask who will use it on Monday. If there's no name, go back to the list of ideas.",
+  "nextStep": "Next: golden questions in CI, an image, a real address, and numbers for the README."
+}

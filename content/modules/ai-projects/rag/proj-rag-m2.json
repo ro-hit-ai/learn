@@ -1,0 +1,100 @@
+{
+  "slug": "proj-rag-m2",
+  "order": 2,
+  "title": "P3 milestone 2: better search, and proof that it's better",
+  "estMinutes": 240,
+  "objectives": [
+    "Build keyword search and join it with vector search",
+    "Write an evaluation set with questions that must be refused",
+    "Compare three searches with recall, MRR and answer checks",
+    "Decide with numbers, also against the clever method"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Give `docs-qa` two more kinds of search, and find out with 14 questions if they help.",
+    "steps": [
+      {
+        "text": "Go back to the project",
+        "command": "cd docs-qa"
+      },
+      {
+        "text": "Activate the environment (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Stage 1: create `search.py` from the lesson."
+      },
+      {
+        "text": "Stage 2: create `evalset.py`. Before you read on, guess which search will win, and write it down."
+      },
+      {
+        "text": "Stage 3: create `eval_rag.py` and `test_search.py`."
+      },
+      {
+        "text": "Run the tests: 22 (13 old and 9 new), plus your own should pass",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Compare the three searches",
+        "py": "run",
+        "args": "eval_rag.py"
+      },
+      {
+        "text": "Read every wrong answer",
+        "py": "run",
+        "args": "eval_rag.py --show"
+      },
+      {
+        "text": "Move `docs/hire-prices-2024.md` to another folder and measure again. Then decide where archived pages should go."
+      },
+      {
+        "text": "Write at least 10 questions about your own pages, two of them without an answer, and compare again."
+      },
+      {
+        "text": "Build your own two features, tests first."
+      },
+      {
+        "text": "Optional: the same run with a real embedding model and a real LLM. Look at the caps in `embed.py` and `llm.py` first."
+      },
+      {
+        "text": "Before you commit, check what Git will include: no `.env` and no private files",
+        "command": "git status --short"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste:\n\n1. Your test run: the 22 tests plus your own.\n2. The table for the practice pages, with and without the archived page.\n3. The table for your own pages and questions.\n\nThen answer in 6 to 8 sentences: which search do you choose for your pages, and which number decides? Which single question taught you the most? What would have to change before you'd test hybrid search again?",
+    "rubric": "All tests pass; both tables and an own one with at least 10 questions. The decision follows from a named number, not from fashion, and mentions how small the set is. Discusses one concrete question. Names a trigger such as more pages, codes and names, or falling recall.",
+    "hints": [
+      "Compare recall first. If it's already 1.0, what could another search still improve?",
+      "With 10 questions, one question is 10 points. Say how sure you are.",
+      "Think of things that people type exactly: numbers, names, error codes."
+    ],
+    "solutionMd": "The practice table without the archived page:\n\n```text\nvector    recall@3 1.00  MRR 0.91  right 0.73  refused 1.00  faithful 1.00\nhybrid    recall@3 1.00  MRR 0.89  right 0.73  refused 0.67  faithful 1.00\nreranked  recall@3 1.00  MRR 0.89  right 0.73  refused 0.67  faithful 1.00\n```\n\nA good answer: \"For my 18 pages I stay with vector search. Recall@3 is 0.9 for all three, but hybrid answered one of the two questions that have no answer. With 10 questions that's only a hint, so I'll add more. I learned most from 'What does a standard bike cost per hour?': the answer was faithful to its source and still wrong, because the source was from 2024. No search would have repaired that. I'd test hybrid again if I get many more pages, if people ask for product codes, or if recall falls below 0.85. My test for the numbers will tell me.\""
+  },
+  "tags": [
+    "project",
+    "rag",
+    "hybrid-search",
+    "evaluation"
+  ],
+  "resources": [
+    {
+      "title": "Elastic: reciprocal rank fusion",
+      "url": "https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reciprocal-rank-fusion"
+    },
+    {
+      "title": "Wikipedia: Okapi BM25",
+      "url": "https://en.wikipedia.org/wiki/Okapi_BM25"
+    },
+    {
+      "title": "PostgreSQL: full text search",
+      "url": "https://www.postgresql.org/docs/current/textsearch.html"
+    }
+  ],
+  "teacherTip": "Let them bet on the winner before the first run. Being wrong once is worth ten lectures about measuring.",
+  "nextStep": "Next: a catch-up day, then module E. Your program gets tools and chooses its own steps."
+}

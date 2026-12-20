@@ -1,0 +1,122 @@
+{
+  "slug": "proj-llm-api-m1",
+  "order": 1,
+  "title": "P2 milestone 1: a ticket service with checked answers",
+  "estMinutes": 180,
+  "objectives": [
+    "Build a FastAPI service in three layers",
+    "Check keys and input before paying for a call",
+    "Validate the model's JSON, with one repair",
+    "Keep rules for money and danger in code"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build `ticket-desk`, a service that sorts customer messages. It runs with the fake model, without a key for a provider.",
+    "steps": [
+      {
+        "text": "Make the project folder and go into it",
+        "command": "mkdir ticket-desk && cd ticket-desk",
+        "powershell": "mkdir ticket-desk; cd ticket-desk"
+      },
+      {
+        "text": "Create the project's environment",
+        "py": "project-init"
+      },
+      {
+        "text": "Activate it (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Install the packages (a few MB)",
+        "py": "install",
+        "args": "fastapi uvicorn httpx pytest python-dotenv"
+      },
+      {
+        "text": "Start a Git repository",
+        "command": "git init"
+      },
+      {
+        "text": "Create `.gitignore` with these lines before any other file: `.env`, `.venv/`, `__pycache__/`"
+      },
+      {
+        "text": "Check that Git ignores your key file: it must print a line",
+        "command": "git check-ignore -v .env"
+      },
+      {
+        "text": "Copy `llm.py` from module C",
+        "command": "cp ../llm-lab/llm.py .",
+        "powershell": "Copy-Item ..\\llm-lab\\llm.py .",
+        "cmd": "for %f in (llm.py) do copy ..\\llm-lab\\%f ."
+      },
+      {
+        "text": "Stage 1 and 2: create `schemas.py` and `triage.py` from the lesson."
+      },
+      {
+        "text": "Stage 3: create `app.py`, `main.py` and `test_api.py`."
+      },
+      {
+        "text": "Run the tests: 14 should pass",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Make a key for yourself",
+        "command": "python -c \"import secrets; print(secrets.token_urlsafe(24))\""
+      },
+      {
+        "text": "Create `.env` with one line: `APP_KEYS=ana:` and the key behind it."
+      },
+      {
+        "text": "Start the server",
+        "command": "uvicorn main:app --reload"
+      },
+      {
+        "text": "Open http://127.0.0.1:8000/docs and send a ticket. Put your key into the header `x-api-key` with curl, as in the lesson."
+      },
+      {
+        "text": "Remove the key from `.env` and start again. What does it say? Then put it back."
+      },
+      {
+        "text": "Build your own two features, tests first."
+      },
+      {
+        "text": "Before you commit, check what Git will include: no `.env` and no private files",
+        "command": "git status --short"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste:\n\n1. Your test run: the 14 tests plus your own.\n2. One request and its answer, with the key replaced by `***`.\n3. The answer to a request with a wrong key, and to one with a typo in a field name.\n\nThen answer in 5 to 7 sentences: which decisions does the model make, and which does your code make? Why is the line between them where it is? Why is a useless reply a 502 and not a 500 or a 200?",
+    "rubric": "All tests pass; status 401 and 422 are shown; no key is visible. The model sorts and summarises; code decides about access, limits and needs_human, because those must always hold and can be tested. 502 means the server behind us failed, so callers and alarms react correctly.",
+    "hints": [
+      "Look for rules that would be embarrassing if they were true only 98% of the time.",
+      "What does a client do with a 200? And what does your alarm do with a 500?",
+      "Put the key only into your terminal, and delete it from what you paste."
+    ],
+    "solutionMd": "Your features are your own. The two errors look like this:\n\n```text\n{\"detail\":\"missing or wrong API key\"}                                   (401)\n{\"detail\":[{\"type\":\"extra_forbidden\",\"loc\":[\"body\",\"urgnt\"], ...}]}      (422)\n```\n\nA good answer: \"The model decides what the ticket is about, if it sounds urgent, and how to sum it up. These need language, and a mistake is annoying but not terrible. My code decides who may ask, how long a ticket may be, which categories exist, and that refunds and urgent tickets go to a person. These rules must always hold, and I can prove them with tests. A 200 would tell the client that everything is fine. A 500 says that my code has a bug. With 502 the caller knows that a server behind mine failed and that a later try may work.\""
+  },
+  "tags": [
+    "project",
+    "fastapi",
+    "structured-outputs",
+    "validation"
+  ],
+  "resources": [
+    {
+      "title": "FastAPI: testing",
+      "url": "https://fastapi.tiangolo.com/tutorial/testing/"
+    },
+    {
+      "title": "Pydantic: models",
+      "url": "https://docs.pydantic.dev/latest/concepts/models/"
+    },
+    {
+      "title": "MDN: HTTP status codes",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+    }
+  ],
+  "teacherTip": "Ask: 'Show me a rule that the model can't break.' A good project has an answer, and a test for it.",
+  "nextStep": "Next: the service learns to stream, to retry, to say 'slow down', and to write a useful log."
+}

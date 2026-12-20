@@ -1,0 +1,123 @@
+{
+  "slug": "proj-summarizer-m1",
+  "order": 1,
+  "title": "P1 milestone 1: a command that summarises a file",
+  "estMinutes": 120,
+  "objectives": [
+    "Split a program into reading, asking and showing",
+    "Build a prompt that treats the document as data",
+    "Turn bad files and unusable replies into clear errors",
+    "Test a command without a network and without a key"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build `summarizer` in its own folder, next to `llm-lab`. The fake model is the default, so it costs nothing and needs no key.",
+    "steps": [
+      {
+        "text": "Make the project folder and go into it",
+        "command": "mkdir summarizer && cd summarizer",
+        "powershell": "mkdir summarizer; cd summarizer"
+      },
+      {
+        "text": "Create the project's environment",
+        "py": "project-init"
+      },
+      {
+        "text": "Activate it (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Install the packages (a few MB)",
+        "py": "install",
+        "args": "pytest python-dotenv"
+      },
+      {
+        "text": "Start a Git repository",
+        "command": "git init"
+      },
+      {
+        "text": "Create `.gitignore` with these lines before any other file: `.env`, `.venv/`, `__pycache__/`"
+      },
+      {
+        "text": "Check that Git ignores your key file: it must print a line",
+        "command": "git check-ignore -v .env"
+      },
+      {
+        "text": "Copy `llm.py` from module C (or create it from the lesson \"Your first LLM call\")",
+        "command": "cp ../llm-lab/llm.py .",
+        "powershell": "Copy-Item ..\\llm-lab\\llm.py .",
+        "cmd": "for %f in (llm.py) do copy ..\\llm-lab\\%f ."
+      },
+      {
+        "text": "Stage 1 and 2: create `documents.py` and `summarizer.py` from the lesson."
+      },
+      {
+        "text": "Stage 3: create `cli.py`, `sample.py` and `test_summarizer.py`."
+      },
+      {
+        "text": "Run the tests: 12 should pass",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Write the practice files",
+        "py": "run",
+        "args": "sample.py"
+      },
+      {
+        "text": "Summarise the short one",
+        "py": "run",
+        "args": "cli.py meeting.md --style bullets"
+      },
+      {
+        "text": "Try a file that isn't there: one line, no traceback",
+        "py": "run",
+        "args": "cli.py nothing.md"
+      },
+      {
+        "text": "Build your own two features, tests first."
+      },
+      {
+        "text": "Optional, a real model with your own key or Ollama: follow \"A real model\" in the lesson."
+      },
+      {
+        "text": "Before you commit, check what Git will include: no `.env` and no private files",
+        "command": "git status --short"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste:\n\n1. Your test run: the 12 tests plus the tests for your two features.\n2. The output of one summary, and of one error.\n3. The output of `git check-ignore -v .env`.\n\nThen answer in 4 to 6 sentences: what do your features do, and why does `summarize` raise an error when `stop_reason` is `max_tokens`, when there's already a text to show?",
+    "rubric": "All tests pass, with at least one for each own feature. The error output is one line. `.env` is ignored. The answer explains that a cut summary looks complete, so a missing task or number wouldn't be noticed. No key appears anywhere.",
+    "hints": [
+      "If a test fails while importing, check that `llm.py` is in the same folder.",
+      "For a feature with a limit, test what your code does with a fake reply that breaks the limit.",
+      "Imagine a list of five tasks that stops after the third. What would the reader think?"
+    ],
+    "solutionMd": "Your features are your own. A good `--out` option, for example, has a test like this one:\n\n```python\ndef test_an_existing_file_is_not_overwritten(notes, tmp_path, capsys):\n    out = tmp_path / \"summary.md\"\n    out.write_text(\"old\", encoding=\"utf-8\")\n    assert main([str(notes), \"--out\", str(out)], client=FakeLLM()) == 1\n    assert out.read_text(encoding=\"utf-8\") == \"old\"\n```\n\nA good answer: \"`--words` puts a limit in the prompt and warns if the result is more than 30% longer. `--out` writes to a file and refuses to overwrite without `--force`. A cut text is dangerous because it looks finished. With the style `actions`, the last tasks would be missing, and nobody could see that. An error tells the user to raise the limit or to choose a shorter style.\""
+  },
+  "tags": [
+    "project",
+    "cli",
+    "prompting",
+    "testing"
+  ],
+  "resources": [
+    {
+      "title": "Python docs: argparse",
+      "url": "https://docs.python.org/3/library/argparse.html"
+    },
+    {
+      "title": "Command Line Interface Guidelines",
+      "url": "https://clig.dev/"
+    },
+    {
+      "title": "pytest: capturing output",
+      "url": "https://docs.pytest.org/en/stable/how-to/capture-stdout-stderr.html"
+    }
+  ],
+  "teacherTip": "Show the test for the cut-off reply first. It proves you know what a model can do to you.",
+  "nextStep": "Next: files of any length, text that appears as it's written, and a report of what it costs."
+}

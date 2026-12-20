@@ -1,0 +1,75 @@
+{
+  "slug": "aiint-python-coding-1",
+  "order": 1,
+  "title": "Python coding 1: hash maps, windows, two pointers",
+  "estMinutes": 120,
+  "objectives": [
+    "Use a plan for a 35-minute coding round",
+    "Recognise three common patterns",
+    "Say time and memory cost for each solution",
+    "Test your own code aloud"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Four classic warm-ups. Say your idea out loud before you type, then give the time and memory cost.\n\n- `two_sum(nums, target)`: the positions `(i, j)`, `i < j`, of two numbers that add up to `target`, or `None`. One pass.\n- `group_anagrams(words)`: lists of words with the same letters, in the order in which they first appear.\n- `longest_unique(text)`: the length of the longest piece without a repeated character.\n- `three_sum(nums)`: all different triples `(a, b, c)` with `a <= b <= c` and sum 0, sorted. No duplicates.",
+    "starterFiles": {
+      "main.py": "def two_sum(nums, target):\n    # TODO: which number would you need? Have you seen it?\n    return None\n\n\ndef group_anagrams(words):\n    # TODO: what do anagrams have in common that can be a dictionary key?\n    return []\n\n\ndef longest_unique(text):\n    # TODO: a window that never contains a character twice\n    return 0\n\n\ndef three_sum(nums):\n    # TODO: sort, fix one number, then two pointers\n    return []\n\n\nprint(two_sum([2, 7, 11, 15], 9))\n"
+    },
+    "tests": [
+      {
+        "name": "two_sum, also with equal numbers",
+        "code": "assert two_sum([2, 7, 11, 15], 9) == (0, 1) and two_sum([3, 3], 6) == (0, 1)\nassert two_sum([1, 2], 10) is None and two_sum([5], 10) is None"
+      },
+      {
+        "name": "two_sum takes one pass",
+        "code": "n = 200_000\nassert two_sum(list(range(n)), 2 * n - 3) == (n - 2, n - 1)"
+      },
+      {
+        "name": "anagrams in order",
+        "code": "assert group_anagrams([\"eat\", \"tan\", \"tea\", \"nat\", \"bat\"]) == [[\"eat\", \"tea\"], [\"tan\", \"nat\"], [\"bat\"]]"
+      },
+      {
+        "name": "longest piece without a repeat",
+        "code": "assert [longest_unique(t) for t in (\"abcabcbb\", \"bbbb\", \"\", \"abba\", \"pwwkew\")] == [3, 1, 0, 2, 3]"
+      },
+      {
+        "name": "three_sum without duplicates",
+        "code": "assert three_sum([-1, 0, 1, 2, -1, -4]) == [(-1, -1, 2), (-1, 0, 1)]\nassert three_sum([0, 0, 0, 0]) == [(0, 0, 0)] and three_sum([1, 2, 3]) == [] and three_sum([-2, 0, 0, 2, 2]) == [(-2, 0, 2)]"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Do this one as a real round: 35 minutes, aloud, in an empty editor.\n\n> You get a log as a list of `(user, page)` in order of time. Find the sequence of **three pages** that the most **different users** visited one after the other. If there's a tie, take the one that comes first in the alphabet. Return `None` if no user visited three pages.\n\nExample: `[(\"ana\",\"home\"), (\"ben\",\"home\"), (\"ana\",\"prices\"), (\"ana\",\"book\"), (\"ben\",\"prices\"), (\"ben\",\"book\")]` gives `(\"home\", \"prices\", \"book\")`.\n\nHand in: your questions before you started, your code, three tests, the cost, and two sentences about what went badly in your 35 minutes.",
+    "rubric": "Asks about or states: ties, users with fewer than three pages, the same sequence twice by one user. Groups pages by user, builds each user's set of triples, counts users per triple, picks by (-count, triple). Three tests with at least one odd case. Cost O(n) plus choosing the best. Honest reflection.",
+    "hints": [
+      "Two steps: first the pages of each user in order, then the triples.",
+      "Count **users**, not visits. What can make sure that each user counts once for a triple?",
+      "`zip(pages, pages[1:], pages[2:])` gives all neighbours of three."
+    ],
+    "solutionMd": "Good questions: is the log sorted? Does a user count twice if they do the same sequence twice? (No: different users.)\n\n```python\n# pages.py\nfrom collections import Counter\n\n\ndef top_sequence(log):\n    by_user = {}\n    for user, page in log:\n        by_user.setdefault(user, []).append(page)\n    users = Counter()\n    for pages in by_user.values():\n        users.update(set(zip(pages, pages[1:], pages[2:])))     # the set counts each user once\n    return min(users, key=lambda seq: (-users[seq], seq), default=None)\n```\n\n```python\n# test_pages.py\nfrom pages import top_sequence\n\n\ndef visits(**users):\n    return [(user, page) for user, pages in users.items() for page in pages]\n\n\ndef test_the_sequence_with_the_most_users_wins():\n    assert top_sequence(visits(ana=\"hpb\", ben=\"hpb\", eva=\"abc\")) == (\"h\", \"p\", \"b\")\n\n\ndef test_one_user_counts_once():\n    assert top_sequence(visits(ana=\"zzzzzzzz\", ben=\"abc\", eva=\"abc\")) == (\"a\", \"b\", \"c\")\n\n\ndef test_ties_and_short_visits():\n    assert top_sequence(visits(ana=\"xyz\", ben=\"abc\")) == (\"a\", \"b\", \"c\")\n    assert top_sequence(visits(ana=\"ab\")) is None and top_sequence([]) is None\n```\n\n**Cost:** O(n) time and memory for n visits: each visit is in at most three triples. Choosing the best is one more pass over the different triples.\n\n**The trap** is the word *different*. Without the `set`, one user who goes round and round wins alone. The second test shows it."
+  },
+  "tags": [
+    "interview",
+    "hash-map",
+    "sliding-window",
+    "two-pointers"
+  ],
+  "resources": [
+    {
+      "title": "Python docs: collections",
+      "url": "https://docs.python.org/3/library/collections.html"
+    },
+    {
+      "title": "Python wiki: time complexity",
+      "url": "https://wiki.python.org/moin/TimeComplexity"
+    },
+    {
+      "title": "Tech Interview Handbook: coding interviews",
+      "url": "https://www.techinterviewhandbook.org/coding-interview-prep/"
+    }
+  ],
+  "teacherTip": "Set a timer for 35 minutes and speak aloud, even alone. Typing in silence trains the wrong skill.",
+  "nextStep": "Next: heaps, intervals, graphs and the LRU cache."
+}

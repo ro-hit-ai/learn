@@ -1,0 +1,69 @@
+{
+  "slug": "aiint-concepts",
+  "order": 1,
+  "title": "Concept questions and the mock interview",
+  "estMinutes": 60,
+  "objectives": [
+    "Answer in one sentence, a reason and an example",
+    "Cover the common questions about models, RAG, agents, evals and safety",
+    "Prepare five true stories from your projects",
+    "Do a full mock interview aloud"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "No code today. You need a timer, something to record your voice, and your project repositories.",
+    "steps": [
+      {
+        "text": "Write your five stories, five lines each. Use only things that you really did."
+      },
+      {
+        "text": "Choose five questions at random from the lesson and answer each in 30 seconds, aloud and recorded."
+      },
+      {
+        "text": "Listen to it. Did each answer start with the main point? Did you give an example of your own? Repeat the two weakest."
+      },
+      {
+        "text": "Look at your own code for the retry, the limiter and the chunker, and explain each one in a minute."
+      },
+      {
+        "text": "Do the 45-minute mock interview with the table from the lesson, with a friend or alone."
+      },
+      {
+        "text": "Write down three things to improve, and the date of the next try."
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Hand in three things:\n\n1. **One story** in five lines: situation, what you did, what went wrong, the number, what you learned.\n2. **Three answers** of at most 60 words each: \"How do you reduce hallucinations?\", \"When would you not build an agent?\", \"How do you know that your app is good?\" Each needs a sentence, a reason and an example from **your** work.\n3. **Your mock interview**: what went well, three things to improve, and the question that surprised you.",
+    "rubric": "The story is concrete, says 'I', and has a number and an honest mistake. Each answer begins with the main point, stays under 60 words, and uses an example from the learner's own projects. The reflection names specific moments and three actions, not 'be more confident'.",
+    "hints": [
+      "Read your first sentence alone. Is it already an answer?",
+      "Replace 'we improved the performance' by what you changed and by how much.",
+      "For the things to improve, write what you'll do next time, not how you want to feel."
+    ],
+    "solutionMd": "Your stories are your own. An example for the form:\n\n**Story.** My document search gave a wrong price. I had compared three kinds of search with 14 questions, and all three failed the same one. The source was a price list from 2024. Removing it raised right answers from 64% to 73%, more than any change of the search. Since then I look at the data first, and archived pages don't get into the index.\n\n**Hallucinations.** \"I can't remove them, but I can make them rare and visible. The model gets sources, must cite them, and may say 'I don't know'. Code checks that each cited source exists. In my project an answer with an invented source isn't shown at all. Three of my test questions have no answer, and the right result is a refusal.\"\n\n**No agent.** \"When I can draw the steps. Code is cheaper, faster and easier to test than a model that chooses. My ticket service always sorts, checks and answers in this order, so it's a simple pipeline. My notes project is different: what it reads next depends on what it found, so that one is an agent with a step limit.\"\n\n**Good app.** \"I decide before building what good means: real questions with facts that must appear, and some that must be refused. They run on each change, and a worse version can't be merged. Then I read what users really ask. My first set had no question with a typing error, and the users had many.\"\n\n**Reflection.** \"I explained the capstone in two minutes and then went on for four more. Next time I stop after the number. I forgot to ask about the size of the input in the coding part. The question 'what would you remove from your project?' surprised me. My answer now: the second prompt, because it never won a single case.\" "
+  },
+  "tags": [
+    "interview",
+    "concepts",
+    "communication"
+  ],
+  "resources": [
+    {
+      "title": "Anthropic: glossary",
+      "url": "https://platform.claude.com/docs/en/about-claude/glossary"
+    },
+    {
+      "title": "Model Context Protocol: introduction",
+      "url": "https://modelcontextprotocol.io/docs/getting-started/intro"
+    },
+    {
+      "title": "OWASP: Top 10 for LLM applications",
+      "url": "https://genai.owasp.org/llm-top-10/"
+    }
+  ],
+  "teacherTip": "Interrupt after 45 seconds. If the main point hasn't come yet, start again with it.",
+  "nextStep": "You've reached the end of the plan. Take the module test, then send the first application this week."
+}

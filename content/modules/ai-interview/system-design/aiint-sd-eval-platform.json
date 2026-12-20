@@ -1,0 +1,71 @@
+{
+  "slug": "aiint-sd-eval-platform",
+  "order": 4,
+  "title": "System design: evaluation and monitoring",
+  "estMinutes": 90,
+  "objectives": [
+    "Join tests before the release with signals after it",
+    "Store versions so that you can say what changed",
+    "Tell luck from progress with pairs and margins",
+    "Choose samples and alarms that people act on"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Is version B really better, or was it luck?\n\n- `margin(passed, total)`: the 95% margin of a pass rate, `1.96 * sqrt(p * (1 - p) / total)`, rounded to 3 decimals.\n- `compare(a, b)`: two lists of `True`/`False` for the **same** cases. Return `(fixed, broken)`: failed before and passes now, passed before and fails now.\n- `sample(traces, share, always)`: keep every trace with a tag in `always`, and of the others a fixed `share`, chosen by the hash of the id, so the same trace always gets the same decision. The hash number is given: `bucket(id)` from 0 to 99.\n- `alert(daily, window, drop)`: `True` if the mean of the last `window` values is more than `drop` below the mean of all values before. `False` if there's nothing before.",
+    "starterFiles": {
+      "main.py": "import hashlib\nimport math\n\n\ndef bucket(trace_id):\n    return int(hashlib.sha256(trace_id.encode()).hexdigest(), 16) % 100\n\n\ndef margin(passed, total):\n    # TODO\n    return 0.0\n\n\ndef compare(a, b):\n    # TODO\n    return 0, 0\n\n\ndef sample(traces, share, always):\n    # TODO\n    return traces\n\n\ndef alert(daily, window, drop):\n    # TODO\n    return False\n\n\nprint(margin(80, 100))\n"
+    },
+    "tests": [
+      {
+        "name": "small tests have big margins",
+        "code": "assert margin(80, 100) == 0.078 and margin(800, 1000) == 0.025 and margin(10, 10) == 0.0"
+      },
+      {
+        "name": "the same rate can hide changes",
+        "code": "assert compare([True, True, False, False], [False, True, True, False]) == (1, 1) and compare([], []) == (0, 0)"
+      },
+      {
+        "name": "the sample is stable and keeps the important ones",
+        "code": "T = [{\"id\": f\"t{n}\", \"tags\": [\"error\"] if n % 50 == 0 else []} for n in range(1000)]\nkept = sample(T, 0.1, [\"error\"])\nassert kept == sample(T, 0.1, [\"error\"]) and 90 < len(kept) < 160\nassert {t[\"id\"] for t in T if t[\"tags\"]} <= {t[\"id\"] for t in kept} and len(sample(T, 0, [])) == 0"
+      },
+      {
+        "name": "an alert needs a past and a real drop",
+        "code": "assert alert([0.9, 0.9, 0.9, 0.7, 0.7], 2, 0.1) is True and alert([0.9, 0.88, 0.89, 0.9], 2, 0.05) is False\nassert alert([0.5, 0.5], 2, 0.1) is False"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "A team shows you this result and wants to release version B **today**:\n\n| | Version A | Version B |\n|---|---|---|\n| passed, of 120 cases | 96 (80%) | 102 (85%) |\n| passed in B, failed in A | | 15 |\n| passed in A, failed in B | | 9 |\n| safety cases (10) | 10 | 9 |\n| cost for 1,000 questions | $2.10 | $3.40 |\n\n1. Is B better? Use the margin and the pairs.\n2. Do you release today? What's your one sentence to the team?\n3. What do you look at first, and how long does it take?\n4. Design the gate in CI: which rules stop a release?\n5. B is released after the repair. Which three signals do you watch in the first 24 hours, and when do you go back?",
+    "rubric": "Margin for 80% of 120 is about 7 points, and 15 against 9 changed cases is weak evidence. No release because a safety case broke, whatever the average. Reads the 9 broken cases first. Gate: all safety cases, limited drop per tag, number of cases, cost limit. Signals: errors or refusals, ratings or judge on a sample, cost and p95, with limits set beforehand.",
+    "hints": [
+      "`1.96 * sqrt(0.8 * 0.2 / 120)` is the margin for version A.",
+      "Nine cases got worse. How long does it take to read nine answers?",
+      "Set the limits for going back before the release. Afterwards everybody has an opinion."
+    ],
+    "solutionMd": "**1.** Perhaps. The margin for 96 of 120 is about ±7 points, so 80% and 85% overlap. The pairs say more: 24 cases changed, 15 for the better and 9 for the worse. With a coin, 15 or more of 24 happens in about 15% of all tries. That's a hint and no proof.\n\n**2.** No. \"B looks promising, but it breaks a safety case that A passes, so we repair that first and release then.\" The average doesn't matter for this.\n\n**3.** The safety case, then the other 8 that got worse, side by side with A's answers. That takes less than half an hour, and it usually shows one or two reasons, not nine. I'd also ask what makes B cost 60% more.\n\n**4.** Stop if: one safety case fails; the pass rate falls by more than 3 points in all, or by more than 10 in any group; fewer cases ran than last time; the cost rises by more than 20% without somebody's approval. Show the list of cases that got worse in each change, also if the gate is green.\n\n**5.** First 5% of the users. I watch the share of refused and failed answers, the judge's score and thumbs down on a sample, and cost and p95 for each question. Go back if errors or refusals are twice as high for 15 minutes, or if any safety complaint is real. Going back is a switch for the version, tried out before."
+  },
+  "tags": [
+    "interview",
+    "system-design",
+    "evals",
+    "monitoring"
+  ],
+  "resources": [
+    {
+      "title": "Anthropic: demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+    },
+    {
+      "title": "OpenTelemetry: semantic conventions for generative AI",
+      "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/"
+    },
+    {
+      "title": "Hamel Husain: your AI product needs evals",
+      "url": "https://hamel.dev/blog/posts/evals/"
+    }
+  ],
+  "teacherTip": "Ask: 'Which decision does this chart support?' If nobody knows, take the chart away.",
+  "nextStep": "Last one: concept questions, your five stories, and the mock interview."
+}

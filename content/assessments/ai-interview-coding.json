@@ -1,0 +1,90 @@
+{
+  "slug": "ai-interview-coding",
+  "title": "Python coding rounds",
+  "scope": "topic",
+  "ref": "ai-interview/coding",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "patterns",
+      "prompt": "You need the length of the longest piece of a text without a repeated character. Which pattern fits?",
+      "options": [
+        "Two pointers on the sorted text",
+        "A heap",
+        "A sliding window",
+        "Breadth-first search"
+      ],
+      "answer": 2,
+      "explanation": "The piece is in a row, so move a window. Sorting would destroy the order."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "heap",
+      "prompt": "What does this print?",
+      "code": "import heapq\nh = []\nfor n in [4, 1, 7, 3]:\n    heapq.heappush(h, n)\nprint(heapq.heappop(h), heapq.heappop(h), len(h))",
+      "answer": "1 3 2",
+      "explanation": "A heap gives the smallest first: 1, then 3. Two numbers are left."
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "tag": "bfs",
+      "prompt": "Why does BFS find the way with the fewest steps?",
+      "options": [
+        "It visits all places with n steps before any with n + 1",
+        "It always walks towards the goal",
+        "It tries the cheapest step first",
+        "It visits each place several times"
+      ],
+      "answer": 0,
+      "explanation": "The queue is first in, first out. With different costs per step you'd need Dijkstra."
+    },
+    {
+      "id": "q4",
+      "type": "multi",
+      "tag": "testing",
+      "prompt": "Which of these make a retry or a rate limiter easy to test? (choose all)",
+      "options": [
+        "Passing `sleep` in as a parameter",
+        "Passing the clock in as a parameter",
+        "Calling `time.sleep` with small numbers",
+        "Returning or raising clearly after the last attempt"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "With your own clock and sleep, a test takes no time and can check each waiting time."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "complexity",
+      "prompt": "`if x in seen` runs inside a loop over n items. `seen` is a list. What's the cost, and the repair?",
+      "options": [
+        "O(n); nothing to repair",
+        "O(log n); sort the list first",
+        "O(n²); use a tuple",
+        "O(n²); use a set"
+      ],
+      "answer": 3,
+      "explanation": "Looking into a list checks item by item. A set goes directly to the place."
+    },
+    {
+      "id": "q6",
+      "type": "short",
+      "tag": "lru",
+      "prompt": "Which class from `collections` has `move_to_end`, so that an LRU cache becomes short?",
+      "answer": [
+        "OrderedDict",
+        "collections.OrderedDict"
+      ],
+      "explanation": "`move_to_end` marks an entry as just used, and `popitem(last=False)` removes the oldest."
+    }
+  ]
+}

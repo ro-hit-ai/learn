@@ -1,0 +1,94 @@
+{
+  "slug": "proj-llm-api-m2",
+  "order": 2,
+  "title": "P2 milestone 2: streaming, retries, limits and logs",
+  "estMinutes": 180,
+  "objectives": [
+    "Stream a reply as Server-Sent Events and report errors inside the stream",
+    "Retry temporary errors, and only before the first piece",
+    "Limit each user with a token bucket",
+    "Log one line for each request, without private texts"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Make `ticket-desk` ready for real traffic. Still with the fake model.",
+    "steps": [
+      {
+        "text": "Go back to the project",
+        "command": "cd ticket-desk"
+      },
+      {
+        "text": "Activate the environment (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Stage 1 and 2: create `calls.py` and `limits.py` from the lesson."
+      },
+      {
+        "text": "Stage 3 and 4: create `drafts.py` and `logs.py`."
+      },
+      {
+        "text": "Stage 5: replace `app.py` and `main.py`, and create `test_service.py`. Move your own features over."
+      },
+      {
+        "text": "Run the tests: 22 (14 old and 8 new), plus your own should pass",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Start the server",
+        "command": "uvicorn main:app --no-access-log"
+      },
+      {
+        "text": "In a second terminal: ask for a draft with `curl -N` as in the lesson, and watch it arrive."
+      },
+      {
+        "text": "Send six tickets quickly. The sixth gets a 429. Read its `Retry-After` header (`curl -i`)."
+      },
+      {
+        "text": "Read the log lines in the first terminal. Is there any text of a ticket in them?"
+      },
+      {
+        "text": "Build your own two features, tests first."
+      },
+      {
+        "text": "Before you commit, check what Git will include: no `.env` and no private files",
+        "command": "git status --short"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste:\n\n1. Your test run: the 22 tests plus your own.\n2. Three log lines: a draft, a ticket and a 429.\n3. The headers of the 429.\n\nThen answer in 6 to 8 sentences: the provider breaks down for two minutes while 50 people use your service. What happens to somebody who just sent a ticket, to somebody in the middle of a draft, and to your server? What would you change before 5,000 people use it?",
+    "rubric": "All tests pass; the log lines contain no texts or keys; Retry-After is shown. Describes three tries and a 503 for new requests, an error event for running drafts, and threads blocked while waiting. Names sensible next steps: a breaker, a shared store for limits, async client or more workers, a second provider.",
+    "hints": [
+      "Follow the code: what does `RetryingLLM.stream` do before the first piece, and what does `events` do after it?",
+      "How long does a request wait for three tries? Where is its thread during this time?",
+      "Two servers, one user: what's the limit now?"
+    ],
+    "solutionMd": "The headers of a blocked request:\n\n```text\nHTTP/1.1 429 Too Many Requests\nretry-after: 6\nx-request-id: b68722673c10\n```\n\nA good answer: \"A new ticket is tried three times, with about 0.5 and 1 second in between. Then the user gets a 503 with `Retry-After: 30`. In the middle of a draft, the status 200 is already sent, so the stream ends with an `error` event, and the client must not use the half text. My server gets slower: each waiting request holds a thread, and the number of threads is limited. When 50 people try again and again, even `/healthz` may have to wait. Before 5,000 people I'd add a breaker, so that a dead provider is skipped at once, and a second provider for triage. The limits have to move to Redis, because each process counts alone. And I'd measure if an async client helps.\""
+  },
+  "tags": [
+    "project",
+    "streaming",
+    "rate-limiting",
+    "logging"
+  ],
+  "resources": [
+    {
+      "title": "MDN: using server-sent events",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events"
+    },
+    {
+      "title": "FastAPI: StreamingResponse",
+      "url": "https://fastapi.tiangolo.com/advanced/custom-response/"
+    },
+    {
+      "title": "Anthropic: errors",
+      "url": "https://platform.claude.com/docs/en/api/errors"
+    }
+  ],
+  "teacherTip": "Pull the plug in front of them: a fake that fails after two words. Then look at what the client gets.",
+  "nextStep": "Next: module D. Your apps learn to search in documents, starting with embeddings."
+}

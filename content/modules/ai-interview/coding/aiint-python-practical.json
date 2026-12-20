@@ -1,0 +1,75 @@
+{
+  "slug": "aiint-python-practical",
+  "order": 3,
+  "title": "Practical AI coding: retry, limiter, search, chunker",
+  "estMinutes": 120,
+  "objectives": [
+    "Write a retry decorator that tests can control",
+    "Build a token bucket without a timer",
+    "Search vectors without a Python loop",
+    "Handle the edges of a chunker"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "The round that AI teams like most: small tools you'd really use.\n\n- `retry(attempts, on, sleep)`: a **decorator** factory. It calls the function again after an error of the types in `on`, and sleeps 1, 2, 4... seconds in between. After the last attempt the error gets out. Other errors get out at once. The function keeps its name.\n- `TokenBucket(rate, size, clock)`: starts full. `allow()` returns `True` and takes one token, or returns `False`. It refills `rate` tokens per second, never above `size`.\n- `top_k_cosine(query, matrix, k)`: the row numbers of the `k` most similar rows, best first. No loop over the rows. A row of zeros has similarity 0.\n- `chunk(words, size, overlap)`: lists of at most `size` words, each starting with the last `overlap` words of the one before. No piece that only repeats old words. `ValueError` if `overlap >= size`.",
+    "starterFiles": {
+      "main.py": "import functools\nimport time\n\nimport numpy as np\n\n\ndef retry(attempts=3, on=(TimeoutError,), sleep=time.sleep):\n    def decorate(fn):\n        # TODO: a wrapper with functools.wraps\n        return fn\n    return decorate\n\n\nclass TokenBucket:\n    def __init__(self, rate, size, clock=time.monotonic):\n        self.rate, self.size, self.clock = rate, size, clock\n        # TODO\n\n    def allow(self):\n        return True\n\n\ndef top_k_cosine(query, matrix, k):\n    # TODO: normalise, one matrix product, argsort\n    return []\n\n\ndef chunk(words, size, overlap):\n    # TODO\n    return [words]\n\n\nprint(chunk(\"a b c d e\".split(), 3, 1))\n"
+    },
+    "tests": [
+      {
+        "name": "retry waits longer each time",
+        "code": "waits, calls = [], []\n@retry(attempts=3, sleep=waits.append)\ndef flaky():\n    calls.append(1)\n    if len(calls) < 3:\n        raise TimeoutError\n    return \"ok\"\nassert flaky() == \"ok\" and waits == [1, 2] and flaky.__name__ == \"flaky\""
+      },
+      {
+        "name": "retry gives up, and ignores other errors",
+        "code": "waits, calls = [], []\n@retry(attempts=2, sleep=waits.append)\ndef broken(error):\n    calls.append(1)\n    raise error\nfor error, total in ((TimeoutError(), 2), (ValueError(), 3)):\n    try:\n        broken(error)\n        assert False, \"the error must get out\"\n    except type(error):\n        assert len(calls) == total\nassert waits == [1]"
+      },
+      {
+        "name": "the bucket",
+        "code": "now = [0.0]\nb = TokenBucket(rate=2, size=3, clock=lambda: now[0])\nassert [b.allow() for _ in range(4)] == [True, True, True, False]\nnow[0] = 0.5\nassert b.allow() and not b.allow()\nnow[0] = 100\nassert [b.allow() for _ in range(4)] == [True, True, True, False]"
+      },
+      {
+        "name": "cosine ignores length and zeros",
+        "code": "m = [[10, 0], [1, 1], [0, 0], [-1, 0]]\nassert top_k_cosine([1, 0], m, 3) == [0, 1, 2] and top_k_cosine([0, 2], m, 1) == [1]"
+      },
+      {
+        "name": "chunks overlap and end cleanly",
+        "code": "w = \"a b c d e\".split()\nassert chunk(w, 3, 1) == [[\"a\", \"b\", \"c\"], [\"c\", \"d\", \"e\"]]\nassert chunk(w, 2, 0) == [[\"a\", \"b\"], [\"c\", \"d\"], [\"e\"]] and chunk([], 3, 1) == [] and chunk([\"a\"], 3, 2) == [[\"a\"]]\ntry:\n    chunk(w, 2, 2)\n    assert False\nexcept ValueError:\n    pass"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "25 minutes, aloud, from an empty file:\n\n> Write `trim(messages, limit, count)`. `messages` is a chat (`{\"role\", \"content\"}`), the first one may be the system prompt. `count(text)` gives the tokens of a text. Return the messages that fit into `limit` tokens: **always** the system prompt and the **last** message, then as many of the newest others as fit, without gaps and in the old order. The first message after the system prompt must be from the **user**. If not even the system prompt and the last message fit, raise `ValueError`.\n\nHand in: your code, four tests, and answers in two sentences each: why no gaps? Why must it start with a user message? What would you do with the old messages, instead of throwing them away?",
+    "rubric": "Keeps system and last message, walks backwards from the newest and stops at the first that doesn't fit, then removes leading assistant messages. Doesn't change the input. Raises if the minimum doesn't fit. Tests for all that fit, cut, the user rule and too small. Mentions summarising old messages.",
+    "hints": [
+      "Take out the system prompt first, and subtract its tokens.",
+      "Walk backwards with `reversed` and `break` at the first that doesn't fit. `continue` would leave gaps.",
+      "At the end, remove messages from the front while they're from the assistant."
+    ],
+    "solutionMd": "```python\n# trim.py\ndef trim(messages, limit, count):\n    if not messages:\n        return []\n    system = messages[:1] if messages[0][\"role\"] == \"system\" else []\n    chat = messages[len(system):]\n    left = limit - sum(count(m[\"content\"]) for m in [*system, *chat[-1:]])\n    if left < 0:\n        raise ValueError(\"the system prompt and the last message are too long\")\n    start = max(len(chat) - 1, 0)\n    for i in reversed(range(start)):\n        left -= count(chat[i][\"content\"])\n        if left < 0:\n            break                                       # no gaps: stop at the first that doesn't fit\n        start = i\n    while start < len(chat) - 1 and chat[start][\"role\"] == \"assistant\":\n        start += 1\n    return [*system, *chat[start:]]\n```\n\n```python\n# test_trim.py\nimport pytest\n\nfrom trim import trim\n\nCHAT = [{\"role\": r, \"content\": c} for r, c in\n        [(\"system\", \"ss\"), (\"user\", \"aaaa\"), (\"assistant\", \"bb\"), (\"user\", \"c\"), (\"assistant\", \"dd\"), (\"user\", \"e\")]]\n\n\ndef texts(limit):\n    return [m[\"content\"] for m in trim(CHAT, limit, len)]\n\n\ndef test_everything_fits():\n    assert texts(12) == [\"ss\", \"aaaa\", \"bb\", \"c\", \"dd\", \"e\"]\n\n\ndef test_the_oldest_go_first():\n    assert texts(6) == [\"ss\", \"c\", \"dd\", \"e\"]\n\n\ndef test_it_starts_with_a_user_message():\n    assert texts(8) == [\"ss\", \"c\", \"dd\", \"e\"]           # \"bb\" would fit, but it's an answer without its question\n    assert texts(5) == [\"ss\", \"e\"]\n\n\ndef test_too_small():\n    assert texts(3) == [\"ss\", \"e\"]\n    with pytest.raises(ValueError):\n        texts(2)\n```\n\n**No gaps:** an answer without its question confuses the model, and it may repeat or contradict itself.\n\n**User first:** a conversation that starts with an answer makes no sense, and some APIs refuse it.\n\n**Old messages:** summarise them in a few sentences and put that behind the system prompt. Important facts, such as a booking number, belong in normal storage and not only in the chat. If there are tool calls, a call and its result have to stay together. That's the next question they'd ask."
+  },
+  "tags": [
+    "interview",
+    "retry",
+    "rate-limiting",
+    "numpy"
+  ],
+  "resources": [
+    {
+      "title": "Python docs: functools.wraps",
+      "url": "https://docs.python.org/3/library/functools.html#functools.wraps"
+    },
+    {
+      "title": "Wikipedia: token bucket",
+      "url": "https://en.wikipedia.org/wiki/Token_bucket"
+    },
+    {
+      "title": "NumPy: argpartition",
+      "url": "https://numpy.org/doc/stable/reference/generated/numpy.argpartition.html"
+    }
+  ],
+  "teacherTip": "Ask for the test first. Candidates who pass in the clock have already won half the round.",
+  "nextStep": "Next: system design. You'll need numbers, and a drawing with two paths."
+}

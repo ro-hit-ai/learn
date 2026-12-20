@@ -1,0 +1,71 @@
+{
+  "slug": "aiint-sd-rag-at-scale",
+  "order": 1,
+  "title": "System design: RAG for millions of documents",
+  "estMinutes": 90,
+  "objectives": [
+    "Lead a 45-minute design talk with questions and numbers",
+    "Separate ingestion from answering",
+    "Design access rights that hold",
+    "Plan freshness, model changes and cost"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Interviewers want numbers. Write the calculator you do in your head. Use GB = 1e9 bytes.\n\n- `index_size(docs, chunks_per_doc, dim)`: return `(chunks, GB)` for 32-bit floats, where the HNSW graph adds 50% to the vectors. Round GB to 1 decimal.\n- `embed_cost(docs, tokens_per_doc, overlap, price)`: dollars to embed everything once. `overlap=0.1` means 10% of the tokens are embedded twice; `price` is dollars per million tokens. Round to 2 decimals.\n- `daily_reembed_share(changed, total, moved_model)`: the share of documents to embed today: the changed ones, or everything if the embedding model changed.\n- `visible(chunks, groups)`: keep only chunks where `chunk[\"groups\"]` shares at least one group with the user. A chunk without groups is visible to **nobody**.",
+    "starterFiles": {
+      "main.py": "def index_size(docs, chunks_per_doc, dim):\n    # TODO\n    return 0, 0.0\n\n\ndef embed_cost(docs, tokens_per_doc, overlap, price):\n    # TODO\n    return 0.0\n\n\ndef daily_reembed_share(changed, total, moved_model):\n    # TODO\n    return 0.0\n\n\ndef visible(chunks, groups):\n    # TODO\n    return chunks\n\n\nprint(index_size(5_000_000, 10, 1024))\n"
+    },
+    "tests": [
+      {
+        "name": "how big is the index?",
+        "code": "assert index_size(5_000_000, 10, 1024) == (50_000_000, 307.2) and index_size(1000, 4, 256) == (4000, 0.0)"
+      },
+      {
+        "name": "what does embedding cost?",
+        "code": "assert embed_cost(5_000_000, 3000, 0.1, 0.02) == 330.0"
+      },
+      {
+        "name": "a new model means everything again",
+        "code": "assert daily_reembed_share(5000, 5_000_000, False) == 0.001 and daily_reembed_share(5000, 5_000_000, True) == 1.0"
+      },
+      {
+        "name": "no group means nobody",
+        "code": "c = [{\"id\": 1, \"groups\": [\"hr\"]}, {\"id\": 2, \"groups\": []}, {\"id\": 3, \"groups\": [\"all\", \"hr\"]}]\nassert [x[\"id\"] for x in visible(c, [\"all\"])] == [3] and [x[\"id\"] for x in visible(c, [])] == []"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Design aloud for 45 minutes, then write one page:\n\n> **A law firm** has 800,000 documents (12 pages each) and 300 lawyers. Each case has its own team, and a lawyer may only see the cases they work on. Answers must be exact, with the page. New documents must be found after 10 minutes. Some documents are scans.\n\nWrite:\n\n1. Five questions that you'd ask first.\n2. The numbers: chunks, size of the vectors (1,024 numbers, 4 bytes), questions per second if each lawyer asks 40 a day.\n3. The two paths (ingestion and answering) as a list of steps.\n4. How rights work, also when somebody leaves a case.\n5. How you'd test it, and what you'd build in the first four weeks.",
+    "rubric": "Numbers are right to the order of magnitude and used for a decision (small traffic, medium index, Postgres is possible). OCR with a quality check, page numbers kept in each chunk. Rights by case inside the search, from the source system, effective at once. Evaluation with lawyers' questions and refusal. A small first version with one practice area.",
+    "hints": [
+      "Think about 3 chunks for each page, and check if the result needs a special database.",
+      "The page number has to survive from the scan to the answer. Where is it stored?",
+      "Who decides who's on a case? Copy as little as possible of that."
+    ],
+    "solutionMd": "**1. Questions.** Where's the list of who works on which case? May texts leave the building, or do we need a provider with special contracts, or our own model? What does \"exact\" mean: quote or summary? How many scans, and how bad? Which languages?\n\n**2. Numbers.** 800,000 × 12 = 9.6 million pages. With 3 chunks per page: about 29 million chunks. Vectors: 29 million × 1,024 × 4 = about 118 GB, with the graph about 180 GB. Questions: 300 × 40 = 12,000 a day, less than one per second also in peaks. So the index is the bigger topic, and the traffic is nothing. Postgres with pgvector on one strong server plus a copy is worth a test, perhaps with 16-bit numbers.\n\n**3. Ingestion:** event from the document system → queue → text or OCR with a quality score → chunks with case, document, version and **page** → embed → index. Bad scans go to a list for people. **Answering:** login → cases of this lawyer → vector and keyword search with the filter `case in (...)` → rerank → answer with quotes → code checks that each quote really stands on the page → log.\n\n**4. Rights.** Each chunk has the case id, and not names of people. The cases of a lawyer are read from the source system for each request, or kept for a minute at most. If somebody leaves a case, only that list changes, and the index stays the same. The search always has the filter, and a test asks for other cases' documents. Who looked at what is logged.\n\n**5. Test and first weeks.** 150 questions from lawyers with the right page: recall@8, exact quotes, and 30 questions without an answer. First four weeks: one area with 20,000 documents without scans, 10 lawyers, Postgres. If they use it after the second week, go on with scans and all cases."
+  },
+  "tags": [
+    "interview",
+    "system-design",
+    "rag",
+    "access-control"
+  ],
+  "resources": [
+    {
+      "title": "Anthropic: contextual retrieval",
+      "url": "https://www.anthropic.com/engineering/contextual-retrieval"
+    },
+    {
+      "title": "pgvector: filtering and indexing",
+      "url": "https://github.com/pgvector/pgvector"
+    },
+    {
+      "title": "The System Design Primer",
+      "url": "https://github.com/donnemartin/system-design-primer"
+    }
+  ],
+  "teacherTip": "Stop them at the first box and ask: how many per second? The whole design changes with the answer.",
+  "nextStep": "Next: an LLM gateway, one door for all teams and all providers."
+}

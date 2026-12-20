@@ -209,9 +209,13 @@ Each project has two milestone lessons, like the existing `senior-projects`. Eve
 | P0 Mini: first LLM call | `proj-first-llm-call`: one Python script that sends a prompt and prints the reply. Fake client first, then optionally your own key or Ollama | (single lesson) | B5 (week 3) | 2 |
 | P1 CLI summarizer | `proj-summarizer-m1`: CLI that reads a file, prompt template, fake and real clients | `proj-summarizer-m2`: long files with chunk-then-combine, streaming, token and cost report | C8 | 4 |
 | P2 FastAPI LLM service | `proj-llm-api-m1`: endpoints with structured outputs, validation, tests | `proj-llm-api-m2`: streaming, retries, per-user rate limit, logging | C11 | 6 |
-| P3 RAG over documents | `proj-rag-m1`: ingest + chunk + pgvector + answer with citations | `proj-rag-m2`: hybrid search, reranking, an eval set with recall@k and faithfulness | D11 | 8 |
+| P3 RAG over documents | `proj-rag-m1`: ingest + chunk + index in a file (pgvector optional) + answer with citations | `proj-rag-m2`: hybrid search, reranking, an eval set with recall@k and faithfulness | D11 | 8 |
 | P4 Tool-using agent | `proj-agent-m1`: agent loop with 3 tools, max steps, traces | `proj-agent-m2`: tools served through your own MCP server, approval step, budget | E9 | 8 |
 | P5 Deployed capstone | `proj-capstone-m1`: design doc + build (RAG or agent of your choice) | `proj-capstone-m2`: evals in CI, Docker, deploy, README with cost numbers | F12 | 12 |
+
+**Status: written.** All 11 lessons. The pgvector store in P3, the Docker and deploy steps in P5, and every call to a real model
+are marked "not run": they need software or a key that the course doesn't require. Projects have no topic tests; their own tests
+are the check.
 
 ## Module I: Interview prep (STRETCH). 8 lessons, about 13 h
 
@@ -220,11 +224,14 @@ Each project has two milestone lessons, like the existing `senior-projects`. Eve
 | I1 | `aiint-python-coding-1` | Arrays, strings, hash maps, two pointers: Pythonic solutions | Pyodide | 2 |
 | I2 | `aiint-python-coding-2` | Heaps, intervals, BFS/DFS, LRU cache in Python | Pyodide | 2 |
 | I3 | `aiint-python-practical` | Write a retry decorator, a token-bucket limiter, a top-k cosine search, a chunker | Pyodide | 2 |
-| I4 | `aiint-sd-rag-at-scale` | Design RAG for millions of documents: ingestion, index, access control, freshness, cost | Reading | 1.5 |
-| I5 | `aiint-sd-llm-gateway` | Design an LLM gateway: routing, keys, quotas, fallbacks, logging | Reading | 1.5 |
-| I6 | `aiint-sd-caching-limits` | Semantic cache, prompt cache, rate limits and quotas at scale | Reading | 1.5 |
-| I7 | `aiint-sd-eval-platform` | Design an evaluation and monitoring system | Reading | 1.5 |
+| I4 | `aiint-sd-rag-at-scale` | Design RAG for millions of documents: ingestion, index, access control, freshness, cost | Reading + Pyodide | 1.5 |
+| I5 | `aiint-sd-llm-gateway` | Design an LLM gateway: routing, keys, quotas, fallbacks, logging | Reading + Pyodide | 1.5 |
+| I6 | `aiint-sd-caching-limits` | Semantic cache, prompt cache, rate limits and quotas at scale | Reading + Pyodide | 1.5 |
+| I7 | `aiint-sd-eval-platform` | Design an evaluation and monitoring system | Reading + Pyodide | 1.5 |
 | I8 | `aiint-concepts` | Common concept questions: RAG vs fine-tuning, hallucination, agents, evals, safety | Reading | 1 |
+
+**Status: written.** Eight lessons, three topic tests and a module test. Each system design lesson (I4 to I7) has a small exercise
+for the browser. I8 is a speaking drill without code.
 
 ---
 

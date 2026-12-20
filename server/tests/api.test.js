@@ -296,8 +296,16 @@ test('each track has its own plan, start day and checklist ticks', async () => {
   expect(ai.length).toBe(ai.days.length);
   expect(ai.days.length).toBeGreaterThan(30);
   expect(ai.today).toBe(1);
-  // AI lessons that aren't written yet are listed, but marked unavailable.
-  expect(ai.days.some((d) => d.lessons.some((l) => !l.available))).toBe(true);
+  // Every lesson in the AI plan is written.
+  expect(ai.days.flatMap((d) => d.lessons).filter((l) => !l.available).map((l) => l.slug)).toEqual([]);
+  // A lesson that is in the plan but not in the database is still listed, and marked unavailable.
+  const gone = await Lesson.findOneAndDelete({ slug: 'aiint-concepts' }).lean();
+  try {
+    const plan = (await agent.get('/api/plan?track=ai')).body;
+    expect(plan.days.flatMap((d) => d.lessons).filter((l) => !l.available).map((l) => l.slug)).toEqual(['aiint-concepts']);
+  } finally {
+    await Lesson.collection.insertOne(gone);
+  }
 
   // Ticking AI day 1 doesn't tick Web day 1, and the reverse.
   await agent.patch('/api/plan/1?track=ai').send({ checked: [0, 1] });

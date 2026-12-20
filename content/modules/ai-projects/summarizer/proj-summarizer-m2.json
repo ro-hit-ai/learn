@@ -1,0 +1,93 @@
+{
+  "slug": "proj-summarizer-m2",
+  "order": 2,
+  "title": "P1 milestone 2: long files, streaming and the cost",
+  "estMinutes": 120,
+  "objectives": [
+    "Cut long text at natural borders without losing a word",
+    "Summarise in rounds, with a reason to stop",
+    "Stream the final answer in a terminal",
+    "Count calls, tokens and cost honestly"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Make your summariser work for a whole year of reports, and see what each run would cost.",
+    "steps": [
+      {
+        "text": "Go back to the project",
+        "command": "cd summarizer"
+      },
+      {
+        "text": "Activate the environment (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Stage 1 and 2: create `long_text.py` and `meter.py` from the lesson."
+      },
+      {
+        "text": "Stage 3: replace `cli.py` by the new version, and create `test_long.py`. Keep your own features: move them over."
+      },
+      {
+        "text": "Run the tests: 22 (12 old and 10 new), plus your own should pass",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Ask how many parts there are, without any call",
+        "py": "run",
+        "args": "cli.py year.md --max-chars 2000 --dry-run"
+      },
+      {
+        "text": "Summarise it and read the report",
+        "py": "run",
+        "args": "cli.py year.md --max-chars 2000 --style bullets --report"
+      },
+      {
+        "text": "Smaller parts: more calls, and what happens to the result?",
+        "py": "run",
+        "args": "cli.py year.md --max-chars 500 --report"
+      },
+      {
+        "text": "Build your own two features, tests first."
+      },
+      {
+        "text": "Before you commit, check what Git will include: no `.env` and no private files",
+        "command": "git status --short"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste:\n\n1. Your test run: the 22 tests plus your own.\n2. The reports for `year.md` with `--max-chars` 500, 2000 and 12000.\n3. The output of `git log --oneline` for this project.\n\nThen answer in 5 to 7 sentences: how do the number of calls and the cost change with the size of the parts, and why? What gets lost in two rounds of notes? Name one kind of question for which you'd not use this method at all.",
+    "rubric": "All tests pass. The three reports show more calls and more tokens for small parts, because the rules are sent with each call and notes are read again. Names a concrete loss (the week, the unit, connections between parts). Names a case such as one fact (search) or sums (code).",
+    "hints": [
+      "Each call sends the system prompt again. How long is it, compared with a small part?",
+      "Try to find out from the final summary which week a number belongs to.",
+      "\"In which week did we rent 296 bikes?\" Do you need a summary for that?"
+    ],
+    "solutionMd": "With the fake, the three reports look like this (your own features may change them a little):\n\n```text\n   500: 17 calls, about 3,474 tokens in, about 336 out, about $0.000515\n  2000: 4 calls, about 1,910 tokens in, about 85 out, about $0.000234\n 12000: 1 call, about 1,543 tokens in, about 21 out, about $0.000165\n```\n\nA good answer: \"Smaller parts mean more calls. Each one sends the rules again, and the notes are read once more in the next round, so the tokens grow. With 12,000 the file fits into one call, and that's the cheapest and the best, because the model sees everything at once. In two rounds the connection between a number and its week gets lost. The summary says 'we repaired 6 bikes', and nobody knows when. For a question about one fact I'd search and not summarise. For totals I'd add up the numbers in code.\""
+  },
+  "tags": [
+    "project",
+    "map-reduce",
+    "streaming",
+    "cost"
+  ],
+  "resources": [
+    {
+      "title": "Anthropic: streaming messages",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/streaming"
+    },
+    {
+      "title": "Python docs: generators",
+      "url": "https://docs.python.org/3/howto/functional.html#generators"
+    },
+    {
+      "title": "Anthropic: token counting",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/token-counting"
+    }
+  ],
+  "teacherTip": "Let the learner break `split_text` on purpose. The test that compares all words is the hero of this project.",
+  "nextStep": "Next project: P2, the same ideas as a web service with keys, limits and logs."
+}

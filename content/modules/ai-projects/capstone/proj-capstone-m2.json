@@ -1,0 +1,106 @@
+{
+  "slug": "proj-capstone-m2",
+  "order": 2,
+  "title": "P5 milestone 2: evals in CI, Docker, deploy and honest numbers",
+  "estMinutes": 360,
+  "objectives": [
+    "Stop a worse version with golden questions",
+    "Put the app behind a token on the web",
+    "Reuse CI, Docker and deploy files from module F",
+    "Write a README with measured quality, time and cost"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Days 70 and 71. Gate, service, image, address, numbers. Docker and the deploy are optional: without them, finish with a README that others can follow.",
+    "steps": [
+      {
+        "text": "Go back to the project",
+        "command": "cd my-capstone"
+      },
+      {
+        "text": "Activate the environment (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "**Day 70.** Create `cases.json` with your golden questions, then `measure.py`, `service.py` and `test_release.py` from the lesson."
+      },
+      {
+        "text": "Change the question, source and expected words in the tests to yours."
+      },
+      {
+        "text": "Run the tests: 15, plus your own should pass",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Run the golden questions",
+        "py": "run",
+        "args": "measure.py"
+      },
+      {
+        "text": "Break one fact on purpose and run it again. It must say FAIL. Repair it."
+      },
+      {
+        "text": "Start the service with `APP_TOKEN` set in `.env` or in your terminal, and ask a question with the token and one without",
+        "command": "uvicorn service:app --env-file .env"
+      },
+      {
+        "text": "Copy `Dockerfile`, `.dockerignore`, `ci.yml`, `render.yaml` and `smoke.py` from `prod-lab`, and change what the table in the lesson says."
+      },
+      {
+        "text": "Optional: build and start the image",
+        "command": "docker build -t my-capstone . && docker run --rm -p 8000:8000 my-capstone",
+        "powershell": "docker build -t my-capstone .; docker run --rm -p 8000:8000 my-capstone"
+      },
+      {
+        "text": "**Day 71.** Optional: push to your own GitHub repository, wait for green, and deploy as in the deploy lesson of module F. Set the token in the platform's settings."
+      },
+      {
+        "text": "Optional: one run with a real model. Set a spending limit first. Then write the numbers into the README",
+        "py": "run",
+        "args": "measure.py --live --write"
+      },
+      {
+        "text": "Finish `README.md` and let somebody follow it without your help."
+      },
+      {
+        "text": "Before you commit, check what Git will include: no `.env` and no private files",
+        "command": "git status --short"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste:\n\n1. Your README, with the numbers and which model they come from.\n2. The output of `measure.py` after you broke a fact, with the exit code.\n3. The link to your app or your repository, or a note that you stayed local.\n\nThen answer in 6 to 8 sentences: what did you promise in the design, and what did you measure? What surprised you with the real model (or what do you expect)? What would you fix first if 100 people used it tomorrow?",
+    "rubric": "README shows purpose, how to run with the fake, measured numbers with model and date, and honest gaps; fake numbers are marked. The gate is shown failing with exit code 1. Compares target and result without excuses. Names a realistic first bottleneck. No keys or private data.",
+    "hints": [
+      "The exit code of the last command is in `$?` in Bash and in `$LASTEXITCODE` in PowerShell.",
+      "If you didn't use a real model, say so in the README. That's better than a pretty number.",
+      "For 100 people, think about the limits of the provider, your token that everybody shares, and who reads the errors."
+    ],
+    "solutionMd": "Your capstone is your own. The broken run of the example looks like this, and the exit code is 1:\n\n```text\nFAIL hours: doesn't say '8:00'\n```\n\nA good answer: \"I promised 11 of 12 right answers and 3 of 3 refusals. With the real model it's 10 of 12 and 3 of 3, measured with 15 questions on 20 December. p95 is 4.1 seconds, and I wanted less than 6. I was surprised that the model added friendly sentences that no source supports, so I made the prompt stricter and added a check for the length. The two wrong answers come from one page with a table that my chunker tears apart. With 100 people I'd first give each user an own token and a limit, because today one person could use up my daily budget. Then I'd read the first 50 real questions.\""
+  },
+  "tags": [
+    "project",
+    "capstone",
+    "deploy",
+    "evals"
+  ],
+  "resources": [
+    {
+      "title": "Render: web services",
+      "url": "https://render.com/docs/web-services"
+    },
+    {
+      "title": "GitHub Actions: quickstart",
+      "url": "https://docs.github.com/en/actions/get-started/quickstart"
+    },
+    {
+      "title": "uvicorn: settings",
+      "url": "https://uvicorn.dev/settings/"
+    }
+  ],
+  "teacherTip": "Read the README as a stranger: after one minute, do you know who it's for and how good it is?",
+  "nextStep": "Next: demo day. Three minutes, one normal question, one refusal, one number."
+}

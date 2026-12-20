@@ -1,0 +1,75 @@
+{
+  "slug": "aiint-python-coding-2",
+  "order": 2,
+  "title": "Python coding 2: heaps, intervals, BFS, LRU cache",
+  "estMinutes": 120,
+  "objectives": [
+    "Choose a heap for 'the k best' and 'the next one'",
+    "Solve interval tasks by sorting first",
+    "Find shortest ways with BFS",
+    "Build an LRU cache and explain its cost"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Second round: heaps, intervals, graphs and a cache.\n\n- `top_k(words, k)`: the `k` most common words. With equal counts, the alphabet decides.\n- `rooms_needed(meetings)`: how many rooms for a list of `(start, end)`? A room is free again **at** `end`.\n- `steps(grid, start, goal)`: fewest steps from `(row, col)` to `(row, col)` through a list of strings, where `#` is a wall. `-1` if there's no way. Use BFS.\n- `LRUCache(size)`: `get(key)` returns the value or `None`; `put(key, value)`. If it's full, the entry that wasn't used for the longest time goes. Both in O(1).",
+    "starterFiles": {
+      "main.py": "import heapq\nfrom collections import Counter, OrderedDict, deque\n\n\ndef top_k(words, k):\n    # TODO\n    return []\n\n\ndef rooms_needed(meetings):\n    # TODO: sort by start, keep the end times in a heap\n    return 0\n\n\ndef steps(grid, start, goal):\n    # TODO: a queue and a set of visited places\n    return -1\n\n\nclass LRUCache:\n    def __init__(self, size):\n        self.size = size\n        # TODO\n\n    def get(self, key):\n        return None\n\n    def put(self, key, value):\n        pass\n\n\nprint(top_k([\"b\", \"a\", \"b\"], 1))\n"
+    },
+    "tests": [
+      {
+        "name": "top_k breaks ties by the alphabet",
+        "code": "assert top_k(\"the bike the car a bike the a\".split(), 3) == [\"the\", \"a\", \"bike\"]\nassert top_k([\"x\"], 5) == [\"x\"]"
+      },
+      {
+        "name": "rooms",
+        "code": "assert rooms_needed([(9, 10), (9, 12), (10, 11), (11, 13)]) == 2\nassert rooms_needed([]) == 0 and rooms_needed([(1, 5), (2, 6), (3, 7)]) == 3"
+      },
+      {
+        "name": "the shortest way",
+        "code": "g = [\"..#.\", \".##.\", \"....\"]\nassert steps(g, (0, 0), (0, 3)) == 7 and steps(g, (0, 0), (0, 0)) == 0\nassert steps([\".#.\", \"##.\", \"...\"], (0, 0), (2, 2)) == -1"
+      },
+      {
+        "name": "the cache forgets the right entry",
+        "code": "c = LRUCache(2); c.put(\"a\", 1); c.put(\"b\", 2)\nassert c.get(\"a\") == 1\nc.put(\"c\", 3)\nassert c.get(\"b\") is None and c.get(\"a\") == 1 and c.get(\"c\") == 3"
+      },
+      {
+        "name": "writing also counts as use",
+        "code": "c = LRUCache(2); c.put(\"a\", 1); c.put(\"b\", 2); c.put(\"a\", 9); c.put(\"c\", 3)\nassert c.get(\"a\") == 9 and c.get(\"b\") is None"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "A typical task for AI teams, 35 minutes, aloud:\n\n> An agent has tasks that depend on each other: `{\"report\": [\"search\", \"prices\"], \"search\": [], \"prices\": [\"login\"], \"login\": []}`. Return the **rounds** in which they can run: all tasks of a round can run at the same time, and each round is sorted by name. Raise `ValueError` if there's a circle, or if a task needs one that doesn't exist.\n\nFor the example: `[[\"login\", \"search\"], [\"prices\"], [\"report\"]]`.\n\nHand in: the name of the pattern, your code, three tests, the cost, and how you'd run the rounds in Python.",
+    "rubric": "Names topological sort (Kahn). Counts open dependencies, takes all ready tasks as one round, reduces the counts of those that wait for them. Detects a circle because tasks are left over, and an unknown dependency. O(tasks + dependencies), plus sorting. Mentions asyncio.gather or a TaskGroup for each round, with a limit.",
+    "hints": [
+      "Which tasks can run right now? What changes when they're done?",
+      "For each task, store how many dependencies are still open, and who waits for it.",
+      "If there's nothing ready and tasks are left, what does that mean?"
+    ],
+    "solutionMd": "The pattern is **topological sort**, here in layers: BFS on a graph of dependencies.\n\n```python\n# rounds.py\ndef rounds(needs):\n    waiting_for = {task: len(set(before)) for task, before in needs.items()}\n    followers = {task: [] for task in needs}\n    for task, before in needs.items():\n        for b in set(before):\n            if b not in needs:\n                raise ValueError(f\"{task} needs {b}, which doesn't exist\")\n            followers[b].append(task)\n    out, ready = [], sorted(t for t, n in waiting_for.items() if n == 0)\n    while ready:\n        out.append(ready)\n        following = []\n        for task in ready:\n            for f in followers[task]:\n                waiting_for[f] -= 1\n                if waiting_for[f] == 0:\n                    following.append(f)\n        ready = sorted(following)\n    if sum(map(len, out)) < len(needs):\n        raise ValueError(\"there's a circle\")\n    return out\n```\n\n```python\n# test_rounds.py\nimport pytest\n\nfrom rounds import rounds\n\n\ndef test_the_example():\n    needs = {\"report\": [\"search\", \"prices\"], \"search\": [], \"prices\": [\"login\"], \"login\": []}\n    assert rounds(needs) == [[\"login\", \"search\"], [\"prices\"], [\"report\"]]\n\n\ndef test_nothing_to_do():\n    assert rounds({}) == []\n\n\n@pytest.mark.parametrize(\"needs\", [{\"a\": [\"b\"], \"b\": [\"a\"]}, {\"a\": [\"a\"]}, {\"a\": [\"ghost\"]}])\ndef test_impossible_plans_are_errors(needs):\n    with pytest.raises(ValueError):\n        rounds(needs)\n```\n\n**Cost:** each task and each dependency is touched once, so O(tasks + dependencies), plus sorting the names.\n\n**Running them:** one `asyncio.TaskGroup` for each round, with a semaphore so that not more than a few calls run at once. Better still: start each task as soon as its own dependencies are done. Python has this in the standard library as `graphlib.TopologicalSorter`. Say so in the interview, after you've shown that you can build it."
+  },
+  "tags": [
+    "interview",
+    "heap",
+    "graphs",
+    "lru-cache"
+  ],
+  "resources": [
+    {
+      "title": "Python docs: heapq",
+      "url": "https://docs.python.org/3/library/heapq.html"
+    },
+    {
+      "title": "Python docs: OrderedDict",
+      "url": "https://docs.python.org/3/library/collections.html#collections.OrderedDict"
+    },
+    {
+      "title": "Wikipedia: breadth-first search",
+      "url": "https://en.wikipedia.org/wiki/Breadth-first_search"
+    }
+  ],
+  "teacherTip": "For each task, name the pattern before you write a line. Wrong guesses are useful: say why they don't fit.",
+  "nextStep": "Next: the practical round, with tools you've already built in this course."
+}
