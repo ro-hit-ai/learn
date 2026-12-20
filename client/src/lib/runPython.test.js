@@ -129,3 +129,41 @@ it('stops a run that keeps reporting but goes on too long', async () => {
   await expect(run).resolves.toMatchObject({ timedOut: true });
   expect(worker.terminated).toBe(true);
 });
+
+it('makes a run wait for the one before it, so each gets its own results', async () => {
+  const worker = fakeWorker();
+  const makeWorker = () => worker;
+  const runs = () => worker.sent.filter((m) => m.type === 'run').map((m) => m.code);
+  const done = (passed) => say(worker, { type: 'done', output: { logs: [], error: null, results: [], passed, total: 3 } });
+  const first = runPython({ code: 'one', tests }, { makeWorker });
+  const second = runPython({ code: 'two', tests }, { makeWorker });
+  const third = runPython({ code: 'three', tests }, { makeWorker });
+  ready(worker);
+  await vi.advanceTimersByTimeAsync(0);
+  expect(runs()).toEqual(['one']);
+  done(1);
+  await expect(first).resolves.toMatchObject({ passed: 1 });
+  await vi.advanceTimersByTimeAsync(0);
+  expect(runs()).toEqual(['one', 'two']);
+  done(2);
+  await expect(second).resolves.toMatchObject({ passed: 2 });
+  await vi.advanceTimersByTimeAsync(0);
+  done(3);
+  await expect(third).resolves.toMatchObject({ passed: 3 });
+});
+
+it('starts the waiting run with a fresh worker when the one before it was killed', async () => {
+  const stuck = fakeWorker();
+  const fresh = fakeWorker();
+  const makeWorker = vi.fn().mockReturnValueOnce(stuck).mockReturnValueOnce(fresh);
+  const first = runPython({ code: 'while True: pass', tests }, { makeWorker });
+  const second = runPython({ code: 'ok', tests }, { makeWorker });
+  ready(stuck);
+  await vi.advanceTimersByTimeAsync(SILENCE_LIMIT_MS + 1);
+  await expect(first).resolves.toMatchObject({ timedOut: true });
+  await vi.advanceTimersByTimeAsync(0);
+  ready(fresh);
+  await vi.advanceTimersByTimeAsync(0);
+  say(fresh, { type: 'done', output: { logs: [], error: null, results: [], passed: 3, total: 3 } });
+  await expect(second).resolves.toMatchObject({ passed: 3 });
+});

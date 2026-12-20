@@ -18,10 +18,13 @@ const createWorker = () => new Worker(new URL('../workers/pyRunner.worker.js', i
 
 // One Python worker shared by every run, started on the first run.
 let shared = null;
+// The run that is using the worker now, if any.
+let active = null;
 
 export function stopPython() {
   shared?.worker.terminate();
   shared = null;
+  active = null;
 }
 
 function startWorker(makeWorker) {
@@ -52,7 +55,21 @@ const failAll = (tests, message) => tests.map((t) => ({ name: t.name, passed: fa
 // Runs Python code and its tests. Resolves with the same shape as runJs:
 // { logs, error, results, passed, total } plus timedOut / loadFailed when something went wrong.
 // onStatus is told: 'loading' (first time), 'packages' (with names), 'running', and the versions once ready.
-export async function runPython({ code, tests = [] }, { makeWorker = createWorker, onStatus = () => {} } = {}) {
+// The worker does one run at a time: a run that starts during another one waits for it,
+// otherwise they would receive each other's results.
+export async function runPython(job, options) {
+  while (active) await active;
+  const run = runNow(job, options);
+  const mine = run.catch(() => {});
+  active = mine;
+  try {
+    return await run;
+  } finally {
+    if (active === mine) active = null;
+  }
+}
+
+async function runNow({ code, tests = [] }, { makeWorker = createWorker, onStatus = () => {} } = {}) {
   if (!shared) {
     onStatus({ state: 'loading' });
     shared = startWorker(makeWorker);
