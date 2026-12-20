@@ -186,7 +186,8 @@ export default function ModulePage() {
         )}
       </section>
 
-      {mod.projectBrief && (
+      {/* A module without a project still has an empty brief, so look for its title. */}
+      {mod.projectBrief?.title && (
         <section className="card flex flex-wrap items-center gap-4 p-5" aria-labelledby="project-heading">
           <div className="flex-1">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300">Module project</p>

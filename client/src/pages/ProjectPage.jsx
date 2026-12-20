@@ -19,7 +19,7 @@ export default function ProjectPage() {
 
   if (loading && !data) return <Loading />;
   if (error) return <ErrorState error={error} onRetry={reload} />;
-  if (!data.brief) return <EmptyState title="No project for this module yet" />;
+  if (!data.brief?.title) return <EmptyState title="No project for this module yet" />;
 
   async function save(patch) {
     setSaving(true);
