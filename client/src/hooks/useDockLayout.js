@@ -1,6 +1,6 @@
 // Dragging, resizing and "stay above the footer" for the assistant dock.
 import { useEffect, useLayoutEffect, useState } from 'react';
-import { clampPosition, clampSize, footerFloor, GAP, HOME, loadLayout, SIZE, storeLayout } from '../lib/dockLayout.js';
+import { clampPosition, clampSize, footerFloor, GAP, HOME, loadLayout, SIZE, storeLayout, TALL, tallFit } from '../lib/dockLayout.js';
 
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 const STEP = 16;
@@ -23,12 +23,14 @@ function drag(event, move) {
   window.addEventListener('pointercancel', stop);
 }
 
-export function useDockLayout(ref) {
-  const [{ position, size }, setLayout] = useState(loadLayout);
+// portrait: the avatar is a half-body picture, which has its own, taller size.
+export function useDockLayout(ref, portrait = false) {
+  const [{ position, size: normal, tall }, setLayout] = useState(loadLayout);
+  const size = portrait ? tall : normal;
   // What the screen allows right now: the wanted position, pushed back inside if needed.
   const [fit, setFit] = useState({ ...HOME, room: null });
 
-  useEffect(() => storeLayout({ position, size }), [position, size]);
+  useEffect(() => storeLayout({ position, size: normal, tall }), [position, normal, tall]);
 
   // The footer can appear, move or disappear at any time, so watch the page.
   const [tick, setTick] = useState(0);
@@ -67,19 +69,21 @@ export function useDockLayout(ref) {
     const view = { width: window.innerWidth, height: window.innerHeight };
     setLayout((l) => ({ ...l, position: clampPosition({ right, bottom }, box, view) }));
   };
-  const resize = (width, height) => setLayout((l) => ({ ...l, size: clampSize({ width, height }) }));
+  const resize = (width, height) => setLayout((l) => ({ ...l, [portrait ? 'tall' : 'size']: clampSize({ width, height }, portrait) }));
 
+  const shown = portrait ? tallFit(size, fit.room, window.innerWidth) : null;
   return {
-    size,
+    size: { ...size, ...shown },
+    beside: Boolean(shown?.beside), // the picture stands next to the buttons, not above them
     moved: position !== null,
     style: { right: fit.right, bottom: fit.bottom },
     room: fit.room, // the most height the dock may use
     // Drag with the mouse, or use the arrow keys. Home or a double click puts it back.
     moveHandle: {
       onPointerDown: (e) => drag(e, (dx, dy) => place(fit.right - dx, fit.bottom - dy)),
-      onDoubleClick: () => setLayout({ position: null, size: SIZE }),
+      onDoubleClick: () => setLayout({ position: null, size: SIZE, tall: TALL }),
       onKeyDown: (e) => {
-        if (e.key === 'Home') setLayout({ position: null, size: SIZE });
+        if (e.key === 'Home') setLayout({ position: null, size: SIZE, tall: TALL });
         if (!ARROWS[e.key]) return;
         e.preventDefault();
         const [x, y] = ARROWS[e.key];

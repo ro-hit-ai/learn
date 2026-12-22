@@ -10,3 +10,5 @@ coverage/
 
 # Your own sidebar picture: personal, never committed
 client/public/avatar.*
+client/public/models/my-avatar.vrm
+client/public/avatar-*

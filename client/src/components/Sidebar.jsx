@@ -9,7 +9,7 @@ import { groupByTrack, visibleModules } from '../lib/track.js';
 import { loadLastLessonAnywhere, loadRecentLessons, nextLessonAnywhere, overallPercent } from '../lib/moduleProgress.js';
 import { lessonIndex } from '../lib/dashboard.js';
 import { filterModules } from '../lib/courseFilter.js';
-import { PHOTO_URL, usePhoto } from '../lib/photo.js';
+import { usePhoto } from '../lib/photo.js';
 
 export const NAV = [
   { to: '/', end: true, icon: 'home', label: 'Dashboard' },
@@ -128,12 +128,15 @@ function CourseFilter({ value, onChange }) {
   );
 }
 
-// Your own picture (client/public/avatar.jpg, git-ignored); a crescent-moon badge until it exists.
+// Your own picture (the cartoon or photo in client/public, git-ignored); a crescent-moon badge until it exists.
 function Avatar({ name, compact }) {
   const photo = usePhoto();
   const base = 'h-9 w-9 shrink-0 rounded-full ring-2 ring-slate-200 dark:ring-slate-700';
   return photo ? (
-    <img src={PHOTO_URL} alt="" title={compact ? name : undefined} className={`${base} object-cover`} />
+    <span title={compact ? name : undefined} className={`${base} overflow-hidden`}>
+      <img src={photo.badge ?? photo.src} alt="" className="h-full w-full object-cover"
+        style={photo.badgeZoom ? { transform: `scale(${photo.badgeZoom})`, transformOrigin: '50% 45%' } : undefined} />
+    </span>
   ) : (
     <span aria-hidden="true" title={compact ? name : undefined}
       className={`${base} flex items-center justify-center bg-slate-900 text-slate-50 dark:bg-slate-100 dark:text-slate-900`}>

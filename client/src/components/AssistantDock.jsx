@@ -1,13 +1,14 @@
-// The assistant dock, bottom-right on every page: quick actions, reactions and the optional 3D avatar.
+// The assistant dock, bottom-right on every page: quick actions, reactions and the optional avatar.
 // Every reaction is also one line of plain text in a live region, so it works without the avatar.
 import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { endpoints } from '../api/client.js';
 import { useCurriculum } from '../context/CurriculumContext.jsx';
 import { useTrack } from '../context/TrackContext.jsx';
+import { SIDE } from '../lib/dockLayout.js';
 import { useDockLayout } from '../hooks/useDockLayout.js';
 import { useMediaQuery } from '../hooks/useMediaQuery.js';
-import { formatMinutes, nextLesson, pace, trackIndex } from '../lib/dashboard.js';
+import { formatMinutes, nextLesson, pace, studyIndex } from '../lib/dashboard.js';
 import { modulesOfTrack } from '../lib/track.js';
 import {
   completion, dueLine, FOCUS_MS, IDLE_MS, loadFocusEnd, newlyFinished, onReaction, onTalking,
@@ -15,13 +16,15 @@ import {
 } from '../lib/assistant.js';
 import { formatClock } from '../lib/sessionTimer.js';
 import { loadAvatarOn, storeAvatarOn } from '../lib/studyBuddy.js';
-import { PHOTO_URL, usePhoto } from '../lib/photo.js';
+import { usePhoto } from '../lib/photo.js';
 import { loadSettings, storeSettings } from '../lib/assistantSettings.js';
 import AssistantSettings from './AssistantSettings.jsx';
 import Icon from './Icon.jsx';
 import Suggestions from './Suggestions.jsx';
 
 const Avatar3D = lazy(() => import('./Avatar3D.jsx'));
+// Your own picture (see lib/photo.js) as a talking avatar; the VRM character when there is none.
+const PhotoAvatar3D = lazy(() => import('./PhotoAvatar3D.jsx'));
 const MESSAGE_MS = 8000;
 const MINIMISED_KEY = 'mern-sprint:assistant-minimised';
 
@@ -33,7 +36,7 @@ class AvatarBoundary extends Component {
     return { failed: true };
   }
   render() {
-    return this.state.failed ? <p className="p-2 text-center text-xs muted">The 3D avatar could not load here.</p> : this.props.children;
+    return this.state.failed ? <p className="p-2 text-center text-xs muted">The avatar could not load here.</p> : this.props.children;
   }
 }
 
@@ -154,7 +157,7 @@ export default function AssistantDock({ onSearch }) {
     (on) => localStorage.setItem(MINIMISED_KEY, on ? 'yes' : 'no'),
   );
   const [talking, setTalking] = useState(false);
-  const photo = usePhoto(); // your own picture replaces the 3D character when it exists
+  const photo = usePhoto();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settings, setSettings] = useState(loadSettings);
   const changeSettings = (patch) => setSettings((s) => {
@@ -167,7 +170,7 @@ export default function AssistantDock({ onSearch }) {
   const focus = useFocusSession();
   const toggleRef = useRef(null);
   const dockRef = useRef(null);
-  const layout = useDockLayout(dockRef);
+  const layout = useDockLayout(dockRef, Boolean(photo?.portrait));
   useCompletionReactions();
 
   // A click anywhere else closes the panel, so it doesn't stay over the page.
@@ -197,7 +200,7 @@ export default function AssistantDock({ onSearch }) {
   async function withPlan(fn) {
     try {
       const [plan, review] = await Promise.all([endpoints.plan(track), endpoints.review()]);
-      fn(plan, review, trackIndex(modules ?? [], modulesOfTrack(modules ?? [], track), plan.days));
+      fn(plan, review, studyIndex(modules ?? [], modulesOfTrack(modules ?? [], track), plan.days));
     } catch (error) {
       say(error.message);
     }
@@ -220,8 +223,9 @@ export default function AssistantDock({ onSearch }) {
   }
 
   // Panel and avatar never grow past the space above the footer (the toggle button needs about 56px).
+  const beside = open && showAvatar && layout.beside;
   const cardStyle = {
-    width: open ? layout.size.width : undefined,
+    width: open ? layout.size.width + (beside ? SIDE : 0) : undefined,
     maxHeight: layout.room ? Math.max(120, layout.room - 56) : undefined,
   };
 
@@ -252,28 +256,23 @@ export default function AssistantDock({ onSearch }) {
             </button>
           </div>
 
+          <div className={beside ? 'flex items-start gap-2' : ''}>
           {showAvatar && (
             <div style={{ height: open ? layout.size.height : 120 }}
-              className={`shrink-0 overflow-hidden rounded-lg bg-indigo-50 dark:bg-indigo-950/40 ${photo ? '' : 'cursor-grab touch-none active:cursor-grabbing'}`}
-              title={photo ? undefined : 'Drag to turn, scroll to zoom. The eyes follow your cursor.'}>
-              {photo ? (
-                // While the guide speaks, a soft ring pulses around your picture.
-                <div className="flex h-full w-full items-center justify-center p-2">
-                  <img src={PHOTO_URL} alt="" data-talking={talking || undefined}
-                    className={`aspect-square h-full max-h-full rounded-full object-cover shadow-md ring-4 transition-shadow duration-300 ease-soft ${talking && !reduceMotion ? 'animate-pulse ring-indigo-400' : 'ring-white dark:ring-slate-800'}`} />
-                </div>
-              ) : (
-                <AvatarBoundary>
-                  <Suspense fallback={<div className="h-full w-full animate-pulse bg-indigo-100 dark:bg-indigo-900/40" />}>
-                    <Avatar3D face={face} talking={talking} still={reduceMotion} />
-                  </Suspense>
-                </AvatarBoundary>
-              )}
+              className={`${beside ? 'min-w-0 flex-1' : ''} shrink-0 overflow-hidden rounded-lg bg-indigo-50 dark:bg-indigo-950/40 ${photo ? '' : 'cursor-grab touch-none active:cursor-grabbing'}`}
+              title={photo ? 'Your talking avatar. It follows your cursor.' : 'Drag to turn, scroll to zoom. The eyes follow your cursor.'}>
+              <AvatarBoundary>
+                <Suspense fallback={<div className="h-full w-full animate-pulse bg-indigo-100 dark:bg-indigo-900/40" />}>
+                  {photo
+                    ? <PhotoAvatar3D src={photo.src} faceUrl={photo.faceUrl} face={face} talking={talking} still={reduceMotion} />
+                    : <Avatar3D face={face} talking={talking} still={reduceMotion} />}
+                </Suspense>
+              </AvatarBoundary>
             </div>
           )}
 
           {open && (
-            <div id="assistant-panel" role="group" aria-label="Assistant quick actions" className="mt-1 grid grid-cols-2 gap-1">
+            <div id="assistant-panel" role="group" aria-label="Assistant quick actions" className={`grid grid-cols-2 gap-1 ${beside ? 'w-52 shrink-0' : 'mt-1'}`}>
               {settings.suggestions && <Suggestions onNavigate={() => setOpen(false)} />}
               <Action icon="play" label="Continue my lesson" onClick={continueLesson}>Continue</Action>
               <Action icon="calendar" label="Due today: what is due?" onClick={dueToday}>Due today</Action>
@@ -290,7 +289,7 @@ export default function AssistantDock({ onSearch }) {
                   <span aria-hidden="true" className={`relative h-4 w-7 rounded-full transition-colors ${avatarOn ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-600'}`}>
                     <span className={`absolute top-0.5 h-3 w-3 rounded-full bg-white transition-all ${avatarOn ? 'left-3.5' : 'left-0.5'}`} />
                   </span>
-                  {photo ? 'Avatar' : '3D avatar'}
+                  Avatar
                 </button>
                 <button type="button" className="btn-ghost px-1.5 text-xs" aria-expanded={settingsOpen} aria-controls="assistant-settings"
                   onClick={() => setSettingsOpen((o) => !o)}>
@@ -300,6 +299,7 @@ export default function AssistantDock({ onSearch }) {
               {settingsOpen && <div id="assistant-settings" className="col-span-2"><AssistantSettings settings={settings} onChange={changeSettings} /></div>}
             </div>
           )}
+          </div>
         </div>
       )}
 

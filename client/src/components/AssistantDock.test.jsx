@@ -7,7 +7,7 @@ import ErrorCoach from './ErrorCoach.jsx';
 import { endpoints } from '../api/client.js';
 import { react, takePending, wins, completion, newlyFinished } from '../lib/assistant.js';
 import { explainError } from '../lib/errorCoach.js';
-import { clampPosition, footerFloor } from '../lib/dockLayout.js';
+import { clampPosition, footerFloor, tallFit } from '../lib/dockLayout.js';
 
 // three.js does not run in jsdom: replace the 3D part with a marker.
 vi.mock('./Avatar3D.jsx', () => ({
@@ -50,7 +50,7 @@ describe('<AssistantDock>', () => {
     expect(screen.getByTestId('avatar')).toHaveTextContent('sad');
 
     await userEvent.click(screen.getByRole('button', { name: 'Assistant' }));
-    await userEvent.click(screen.getByRole('switch', { name: '3D avatar' }));
+    await userEvent.click(screen.getByRole('switch', { name: 'Avatar' }));
     expect(screen.queryByTestId('avatar')).not.toBeInTheDocument();
     expect(localStorage.getItem('mern-sprint:study-buddy')).toBe('off');
   });
@@ -173,6 +173,15 @@ describe('dock position rules', () => {
 
   it('stays on the screen', () => {
     expect(clampPosition({ right: 5000, bottom: -40 }, box, view)).toEqual({ right: 736, bottom: 8 });
+  });
+
+  it('puts a tall picture beside the buttons on a short screen, so it keeps its height', () => {
+    const tall = { width: 224, height: 404 };
+    expect(tallFit(tall, 900, 1536)).toEqual({ height: 404, beside: false });
+    expect(tallFit(tall, 640, 1536)).toEqual({ height: 404, beside: true });
+    expect(tallFit(tall, 400, 1536)).toEqual({ height: 280, beside: true });
+    expect(tallFit(tall, 640, 400)).toEqual({ height: 215, beside: false }); // a phone has no room beside
+    expect(tallFit(tall, null, 1536)).toEqual({ height: 404, beside: false });
   });
 
   it('stays above the footer bar', () => {

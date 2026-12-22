@@ -1,6 +1,3 @@
-// The 3D assistant. Loaded with React.lazy, so three.js and the VRM reader only download when the avatar is on.
-// Model: a generic character made with VRM Avatar Maker. See CREDITS.md.
-// Head and shoulders, turning at most 30 degrees each way, so the back of the head is never shown.
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Object3D, Vector3 } from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -9,10 +6,29 @@ import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
 import { onWord } from '../lib/assistant.js';
 import { blinkWeight, breathing, ease, FACE_MS, FACES, gaze, headSway, nextBlink } from '../lib/avatarMotion.js';
 import { createMouth, VISEMES } from '../lib/lipSync.js';
+import { Ticker, useCursor, useResting } from './avatarParts.jsx';
 
 const MODEL = '/models/study-guide.vrm';
-// 30 pictures a second is smooth enough for idle movement and half the work of 60.
-const FRAME_MS = 1000 / 30;
+// Your own model, if you make one (for example in VRoid Studio, using your photo as a reference).
+// Save it as client/public/models/my-avatar.vrm: it is git-ignored and used instead of the guide.
+const PERSONAL = '/models/my-avatar.vrm';
+
+// Use my-avatar.vrm when it exists. The dev server answers a missing file with the HTML page,
+// so a real model is one that comes back OK and is not HTML.
+let chosen = null;
+function useModelUrl() {
+  const [url, setUrl] = useState(chosen);
+  useEffect(() => {
+    if (chosen) return undefined;
+    let live = true;
+    fetch(PERSONAL, { method: 'HEAD' })
+      .then((r) => (r.ok && !(r.headers.get('content-type') ?? '').includes('text/html') ? PERSONAL : MODEL))
+      .catch(() => MODEL)
+      .then((found) => { chosen = found; if (live) setUrl(found); });
+    return () => { live = false; };
+  }, []);
+  return url;
+}
 const ARMS_DOWN = 1.25; // radians; the model's rest pose has its arms held out sideways
 const DISTANCE = 1.25; // metres from the head
 const TURN = Math.PI / 6; // 30 degrees
@@ -20,8 +36,8 @@ const TILT = 0.17; // about 10 degrees up or down
 
 const withVrm = (loader) => loader.register((parser) => new VRMLoaderPlugin(parser));
 
-function useVrm() {
-  const gltf = useGLTF(MODEL, false, false, withVrm);
+function useVrm(url) {
+  const gltf = useGLTF(url, false, false, withVrm);
   return useMemo(() => {
     const { vrm } = gltf.userData;
     // Skinned meshes can be wrongly treated as off screen once the bones move.
@@ -34,23 +50,10 @@ function useVrm() {
   }, [gltf]);
 }
 
-// The cursor anywhere on the page, not only over the picture.
-function useCursor(invalidate) {
-  const cursor = useRef(null);
-  useEffect(() => {
-    const move = (e) => {
-      cursor.current = { x: e.clientX, y: e.clientY };
-      invalidate();
-    };
-    window.addEventListener('pointermove', move, { passive: true });
-    return () => window.removeEventListener('pointermove', move);
-  }, [invalidate]);
-  return cursor;
-}
 
 // face: { name, id } for a reaction. A new id shows it again.
-function Person({ face, talking, still }) {
-  const vrm = useVrm();
+function Person({ url, face, talking, still }) {
+  const vrm = useVrm(url);
   const { camera, gl, invalidate, controls } = useThree();
   const cursor = useCursor(invalidate);
   const [target] = useState(() => new Object3D());
@@ -140,45 +143,17 @@ function Placeholder() {
   );
 }
 
-// Asks for a new picture 30 times a second, and not at all while the tab is hidden or the avatar rests.
-function Ticker({ running }) {
-  const invalidate = useThree((s) => s.invalidate);
-  useEffect(() => {
-    let id = null;
-    const sync = () => {
-      clearInterval(id);
-      if (running && !document.hidden) id = setInterval(invalidate, FRAME_MS);
-    };
-    sync();
-    document.addEventListener('visibilitychange', sync);
-    return () => {
-      clearInterval(id);
-      document.removeEventListener('visibilitychange', sync);
-    };
-  }, [running, invalidate]);
-  return null;
-}
 
-// After the "idle" reaction the face settles for a moment, then drawing stops.
-function useResting(face) {
-  const [resting, setResting] = useState(false);
-  useEffect(() => {
-    setResting(false);
-    if (face?.name !== 'relaxed') return undefined;
-    const id = setTimeout(() => setResting(true), 2000);
-    return () => clearTimeout(id);
-  }, [face]);
-  return resting;
-}
 
 export default function Avatar3D({ face = null, talking = false, still = false }) {
   const resting = useResting(face);
+  const url = useModelUrl();
   return (
     <Canvas aria-hidden="true" frameloop="demand" dpr={[1, 1.5]} camera={{ position: [0, 1.45, DISTANCE], fov: 28, near: 0.1, far: 20 }}>
       <hemisphereLight args={['#ffffff', '#8888aa', 1.6]} />
       <directionalLight position={[1, 2, 3]} intensity={1.4} />
       <Suspense fallback={<Placeholder />}>
-        <Person face={face} talking={talking} still={still} />
+        {url ? <Person url={url} face={face} talking={talking} still={still} /> : <Placeholder />}
       </Suspense>
       <OrbitControls makeDefault enablePan={false} minDistance={0.8} maxDistance={1.8}
         minAzimuthAngle={-TURN} maxAzimuthAngle={TURN} minPolarAngle={Math.PI / 2 - TILT} maxPolarAngle={Math.PI / 2 + TILT} />

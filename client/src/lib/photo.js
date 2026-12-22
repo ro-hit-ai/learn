@@ -1,20 +1,40 @@
 import { useEffect, useState } from 'react';
 
-// Your own picture, client/public/avatar.jpg. It is git-ignored: it stays on your machine.
-export const PHOTO_URL = '/avatar.jpg';
+// Your own pictures, in client/public. All are git-ignored: they stay on your machine.
+// Each has a file saying where the eyes and mouth are (see photoFace.js). The first one found is used.
+export const PICTURES = [
+  // portrait: a half-body picture, taller in the dock. badge: the small round sidebar picture to use instead,
+  // badgeZoom: how close to crop it.
+  { src: '/avatar-halfbody.png', faceUrl: '/avatar-halfbody.json', portrait: true, badge: '/avatar-toon.png', badgeZoom: 1.25 },
+  { src: '/avatar-toon.png', faceUrl: '/avatar-toon.json', badgeZoom: 1.25 },
+  { src: '/avatar-cartoon.png', faceUrl: '/avatar-cartoon.json' },
+  { src: '/avatar.jpg', faceUrl: '/avatar.json' },
+];
 
-// True once the picture has loaded, false if there is none. Checked once per page load.
-let known = null;
+const loads = (src) => new Promise((resolve) => {
+  const img = new Image();
+  img.onload = () => resolve(true);
+  img.onerror = () => resolve(false);
+  img.src = src;
+});
+
+export async function findPicture(pictures = PICTURES, check = loads) {
+  for (const picture of pictures) {
+    if (await check(picture.src)) return picture;
+  }
+  return null;
+}
+
+// The picture to show, or null while looking and when there is none. Looked up once per page load.
+let search = null;
+let found = null;
 export function usePhoto() {
-  const [ok, setOk] = useState(known);
+  const [picture, setPicture] = useState(found);
   useEffect(() => {
-    if (known !== null) return undefined;
     let live = true;
-    const img = new Image();
-    img.onload = () => { known = true; if (live) setOk(true); };
-    img.onerror = () => { known = false; if (live) setOk(false); };
-    img.src = PHOTO_URL;
+    search ??= findPicture().then((p) => { found = p; return p; });
+    search.then((p) => live && setPicture(p));
     return () => { live = false; };
   }, []);
-  return ok === true;
+  return picture;
 }
