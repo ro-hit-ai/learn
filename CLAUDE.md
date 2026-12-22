@@ -35,3 +35,30 @@ One topic at a time. Each lesson = `content/modules/<module>/<topic>/<slug>.json
 Follow the existing lessons exactly (`closures` = js-worker, `use-state` = sandpack, `express-routing` = local-lab).
 The seed validates every file (see `server/src/seed/contentSchemas.js`) and prints which field is wrong.
 Lesson slugs must be unique across all modules. Add the slug to the right day in `content/plan/30-day-plan.json`.
+
+## Project state (22 Dec 2026)
+- Course: "AI Engineer Sprint", an 84-day plan. See `content/reference/ai-coverage-map.md`
+  and `content/plan/ai-plan.json`.
+- Work on `ai-engineer-sprint`. `wip/avatar-face` (`561e962`) holds parked avatar work: leave it
+  alone, don't merge it. Don't touch `main`, `step3-wip`, `wip/avatar-face-old` or the stash.
+  These are not on GitHub or in the Linux clone. `01da60b` copied the talking avatar from
+  `wip/avatar-face` without merging.
+- Remote: `origin` = github.com/ro-hit-ai/learn, with only `ai-engineer-sprint`. Never push.
+
+### Done: all planned modules and projects are written
+- A `48b7a07`, B `cecc2a3`, C `d53f876`, D `7d47a52`, E `e5e7ea4`, F `9a91225` (Days 1-66)
+- G `f7c2cd0` (Days 73-78)
+- P4 `b7e37cf`; P1, P2, P3, P5 and Module I (interview prep) `5e69b7b`
+- Plan, sidebar and dashboard `189cd61`; Day 65 Docker note `f1c58af`
+
+### Standards for every module
+- Outline first, then lessons. Include topic tests and a module test.
+- Run all code with the fake model, so it costs nothing. Real models are optional, with the
+  learner's key in the git-ignored `.env`. Mark anything not run.
+- Ask before installing any package, and give its size. Check free disk space before and after
+  (C: on Windows).
+- Load new lessons into the app's database and check them.
+- One commit per module. Never push.
+
+### Known issue
+- On Windows, `npm test` sometimes crashes at startup (Node 0xC0000409). Rerun it.
