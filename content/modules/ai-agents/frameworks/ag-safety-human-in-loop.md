@@ -214,6 +214,45 @@ whole thing in a box:
 - **No secrets inside.** Not in files, not in environment variables. What isn't there can't leak.
 - **Limits** on time, memory and disk.
 
+## When this goes wrong in production: the yes that was three hours old
+
+> **Invented example.** The shop and all numbers are made up. The technical cause is real.
+
+**What happened.** At 11:00 the agent asks: "Refund 40 euros for order 1042?" It saves its state and waits. The manager is in a meeting.
+At 13:00 the customer phones, and a colleague refunds the order by hand. At 14:00 the manager sees the question, and clicks "yes". The
+customer gets 40 euros twice.
+
+**The first idea, and why it was wrong.** "The manager should have checked." The question showed the real details, and they were right, at 11:00.
+A person can't see what has changed since then. The code can.
+
+**The cause.** The approval was checked, but the **world** wasn't checked again. Between question and action lie seconds in a test, and hours in real life.
+
+**The fix.** Look again just before you act:
+
+```python
+def refund_if_still_right(order, approval, now, max_age=30 * 60):
+    if now - approval["asked_at"] > max_age:
+        return "ask again: the question is too old"
+    if order["refunded"]:
+        return "stop: already refunded"
+    if order["total"] != approval["euros"]:
+        return "ask again: the order has changed"
+    order["refunded"] = True
+    return f"refunded {approval['euros']} euros"
+
+yes = {"asked_at": 0, "euros": 40}
+print(refund_if_still_right({"total": 40, "refunded": False}, yes, now=60))         # refunded 40 euros
+print(refund_if_still_right({"total": 40, "refunded": True}, yes, now=60))          # stop: already refunded
+print(refund_if_still_right({"total": 40, "refunded": False}, yes, now=3 * 3600))   # ask again: the question is too old
+```
+
+In a real shop, the check and the refund must be **one** step in the database, or two of them can still pass at the same moment. An
+idempotency key made from the order number (`refund-1042`) is the last line of defence, and only if the refund by hand uses the same key.
+
+**What would have shown it earlier?** A test in which something changes **between** the question and the answer. Most tests say yes at once, so they never see this.
+
+**Your turn.** Which of your agent's actions would be wrong if the "yes" arrived tomorrow?
+
 ## Common mistakes
 
 - Believing the system prompt is a security layer.

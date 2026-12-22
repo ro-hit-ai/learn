@@ -379,6 +379,45 @@ def test_reports_only_group_by_known_columns():
 
 Check the price page for jumps. For example, `claude-haiku-5-5` costs five times as much for prompts over 100,000 tokens (checked December 2026).
 
+## When this goes wrong in production: one line that tripled the bill
+
+> **Invented example.** The company and all numbers are made up. The technical cause is real.
+
+**What happened.** The daily model bill goes from 40 to 130 dollars. The number of users is the same, all evals are green, and nobody has complained.
+It's noticed eleven days later, on the invoice.
+
+**The first idea, and why it was wrong.** "Somebody is abusing the bot." But the ledger shows that the increase is spread evenly over all users.
+That speaks for a change in the app, not for one person.
+
+**The cause.** Customers had asked "Are you open now?", so somebody added a helpful first line to the system prompt: the current time, with seconds. After
+that, no two requests were the same, and no two prompts had the same start. Both caches stopped working, without any error:
+
+```python
+import hashlib
+
+RULES = "You answer questions for a bike shop."
+
+def hits(make_prompt, requests=100):
+    seen, count = set(), 0
+    for second in range(requests):
+        text = make_prompt(second) + "When are you open?"
+        key = hashlib.sha256(text.encode()).hexdigest()
+        count += key in seen
+        seen.add(key)
+    return count
+
+print(hits(lambda s: RULES))                          # 99
+print(hits(lambda s: f"Time: 12:00:{s}\n{RULES}"))    # 0
+```
+
+**The fix.** Move the time behind everything that stays the same, so the provider's prompt cache works again. For your own exact cache that isn't enough, because
+its key is the whole request. So add the time only to questions that need it, or let the model ask for it with a tool.
+
+**What would have shown it earlier?** Two things, both cheap. A test that builds the system prompt twice, some seconds apart, and compares the two. And an alarm on
+**dollars per request** and on the hit rate. Evals look at the quality of the answers, and the quality was fine.
+
+**Your turn.** What else changes with each request and might sneak into the start of a prompt? Find three examples.
+
 ## Common mistakes
 
 - A semantic cache in front of questions about "my order".

@@ -172,6 +172,41 @@ that waits or uses randomness.
 - Make tool actions **idempotent** (a request id, "only book once") before you retry anything with side effects.
 - Count failures. If a provider fails repeatedly, stop calling it for a minute (a *circuit breaker*) instead of adding load.
 
+## When this goes wrong in production: the retry storm
+
+> **Invented example.** The company and all numbers are made up. The technical cause is real.
+
+**What happened.** Every night a job summarises 300 documents. One night the provider is overloaded for four minutes. In the
+morning, the job has failed, and the customer chat was down for an hour, long after the provider had recovered.
+
+**The first idea, and why it was wrong.** "We need a higher rate limit." But on a normal night the job makes 300 calls. So where did
+all the others come from?
+
+**The cause.** Three people had each added retries, at three levels, and each of them was right on their own:
+
+```python
+tries = {"SDK (1 + 2 retries)": 3, "our own loop": 3, "job queue": 5}
+calls = 1
+for n in tries.values():
+    calls *= n
+print(calls, "calls for one document,", calls * 300, "for the job")
+# 45 calls for one document, 13500 for the job
+```
+
+The storm used up the limit per minute, and the chat shares that limit. A second API key wouldn't have helped: providers usually
+count per organisation or project, not per key.
+
+**The fix**
+
+1. Retries at **one** level. The SDK gets `max_retries=0`, and the queue puts a failed document back for later instead of trying at once.
+2. The job may only run a few calls at the same time, so there's always room for the chat.
+3. After several failures in a row, the job pauses for some minutes (a circuit breaker).
+
+**What would have shown it earlier?** A test with a fake client that always fails, and one assertion: the number of calls for one
+document is at most 3. It must run through **all** the levels, not only your own function.
+
+**Your turn.** Count the levels in your last project. How many calls does one failing request make, in the worst case?
+
 ## Common mistakes
 
 - No timeout, so one stuck request holds a worker for ten minutes.

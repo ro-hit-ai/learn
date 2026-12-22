@@ -231,6 +231,44 @@ def test_access_filter():
 The `manifest` is the job's memory between runs. Save it as JSON next to a file-based index, or keep it in a
 `documents` table next to the `chunks` table in Postgres, updated in the same transaction as the chunks.
 
+## When this goes wrong in production: the index that emptied itself
+
+> **Invented example.** The company and all numbers are made up. The technical cause is real, and `sync` above has this weakness too.
+
+**What happened.** On Tuesday morning the help bot answers "I can't find that in our pages" to 7 of 10 questions. On Monday it was 1 of 20.
+Nobody has released anything. The nightly ingestion job is green.
+
+**The first idea, and why it was wrong.** "The new model version is worse." Two hours went into the prompt. A look at the
+retrieved ids would have taken one minute: for most questions, the right page wasn't in the index at all.
+
+**The cause.** The pages come from another system, 200 at a time. That night, the export stopped after the first 200 of 1,840 pages, without
+an error. For the job, a page that isn't in the list is a deleted page. So it did exactly what it was written to do, and deleted 1,640 pages.
+
+**The fix.** A job that deletes needs a limit, and somebody to ask when it's passed:
+
+```python
+def check_deletes(known, current, limit=0.10):
+    """Stop before anything is deleted if too many pages have vanished at once."""
+    gone = [doc_id for doc_id in known if doc_id not in current]
+    if known and len(gone) / len(known) > limit:
+        raise RuntimeError(f"{len(gone)} of {len(known)} pages are missing. Is the export complete?")
+    return gone
+
+pages = {f"page-{n}" for n in range(1840)}
+print(len(check_deletes(pages, pages - {"page-7"})))        # 1: a normal day
+try:
+    check_deletes(pages, {f"page-{n}" for n in range(200)})
+except RuntimeError as err:
+    print(err)      # 1640 of 1840 pages are missing. Is the export complete?
+```
+
+Call it at the **start** of `sync`, before the first change. And keep yesterday's index until today's has passed the golden set.
+
+**What would have shown it earlier?** An alarm on two numbers: pages in the index, and the share of "I can't find that" answers. "The job is
+green" only means that it didn't crash.
+
+**Your turn.** A really big clean-up will also trigger the limit. How should a person say "yes, this is right", without switching the check off for ever?
+
 ## Common mistakes
 
 - Re-embedding the whole collection every night "to be safe": slow, costly, and it hides real failures.
