@@ -4,7 +4,7 @@
   "scope": "module",
   "ref": "ai-interview",
   "passMark": 75,
-  "timeLimitMin": 25,
+  "timeLimitMin": 35,
   "questions": [
     {
       "id": "q1",
@@ -138,6 +138,76 @@
       ],
       "answer": 1,
       "explanation": "So give sources, allow \"I don't know\", and check in code."
+    },
+    {
+      "id": "q11",
+      "type": "mcq",
+      "tag": "communication",
+      "prompt": "The interviewer asks about a tool you've never used. What's the strongest answer?",
+      "options": [
+        "\"Yes, I know it well\", and then something general that fits every tool of this kind",
+        "\"I don't know it\", and then silence",
+        "\"I haven't used it. X solves the same problem, like this. Then compare the two on one or two points.\"",
+        "\"That tool isn't important any more, most teams have moved to something else\""
+      ],
+      "answer": 2,
+      "explanation": "You're honest, you show what you do know, and you show how you think. The second question always uncovers a bluff."
+    },
+    {
+      "id": "q12",
+      "type": "mcq",
+      "tag": "system-design",
+      "prompt": "\"Design a chatbot for our shop.\" What do you do in the first minutes?",
+      "options": [
+        "Ask about users, load, data and the cost of mistakes before you draw anything",
+        "Draw a vector database in the middle, because every chatbot needs one, and build around it",
+        "Name the model you'd use and explain why it's better than the others on the market",
+        "Start with the login"
+      ],
+      "answer": 0,
+      "explanation": "The answers decide the design. Ten questions a day on five pages needs no vector database. The interviewer often leaves these things open on purpose."
+    },
+    {
+      "id": "q13",
+      "type": "mcq",
+      "tag": "hash-map",
+      "prompt": "You have a correct solution that compares all pairs, and 15 minutes left. You think there's a faster way. What do you do?",
+      "options": [
+        "Delete it straight away and start again with the fast one, because only the best solution counts",
+        "Say it's finished and wait",
+        "Think in silence until the fast way is completely clear, so that you don't confuse anybody",
+        "Name the cost and the better idea, then improve it"
+      ],
+      "answer": 3,
+      "explanation": "A working solution is worth a lot, so don't throw it away. Naming the cost and the idea aloud earns points even if you run out of time."
+    },
+    {
+      "id": "q14",
+      "type": "mcq",
+      "tag": "budgets",
+      "prompt": "In your LLM gateway design, a team has used up its monthly budget on the 20th. Its app serves customers. What should happen?",
+      "options": [
+        "The gateway stops all calls at once, because a budget that can be passed isn't a budget",
+        "Nothing, because customers come first",
+        "A rule agreed beforehand: warnings, then a step per app that fits how important it is",
+        "The gateway quietly takes the money from another team that has used less than planned"
+      ],
+      "answer": 2,
+      "explanation": "For example: warnings at 50% and 80%, then a cheaper model or a hard stop. Interviewers like to hear that a limit is also a decision about people. A test tool can stop. An app for customers needs a softer step, and somebody who has been warned in time."
+    },
+    {
+      "id": "q15",
+      "type": "mcq",
+      "tag": "caching",
+      "prompt": "You suggest a semantic cache for a product with many client companies. The interviewer asks: \"One cache for everybody?\" What do you answer?",
+      "options": [
+        "Yes, because a shared cache has a much higher hit rate and saves every client money",
+        "No: the client belongs in the key",
+        "Yes, if the similarity threshold is so high that only nearly identical questions match",
+        "No, because semantic caches never work"
+      ],
+      "answer": 1,
+      "explanation": "A leak between clients costs far more than the saved calls. A high threshold doesn't help: the two questions can be exactly the same and the right answers still differ."
     }
   ]
 }

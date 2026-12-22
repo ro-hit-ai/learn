@@ -4,7 +4,7 @@
   "scope": "module",
   "ref": "ai-rag",
   "passMark": 75,
-  "timeLimitMin": 25,
+  "timeLimitMin": 35,
   "questions": [
     {
       "id": "q1",
@@ -128,6 +128,80 @@
         "injection"
       ],
       "explanation": "Indirect prompt injection: treat sources as data, wrap and escape them, and keep tools and secrets out of reach."
+    },
+    {
+      "id": "q11",
+      "type": "mcq",
+      "tag": "evaluation",
+      "prompt": "recall@5 is 0.92, but 30% of the answers are wrong. Where do you look first?",
+      "options": [
+        "At the embedding model, because better vectors improve every later step of the system",
+        "At the chunk size, because wrong chunks are the most common problem in RAG",
+        "At answers whose right source was found",
+        "At the vector database, because it may be too slow"
+      ],
+      "answer": 2,
+      "explanation": "Search finds the right page 92% of the time, so it can't explain 30% wrong answers. Look for contradicting pages, the prompt and the order. Two separate numbers tell you which half to fix."
+    },
+    {
+      "id": "q12",
+      "type": "mcq",
+      "tag": "hybrid-search",
+      "prompt": "On your 40 test questions, hybrid search finds the page for 37, and the simple search for 36. Hybrid is twice as slow and needs a second index. What do you do?",
+      "options": [
+        "Keep the simple one and collect more test questions, above all ones with codes and names, before you decide",
+        "Take hybrid, because 37 is more than 36 and quality matters more than speed",
+        "Take hybrid, because most large companies have moved to it by now",
+        "Drop both and buy a larger embedding model"
+      ],
+      "answer": 0,
+      "explanation": "With 40 questions, a difference of one is noise. More complexity needs a clear gain. Exact codes and names are where hybrid search usually wins, so test those."
+    },
+    {
+      "id": "q13",
+      "type": "mcq",
+      "tag": "access-control",
+      "prompt": "Some pages are for staff only. A teammate adds to the prompt: \"Never reveal staff pages to customers.\" Is that enough?",
+      "options": [
+        "Yes, if the sentence stands at the very top of the prompt, where the model pays most attention",
+        "No: filter staff pages out in the search, by login, so that they never reach the prompt",
+        "Yes, with a model that follows instructions well",
+        "No: search the finished answer for the word \"staff\" and block it if it appears"
+      ],
+      "answer": 1,
+      "explanation": "What isn't in the prompt can't leak. An instruction works most of the time, and \"most of the time\" isn't good enough for access."
+    },
+    {
+      "id": "q14",
+      "type": "mcq",
+      "tag": "chunking",
+      "prompt": "Your price table is cut into chunks of 500 characters. For \"cargo bike per day\" the bot often gives the price of another bike. What's the best fix?",
+      "options": [
+        "Raise k from 5 to 20, so that all the parts of the table are found and sent together",
+        "Use a more expensive model, because it understands tables that were cut into pieces",
+        "A sentence in the prompt: \"Read tables carefully\"",
+        "Split along the rows and repeat the header each time"
+      ],
+      "answer": 3,
+      "explanation": "Half a table without its header is just numbers. No model can know which column they belong to. Repair the data before you repair the model."
+    },
+    {
+      "id": "q15",
+      "type": "multi",
+      "tag": "grounding",
+      "prompt": "Customers ask about things that aren't in your pages, and the bot invents answers. Which steps really help? (choose all)",
+      "options": [
+        "Allow and show the answer \"I can't find that in our pages\"",
+        "Add questions without an answer to the golden set",
+        "Always return at least five chunks, so the model has something to work with",
+        "Don't call the model when the search finds nothing relevant"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "A model that only ever sees questions with answers learns nothing from your tests about saying no. Five unrelated chunks make it worse: they look like material for an answer."
     }
   ]
 }

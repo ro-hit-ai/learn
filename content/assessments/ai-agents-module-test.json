@@ -4,7 +4,7 @@
   "scope": "module",
   "ref": "ai-agents",
   "passMark": 75,
-  "timeLimitMin": 25,
+  "timeLimitMin": 35,
   "questions": [
     {
       "id": "q1",
@@ -142,6 +142,76 @@
         "reducer function"
       ],
       "explanation": "`operator.add` is a common reducer for lists. Without a reducer, the new value replaces the old one."
+    },
+    {
+      "id": "q11",
+      "type": "mcq",
+      "tag": "design",
+      "prompt": "Every invoice goes through the same steps: read it, check the sum, save it. A colleague wants to build an agent for this. What do you say?",
+      "options": [
+        "Good idea, because agents are more modern",
+        "Good idea, as long as the agent gets a step limit and a clear description of its goal",
+        "Write the steps as code, with a model only for reading the invoice, because the path never changes",
+        "Use three small agents, one for each step, so that each of them can concentrate on its job"
+      ],
+      "answer": 2,
+      "explanation": "If you can draw the path, you don't need a model to choose it. Fixed steps are cheaper, faster and easy to test."
+    },
+    {
+      "id": "q12",
+      "type": "mcq",
+      "tag": "human-in-the-loop",
+      "prompt": "Your agent asks for approval 120 times a day. The log shows that people click \"yes\" after two seconds. What do you change?",
+      "options": [
+        "Allow small, reversible actions and ask only for the rest, with a daily limit and the real details in each question",
+        "Make the button red and add a warning that explains how important a careful check is",
+        "Ask a second time after each \"yes\", so that nobody can approve something by accident",
+        "Remove approvals, because nobody reads them"
+      ],
+      "answer": 0,
+      "explanation": "An approval that nobody reads isn't a protection, only a delay. Fewer, better questions get real attention, and the limit covers the small ones."
+    },
+    {
+      "id": "q13",
+      "type": "mcq",
+      "tag": "tools",
+      "prompt": "Your agent has 40 tools and often picks the wrong one. What do you try first?",
+      "options": [
+        "A larger model",
+        "A list of all 40 tools with examples at the top of the system prompt, in capital letters",
+        "A higher step limit, so that the agent has time to notice a wrong choice and correct itself",
+        "Offer only the tools that this kind of task needs"
+      ],
+      "answer": 3,
+      "explanation": "Forty descriptions use up tokens and compete with each other. Rewrite the ones that sound alike, too. If two descriptions sound alike to you, the model can't tell them apart either. More steps only hide the problem and cost money."
+    },
+    {
+      "id": "q14",
+      "type": "mcq",
+      "tag": "memory",
+      "prompt": "The memory says \"lives in Munich\". Now the user writes: \"I've moved to Berlin.\" What should be saved?",
+      "options": [
+        "Both sentences, because the model can work with more information better than with less",
+        "One value for \"city\", replaced by Berlin, with the date of the change next to it",
+        "Nothing, because it's personal",
+        "The whole conversation, so that the model can work out the current city by itself"
+      ],
+      "answer": 1,
+      "explanation": "Two facts that contradict each other make every later answer a matter of luck. One key per fact keeps the memory clean, and the date helps when you have to look into a problem."
+    },
+    {
+      "id": "q15",
+      "type": "mcq",
+      "tag": "testing",
+      "prompt": "Your test checks the agent's final answer, and it's green. In production, the agent called the refund tool twice, and only the shop system stopped the second refund. What was missing?",
+      "options": [
+        "A larger model, because small ones often repeat a call that has already worked",
+        "A longer system prompt that says clearly that each refund may be made only once",
+        "A test of the steps: which tools, how often, with what",
+        "A test with the real refund system"
+      ],
+      "answer": 2,
+      "explanation": "The right answer by a dangerous path is still a bug. For agents, test the path too. And keep the protection in the shop system: it just saved you money."
     }
   ]
 }

@@ -4,7 +4,7 @@
   "scope": "module",
   "ref": "ai-python-apis",
   "passMark": 75,
-  "timeLimitMin": 25,
+  "timeLimitMin": 35,
   "questions": [
     {
       "id": "q1",
@@ -126,6 +126,76 @@
         "exception"
       ],
       "explanation": "`log.exception(\"could not read %s\", path)` is `log.error` plus the stack trace."
+    },
+    {
+      "id": "q11",
+      "type": "mcq",
+      "tag": "timeouts",
+      "prompt": "Your page loads the order, the customer and \"you may also like\" at the same time with `gather`. The last one sometimes takes 20 seconds. What do you change?",
+      "options": [
+        "Give the recommendations their own short timeout, and show the page without them once that time is up",
+        "Raise the timeout of the whole page to 30 seconds, so that everything has time to finish",
+        "Load the three one after the other, so that a slow one can't disturb the others",
+        "Retry the recommendations up to three times, because the next try is often faster"
+      ],
+      "answer": 0,
+      "explanation": "Decide what the page can live without, and show it without that part if the time is up. The order is essential, recommendations aren't. More retries would make a slow page slower."
+    },
+    {
+      "id": "q12",
+      "type": "mcq",
+      "tag": "sql",
+      "prompt": "A colleague builds a query with an f-string from a search box and says: \"Only our own staff use this page.\" What do you answer?",
+      "options": [
+        "That's fine, because staff have a login and would never attack their own company",
+        "That's fine, if you remove quotes and semicolons from the input before you use it",
+        "Use parameters anyway, also for internal pages",
+        "Replace the page with one that has no search"
+      ],
+      "answer": 2,
+      "explanation": "Parameters aren't only about attackers. They also make normal input work. Removing characters by hand always misses a case."
+    },
+    {
+      "id": "q13",
+      "type": "mcq",
+      "tag": "mocking",
+      "prompt": "All 200 tests are green, with a fake for the partner's API. In production everything fails, because the partner renamed a field. What do you add?",
+      "options": [
+        "Nothing, because nobody can test for that",
+        "Replace all the fakes with calls to the real API, because a fake can never find a real problem",
+        "Write more fakes with more fields, until every answer the partner could give is covered",
+        "Keep the fakes, and add one scheduled check against the real API that runs every night"
+      ],
+      "answer": 3,
+      "explanation": "Fakes test your code against what you believe about the partner. One regular real check tests the belief. Using the real API everywhere would make the tests slow, costly and unreliable."
+    },
+    {
+      "id": "q14",
+      "type": "mcq",
+      "tag": "async",
+      "prompt": "An `async def` endpoint does 8 seconds of pandas work. During that time all other requests wait. What's the right fix?",
+      "options": [
+        "Put `await asyncio.sleep(0)` before the calculation, so that the other requests get a turn",
+        "Move the calculation to a background job or another process",
+        "Move the pandas code into a second `async def` function and call it with `await`",
+        "Increase the timeout of the other requests"
+      ],
+      "answer": 1,
+      "explanation": "The loop has one thread, and a calculation doesn't give it back. Writing `async` in front of a function doesn't change that; only work that really waits (network, disk) can share the loop."
+    },
+    {
+      "id": "q15",
+      "type": "mcq",
+      "tag": "validation",
+      "prompt": "A partner sometimes sends the price as `\"12,50\"` instead of `12.5`, and your Pydantic model refuses it. What do you do?",
+      "options": [
+        "Change the field to `str`, so that everything is accepted and nothing stops the import any more",
+        "Set the price to 0 when it can't be read, and write a line to the log so nobody is disturbed",
+        "Write a validator that converts this one format and refuses the rest, and tell the partner about it",
+        "Turn off validation for this partner"
+      ],
+      "answer": 2,
+      "explanation": "Accept what you understand, at the edge, tell the partner, and keep the inside of your app clean. `str` moves the problem to every place that uses the price, and a silent 0 is the most expensive option."
     }
   ]
 }

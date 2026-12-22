@@ -4,7 +4,7 @@
   "scope": "module",
   "ref": "ai-python",
   "passMark": 75,
-  "timeLimitMin": 25,
+  "timeLimitMin": 35,
   "questions": [
     {
       "id": "q1",
@@ -122,6 +122,76 @@
         "lru_cache"
       ],
       "explanation": "`@functools.lru_cache(maxsize=...)` keeps the most recently used results."
+    },
+    {
+      "id": "q11",
+      "type": "mcq",
+      "tag": "exceptions",
+      "prompt": "A nightly script reads 5,000 JSON files. File 312 is broken, so the script stops and nothing is saved. What would you do?",
+      "options": [
+        "Put `try/except Exception: pass` around the whole loop, because then the script always reaches the end",
+        "Catch `json.JSONDecodeError` around each file, log its name, and go on, then report the number of failures at the end",
+        "Delete files that can't be read before the loop starts, because broken files are useless anyway",
+        "Leave it, because a script should always stop at the first error"
+      ],
+      "answer": 1,
+      "explanation": "One bad file shouldn't cost you 4,999 good ones, and it mustn't disappear silently either, so report the number of failures at the end. A narrow `except` around one file gives you both. The broad one would also hide real bugs in your code."
+    },
+    {
+      "id": "q12",
+      "type": "mcq",
+      "tag": "caching",
+      "prompt": "`get_price(bike)` reads prices from a database and is slow. Prices change every morning, and the service runs for weeks. A colleague adds `@lru_cache`. What do you say?",
+      "options": [
+        "Good, because the function always gives the same result for the same bike",
+        "Good, as long as `maxsize` is large enough to hold every bike in the shop",
+        "Use a global dict instead, because it does the same job and is a little faster",
+        "Not like this: entries never expire"
+      ],
+      "answer": 3,
+      "explanation": "`lru_cache` removes entries only when it's full, never because they're old, so tomorrow it still returns today's price. Add a time limit, or clear it every morning. It fits results that can't change. A dict has the same problem."
+    },
+    {
+      "id": "q13",
+      "type": "mcq",
+      "tag": "generators",
+      "prompt": "You need the number of requests and the average response time from a 6 GB log, on a laptop with 8 GB of memory. What's the best plan?",
+      "options": [
+        "Go through the lines once with a running count and sum, so nothing has to stay in memory",
+        "Read all lines into a list first, so that you can simply use `len()` and `sum()` on it",
+        "Make a generator, call `sum()` on it, and then count the items of the same generator",
+        "Split the file by hand into ten smaller files first"
+      ],
+      "answer": 0,
+      "explanation": "Two numbers are all you need to remember. The list may not fit in memory, and a generator is empty after the first pass, so counting it afterwards gives 0."
+    },
+    {
+      "id": "q14",
+      "type": "mcq",
+      "tag": "dataclasses",
+      "prompt": "A dict with nine keys travels through six files. Twice this month a typo in a key caused a `KeyError` for a customer. What helps most?",
+      "options": [
+        "Use `.get()` with a default everywhere, so that a missing key can never raise an error again",
+        "Write the list of allowed keys in a comment at the top of each of the six files",
+        "Turn it into a dataclass and run a type checker",
+        "Catch `KeyError` in the main program"
+      ],
+      "answer": 2,
+      "explanation": "`.get()` turns a loud error into a quiet `None`, which is harder to find. A dataclass writes the shape down once, in a place that tools can check."
+    },
+    {
+      "id": "q15",
+      "type": "mcq",
+      "tag": "venv",
+      "prompt": "Your script runs on your laptop. On the server the same code stops with an `AttributeError` inside a library. What do you check first?",
+      "options": [
+        "Whether the server has enough memory",
+        "Whether both have the same version of the library, because the server may have installed a newer one",
+        "Whether the code has a typo that only shows up on Linux and not on your laptop",
+        "Whether the library should be replaced by one that's maintained more actively"
+      ],
+      "answer": 1,
+      "explanation": "Same code, different result: look at what's different. Without pinned versions, two installs on different days can give two versions. A lock file prevents this."
     }
   ]
 }

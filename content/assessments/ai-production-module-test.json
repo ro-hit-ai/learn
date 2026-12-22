@@ -4,7 +4,7 @@
   "scope": "module",
   "ref": "ai-production",
   "passMark": 75,
-  "timeLimitMin": 25,
+  "timeLimitMin": 35,
   "questions": [
     {
       "id": "q1",
@@ -138,6 +138,80 @@
         "a smoke test"
       ],
       "explanation": "Is it up, does the main thing work, and is it closed to strangers?"
+    },
+    {
+      "id": "q11",
+      "type": "mcq",
+      "tag": "llm-judge",
+      "prompt": "An LLM judge gives the new prompt 8.1 points and the old one 7.9. The team wants to release. What do you do first?",
+      "options": [
+        "Release it, because the judge has seen every case and the number is clearly higher than before",
+        "Ask the judge for its reasons and take a vote",
+        "Read the cases that differ, and compare the judge with people on some labelled ones",
+        "Take a larger judge and repeat the run until the difference between the two is clear"
+      ],
+      "answer": 2,
+      "explanation": "A difference of 0.2 can be noise or a taste for longer answers. A judge is a measuring tool, and you need to know how far it's off. Repeating until you like the result isn't measuring."
+    },
+    {
+      "id": "q12",
+      "type": "mcq",
+      "tag": "rollback",
+      "prompt": "Ten minutes after a release, complaints triple. You don't know the cause yet. What's the first step?",
+      "options": [
+        "Find the cause first, because otherwise you might roll back a release that isn't to blame",
+        "Write a quick fix and put it straight into production, because that's the fastest way",
+        "Wait an hour, to get more data",
+        "Go back to the last version, then look for the cause in peace, with the traces of those ten minutes"
+      ],
+      "answer": 3,
+      "explanation": "A rollback is cheap if you've prepared it, and every minute of searching costs your users something. The traces of the bad ten minutes are still there afterwards."
+    },
+    {
+      "id": "q13",
+      "type": "mcq",
+      "tag": "budgets",
+      "prompt": "One customer causes 60% of your model costs this month. What do you do first?",
+      "options": [
+        "Look at what these calls are, then decide on a limit",
+        "Block the customer until the end of the month, to protect the budget of all the others",
+        "Move everybody to a cheaper model, because that lowers the costs of this customer too",
+        "Raise the budget, because usage is a good sign"
+      ],
+      "answer": 0,
+      "explanation": "The same number can mean a bug, abuse or your best customer, and each needs a different answer. That's why the ledger stores user, feature and tokens."
+    },
+    {
+      "id": "q14",
+      "type": "mcq",
+      "tag": "fallback",
+      "prompt": "You have a fallback model for outages. It has never been used. What's the real risk?",
+      "options": [
+        "There's no real risk, because it's only used for a few minutes in a rare emergency",
+        "It may fail on the day you need it, so test it regularly with your own evals",
+        "It costs money every month, even in the months in which it isn't used at all",
+        "It makes the main model slower"
+      ],
+      "answer": 1,
+      "explanation": "Prompts, tools and output formats often need small changes for another model. A fallback that nobody has tested is a hope, not a plan."
+    },
+    {
+      "id": "q15",
+      "type": "multi",
+      "tag": "pii",
+      "prompt": "You want to log support chats to improve the bot. Which choices are sensible? (choose all)",
+      "options": [
+        "Mask names, emails and card numbers before saving",
+        "Delete logs after a fixed time",
+        "Save the version of the prompt and the ids of the sources with each answer",
+        "Keep everything unmasked for ever, because you may need it one day"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "You need to understand mistakes, not to know who wrote. What you don't store can't leak. The versions are harmless and are often the key to the problem."
     }
   ]
 }

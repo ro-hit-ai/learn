@@ -4,7 +4,7 @@
   "scope": "module",
   "ref": "ai-ml",
   "passMark": 75,
-  "timeLimitMin": 25,
+  "timeLimitMin": 35,
   "questions": [
     {
       "id": "q1",
@@ -137,6 +137,76 @@
         "low rank adaptation"
       ],
       "explanation": "LoRA means low-rank adaptation. Often less than 1% of the numbers are trained."
+    },
+    {
+      "id": "q11",
+      "type": "mcq",
+      "tag": "leakage",
+      "prompt": "Your model predicts which customers will cancel, with 99% accuracy. One column is `cancellation_fee_paid`. What do you think?",
+      "options": [
+        "A great result. Release it, and watch in the first weeks whether the accuracy stays that high",
+        "That column gives the answer away. Remove it and measure again, even if the score drops a lot",
+        "The model probably needs more layers to use this column even better than now",
+        "99% is too low for this task"
+      ],
+      "answer": 1,
+      "explanation": "If a result is too good, look for a leak first. Ask of every column: would I know this value at the moment of the prediction?"
+    },
+    {
+      "id": "q12",
+      "type": "mcq",
+      "tag": "precision-recall",
+      "prompt": "0.5% of payments are fraud. A model reaches 99.5% accuracy. What do you ask?",
+      "options": [
+        "Nothing, because 99.5% is an excellent result for a task that's this difficult",
+        "Whether more training data would bring the accuracy up to 99.9%",
+        "Whether it uses a neural network",
+        "How many of the real frauds it finds"
+      ],
+      "answer": 3,
+      "explanation": "With rare cases, accuracy mostly measures how rare they are. Recall and precision for the rare class tell you whether the model does anything at all."
+    },
+    {
+      "id": "q13",
+      "type": "mcq",
+      "tag": "train-test-split",
+      "prompt": "You have three years of sales and want to predict next month. How do you split the data?",
+      "options": [
+        "By time: train on older months, test on the newest ones, as in real use",
+        "At random, because then every month has the same chance to be in the test, and that's fair",
+        "Test on the oldest months, because their numbers are complete and won't change",
+        "No split, because three years isn't much data"
+      ],
+      "answer": 0,
+      "explanation": "The test should look like real use, and there you never know the future. A random split lets the model learn from March to \"predict\" February."
+    },
+    {
+      "id": "q14",
+      "type": "mcq",
+      "tag": "fine-tuning",
+      "prompt": "Prices change every week. The team wants to fine-tune the model each week, so it knows them. Your advice?",
+      "options": [
+        "Yes, and use LoRA, because it makes training every week cheap enough to be worth it",
+        "Yes, but only once a month",
+        "No: look the prices up and put them in the prompt at the moment of the question",
+        "No: a larger model already knows most prices, and it can work out the rest"
+      ],
+      "answer": 2,
+      "explanation": "Facts that change belong in a source you can edit and quote. After fine-tuning, the model may still mix old and new prices, and nobody can see where a number came from."
+    },
+    {
+      "id": "q15",
+      "type": "mcq",
+      "tag": "overfitting",
+      "prompt": "You tried 40 settings and took the one with the best score **on the test set**. What's the problem?",
+      "options": [
+        "There's no problem, because comparing settings is exactly what the test set is for",
+        "40 is too few",
+        "You should have taken a setting from the middle, because the best one is always overfitted",
+        "The score is too good, because you chose by it"
+      ],
+      "answer": 3,
+      "explanation": "With 40 tries, one is lucky. Choose with validation data or cross-validation, and use the test set once, at the end."
     }
   ]
 }
