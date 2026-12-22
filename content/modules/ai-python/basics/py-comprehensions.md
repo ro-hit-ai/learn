@@ -89,6 +89,41 @@ print(words, round(words / 0.75))   # 11 15
 
 Real token counts come from the model's tokenizer (module C). The pattern is the same: one generator, one `sum`.
 
+## Why it works this way
+
+**Why can a generator be read only once?** It doesn't hold any values. It holds a place in the recipe: "I'm here, ask me for the next
+one". When it reaches the end, there's no way back. A list is the opposite: all the values are there, and so is the memory they need.
+
+**"Lazy" also means "later".** The work happens when you read the values, not when you write the expression:
+
+```python
+rate = 2
+prices = (n * rate for n in [10, 20])
+rate = 100
+print(list(prices))     # [1000, 2000]: rate is read now, not above
+```
+
+So a mistake inside a generator shows up far away from the line that caused it. If you see a strange error at `sum(...)`,
+look at the generator that feeds it.
+
+**When is lazy better?** When you may stop early, or when the data doesn't fit in memory. `any(is_bad(d) for d in docs)` stops at the first
+bad document. If `is_bad` is a paid model call, then `any([is_bad(d) for d in docs])`, with square brackets, pays for all of them. Two
+characters, a different bill.
+
+**When is a list better?** When you need the values twice, need `len()`, or want to see them while you look for a bug.
+
+**Why are comprehensions often faster than `append`?** Python doesn't have to look up and call `out.append` for every item. That's a
+nice extra, not the reason. The reason is that a reader sees at once: "this builds a list, and does nothing else".
+
+## Hints for the harder exercise
+
+In `first_errors`, the lines may come from a huge log file, so reading one line too many counts as a mistake.
+
+- Build it in stages, each a generator: split the lines, keep the good ones, turn them into dicts.
+- `line.split("|", 2)` splits at most twice, so a `|` inside the message survives.
+- `itertools.islice(gen, n)` takes the first `n` values and then stops asking.
+- `len(parts) == 3` needs a list, and `split` gives you one.
+
 ## Common mistakes
 
 - Reusing an exhausted generator and getting 0 or an empty result.

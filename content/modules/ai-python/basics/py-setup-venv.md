@@ -95,8 +95,38 @@ uv is optional in this course. Every lab shows both; pick one with the **pip / u
 
 5. Run it. `sys.prefix` should end in `.venv`. If it doesn't, the environment isn't active.
 
+## Why it works this way
+
+**Activating changes one thing: `PATH`.** Your shell looks for `python` in a list of folders, from first to last. The
+activate script puts the environment's folder at the front, so `python` now means that copy. Nothing else is "switched on",
+which explains three things that surprise people:
+
+- A new terminal isn't activated, because it starts with its own `PATH`.
+- You can skip activation and call the environment's `python` by its full path. That's what editors, cron jobs and Docker files do.
+- `sudo python` or a script started by another program may use a different Python, even though your prompt says `(.venv)`.
+
+**How does that copy know where its packages are?** Next to it is a small file, `.venv/pyvenv.cfg`. When Python starts and finds
+it, it sets `sys.prefix` to the `.venv` folder and looks for packages there. `sys.base_prefix` still points at the Python it was made from.
+
+**Why can't you move or copy a `.venv`?** The scripts inside, such as `pip`, contain the full path of the folder they were made in.
+Delete it and create it again from your package list. If that feels risky, your package list isn't complete, and it's better to
+find out today than on the server.
+
+## Harder exercise: prove which Python you're using
+
+"It works in my terminal but not in the editor" is nearly always this problem. Write `check_env.py`, which prints:
+
+1. the full path of the running Python (`sys.executable`)
+2. `venv: yes` or `venv: no` (compare `sys.prefix` with `sys.base_prefix`)
+3. where `httpx` would be imported from, or `httpx: not found`, **without a crash** (look at `importlib.util.find_spec`)
+
+Run it three ways: with the environment active, after `deactivate`, and after `deactivate` but with the full path of the
+environment's Python. **Write down your three predictions first.** Which two runs agree, and why?
+
 ## Common mistakes
 
+- On Ubuntu and Debian, `python3 -m venv` can stop with "ensurepip is not available". Install the missing system package once
+  (`sudo apt install python3-venv`), delete the half-made `.venv`, and create it again. The command is `python3` there until an environment is active.
 - Running `pip install` with no venv active, so the package goes into the global Python.
 - Committing `.venv/` to Git (thousands of files, and they only work on your machine).
 - Having two Pythons and installing with one and running with the other. `python -m pip` avoids this.

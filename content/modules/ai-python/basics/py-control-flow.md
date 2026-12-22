@@ -123,6 +123,41 @@ print(call_with_retries(lambda n: n == 2))   # succeeded on try 2
 
 You'll write exactly this shape later for LLM API calls that hit rate limits.
 
+## Why it works this way
+
+**Why does `range` leave out the end?** Because then the pieces fit together. `range(0, 3)` and `range(3, 6)` cover 0 to 5 with no gap
+and no overlap, and `stop - start` is the number of items. Slices follow the same rule. When you split documents into chunks later,
+this is what keeps you from losing or repeating a line.
+
+**Why is it dangerous to change a list while you loop over it?** The loop only remembers a position. Remove an item, and
+everything after it moves one place to the left, so the next item is skipped:
+
+```python
+nums = [2, 4, 5, 6]
+for n in nums:
+    if n % 2 == 0:
+        nums.remove(n)
+print(nums)     # [4, 5]: 4 was never looked at
+```
+
+No error, just a wrong result. Build a new list instead.
+
+**Why does a loop have an `else`?** Read it as "no break". A search has two endings, found and not found, and without `else` you need an
+extra variable to remember which one happened.
+
+**Why do the bounds come first?** Any loop that waits for something outside your control (a server, a model, a person) needs an
+ending that **you** control. `for attempt in range(max_tries)` can't run for ever. `while not done` can. Prefer the first form when
+the other side might never answer.
+
+## Hints for the harder exercise
+
+`run_loop` is a small version of the agent loop from module E. Try it before you read on.
+
+- Count the steps with `enumerate(replies, start=1)`, and check the limit before you handle the reply.
+- Remember the last tool and how many times in a row you've seen it. A different tool resets the count to 1.
+- `match reply:` with `case ("answer", text):` and `case ("tool", name):` unpacks for you.
+- Three endings are inside the loop. The fourth, "ended", comes after it.
+
 ## Common mistakes
 
 - Mixing tabs and spaces, or misaligned blocks (`IndentationError`).

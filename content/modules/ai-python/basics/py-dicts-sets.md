@@ -110,6 +110,42 @@ print([d["t"] for d in unique_by_id(docs)])   # ['a', 'b']
 
 The set makes each check O(1); with a list it would be O(n) per check.
 
+## Why it works this way
+
+**How can a lookup take the same time for ten items and ten million?** Python doesn't search. It calculates. `hash(key)` turns the key
+into a number, the number says which slot to look in, and the value is there. A list has no such number, so `x in items` has to compare
+one item after the other.
+
+**Why must keys be unchangeable?** If a key could change, its hash would change too. Python would look in a different slot and not find a
+value that's really there. So lists are refused, straight away and with a clear error, and tuples of fixed values are fine.
+
+**Why do two different keys sometimes count as the same?** A key is found by hash **and** `==`. Since `1 == 1.0 == True`, they're one key:
+
+```python
+d = {1: "int"}
+d[1.0] = "float"
+d[True] = "bool"
+print(d)        # {1: 'bool'}: the first key stays, the last value wins
+```
+
+That can bite you with JSON: JSON keys are always text, so `{1: "a"}` comes back from a file as `{"1": "a"}`, and those are **not** equal.
+
+**Why does the order of a set change between runs?** The slot of a string depends on a random number that Python picks at the start, for
+security. So never write a test that depends on the order of a set of strings. It passes today and fails tomorrow. Sort it first.
+Dicts are different: they remember the order in which keys were added.
+
+**What does the speed cost?** Memory. A set needs several times as much as a list with the same items. For one single check on
+a short list, a list is fine. Build a set when you'll ask many times.
+
+## Hints for the harder exercise
+
+`diff_pages` is the heart of every job that keeps a search index up to date (module D).
+
+- `old.keys() & new.keys()` works directly: the keys of a dict behave like a set.
+- First work out who's added and who's deleted. Then look for moves between those two groups only.
+- Go through the deleted ids in sorted order. For each, find the first added id, also in sorted order, with the same hash.
+- After you've matched a pair, take both out of their groups, so no page is counted twice.
+
 ## Common mistakes
 
 - `d[key]` on a key that might be missing. Use `get` or check with `in`.

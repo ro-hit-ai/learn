@@ -2,12 +2,13 @@
   "slug": "py-control-flow",
   "order": 3,
   "title": "Control flow: if, loops, range, enumerate, zip and match",
-  "estMinutes": 90,
+  "estMinutes": 115,
   "objectives": [
     "Write if/elif/else and conditional expressions",
     "Loop with for, range, enumerate and zip",
     "Use break, continue and the loop else clause",
-    "Match values and shapes with match/case"
+    "Match values and shapes with match/case",
+    "Write a loop with several endings that can never run for ever"
   ],
   "examples": [
     {
@@ -19,9 +20,9 @@
   ],
   "practice": {
     "mode": "py-worker",
-    "prompt": "Write two functions:\n\n- `fizzbuzz(n)` returns a **list** for the numbers 1 to n: `\"FizzBuzz\"` for multiples of 15, `\"Fizz\"` for multiples of 3, `\"Buzz\"` for multiples of 5, otherwise the number as a string.\n- `find_index(items, target)` returns the index of the first `target` in `items`, or `-1` if it isn't there. Don't use `items.index`; use a loop.",
+    "prompt": "Write two functions:\n\n- `fizzbuzz(n)` returns a **list** for the numbers 1 to n: `\"FizzBuzz\"` for multiples of 15, `\"Fizz\"` for multiples of 3, `\"Buzz\"` for multiples of 5, otherwise the number as a string.\n- `find_index(items, target)` returns the index of the first `target` in `items`, or `-1` if it isn't there. Don't use `items.index`; use a loop.\n\n---\n\n**Harder:** `run_loop(replies, max_steps)` handles the replies of an AI agent, one per step. Each reply is `(\"tool\", name)` or `(\"answer\", text)`. Return a tuple `(ending, value, steps)`:\n\n- `(\"answer\", text, steps)` as soon as an answer arrives.\n- `(\"stuck\", name, steps)` when the **same tool** is asked for 3 times in a row.\n- `(\"limit\", None, max_steps)` when a reply is still waiting after `max_steps` steps.\n- `(\"ended\", None, steps)` when the replies run out first.\n\n`steps` is the number of replies you handled.",
     "starterFiles": {
-      "main.py": "def fizzbuzz(n):\n    result = []\n    # TODO\n    return result\n\n\ndef find_index(items, target):\n    # TODO: enumerate\n    return -1\n\n\nprint(fizzbuzz(15))\nprint(find_index([\"a\", \"b\", \"c\"], \"c\"))\n"
+      "main.py": "def fizzbuzz(n):\n    result = []\n    # TODO\n    return result\n\n\ndef find_index(items, target):\n    # TODO: enumerate\n    return -1\n\n\ndef run_loop(replies, max_steps):\n    # TODO (harder): four endings\n    pass\n\n\nprint(fizzbuzz(15))\nprint(find_index([\"a\", \"b\", \"c\"], \"c\"))\nprint(run_loop([(\"tool\", \"search\"), (\"answer\", \"42\")], 5))\n"
     },
     "tests": [
       {
@@ -43,6 +44,26 @@
       {
         "name": "missing gives -1",
         "code": "assert find_index([], \"x\") == -1 and find_index([1, 2], 3) == -1"
+      },
+      {
+        "name": "harder: stops at the answer",
+        "code": "assert run_loop([(\"tool\", \"search\"), (\"answer\", \"42\"), (\"tool\", \"x\")], 5) == (\"answer\", \"42\", 2)"
+      },
+      {
+        "name": "harder: notices when it is stuck",
+        "code": "assert run_loop([(\"tool\", \"a\")] * 5, 10) == (\"stuck\", \"a\", 3)"
+      },
+      {
+        "name": "harder: a different tool resets the count",
+        "code": "r = [(\"tool\", \"a\"), (\"tool\", \"a\"), (\"tool\", \"b\"), (\"tool\", \"a\"), (\"tool\", \"a\"), (\"answer\", \"ok\")]\nassert run_loop(r, 10) == (\"answer\", \"ok\", 6)"
+      },
+      {
+        "name": "harder: respects the limit",
+        "code": "r = [(\"tool\", \"a\"), (\"tool\", \"b\"), (\"answer\", \"late\")]\nassert run_loop(r, 2) == (\"limit\", None, 2) and run_loop(r, 3) == (\"answer\", \"late\", 3)"
+      },
+      {
+        "name": "harder: replies can run out",
+        "code": "assert run_loop([], 5) == (\"ended\", None, 0)\nassert run_loop([(\"tool\", \"a\"), (\"tool\", \"b\")], 2) == (\"ended\", None, 2)"
       }
     ]
   },

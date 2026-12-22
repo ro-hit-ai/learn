@@ -2,12 +2,13 @@
   "slug": "py-values-types",
   "order": 2,
   "title": "Values and types: numbers, strings, None and truthiness",
-  "estMinutes": 90,
+  "estMinutes": 115,
   "objectives": [
     "Use int, float, str, bool and None correctly",
     "Format text with f-strings",
     "Predict truthiness and the difference between == and is",
-    "Explain which types are mutable"
+    "Explain which types are mutable",
+    "Explain why floats are inexact and split money without losing a cent"
   ],
   "examples": [
     {
@@ -19,9 +20,9 @@
   ],
   "practice": {
     "mode": "py-worker",
-    "prompt": "Write two small functions:\n\n- `format_price(amount, currency=\"USD\")` returns text like `\"USD 1,234.50\"`: the currency, a space, the amount with a thousands separator and exactly 2 decimals.\n- `is_blank(text)` returns `True` when `text` is `None`, empty, or only spaces; otherwise `False`.\n\nPress **Run** (Ctrl+Enter) to see your output and the tests.",
+    "prompt": "Write two small functions:\n\n- `format_price(amount, currency=\"USD\")` returns text like `\"USD 1,234.50\"`: the currency, a space, the amount with a thousands separator and exactly 2 decimals.\n- `is_blank(text)` returns `True` when `text` is `None`, empty, or only spaces; otherwise `False`.\n\nPress **Run** (Ctrl+Enter) to see your output and the tests.\n\n---\n\n**Harder:** `split_bill(total, people)` splits an amount fairly, to the cent.\n\n- `total` is **text** such as `\"100.00\"`, and `people` is a whole number. Return a list of texts with 2 decimals.\n- The parts must add up to exactly the total. If it doesn't divide evenly, the first people pay one cent more: `split_bill(\"100.00\", 3)` → `[\"33.34\", \"33.33\", \"33.33\"]`.\n- `people` below 1 raises `ValueError`.\n\nThe theory page explains why floats are the wrong tool here.",
     "starterFiles": {
-      "main.py": "def format_price(amount, currency=\"USD\"):\n    # TODO: use an f-string with a format spec\n    pass\n\n\ndef is_blank(text):\n    # TODO: handle None first, then strip\n    pass\n\n\nprint(format_price(1234.5))\nprint(format_price(3, \"INR\"))\nprint(is_blank(\"   \"), is_blank(\"hi\"), is_blank(None))\n"
+      "main.py": "def format_price(amount, currency=\"USD\"):\n    # TODO: use an f-string with a format spec\n    pass\n\n\ndef is_blank(text):\n    # TODO: handle None first, then strip\n    pass\n\n\ndef split_bill(total, people):\n    # TODO (harder): work in whole cents, not in floats\n    pass\n\n\nprint(format_price(1234.5))\nprint(format_price(3, \"INR\"))\nprint(is_blank(\"   \"), is_blank(\"hi\"), is_blank(None))\nprint(split_bill(\"100.00\", 3))\n"
     },
     "tests": [
       {
@@ -47,6 +48,22 @@
       {
         "name": "text is not blank",
         "code": "assert is_blank(\" hi \") is False"
+      },
+      {
+        "name": "harder: splits evenly",
+        "code": "assert split_bill(\"90.00\", 3) == [\"30.00\", \"30.00\", \"30.00\"]"
+      },
+      {
+        "name": "harder: the first people pay the extra cents",
+        "code": "assert split_bill(\"100.00\", 3) == [\"33.34\", \"33.33\", \"33.33\"]\nassert split_bill(\"0.05\", 3) == [\"0.02\", \"0.02\", \"0.01\"]"
+      },
+      {
+        "name": "harder: exact for amounts that floats get wrong",
+        "code": "assert split_bill(\"1.15\", 1) == [\"1.15\"] and split_bill(\"4.35\", 1) == [\"4.35\"]\nassert split_bill(\"1234567890123456.78\", 1) == [\"1234567890123456.78\"]"
+      },
+      {
+        "name": "harder: rejects zero people",
+        "code": "with pytest.raises(ValueError):\n    split_bill(\"10.00\", 0)"
       }
     ]
   },

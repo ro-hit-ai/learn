@@ -2,12 +2,13 @@
   "slug": "py-setup-venv",
   "order": 1,
   "title": "Python setup: the REPL, scripts, venv, pip and uv",
-  "estMinutes": 90,
+  "estMinutes": 110,
   "objectives": [
     "Run Python in the REPL and as a script",
     "Create and activate a virtual environment in your shell",
     "Install packages with pip or uv and record them",
-    "Explain why every project gets its own environment"
+    "Explain why every project gets its own environment",
+    "Find out which Python is running, and explain why"
   ],
   "examples": [],
   "practice": {
@@ -47,6 +48,22 @@
       {
         "text": "Add .venv to .gitignore",
         "command": "echo .venv/ >> .gitignore"
+      },
+      {
+        "text": "Harder: write check_env.py as described on the theory page, and run it with the environment active",
+        "py": "run",
+        "args": "check_env.py"
+      },
+      {
+        "text": "Harder: leave the environment and run check_env.py with your normal Python (python3 if python isn't found; uv users: not uv run)",
+        "command": "deactivate; python check_env.py",
+        "cmd": "deactivate & python check_env.py"
+      },
+      {
+        "text": "Harder: still without activating, use the full path of the environment's Python (Git Bash on Windows: .venv/Scripts/python)",
+        "command": ".venv/bin/python check_env.py",
+        "powershell": ".venv\\Scripts\\python.exe check_env.py",
+        "cmd": ".venv\\Scripts\\python.exe check_env.py"
       }
     ]
   },

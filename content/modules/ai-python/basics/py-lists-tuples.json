@@ -2,12 +2,13 @@
   "slug": "py-lists-tuples",
   "order": 4,
   "title": "Lists and tuples: slicing, unpacking and sorting",
-  "estMinutes": 90,
+  "estMinutes": 115,
   "objectives": [
     "Create, change and slice lists",
     "Use tuples and unpacking",
     "Sort with key functions",
-    "Avoid aliasing bugs by copying"
+    "Avoid aliasing bugs by copying",
+    "Trim a chat history to a budget without breaking the conversation"
   ],
   "examples": [
     {
@@ -19,9 +20,9 @@
   ],
   "practice": {
     "mode": "py-worker",
-    "prompt": "Write two functions:\n\n- `chunk(items, size)` splits a list into lists of at most `size` items: `chunk([1, 2, 3, 4, 5], 2)` → `[[1, 2], [3, 4], [5]]`. Use slicing.\n- `top_n(scores, n)` takes a list of `(name, score)` tuples and returns the `n` highest, highest first. Ties keep their original order.",
+    "prompt": "Write two functions:\n\n- `chunk(items, size)` splits a list into lists of at most `size` items: `chunk([1, 2, 3, 4, 5], 2)` → `[[1, 2], [3, 4], [5]]`. Use slicing.\n- `top_n(scores, n)` takes a list of `(name, score)` tuples and returns the `n` highest, highest first. Ties keep their original order.\n\n---\n\n**Harder:** `trim_history(messages, budget)` makes a chat history fit. Each message is a tuple `(role, size)`, oldest first. Return a **new** list:\n\n- If the first message has the role `\"system\"`, always keep it. Its size counts.\n- Then keep the newest messages that fit in the budget, in their original order. Stop at the first one that doesn't fit.\n- After the system message, the history must not start with `\"assistant\"`. Drop such messages from the front.\n- If the system message alone is bigger than the budget, raise `ValueError`.",
     "starterFiles": {
-      "main.py": "def chunk(items, size):\n    # TODO: range with a step, then slice\n    return []\n\n\ndef top_n(scores, n):\n    # TODO: sorted with key= and reverse=True, then slice\n    return []\n\n\nprint(chunk([1, 2, 3, 4, 5], 2))\nprint(top_n([(\"asha\", 90), (\"ben\", 75), (\"chen\", 90)], 2))\n"
+      "main.py": "def chunk(items, size):\n    # TODO: range with a step, then slice\n    return []\n\n\ndef top_n(scores, n):\n    # TODO: sorted with key= and reverse=True, then slice\n    return []\n\n\ndef trim_history(messages, budget):\n    # TODO (harder): newest first, then turn it round\n    pass\n\n\nprint(chunk([1, 2, 3, 4, 5], 2))\nprint(top_n([(\"asha\", 90), (\"ben\", 75), (\"chen\", 90)], 2))\nprint(trim_history([(\"system\", 5), (\"user\", 10), (\"assistant\", 10), (\"user\", 3)], 20))\n"
     },
     "tests": [
       {
@@ -47,6 +48,34 @@
       {
         "name": "does not change the input",
         "code": "s = [(\"a\", 1), (\"b\", 2)]\ntop_n(s, 1)\nassert s == [(\"a\", 1), (\"b\", 2)]"
+      },
+      {
+        "name": "harder: everything fits",
+        "code": "m = [(\"system\", 5), (\"user\", 10)]\nassert trim_history(m, 15) == m and trim_history(m, 15) is not m"
+      },
+      {
+        "name": "harder: keeps the newest",
+        "code": "m = [(\"system\", 5), (\"user\", 10), (\"assistant\", 10), (\"user\", 3)]\nassert trim_history(m, 8) == [(\"system\", 5), (\"user\", 3)]"
+      },
+      {
+        "name": "harder: never starts with the assistant",
+        "code": "m = [(\"system\", 5), (\"user\", 10), (\"assistant\", 10), (\"user\", 3)]\nassert trim_history(m, 20) == [(\"system\", 5), (\"user\", 3)]\nassert trim_history([(\"assistant\", 1), (\"assistant\", 1), (\"user\", 1)], 9) == [(\"user\", 1)]"
+      },
+      {
+        "name": "harder: no holes in the conversation",
+        "code": "m = [(\"user\", 1), (\"assistant\", 50), (\"user\", 2)]\nassert trim_history(m, 10) == [(\"user\", 2)]"
+      },
+      {
+        "name": "harder: works without a system message",
+        "code": "assert trim_history([(\"user\", 4)], 4) == [(\"user\", 4)] and trim_history([], 4) == []"
+      },
+      {
+        "name": "harder: a system message that is too big",
+        "code": "with pytest.raises(ValueError):\n    trim_history([(\"system\", 50), (\"user\", 1)], 10)"
+      },
+      {
+        "name": "harder: the input stays the same",
+        "code": "m = [(\"system\", 1), (\"user\", 9), (\"user\", 1)]\nassert trim_history(m, 3) == [(\"system\", 1), (\"user\", 1)]\nassert m == [(\"system\", 1), (\"user\", 9), (\"user\", 1)]"
       }
     ]
   },

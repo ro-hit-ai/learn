@@ -2,18 +2,19 @@
   "slug": "py-comprehensions",
   "order": 6,
   "title": "Comprehensions and generator expressions",
-  "estMinutes": 75,
+  "estMinutes": 115,
   "objectives": [
     "Write list, dict and set comprehensions with filters",
     "Use generator expressions with sum, any, all and max",
-    "Know when a plain loop reads better"
+    "Know when a plain loop reads better",
+    "Build a lazy pipeline that reads no more than it needs"
   ],
   "examples": [],
   "practice": {
     "mode": "py-worker",
-    "prompt": "Write three one-line functions, each using a comprehension or generator:\n\n- `squares_of_evens(nums)` → list of squares of the even numbers.\n- `invert(d)` → a new dict with keys and values swapped.\n- `flatten(matrix)` → one list with every item of a list of lists, row by row.",
+    "prompt": "Write three one-line functions, each using a comprehension or generator:\n\n- `squares_of_evens(nums)` → list of squares of the even numbers.\n- `invert(d)` → a new dict with keys and values swapped.\n- `flatten(matrix)` → one list with every item of a list of lists, row by row.\n\n---\n\n**Harder:** `first_errors(lines, n)` finds the first `n` errors in a log that may be huge. A good line looks like `\"ERROR|429|too many requests\"`: level, code, message.\n\n- Return a list of dicts: `{\"code\": 429, \"message\": \"too many requests\"}`. The code is an `int`.\n- Skip lines with another level, with fewer than 3 parts, or with a code that isn't made of digits. A `|` inside the message belongs to the message.\n- **Be lazy:** after the `n`th error, don't read any more lines. A test counts them.",
     "starterFiles": {
-      "main.py": "def squares_of_evens(nums):\n    return []  # TODO\n\n\ndef invert(d):\n    return {}  # TODO\n\n\ndef flatten(matrix):\n    return []  # TODO: two for clauses\n\n\nprint(squares_of_evens([1, 2, 3, 4]))\nprint(invert({\"a\": 1, \"b\": 2}))\nprint(flatten([[1, 2], [3], []]))\n"
+      "main.py": "def squares_of_evens(nums):\n    return []  # TODO\n\n\ndef invert(d):\n    return {}  # TODO\n\n\ndef flatten(matrix):\n    return []  # TODO: two for clauses\n\n\ndef first_errors(lines, n):\n    # TODO (harder): generators all the way, then take n\n    pass\n\n\nprint(squares_of_evens([1, 2, 3, 4]))\nprint(invert({\"a\": 1, \"b\": 2}))\nprint(flatten([[1, 2], [3], []]))\nprint(first_errors([\"INFO|200|ok\", \"ERROR|429|slow down\"], 1))\n"
     },
     "tests": [
       {
@@ -31,6 +32,26 @@
       {
         "name": "flattens rows in order",
         "code": "assert flatten([[1, 2], [3], [], [4, 5]]) == [1, 2, 3, 4, 5]"
+      },
+      {
+        "name": "harder: finds errors in order",
+        "code": "log = [\"INFO|200|ok\", \"ERROR|429|slow down\", \"ERROR|500|oops\"]\nassert first_errors(log, 5) == [{\"code\": 429, \"message\": \"slow down\"}, {\"code\": 500, \"message\": \"oops\"}]"
+      },
+      {
+        "name": "harder: skips broken lines",
+        "code": "assert first_errors([\"\", \"ERROR|429\", \"ERROR|abc|x\", \"ERROR|503|down\"], 5) == [{\"code\": 503, \"message\": \"down\"}]"
+      },
+      {
+        "name": "harder: keeps a | in the message",
+        "code": "assert first_errors([\"ERROR|400|a|b\"], 1) == [{\"code\": 400, \"message\": \"a|b\"}]"
+      },
+      {
+        "name": "harder: reads no more than it needs",
+        "code": "read = []\n\ndef log():\n    for i in range(1000):\n        read.append(i)\n        yield f\"ERROR|500|{i}\"\n\nassert len(first_errors(log(), 3)) == 3\nassert len(read) == 3"
+      },
+      {
+        "name": "harder: zero errors wanted",
+        "code": "assert first_errors([\"ERROR|500|x\"], 0) == []"
       }
     ]
   },

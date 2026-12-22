@@ -2,12 +2,13 @@
   "slug": "py-dicts-sets",
   "order": 5,
   "title": "Dicts and sets: lookups, counting and grouping",
-  "estMinutes": 90,
+  "estMinutes": 115,
   "objectives": [
     "Read, add and loop over dict items safely",
     "Count and group with Counter and defaultdict",
     "Use sets for membership and set maths",
-    "Know what can be a dict key"
+    "Know what can be a dict key",
+    "Compare two versions of a collection with dict keys and sets"
   ],
   "examples": [
     {
@@ -19,9 +20,9 @@
   ],
   "practice": {
     "mode": "py-worker",
-    "prompt": "Write two functions:\n\n- `word_counts(text)` returns a dict of how often each word appears. Lowercase the words; split on whitespace.\n- `common_tags(a, b)` takes two lists of tags and returns the tags that appear in **both**, as a sorted list without duplicates.",
+    "prompt": "Write two functions:\n\n- `word_counts(text)` returns a dict of how often each word appears. Lowercase the words; split on whitespace.\n- `common_tags(a, b)` takes two lists of tags and returns the tags that appear in **both**, as a sorted list without duplicates.\n\n---\n\n**Harder:** `diff_pages(old, new)` compares two versions of a website. Both are dicts from page id to a hash of the text. Return a dict with five keys:\n\n- `\"added\"`, `\"deleted\"`, `\"updated\"` (same id, different hash), `\"unchanged\"`: **sorted** lists of ids.\n- `\"moved\"`: a list of `(old_id, new_id)` for a page that disappeared under one id and came back under another with the same hash. A moved page is neither added nor deleted.\n\nGo through the deleted ids in sorted order, and match each with the first free added id. Don't change the inputs.",
     "starterFiles": {
-      "main.py": "def word_counts(text):\n    counts = {}\n    # TODO\n    return counts\n\n\ndef common_tags(a, b):\n    # TODO: sets\n    return []\n\n\nprint(word_counts(\"The cat saw the other cat\"))\nprint(common_tags([\"ai\", \"python\", \"ai\"], [\"web\", \"ai\", \"python\"]))\n"
+      "main.py": "def word_counts(text):\n    counts = {}\n    # TODO\n    return counts\n\n\ndef common_tags(a, b):\n    # TODO: sets\n    return []\n\n\ndef diff_pages(old, new):\n    # TODO (harder): sets of keys first, then look for moves\n    pass\n\n\nprint(word_counts(\"The cat saw the other cat\"))\nprint(common_tags([\"ai\", \"python\", \"ai\"], [\"web\", \"ai\", \"python\"]))\nprint(diff_pages({\"a\": \"h1\", \"b\": \"h2\"}, {\"a\": \"h9\", \"c\": \"h2\"}))\n"
     },
     "tests": [
       {
@@ -47,6 +48,26 @@
       {
         "name": "nothing in common",
         "code": "assert common_tags([\"x\"], [\"y\"]) == []"
+      },
+      {
+        "name": "harder: added, deleted, updated, unchanged",
+        "code": "d = diff_pages({\"a\": \"1\", \"b\": \"2\", \"c\": \"3\"}, {\"a\": \"1\", \"b\": \"9\", \"z\": \"7\", \"y\": \"8\"})\nassert d == {\"added\": [\"y\", \"z\"], \"deleted\": [\"c\"], \"updated\": [\"b\"], \"unchanged\": [\"a\"], \"moved\": []}"
+      },
+      {
+        "name": "harder: finds a moved page",
+        "code": "d = diff_pages({\"faq\": \"1\", \"x\": \"2\"}, {\"help/faq\": \"1\", \"x\": \"2\"})\nassert d[\"moved\"] == [(\"faq\", \"help/faq\")] and d[\"added\"] == [] and d[\"deleted\"] == []"
+      },
+      {
+        "name": "harder: each page moves only once",
+        "code": "d = diff_pages({\"a\": \"1\", \"b\": \"1\"}, {\"c\": \"1\"})\nassert d[\"moved\"] == [(\"a\", \"c\")] and d[\"deleted\"] == [\"b\"] and d[\"added\"] == []"
+      },
+      {
+        "name": "harder: a copy is not a move",
+        "code": "d = diff_pages({\"a\": \"1\"}, {\"a\": \"1\", \"b\": \"1\"})\nassert d[\"moved\"] == [] and d[\"added\"] == [\"b\"] and d[\"unchanged\"] == [\"a\"]"
+      },
+      {
+        "name": "harder: empty inputs, and nothing changed",
+        "code": "old, new = {\"a\": \"1\"}, {\"b\": \"1\"}\ndiff_pages(old, new)\nassert old == {\"a\": \"1\"} and new == {\"b\": \"1\"}\nassert diff_pages({}, {}) == {\"added\": [], \"deleted\": [], \"updated\": [], \"unchanged\": [], \"moved\": []}"
       }
     ]
   },

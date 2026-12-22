@@ -103,6 +103,30 @@ print(clean_name(None))           # Anonymous
 
 Three cases, three checks: missing (`None`), blank after stripping (falsy `""`), and normal.
 
+## Why it works this way
+
+**Why is 0.1 not exact?** A float stores a number as a sum of halves, quarters, eighths and so on. One tenth has no exact form in
+that system, just as one third has none in decimals. Python keeps the nearest number it can store, and usually hides that from you:
+
+```python
+print(f"{0.1:.20f}")      # 0.10000000000000000555
+print(0.5 + 0.25 == 0.75) # True: these are exact
+```
+
+So the problem isn't "floats are bad at maths". They are exact for some numbers and very close for the others. That's fine for a
+similarity score and wrong for money. For money, count whole cents with `int`, or use `decimal.Decimal` with **text** as input:
+`Decimal("0.1")` is exact, but `Decimal(0.1)` copies the mistake.
+
+**Why does `//` round down and not toward zero?** So that one rule always holds: `a == (a // b) * b + a % b`, and with a positive
+`b` the rest is never negative. That's why `(hour - 5) % 24` is a correct hour even when `hour` is 2.
+
+**Why can't strings change?** Because many names can share one object. If a string could change, a function that you gave a name to
+could change it behind your back, and a dict couldn't trust its keys. The price is that "changing" text makes a new object. To build
+a long text, collect the parts in a list and use `"".join(parts)`.
+
+**Why is `is` unreliable for numbers?** CPython keeps one shared object for small whole numbers, to save memory. So `is` can look
+right in a small test and fail with real data. It answers "same object?", which is almost never your question.
+
 ## Common mistakes
 
 - `if x == None:` works but `if x is None:` is the convention and can't be fooled by odd `__eq__` methods.
