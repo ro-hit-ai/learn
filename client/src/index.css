@@ -222,6 +222,21 @@ label:has(> input:is([type="checkbox"], [type="radio"])) {
   min-height: 0;
 }
 
+/* Sandpack runs the tests in a `display: none` frame. Chrome slows timers in such a frame to about one
+   per second, so tests with several steps hit the 5 s limit. Keep the frame rendered, but unseen. */
+.sandpack-fill iframe[title='Sandpack Tests'] {
+  display: block !important;
+  visibility: visible;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .sized-editor .cm-editor .cm-content,
 .sized-editor .cm-editor .cm-gutters {
   font-size: var(--editor-size, 14px) !important;
