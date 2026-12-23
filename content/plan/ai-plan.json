@@ -1657,5 +1657,62 @@
       "Submitted the assignment",
       "Wrote my explain-back note"
     ]
+  },
+  {
+    "day": 92,
+    "title": "Project P6: research desk (1)",
+    "goals": [
+      "P6 research desk, milestone 1"
+    ],
+    "lessonSlugs": [
+      "proj-research-m1"
+    ],
+    "practiceTasks": [
+      "Pages and a database, with a source for every sentence"
+    ],
+    "checklist": [
+      "Finished the milestone",
+      "Tests pass with the fake LLM client",
+      "Committed my work",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 93,
+    "title": "Project P6: research desk (2)",
+    "goals": [
+      "P6 research desk, milestone 2"
+    ],
+    "lessonSlugs": [
+      "proj-research-m2"
+    ],
+    "practiceTasks": [
+      "The scorecard, nine attacks, and one wall less at a time"
+    ],
+    "checklist": [
+      "Finished the milestone",
+      "Tests pass with the fake LLM client",
+      "Committed my work",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 94,
+    "title": "Project P6: research desk (3)",
+    "goals": [
+      "P6 research desk, milestone 2"
+    ],
+    "lessonSlugs": [
+      "proj-research-m2"
+    ],
+    "practiceTasks": [
+      "Your own attacks and questions, the README and a demo"
+    ],
+    "checklist": [
+      "Finished the milestone",
+      "Tests pass with the fake LLM client",
+      "Committed my work",
+      "Wrote my explain-back note"
+    ]
   }
 ]

@@ -254,7 +254,17 @@ Added 23 Dec 2026, after the 84-day plan. Nothing in Days 1–84 depends on it.
 
 **Status: written.** Three topic tests and a module test. Everything uses the fake model and plain Python: no package
 to install. J10 needs only a processor. Its one download (Ollama with a 523 MB model) is optional and marked "not run".
-**P6**, a research desk project for Days 92–94, is planned but not written.
+
+### Project P6: research desk (OPTIONAL). 2 milestones, about 9 h
+
+Lives in the module "Guided projects". It reuses four files from P4.
+
+| Milestone | What |
+|---|---|
+| `proj-research-m1` | An agent that searches pages and a database, a source for every sentence, a check in code with one repair |
+| `proj-research-m2` | A scorecard for ending, proof and steps; nine attacks with a fake model that obeys every trick; taking away one wall at a time |
+
+**Status: written.** 57 tests, all with the fake model. Runs with a real model are marked "not run".
 
 ---
 
@@ -277,9 +287,9 @@ to install. J10 needs only a processor. Its one download (Ollama with a 523 MB m
 
 Plus one topic assessment per topic (about 30) and one module test per module (9).
 
-Optional Module J comes on top: 10 lessons, 17.5 hours, 3 topic tests and a module test.
+Optional Module J comes on top: 10 lessons, 17.5 hours, 3 topic tests and a module test. So does the optional project P6: 2 lessons, 9 hours.
 
-## Study plan: 84 study days (12 core weeks + 2 stretch weeks, 6 days each), then optional Days 85–91
+## Study plan: 84 study days (12 core weeks + 2 stretch weeks, 6 days each), then optional Days 85–94
 
 About 3 hours a day, 6 days a week. The 7th day is a rest or review day and is not numbered. The day-by-day
 plan is `content/plan/ai-plan.json`.
@@ -301,6 +311,7 @@ plan is `content/plan/ai-plan.json`.
 | 13 | 73–78 | **Stretch, module G**: what ML is, first scikit-learn model, metrics, overfitting, neural nets and transformers, fine-tuning (Module G test) |
 | 14 | 79–84 | **Stretch, module I**: Python coding rounds, practical AI coding, AI system design, concept questions, mock interview (Module I test) |
 | 15–16 | 85–91 | **Optional, module J**: context and agentic retrieval, text-to-SQL, messy documents, several agents and agent evals, red-teaming, improvement loop and chat UI, open models (Module J test) |
+| 16 | 92–94 | **Optional, project P6**: research desk with sources, attacks and a score for the steps |
 
 ## LLM labs: cost and safety rules
 

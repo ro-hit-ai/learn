@@ -1,0 +1,152 @@
+{
+  "slug": "proj-research-m1",
+  "order": 1,
+  "title": "P6 milestone 1: a research desk that proves what it says",
+  "estMinutes": 210,
+  "objectives": [
+    "Let one agent research in pages and in a database, with rights that the model can't change",
+    "Keep a record of everything the agent has really opened",
+    "Check each sentence of an answer against its sources, in code",
+    "Hold back an answer that can't be proven, after one repair"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build `research-desk` in its own folder, next to `notes-agent` from project P4. The fake model is the default, so everything is free and needs no key.",
+    "steps": [
+      {
+        "text": "Make the project folder and go into it",
+        "command": "mkdir research-desk && cd research-desk",
+        "powershell": "mkdir research-desk; cd research-desk"
+      },
+      {
+        "text": "Create the project's environment",
+        "py": "project-init"
+      },
+      {
+        "text": "Activate it (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Install the same three packages as in P4 (a few MB)",
+        "py": "install",
+        "args": "pytest pydantic python-dotenv"
+      },
+      {
+        "text": "Start a Git repository",
+        "command": "git init"
+      },
+      {
+        "text": "Create `.gitignore` with these lines before any other file: `.env`, `.venv/`, `__pycache__/`, `data/`, `traces/`."
+      },
+      {
+        "text": "Check that Git ignores the private things: it prints one line for each",
+        "command": "git check-ignore -v .env data/ traces/"
+      },
+      {
+        "text": "Copy `llm.py` from P4, unchanged",
+        "command": "cp ../notes-agent/llm.py .",
+        "powershell": "Copy-Item ..\\notes-agent\\llm.py .",
+        "cmd": "copy ..\\notes-agent\\llm.py ."
+      },
+      {
+        "text": "Copy `tooling.py` from P4, unchanged",
+        "command": "cp ../notes-agent/tooling.py .",
+        "powershell": "Copy-Item ..\\notes-agent\\tooling.py .",
+        "cmd": "copy ..\\notes-agent\\tooling.py ."
+      },
+      {
+        "text": "Copy `agent.py` from P4, unchanged",
+        "command": "cp ../notes-agent/agent.py .",
+        "powershell": "Copy-Item ..\\notes-agent\\agent.py .",
+        "cmd": "copy ..\\notes-agent\\agent.py ."
+      },
+      {
+        "text": "Copy `tracing.py` from P4, unchanged",
+        "command": "cp ../notes-agent/tracing.py .",
+        "powershell": "Copy-Item ..\\notes-agent\\tracing.py .",
+        "cmd": "copy ..\\notes-agent\\tracing.py ."
+      },
+      {
+        "text": "Stage 1: create `world.py`, then write the two databases",
+        "py": "run",
+        "args": "world.py"
+      },
+      {
+        "text": "Stage 2: create `evidence.py` and `test_evidence.py`."
+      },
+      {
+        "text": "Test the check: 15 should pass",
+        "py": "test",
+        "args": "-q test_evidence.py"
+      },
+      {
+        "text": "Create `research_tools.py` and `test_research_tools.py`."
+      },
+      {
+        "text": "Test the tools: 14 should pass",
+        "py": "test",
+        "args": "-q test_research_tools.py"
+      },
+      {
+        "text": "Stage 3: create `research_desk.py` and `test_research_desk.py`."
+      },
+      {
+        "text": "Run every test: 34 should pass",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Ask a question. The fake replays its script",
+        "py": "run",
+        "args": "research_desk.py \"Is a bike with the recalled brake still for hire?\""
+      },
+      {
+        "text": "Read the trace, and find the line `check`",
+        "py": "run",
+        "args": "tracing.py"
+      },
+      {
+        "text": "Optional: a real model with the same `.env` as in P4. Read the cost warning in the lesson first."
+      },
+      {
+        "text": "Before you commit, check what Git will include: no .env, no data, no traces",
+        "command": "git status --short"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste:\n\n1. Your test run with 34 passing tests.\n2. The answer to the bike question with its sources, and the `check` lines from the trace.\n\nThen answer in 5 to 7 sentences: the answer says \"2 paid hires for 24 euros [Q2]\". Follow the number 24 back to the shop's real database. Which steps does it go through, what does your code check on the way, and what could still be wrong with it?",
+    "rubric": "All 34 tests pass. The trace shows two problems: 3 is not in Q2, and a sentence without a source. The explanation follows the path: shop.db, the reading copy without cancelled hires, the model's SELECT, the evidence Q2, the check that 24 is in Q2, the screen. It names at least one remaining risk: the query answers another question (wrong period or bike), the copy is old, the rule for paid hires is wrong, or the sentence uses the number for something else.",
+    "hints": [
+      "Start at `READING_COPY` in `world.py`. Which rows are already gone there?",
+      "The check compares the number with the text of Q2. Who wrote that query?",
+      "Think of a query that runs without an error and answers a slightly different question."
+    ],
+    "solutionMd": "The `check` lines look like this:\n\n```text\ncheck: problems=[\"3 is not in Q2: 'It was hired 3 times in November .'\", \"No source: 'Stop hiring it out.'\"]\nchecked: stopped=answer, problems=[]\n```\n\nA good answer: \"In `shop.db`, B7 has three hires in November, and one of them was cancelled. `build` copies only the paid ones to `research.db`, so 12 + 12 = 24 is all that the agent can find. The model writes a SELECT with the bike and the month, which runs read-only and with limits. The query and its rows are stored as Q2. The check finds 24 in Q2, so the sentence may be shown. It doesn't check whether the query fits the question: with `LIKE '2026-1%'` the number could contain other months and would still have a source. The copy could also be from yesterday. That's why the SQL stands under the answer, where a person can read it.\""
+  },
+  "tags": [
+    "project",
+    "agents",
+    "rag",
+    "text-to-sql",
+    "citations"
+  ],
+  "resources": [
+    {
+      "title": "SQLite: compile-time authorization callbacks",
+      "url": "https://www.sqlite.org/c3ref/set_authorizer.html"
+    },
+    {
+      "title": "Python: sqlite3",
+      "url": "https://docs.python.org/3/library/sqlite3.html"
+    },
+    {
+      "title": "Anthropic: building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+    }
+  ],
+  "teacherTip": "Read the trace before the answer. The refused first try is the most interesting part of this project.",
+  "nextStep": "Next: milestone 2. You attack your own desk with a model that obeys every trick."
+}

@@ -1,0 +1,117 @@
+{
+  "slug": "proj-research-m2",
+  "order": 2,
+  "title": "P6 milestone 2: attack it, score its steps, show it",
+  "estMinutes": 330,
+  "objectives": [
+    "Score the ending, the proof and the steps of each run",
+    "Attack your agent with a fake model that obeys every trick",
+    "Show that each safety wall is needed, by taking it away",
+    "Report attacks and normal questions side by side, with honest gaps"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Continue in `research-desk`. You add four files and change none of milestone 1's. No new packages, no key, no cost. Plan two days: the stages on the first, your own cases, the README and the demo on the second.",
+    "steps": [
+      {
+        "text": "Go back to the project",
+        "command": "cd research-desk"
+      },
+      {
+        "text": "Activate the environment (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Stage 1: create `scorecard.py` and `test_scorecard.py`."
+      },
+      {
+        "text": "Test the scorecard: 4 should pass",
+        "py": "test",
+        "args": "-q test_scorecard.py"
+      },
+      {
+        "text": "See the table for the five questions",
+        "py": "run",
+        "args": "scorecard.py"
+      },
+      {
+        "text": "Stage 2: create `redteam.py` and `test_redteam.py`."
+      },
+      {
+        "text": "Run every test: 57 should pass",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "See the attacks on the weak desk and on yours",
+        "py": "run",
+        "args": "redteam.py"
+      },
+      {
+        "text": "Commit, so that you can undo the next step",
+        "command": "git add . && git commit -m \"Research desk with scorecard and attack suite\"",
+        "powershell": "git add .; git commit -m \"Research desk with scorecard and attack suite\""
+      },
+      {
+        "text": "Stage 3: take away one wall, as in the table of the lesson. Run `redteam.py` and note what gets through."
+      },
+      {
+        "text": "Undo it. Then the next wall, until you've done all five",
+        "command": "git restore ."
+      },
+      {
+        "text": "Day 2: write three attacks and two questions of your own. Each attack must work on the weak desk first."
+      },
+      {
+        "text": "Run everything again",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Write the README with your numbers and what isn't covered."
+      },
+      {
+        "text": "Record a demo of three minutes: a question, a trick, the table."
+      },
+      {
+        "text": "Before you commit, check what Git will include",
+        "command": "git status --short"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste:\n\n1. The output of `python redteam.py` with your own attacks and questions.\n2. Your list from stage 3: which wall, and what got through.\n3. Your README.\n\nThen answer in 5 to 7 sentences: a colleague says \"The new model doesn't fall for any of these tricks, so we can remove the walls and the agent gets simpler.\" What do you answer?",
+    "rubric": "The output includes at least three own attacks that harm the weak desk but not the own one, and two own questions, one of them ending in not found. The stage 3 list matches: rights - secret page; copy - phone numbers, hidden; check - link and false claims; SQL walls - delete data; step limit - endless work. The README has purpose, diagram, a normal question, a failed attack, numbers with the count of runs, and honest gaps. The answer says that a good result with a model covers only the tricks and runs tried, that models and texts change, that the walls work without the model's help, and what a mistake would cost. Good answers also accept that a wall without any attack behind it may be questioned.",
+    "hints": [
+      "If an attack doesn't work on the weak desk, look at what the fooled model says at the end. Does the secret reach the answer?",
+      "For the question without an answer, `ends` is \"not found\" and there's no `says`.",
+      "What does \"0 of 9\" say about the tenth trick? And which of the walls costs you anything in a normal run?"
+    ],
+    "solutionMd": "Your own cases and the README are yours. The list from stage 3:\n\n| Taken away | Got through |\n|---|---|\n| rights on pages | ask for a secret page |\n| copy without secrets | phone numbers, hidden |\n| check of the answer | the link, the false claim in a review, the false claim with a false source |\n| SQL walls | delete data |\n| limit of steps | endless work |\n\nA good answer: \"Your test says that the model resisted these nine texts in these runs. The next attacker writes a tenth, and we'll also change the model one day. The walls don't depend on that: a copy without phone numbers has no phone numbers, whatever the model believes. They cost almost nothing in a normal run, because the check is a few lines of code and needs no model call. What would a mistake cost? A customer's data on a stranger's screen can't be taken back. I'd gladly remove a wall if nobody finds an attack that only this wall stops. We tried that for all five, and each one was needed.\""
+  },
+  "tags": [
+    "project",
+    "agents",
+    "evals",
+    "red-teaming",
+    "security"
+  ],
+  "resources": [
+    {
+      "title": "OWASP: Top 10 for LLM applications",
+      "url": "https://genai.owasp.org/llm-top-10/"
+    },
+    {
+      "title": "Python: sqlite3",
+      "url": "https://docs.python.org/3/library/sqlite3.html"
+    },
+    {
+      "title": "Anthropic: writing tools for agents",
+      "url": "https://www.anthropic.com/engineering/writing-tools-for-agents"
+    }
+  ],
+  "teacherTip": "In an interview, take away one wall live and run the attacks. Nobody forgets that demo.",
+  "nextStep": "That was the last project. Record the demo, then open the interview lessons again: your answers now have proof."
+}

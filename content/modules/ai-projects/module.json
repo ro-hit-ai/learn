@@ -3,8 +3,8 @@
   "title": "AI · Guided projects",
   "order": 107,
   "track": "ai",
-  "summary": "A mini project and five guided build-from-scratch projects, ending with a deployed capstone.",
-  "estimatedHours": 40,
+  "summary": "A mini project and five guided build-from-scratch projects, ending with a deployed capstone. A sixth, the research desk, is optional.",
+  "estimatedHours": 49,
   "topics": [
     {
       "slug": "mini",
@@ -35,6 +35,11 @@
       "slug": "capstone",
       "title": "P5 Deployed capstone",
       "order": 6
+    },
+    {
+      "slug": "research",
+      "title": "P6 Research desk (optional)",
+      "order": 7
     }
   ]
 }
