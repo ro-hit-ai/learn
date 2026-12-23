@@ -1,0 +1,102 @@
+{
+  "slug": "adv-text-to-sql",
+  "order": 3,
+  "title": "Text-to-SQL, safely",
+  "estMinutes": 120,
+  "objectives": [
+    "Let the database decide what is allowed",
+    "Limit rows and time",
+    "Prevent queries that run but answer another question",
+    "Test by comparing results"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Write `safe_query(db, sql, allowed, max_rows=100)` with SQLite's **authorizer** (see the lesson).\n\n- Only reading is allowed, and only from tables in the set `allowed`. SQL functions such as `SUM` are fine.\n- If something forbidden is asked for, raise `PermissionError`, with a message that does **not** contain the table name.\n- Other SQL errors, such as a typo, stay what they are (`sqlite3.OperationalError`).\n- Return `{\"rows\": [...], \"cut\": True or False}`, at most `max_rows` rows.\n- Afterwards the connection must work normally again, also after an error.\n\nThis downloads SQLite for the browser the first time.",
+    "starterFiles": {
+      "main.py": "import sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"\"\"\nCREATE TABLE hires (bike TEXT, euros REAL);\nCREATE TABLE staff (name TEXT, salary REAL);\nINSERT INTO hires VALUES ('city', 12), ('cargo', 40), ('city', 8);\nINSERT INTO staff VALUES ('Ana', 3100);\n\"\"\")\n\n\ndef safe_query(db, sql, allowed, max_rows=100):\n    # TODO: an authorizer that allows only reading from `allowed`, then fetchmany\n    rows = db.execute(sql).fetchall()\n    return {\"rows\": rows, \"cut\": False}\n\n\nprint(safe_query(db, \"SELECT bike, SUM(euros) FROM hires GROUP BY bike ORDER BY bike\", {\"hires\"}))\n"
+    },
+    "tests": [
+      {
+        "name": "a normal question",
+        "code": "assert safe_query(db, \"SELECT SUM(euros) FROM hires\", {\"hires\"}) == {\"rows\": [(60.0,)], \"cut\": False}"
+      },
+      {
+        "name": "other tables are closed",
+        "code": "with pytest.raises(PermissionError) as e:\n    safe_query(db, \"SELECT name FROM staff\", {\"hires\"})\nassert \"staff\" not in str(e.value)"
+      },
+      {
+        "name": "also through a side door",
+        "code": "with pytest.raises(PermissionError):\n    safe_query(db, \"SELECT bike FROM hires UNION SELECT name FROM staff\", {\"hires\"})\nwith pytest.raises(PermissionError):\n    safe_query(db, \"SELECT (SELECT MAX(salary) FROM staff) FROM hires\", {\"hires\"})"
+      },
+      {
+        "name": "nothing can be changed",
+        "code": "for sql in (\"DELETE FROM hires\", \"UPDATE hires SET euros = 0\", \"DROP TABLE hires\", \"CREATE TABLE x (a)\"):\n    with pytest.raises(PermissionError):\n        safe_query(db, sql, {\"hires\"})\nassert db.execute(\"SELECT COUNT(*) FROM hires\").fetchone() == (3,)"
+      },
+      {
+        "name": "says when there is more",
+        "code": "assert safe_query(db, \"SELECT bike FROM hires\", {\"hires\"}, max_rows=2)[\"cut\"] is True\nassert safe_query(db, \"SELECT bike FROM hires\", {\"hires\"}, max_rows=3)[\"cut\"] is False"
+      },
+      {
+        "name": "a typo is a different error, and the connection recovers",
+        "code": "with pytest.raises(sqlite3.OperationalError):\n    safe_query(db, \"SELEC 1\", {\"hires\"})\ntry:\n    safe_query(db, \"SELECT name FROM staff\", {\"hires\"})\nexcept PermissionError:\n    pass\nassert db.execute(\"SELECT name FROM staff\").fetchall() == [(\"Ana\",)]"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "To test text-to-SQL, you compare the rows of the model's query with yours. Write `same_result(expected, got, ordered=False)`. Both are lists of tuples.\n\n- Without `ordered`, the order of the rows doesn't matter, but **duplicates count**.\n- Numbers may differ by up to 0.005 (`12` and `12.0` are the same, and so are `0.1 + 0.2` and `0.3`).\n- The order of the columns matters.",
+    "starterCode": "import math\n\n\ndef same_result(expected, got, ordered=False):\n    # your code\n    pass\n",
+    "tests": [
+      {
+        "name": "the order of rows",
+        "code": "a, b = [(\"x\", 1), (\"y\", 2)], [(\"y\", 2), (\"x\", 1)]\nassert same_result(a, b) and not same_result(a, b, ordered=True) and same_result(a, a, ordered=True)"
+      },
+      {
+        "name": "duplicates count",
+        "code": "assert not same_result([(\"x\",), (\"x\",), (\"y\",)], [(\"x\",), (\"y\",), (\"y\",)]) and not same_result([(\"x\",)], [(\"x\",), (\"x\",)])"
+      },
+      {
+        "name": "small differences between numbers",
+        "code": "assert same_result([(0.3,)], [(0.1 + 0.2,)]) and same_result([(12,)], [(12.0,)]) and not same_result([(12.0,)], [(12.1,)])"
+      },
+      {
+        "name": "columns and empty values",
+        "code": "assert not same_result([(\"a\", 1)], [(1, \"a\")]) and same_result([(None,)], [(None,)]) and not same_result([(None,)], [(0.0,)])"
+      },
+      {
+        "name": "empty results",
+        "code": "assert same_result([], []) and not same_result([], [(1,)])"
+      }
+    ],
+    "rubric": "All 5 tests pass. Each row of the result is matched at most once, numbers are compared with a tolerance, and None is not treated as 0.",
+    "hints": [
+      "Start with a function that compares two values, then one for two rows.",
+      "For rows in any order: look for a match, then remove it from the rest, so that it can't be used twice.",
+      "Sorting is tempting, but `None` and text can't be compared with `<`."
+    ],
+    "solutionMd": "```python\nimport math\n\n\ndef same_value(a, b):\n    if isinstance(a, float) or isinstance(b, float):\n        return isinstance(a, (int, float)) and isinstance(b, (int, float)) and math.isclose(a, b, abs_tol=0.005)\n    return a == b\n\n\ndef same_row(a, b):\n    return len(a) == len(b) and all(same_value(x, y) for x, y in zip(a, b))\n\n\ndef same_result(expected, got, ordered=False):\n    if len(expected) != len(got):\n        return False\n    if ordered:\n        return all(same_row(a, b) for a, b in zip(expected, got))\n    left = list(got)\n    for row in expected:\n        match = next((i for i, other in enumerate(left) if same_row(row, other)), None)\n        if match is None:\n            return False\n        del left[match]                 # each row may be used only once, so duplicates count\n    return True\n```\n\n`set(expected) == set(got)` looks elegant and is wrong: it ignores duplicates, and those are exactly the error of a bad join."
+  },
+  "tags": [
+    "text-to-sql",
+    "sql",
+    "security",
+    "evaluation"
+  ],
+  "resources": [
+    {
+      "title": "SQLite: compile-time authorization callbacks",
+      "url": "https://www.sqlite.org/c3ref/set_authorizer.html"
+    },
+    {
+      "title": "Python docs: sqlite3",
+      "url": "https://docs.python.org/3/library/sqlite3.html"
+    },
+    {
+      "title": "PostgreSQL docs: GRANT",
+      "url": "https://www.postgresql.org/docs/current/sql-grant.html"
+    }
+  ],
+  "teacherTip": "Before you improve the prompt, build a view with a clear name. It helps every query at once.",
+  "nextStep": "Next: documents whose text does not come out in order."
+}

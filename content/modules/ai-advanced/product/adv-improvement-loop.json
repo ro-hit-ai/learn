@@ -1,0 +1,90 @@
+{
+  "slug": "adv-improvement-loop",
+  "order": 1,
+  "title": "The improvement loop: from bad answers to better ones",
+  "estMinutes": 90,
+  "objectives": [
+    "Turn weak signals into a reading list",
+    "Add test cases without duplicates",
+    "Use synthetic cases with care",
+    "Keep held-out cases stable"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Build the start of a weekly improvement loop.\n\n- `reason(chat)`: a chat is `{\"id\", \"rating\", \"found\", \"asked_again\"}`. Return the **first** that fits: `\"bad rating\"` (rating below 0), `\"nothing found\"` (`found` is false), `\"asked again\"`, otherwise `\"no signal\"`.\n- `reading_list(chats, per_reason)`: a dict from reason to the first `per_reason` ids with that reason. Only reasons that occur.\n- `add_cases(golden, new, limit=0.7)`: a new list with `golden` plus the questions from `new` that aren't too similar to one that's already kept. Similarity = shared words / all different words (lower case, only letters a-z and digits). `limit` or more is too similar. Skip questions without any words.",
+    "starterFiles": {
+      "main.py": "def reason(chat):\n    # TODO: \"bad rating\", \"nothing found\", \"asked again\" or \"no signal\"\n    return \"no signal\"\n\n\ndef reading_list(chats, per_reason):\n    # TODO: the first `per_reason` ids for each reason\n    return {}\n\n\ndef add_cases(golden, new, limit=0.7):\n    # TODO: skip questions that share too many words with one we already keep\n    return golden + new\n\n\nprint(reason({\"rating\": -1, \"found\": True, \"asked_again\": False}))\nprint(add_cases([\"When do you open?\"], [\"when do you OPEN\", \"Can I bring my dog?\"]))\n"
+    },
+    "tests": [
+      {
+        "name": "the first reason counts",
+        "code": "assert reason({\"rating\": -1, \"found\": False, \"asked_again\": True}) == \"bad rating\"\nassert reason({\"rating\": 0, \"found\": False, \"asked_again\": True}) == \"nothing found\"\nassert reason({\"rating\": 1, \"found\": True, \"asked_again\": True}) == \"asked again\" and reason({\"rating\": 1, \"found\": True, \"asked_again\": False}) == \"no signal\""
+      },
+      {
+        "name": "some from each group",
+        "code": "c = [{\"id\": i, \"rating\": -1 if i < 3 else 0, \"found\": True, \"asked_again\": False} for i in range(9)]\nassert reading_list(c, 2) == {\"bad rating\": [0, 1], \"no signal\": [3, 4]} and reading_list([], 2) == {}"
+      },
+      {
+        "name": "skips near duplicates",
+        "code": "assert add_cases([\"When do you open?\"], [\"when do you OPEN\", \"Can I bring my dog?\"]) == [\"When do you open?\", \"Can I bring my dog?\"]"
+      },
+      {
+        "name": "new ones are compared with each other too",
+        "code": "assert add_cases([], [\"bring my dog\", \"Bring my dog!\", \"?!\"]) == [\"bring my dog\"]"
+      },
+      {
+        "name": "the limit, and the input stays",
+        "code": "g = [\"a b c d\"]\nassert add_cases(g, [\"a b c x\"], limit=0.6) == [\"a b c d\"] and add_cases(g, [\"a b c x\"], limit=0.7) == [\"a b c d\", \"a b c x\"] and g == [\"a b c d\"]"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write `split_cases(cases, held_out_percent=30)`. A case is `{\"id\": \"c1\", \"group\": \"deposit-page\"}`; `group` may be missing.\n\n- Return `{\"work\": [ids], \"held_out\": [ids]}`, in the order of the input.\n- **Stable:** a case never changes sides when others are added or the order changes. So no `random`.\n- All cases with the same `group` land on the same side. Otherwise the answer to a held-out question is in your working set.\n- Rule: take the SHA-256 of the group (or of the id if there's no group) as a whole number, modulo 100. Below `held_out_percent` means held out.",
+    "starterCode": "import hashlib\n\n\ndef split_cases(cases, held_out_percent=30):\n    # your code\n    pass\n",
+    "tests": [
+      {
+        "name": "all or nothing",
+        "code": "c = [{\"id\": f\"c{i}\"} for i in range(20)]\nassert split_cases(c, 0)[\"held_out\"] == [] and split_cases(c, 100)[\"work\"] == []"
+      },
+      {
+        "name": "about the right share",
+        "code": "c = [{\"id\": f\"c{i}\"} for i in range(1000)]\ns = split_cases(c, 30)\nassert 250 < len(s[\"held_out\"]) < 350 and len(s[\"work\"]) + len(s[\"held_out\"]) == 1000"
+      },
+      {
+        "name": "stable when cases are added",
+        "code": "c = [{\"id\": f\"c{i}\"} for i in range(50)]\nsmall, big = split_cases(c[10:20]), split_cases(c)\nassert set(small[\"held_out\"]) <= set(big[\"held_out\"]) and set(small[\"work\"]) <= set(big[\"work\"])"
+      },
+      {
+        "name": "groups stay together",
+        "code": "c = [{\"id\": f\"c{i}\", \"group\": f\"g{i % 10}\"} for i in range(100)]\ns = split_cases(c)\nside = lambda ids: {f\"g{int(i[1:]) % 10}\" for i in ids}\nassert s[\"held_out\"] and not side(s[\"held_out\"]) & side(s[\"work\"])"
+      }
+    ],
+    "rubric": "All 4 tests pass. Uses a hash from hashlib and not Python's hash(), which changes with each start, and splits by group.",
+    "hints": [
+      "`int(hashlib.sha256(key.encode()).hexdigest(), 16) % 100`.",
+      "The key is the group if there is one, otherwise the id.",
+      "Why not `hash(key)`? Start Python twice and compare `hash(\"a\")`."
+    ],
+    "solutionMd": "```python\nimport hashlib\n\n\ndef side(key, held_out_percent):\n    number = int(hashlib.sha256(key.encode()).hexdigest(), 16) % 100\n    return \"held_out\" if number < held_out_percent else \"work\"\n\n\ndef split_cases(cases, held_out_percent=30):\n    out = {\"work\": [], \"held_out\": []}\n    for case in cases:\n        out[side(case.get(\"group\") or case[\"id\"], held_out_percent)].append(case[\"id\"])\n    return out\n```\n\nPython's own `hash()` gives other numbers for text after each start. Your held-out cases would then be mixed again every day, and nobody would notice."
+  },
+  "tags": [
+    "improvement-loop",
+    "feedback",
+    "synthetic-data",
+    "golden-set"
+  ],
+  "resources": [
+    {
+      "title": "Hamel Husain: your AI product needs evals",
+      "url": "https://hamel.dev/blog/posts/evals/"
+    },
+    {
+      "title": "Eugene Yan: patterns for building LLM systems",
+      "url": "https://eugeneyan.com/writing/llm-patterns/"
+    }
+  ],
+  "teacherTip": "Put one hour in the calendar each week for reading chats. No dashboard replaces it.",
+  "nextStep": "Next: the part that users really see."
+}

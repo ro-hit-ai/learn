@@ -1,0 +1,90 @@
+{
+  "slug": "adv-messy-documents",
+  "order": 4,
+  "title": "Messy documents: scans, tables and photos",
+  "estMinutes": 120,
+  "objectives": [
+    "Choose between text layer, OCR and a vision model for each page",
+    "Rebuild rows and columns from word positions",
+    "Use sums and confidence to decide what a person must check",
+    "Name the typical traps in numbers and tables"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Turn loose words into rows, and decide what a person has to look at.\n\n- `to_rows(words, tolerance=8)`: each word is `{\"text\", \"x\", \"y\"}`. Go through the words from top to bottom. A word belongs to the current row if its `y` is at most `tolerance` away from the **first** word of that row. Return the texts, row by row, from left to right.\n- `review_reasons(invoice, min_conf=0.8)`: a list of reasons, in this order: `\"sum\"` if the `lines` (a list of amounts) don't add up to `total` (allow for float errors), `\"number\"` if there's no invoice `number`, then `\"unsure: NAME\"` for each field in `conf` below `min_conf`, by name. `conf` may be missing.",
+    "starterFiles": {
+      "main.py": "def to_rows(words, tolerance=8):\n    # TODO: sort by y, start a new row when the distance is too big, then sort each row by x\n    return []\n\n\ndef review_reasons(invoice, min_conf=0.8):\n    # TODO: sum check, missing number, unsure fields\n    return []\n\n\npage = [{\"text\": \"4.00\", \"x\": 90, \"y\": 12}, {\"text\": \"City\", \"x\": 5, \"y\": 10}, {\"text\": \"Total\", \"x\": 5, \"y\": 40}]\nprint(to_rows(page))\n"
+    },
+    "tests": [
+      {
+        "name": "rows and columns",
+        "code": "w = [{\"text\": \"4.00\", \"x\": 90, \"y\": 12}, {\"text\": \"City\", \"x\": 5, \"y\": 10}, {\"text\": \"Total\", \"x\": 5, \"y\": 40}]\nassert to_rows(w) == [[\"City\", \"4.00\"], [\"Total\"]]"
+      },
+      {
+        "name": "a crooked page does not grow into one row",
+        "code": "w = [{\"text\": str(i), \"x\": 0, \"y\": i * 6} for i in range(4)]\nassert to_rows(w) == [[\"0\", \"1\"], [\"2\", \"3\"]] and to_rows([]) == []"
+      },
+      {
+        "name": "an invoice without problems",
+        "code": "assert review_reasons({\"number\": \"A1\", \"lines\": [0.1, 0.2], \"total\": 0.3, \"conf\": {\"total\": 0.99}}) == []"
+      },
+      {
+        "name": "all reasons, in order",
+        "code": "inv = {\"number\": None, \"lines\": [27.0, 4.0], \"total\": 37.0, \"conf\": {\"total\": 0.5, \"date\": 0.7, \"name\": 0.9}}\nassert review_reasons(inv) == [\"sum\", \"number\", \"unsure: date\", \"unsure: total\"]"
+      },
+      {
+        "name": "conf may be missing",
+        "code": "assert review_reasons({\"number\": \"A1\", \"lines\": [1.0], \"total\": 1.0}) == []"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write `read_table(rows, slack=5)`. `rows` is a list of rows, and each row is a list of words `{\"text\", \"x\"}`. The first row is the header, with one word for each column.\n\n- A word belongs to the last column whose `x` is at most `word[\"x\"] + slack`. A word left of all columns belongs to the first one.\n- Several words in one cell are joined with a space, from left to right.\n- Real tables have cells with two lines: if a row has **nothing in the first column**, its texts are added to the row above.\n\nReturn a list of dicts, one for each row of the table.",
+    "starterCode": "def read_table(rows, slack=5):\n    # your code\n    pass\n",
+    "tests": [
+      {
+        "name": "a simple table",
+        "code": "H = [{\"text\": \"Bike\", \"x\": 10}, {\"text\": \"Euros\", \"x\": 100}]\nassert read_table([H, [{\"text\": \"4.00\", \"x\": 98}, {\"text\": \"City\", \"x\": 10}]]) == [{\"Bike\": \"City\", \"Euros\": \"4.00\"}]"
+      },
+      {
+        "name": "several words in a cell, and an empty cell",
+        "code": "H = [{\"text\": \"Bike\", \"x\": 10}, {\"text\": \"Euros\", \"x\": 100}]\nassert read_table([H, [{\"text\": \"bike\", \"x\": 50}, {\"text\": \"Electric\", \"x\": 3}]]) == [{\"Bike\": \"Electric bike\", \"Euros\": \"\"}]"
+      },
+      {
+        "name": "a cell with two lines",
+        "code": "H = [{\"text\": \"Bike\", \"x\": 10}, {\"text\": \"Note\", \"x\": 100}]\nrows = [H, [{\"text\": \"City\", \"x\": 10}, {\"text\": \"new\", \"x\": 100}], [{\"text\": \"brakes\", \"x\": 100}], [{\"text\": \"Cargo\", \"x\": 10}]]\nassert read_table(rows) == [{\"Bike\": \"City\", \"Note\": \"new brakes\"}, {\"Bike\": \"Cargo\", \"Note\": \"\"}]"
+      },
+      {
+        "name": "only a header",
+        "code": "assert read_table([[{\"text\": \"Bike\", \"x\": 10}]]) == []"
+      }
+    ],
+    "rubric": "All 4 tests pass. Columns come from positions, words are sorted by x before they are joined, and continuation lines are added to the row above.",
+    "hints": [
+      "For each word: collect the header names with `x <= word[\"x\"] + slack` and take the last one.",
+      "Sort the words of a row by `x` first, or \"bike Electric\" comes out.",
+      "Build the record first. Then decide: append it, or add it to `table[-1]`."
+    ],
+    "solutionMd": "```python\ndef read_table(rows, slack=5):\n    header = sorted(rows[0], key=lambda w: w[\"x\"])\n    table = []\n    for row in rows[1:]:\n        record = {h[\"text\"]: \"\" for h in header}\n        for word in sorted(row, key=lambda w: w[\"x\"]):\n            starts = [h[\"text\"] for h in header if h[\"x\"] <= word[\"x\"] + slack]\n            name = starts[-1] if starts else header[0][\"text\"]\n            record[name] = (record[name] + \" \" + word[\"text\"]).strip()\n        first = header[0][\"text\"]\n        if table and not record[first]:                 # no first cell: this line continues the one above\n            for name, text in record.items():\n                table[-1][name] = (table[-1][name] + \" \" + text).strip()\n        else:\n            table.append(record)\n    return table\n```\n\nThe rule \"nothing in the first column means the line above goes on\" is a guess that fits most invoices. Look at your own documents, and write down such rules, because the next colleague can't see them in the result."
+  },
+  "tags": [
+    "documents",
+    "ocr",
+    "tables",
+    "vision"
+  ],
+  "resources": [
+    {
+      "title": "Tesseract: open-source OCR",
+      "url": "https://tesseract-ocr.github.io/tessdoc/"
+    },
+    {
+      "title": "Docling: documents to structured data",
+      "url": "https://docling-project.github.io/docling/"
+    }
+  ],
+  "teacherTip": "Collect ten of your ugliest documents today. They are worth more than a hundred clean ones.",
+  "nextStep": "Next: more than one agent, and when that is a bad idea."
+}

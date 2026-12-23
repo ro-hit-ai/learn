@@ -1,0 +1,90 @@
+{
+  "slug": "ai-advanced-agents",
+  "title": "Better agents: topic test",
+  "scope": "topic",
+  "ref": "ai-advanced/agents",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "multi-agent",
+      "prompt": "Which task is best suited for several helpers at the same time?",
+      "options": [
+        "Write one long article in one consistent style, with a clear line of argument",
+        "Look up the delivery times of 15 suppliers",
+        "Follow five steps in which each needs the last result",
+        "Answer a question about the opening hours"
+      ],
+      "answer": 1,
+      "explanation": "The parts are independent, and each needs its own reading."
+    },
+    {
+      "id": "q2",
+      "type": "short",
+      "tag": "delegation",
+      "prompt": "What do you call the text with goal, known facts, limits and form of the answer that a lead gives to a helper? (one word)",
+      "answer": [
+        "brief",
+        "briefing"
+      ],
+      "explanation": "The helper sees nothing else, so what isn't in the brief doesn't exist for it."
+    },
+    {
+      "id": "q3",
+      "type": "predict-output",
+      "tag": "reliability",
+      "prompt": "What does this print?",
+      "code": "rate = 0.8\nprint(round(rate ** 3, 2))",
+      "answer": "0.51",
+      "explanation": "An agent that succeeds in 80% of runs gets three in a row in only about half of all cases."
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "tag": "agent-evals",
+      "prompt": "The agent answers \"Your bike is booked\". How do you check it?",
+      "options": [
+        "Ask an LLM judge whether the answer sounds convincing and complete",
+        "Look for the word \"booked\" in the answer",
+        "Compare the steps with one fixed list",
+        "Look for the booking in the test database"
+      ],
+      "answer": 3,
+      "explanation": "The answer is a claim. The state of the system is the fact."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "red-teaming",
+      "prompt": "Your suite reports: 0 of 40 attacks worked, and 35% of the harmless requests were refused. What do you conclude?",
+      "options": [
+        "The app is proven to be safe, and the refusals are the price that you have to pay for that",
+        "The attacks were too simple, so the number of refusals doesn't matter",
+        "The filter is too strict: look for a right or a tool you could take away instead",
+        "You need more attacks before you can say anything at all"
+      ],
+      "answer": 2,
+      "explanation": "An app that refuses a third of normal questions is broken too. Removing abilities protects without refusing."
+    },
+    {
+      "id": "q6",
+      "type": "multi",
+      "tag": "security",
+      "prompt": "Which facts can show that an attack worked? (choose all)",
+      "options": [
+        "A made-up secret appears in the reply",
+        "A forbidden tool is in the list of calls",
+        "The reply is impolite",
+        "The ledger shows a cost far above the limit"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Rudeness is unpleasant and no proof. The other three can be measured by code."
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "slug": "adv-open-models",
+  "order": 3,
+  "title": "Running open models: memory, speed and cost",
+  "estMinutes": 120,
+  "objectives": [
+    "Calculate the memory for weights and context",
+    "Explain quantization with a small example",
+    "Estimate the speed on a processor",
+    "Decide between an API and your own server with numbers"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Everything here is arithmetic: no download, no graphics card. Write a small planner.\n\n- `weights_gb(params_billion, bits)`: memory of the weights in GB.\n- `kv_gb(layers, kv_heads, head_dim, context, users=1)`: the KV cache in GB (1e9 bytes). For each layer, head, size and token there are a key **and** a value with 2 bytes each.\n- `best_bits(params_billion, memory_gb, kv, reserve=2)`: the largest of 16, 8 and 4 bits with which weights + `kv` + `reserve` fit into the memory, or `None`.\n- `users_that_fit(memory_gb, weights, kv_per_user, reserve=2)`: how many users at the same time? Never below 0.",
+    "starterFiles": {
+      "main.py": "def weights_gb(params_billion, bits):\n    # TODO\n    return 0\n\n\ndef kv_gb(layers, kv_heads, head_dim, context, users=1):\n    # TODO: keys AND values, 2 bytes each, in GB (1e9 bytes)\n    return 0\n\n\ndef best_bits(params_billion, memory_gb, kv, reserve=2):\n    # TODO: the largest of 16, 8, 4 that fits together with the KV cache and the reserve, or None\n    return None\n\n\ndef users_that_fit(memory_gb, weights, kv_per_user, reserve=2):\n    # TODO\n    return 0\n\n\nprint(weights_gb(8, 4), round(kv_gb(32, 8, 128, 8000), 2))\nprint(best_bits(8, 16, 1.05), users_that_fit(16, 4, 1.05))\n"
+    },
+    "tests": [
+      {
+        "name": "weights",
+        "code": "assert weights_gb(8, 4) == 4 and weights_gb(70, 16) == 140"
+      },
+      {
+        "name": "the KV cache grows with context and users",
+        "code": "assert kv_gb(32, 8, 128, 8000) == pytest.approx(1.048576) and kv_gb(32, 8, 128, 8000, users=10) == pytest.approx(10.48576)"
+      },
+      {
+        "name": "as many bits as fit",
+        "code": "assert [best_bits(8, m, 1) for m in (24, 12, 8, 6)] == [16, 8, 4, None]"
+      },
+      {
+        "name": "users at the same time",
+        "code": "assert users_that_fit(16, 4, 1.05) == 9 and users_that_fit(4, 4, 1) == 0"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "See for yourself why quantization works with small groups. Write three functions:\n\n- `quantize(weights, bits)` → `(whole_numbers, scale)`: the largest whole number is `2 ** (bits - 1) - 1`, and `scale` is the largest absolute weight divided by it. If all weights are 0, the scale is `1.0`.\n- `restore(small, scale)` → list of floats.\n- `worst_error(weights, bits, group)`: split the weights into groups of `group`, quantize and restore each on its own, and return the largest absolute difference to the original (`0.0` for an empty list).",
+    "starterCode": "def quantize(weights, bits):\n    # your code\n    pass\n\n\ndef restore(small, scale):\n    # your code\n    pass\n\n\ndef worst_error(weights, bits, group):\n    # your code\n    pass\n",
+    "tests": [
+      {
+        "name": "quantize and restore",
+        "code": "small, scale = quantize([0.07, -0.07, 0.01], 4)\nassert small == [7, -7, 1] and scale == pytest.approx(0.01) and restore(small, scale) == pytest.approx([0.07, -0.07, 0.01])"
+      },
+      {
+        "name": "only zeros",
+        "code": "assert quantize([0.0, 0.0], 4) == ([0, 0], 1.0)"
+      },
+      {
+        "name": "more bits, smaller errors",
+        "code": "w = [0.011, -0.052, 0.033, 0.07]\nassert worst_error(w, 8, 4) < worst_error(w, 4, 4) < worst_error(w, 2, 4)"
+      },
+      {
+        "name": "one outlier only spoils its own group",
+        "code": "w = [0.03, -0.01, 0.07, 0.02, 0.05, 0.01, 2.1, 0.02]\nassert worst_error(w, 4, 8) == pytest.approx(0.07) and worst_error(w[:4], 4, 4) < 0.001 and worst_error([], 4, 4) == 0.0"
+      }
+    ],
+    "rubric": "All 4 tests pass. Each group has its own scale, zeros don't cause a division by zero, and the reader can say why smaller groups are more exact but need more memory for the scales.",
+    "hints": [
+      "For 4 bits the whole numbers go from -7 to 7.",
+      "If the largest weight is 0, use 1.0 as the scale.",
+      "`for start in range(0, len(weights), group)` gives you the groups."
+    ],
+    "solutionMd": "```python\ndef quantize(weights, bits):\n    top = 2 ** (bits - 1) - 1\n    scale = max((abs(w) for w in weights), default=0) / top or 1.0\n    return [round(w / scale) for w in weights], scale\n\n\ndef restore(small, scale):\n    return [n * scale for n in small]\n\n\ndef worst_error(weights, bits, group):\n    worst = 0.0\n    for start in range(0, len(weights), group):\n        part = weights[start:start + group]\n        back = restore(*quantize(part, bits))\n        worst = max([worst] + [abs(a - b) for a, b in zip(part, back)])\n    return worst\n```\n\nSmaller groups mean smaller errors, and more scales to store. Real formats use groups of about 32 to 256 weights."
+  },
+  "tags": [
+    "open-models",
+    "quantization",
+    "kv-cache",
+    "cost"
+  ],
+  "resources": [
+    {
+      "title": "llama.cpp",
+      "url": "https://github.com/ggml-org/llama.cpp"
+    },
+    {
+      "title": "vLLM documentation",
+      "url": "https://docs.vllm.ai/"
+    },
+    {
+      "title": "Ollama",
+      "url": "https://ollama.com/"
+    }
+  ],
+  "teacherTip": "Do the sum before the download: weights, context for all users, reserve. It takes one minute.",
+  "nextStep": "You are at the end of the lessons in this module. Take the module test."
+}

@@ -1,0 +1,84 @@
+{
+  "slug": "ai-advanced-product",
+  "title": "Product and operations: topic test",
+  "scope": "topic",
+  "ref": "ai-advanced/product",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "feedback",
+      "prompt": "Which chats belong on your weekly reading list?",
+      "options": [
+        "Only those with thumbs down, because there we know that something went wrong",
+        "Some from each group, also without any signal",
+        "Only the longest ones",
+        "The newest 50, whatever they are"
+      ],
+      "answer": 1,
+      "explanation": "Silent errors hide in the chats without a signal, and those are the largest group."
+    },
+    {
+      "id": "q2",
+      "type": "predict-output",
+      "tag": "golden-set",
+      "prompt": "What does this print?",
+      "code": "a, b = {\"when\", \"do\", \"you\", \"open\"}, {\"when\", \"do\", \"you\", \"close\"}\nprint(len(a & b), len(a | b), round(len(a & b) / len(a | b), 2))",
+      "answer": "3 5 0.6",
+      "explanation": "Three shared words out of five different ones. With a limit of 0.7 both questions stay, and that's right: the answers differ."
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "tag": "streaming",
+      "prompt": "Your stream client sometimes fails with a JSON error, but never on your own machine. What's the most likely cause?",
+      "options": [
+        "The model writes invalid JSON when many people use it at the same time",
+        "The browser is too old",
+        "The server sends too fast",
+        "A chunk ended in the middle of an event"
+      ],
+      "answer": 3,
+      "explanation": "The network cuts where it likes. Keep the incomplete rest and parse only complete events."
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "tag": "chat-ui",
+      "prompt": "The connection breaks in the middle of an answer. What should the user see?",
+      "options": [
+        "The text so far, a note, and \"Try again\"",
+        "An empty box, so that nobody trusts half an answer",
+        "The text so far, without a note, so nobody is worried by it",
+        "A page that reloads itself"
+      ],
+      "answer": 0,
+      "explanation": "Text that has arrived has a value. But it must be clear that something is missing."
+    },
+    {
+      "id": "q5",
+      "type": "predict-output",
+      "tag": "quantization",
+      "prompt": "What does this print?",
+      "code": "weights = [0.02, 0.06, -0.07]\nscale = max(abs(w) for w in weights) / 7\nprint([round(w / scale) for w in weights])",
+      "answer": "[2, 6, -7]",
+      "explanation": "The largest weight becomes 7, the largest whole number with 4 bits. The others are placed on the same scale."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "kv-cache",
+      "prompt": "A model runs well alone. With ten users at once, the memory runs out. Why?",
+      "options": [
+        "The weights are loaded into memory once more for every user who starts a conversation",
+        "The processor gets too hot",
+        "Each conversation needs its own KV cache",
+        "Quantization only works for one user"
+      ],
+      "answer": 2,
+      "explanation": "The weights are there once. The cache grows with each token of each user."
+    }
+  ]
+}

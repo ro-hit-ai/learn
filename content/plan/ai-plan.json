@@ -1525,5 +1525,137 @@
       "Submitted the assignment",
       "Wrote my explain-back note"
     ]
+  },
+  {
+    "day": 85,
+    "title": "Advanced: context and agentic retrieval",
+    "goals": [
+      "Context engineering",
+      "Agentic retrieval"
+    ],
+    "lessonSlugs": [
+      "adv-context-engineering",
+      "adv-agentic-retrieval"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 86,
+    "title": "Advanced: text-to-SQL",
+    "goals": [
+      "Safe questions to a database in plain words"
+    ],
+    "lessonSlugs": [
+      "adv-text-to-sql"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 87,
+    "title": "Advanced: messy documents",
+    "goals": [
+      "Scans, tables and photos"
+    ],
+    "lessonSlugs": [
+      "adv-messy-documents"
+    ],
+    "practiceTasks": [
+      "Take the Context and data topic test"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 88,
+    "title": "Advanced: several agents, and how to test them",
+    "goals": [
+      "Multi-agent systems",
+      "Evaluating agents"
+    ],
+    "lessonSlugs": [
+      "adv-multi-agent",
+      "adv-agent-evals"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 89,
+    "title": "Advanced: red-teaming",
+    "goals": [
+      "Attack your own app first"
+    ],
+    "lessonSlugs": [
+      "adv-red-teaming"
+    ],
+    "practiceTasks": [
+      "Take the Better agents topic test"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 90,
+    "title": "Advanced: the improvement loop and a chat interface",
+    "goals": [
+      "The improvement loop",
+      "A chat interface in React"
+    ],
+    "lessonSlugs": [
+      "adv-improvement-loop",
+      "adv-chat-ui"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 91,
+    "title": "Advanced: running open models",
+    "goals": [
+      "Memory, speed and cost of open models"
+    ],
+    "lessonSlugs": [
+      "adv-open-models"
+    ],
+    "practiceTasks": [
+      "Take the Product and operations topic test",
+      "Take the Advanced AI engineering module test"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
   }
 ]

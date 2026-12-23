@@ -235,6 +235,29 @@ for the browser. I8 is a speaking drill without code.
 
 ---
 
+## Module J: Advanced AI engineering (OPTIONAL). 10 lessons, about 17.5 h
+
+Added 23 Dec 2026, after the 84-day plan. Nothing in Days 1–84 depends on it.
+
+| # | Slug | Lesson | Practice |
+|---|---|---|---|
+| J1 | `adv-context-engineering` | Context engineering: decide what the model sees | Browser |
+| J2 | `adv-agentic-retrieval` | Agentic retrieval: search, look, search again | Browser |
+| J3 | `adv-text-to-sql` | Text-to-SQL, safely | Browser (SQLite) |
+| J4 | `adv-messy-documents` | Messy documents: scans, tables and photos | Browser |
+| J5 | `adv-multi-agent` | Multi-agent systems: when to delegate, and when not to | Browser |
+| J6 | `adv-agent-evals` | Evaluating agents: the path, not only the answer | Browser |
+| J7 | `adv-red-teaming` | Red-teaming: attack your own app first | Browser, written assignment |
+| J8 | `adv-improvement-loop` | The improvement loop: from bad answers to better ones | Browser |
+| J9 | `adv-chat-ui` | A chat interface in React: streaming, stop, errors, sources | Browser (React) |
+| J10 | `adv-open-models` | Running open models: memory, speed and cost | Browser, arithmetic only |
+
+**Status: written.** Three topic tests and a module test. Everything uses the fake model and plain Python: no package
+to install. J10 needs only a processor. Its one download (Ollama with a 523 MB model) is optional and marked "not run".
+**P6**, a research desk project for Days 92–94, is planned but not written.
+
+---
+
 ## Totals
 
 | Module | Level | Lessons | Hours |
@@ -254,7 +277,9 @@ for the browser. I8 is a speaking drill without code.
 
 Plus one topic assessment per topic (about 30) and one module test per module (9).
 
-## Study plan: 84 study days (12 core weeks + 2 stretch weeks, 6 days each)
+Optional Module J comes on top: 10 lessons, 17.5 hours, 3 topic tests and a module test.
+
+## Study plan: 84 study days (12 core weeks + 2 stretch weeks, 6 days each), then optional Days 85–91
 
 About 3 hours a day, 6 days a week. The 7th day is a rest or review day and is not numbered. The day-by-day
 plan is `content/plan/ai-plan.json`.
@@ -275,6 +300,7 @@ plan is `content/plan/ai-plan.json`.
 | 12 | 67–72 | **P5 capstone**: design, build, evals in CI, deploy, demo day |
 | 13 | 73–78 | **Stretch, module G**: what ML is, first scikit-learn model, metrics, overfitting, neural nets and transformers, fine-tuning (Module G test) |
 | 14 | 79–84 | **Stretch, module I**: Python coding rounds, practical AI coding, AI system design, concept questions, mock interview (Module I test) |
+| 15–16 | 85–91 | **Optional, module J**: context and agentic retrieval, text-to-SQL, messy documents, several agents and agent evals, red-teaming, improvement loop and chat UI, open models (Module J test) |
 
 ## LLM labs: cost and safety rules
 

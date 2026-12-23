@@ -36,8 +36,8 @@ Follow the existing lessons exactly (`closures` = js-worker, `use-state` = sandp
 The seed validates every file (see `server/src/seed/contentSchemas.js`) and prints which field is wrong.
 Lesson slugs must be unique across all modules. Add the slug to the right day in `content/plan/30-day-plan.json`.
 
-## Project state (22 Dec 2026)
-- Course: "AI Engineer Sprint", an 84-day plan. See `content/reference/ai-coverage-map.md`
+## Project state (23 Dec 2026)
+- Course: "AI Engineer Sprint", an 84-day plan plus optional Days 85-91. See `content/reference/ai-coverage-map.md`
   and `content/plan/ai-plan.json`.
 - Work on `ai-engineer-sprint`. `wip/avatar-face` (`561e962`) holds parked avatar work: leave it
   alone, don't merge it. Don't touch `main`, `step3-wip`, `wip/avatar-face-old` or the stash.
@@ -45,11 +45,17 @@ Lesson slugs must be unique across all modules. Add the slug to the right day in
   `wip/avatar-face` without merging.
 - Remote: `origin` = github.com/ro-hit-ai/learn, with only `ai-engineer-sprint`. Never push.
 
-### Done: all planned modules and projects are written
+### Done: Days 1-84, and Module J
 - A `48b7a07`, B `cecc2a3`, C `d53f876`, D `7d47a52`, E `e5e7ea4`, F `9a91225` (Days 1-66)
 - G `f7c2cd0` (Days 73-78)
 - P4 `b7e37cf`; P1, P2, P3, P5 and Module I (interview prep) `5e69b7b`
 - Plan, sidebar and dashboard `189cd61`; Day 65 Docker note `f1c58af`
+- Deeper content: Python "why" sections and harder exercises `f92681c`, judgement questions in
+  the module tests `a9d91eb`, invented production cases `43a42a3`
+- Module J, `ai-advanced` (optional, Days 85-91). Days 1-84 keep their numbers.
+
+### Next
+- P6, a "research desk" project in two milestones (optional, Days 92-94). Not written. Ask first.
 
 ### Standards for every module
 - Outline first, then lessons. Include topic tests and a module test.

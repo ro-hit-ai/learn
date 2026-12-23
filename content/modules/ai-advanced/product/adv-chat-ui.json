@@ -1,0 +1,91 @@
+{
+  "slug": "adv-chat-ui",
+  "order": 2,
+  "title": "A chat interface in React: streaming, stop, errors, sources",
+  "estMinutes": 120,
+  "objectives": [
+    "Show a streamed answer with one clear status",
+    "Stop an answer and keep its text",
+    "Survive a broken connection",
+    "Show model text and links safely"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "sandpack",
+    "prompt": "Finish the chat. `ask(text, signal)` in `ask.js` is a fake server, an async generator that yields pieces of text. No network, no cost.\n\n- **Send** shows the question and adds the pieces while they arrive.\n- One line with `role=\"status\"` says `Writing...`, `Answer complete`, `Stopped` or `The connection was lost`.\n- While it writes, there's a **Stop** button. The text so far stays.\n- After an error, the text so far stays, and **Try again** sends the same question once more.\n- A new question stops the old answer, and nothing from the old one may appear in the new one.\n\nTry it with the questions `slow` (never ends by itself) and `broken` (fails once in the middle).\n\nYou haven't learned React? Then skip this exercise and do the assignment.",
+    "starterFiles": {
+      "/App.js": "import { useRef, useState } from 'react';\nimport { ask } from './ask';\n\nexport default function App() {\n  const [question, setQuestion] = useState('');\n  const [reply, setReply] = useState(null); // { question, text, status }\n\n  async function send(text) {\n    // TODO: stop an old answer, then read the pieces from ask(text, signal) and add them to the state\n    setReply({ question: text, text: '', status: 'streaming' });\n  }\n\n  function stop() {\n    // TODO\n  }\n\n  return (\n    <div style={{ fontFamily: 'sans-serif', padding: 24 }}>\n      <label>\n        Question <input value={question} onChange={(e) => setQuestion(e.target.value)} />\n      </label>\n      <button onClick={() => send(question)}>Send</button>\n      {reply && (\n        <div>\n          <p><strong>{reply.question}</strong></p>\n          <p>{reply.text}</p>\n          {/* TODO: a line with role=\"status\", and the buttons Stop and Try again */}\n        </div>\n      )}\n    </div>\n  );\n}\n",
+      "/ask.js": "// A fake server. It has the same shape as the real `ask` in the lesson, and costs nothing.\n// \"slow\" never finishes by itself. \"broken\" fails in the middle, and then works on the next try.\nlet failed = false;\n\nexport async function* ask(question, signal) {\n  if (question !== 'broken') failed = false;\n  const pieces = question === 'slow' ? Array.from({ length: 200 }, (_, i) => `s${i} `) : ['We ', 'open ', 'at ', '9.'];\n  for (const [i, piece] of pieces.entries()) {\n    await new Promise((resolve) => setTimeout(resolve, 30));\n    if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');\n    if (question === 'broken' && i === 2 && !failed) {\n      failed = true;\n      throw new Error('connection lost');\n    }\n    yield piece;\n  }\n  failed = false;\n}\n"
+    },
+    "tests": [
+      {
+        "name": "streams the answer",
+        "code": "await render(App);\nawait type(field('Question'), 'hours');\nawait click(button('Send'));\nexpect(all('[role=\"status\"]')[0].textContent).toBe('Writing...');\nawait waitFor(() => { if (!text().includes('We open at 9.') || !text().includes('Answer complete')) throw new Error('The answer is not complete'); }, 2000);\nexpect(all('button').some((b) => b.textContent.trim() === 'Stop')).toBe(false);"
+      },
+      {
+        "name": "Stop keeps the text",
+        "code": "await render(App);\nawait type(field('Question'), 'slow');\nawait click(button('Send'));\nawait waitFor(() => { if (!text().includes('s2 ')) throw new Error('No text yet'); }, 2000);\nawait click(button('Stop'));\nawait waitFor(() => { if (!text().includes('Stopped')) throw new Error('Not stopped'); });\nconst before = text();\nawait sleep(150);\nexpect(before).toContain('s0 s1 s2');\nexpect(text()).toBe(before);"
+      },
+      {
+        "name": "an error keeps the text, and Try again works",
+        "code": "await render(App);\nawait type(field('Question'), 'broken');\nawait click(button('Send'));\nawait waitFor(() => { if (!text().includes('The connection was lost')) throw new Error('No message about the error'); }, 2000);\nexpect(text()).toContain('We open');\nawait click(button('Try again'));\nawait waitFor(() => { if (!text().includes('We open at 9.') || !text().includes('Answer complete')) throw new Error('The second try did not finish'); }, 2000);"
+      },
+      {
+        "name": "a new question replaces the old answer",
+        "code": "await render(App);\nawait type(field('Question'), 'slow');\nawait click(button('Send'));\nawait waitFor(() => { if (!text().includes('s1 ')) throw new Error('No text yet'); }, 2000);\nawait type(field('Question'), 'hours');\nawait click(button('Send'));\nawait waitFor(() => { if (!text().includes('We open at 9.')) throw new Error('The new answer is not complete'); }, 2000);\nawait sleep(100);\nexpect(/s\\d+ /.test(text())).toBe(false);\nexpect(text()).toContain('Answer complete');"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "The heart of each streaming client, without React. Write `feed(buffer, chunk)` for the events from the lesson \"Streaming\". It returns `{ events, rest }`:\n\n- `events`: all events that are now **complete** (each ends with an empty line, `\\n\\n`):\n  - `data: {\"delta\": \"Hi\"}` → `{ type: 'delta', text: 'Hi' }`\n  - `data: [DONE]` → `{ type: 'done' }`\n  - an event with the line `event: error` → `{ type: 'error' }`\n- `rest`: what's left over and has to be put in front of the next chunk.\n- Ignore events without data, such as `: ping`.",
+    "starterCode": "function feed(buffer, chunk) {\n  // your code\n}\n",
+    "tests": [
+      {
+        "name": "a complete event",
+        "code": "expect(feed('', 'data: {\"delta\": \"Hi\"}\\n\\n')).toEqual({ events: [{ type: 'delta', text: 'Hi' }], rest: '' });"
+      },
+      {
+        "name": "cut in the middle",
+        "code": "const a = feed('', 'data: {\"del');\nexpect(a).toEqual({ events: [], rest: 'data: {\"del' });\nexpect(feed(a.rest, 'ta\": \"x\"}\\n\\nda')).toEqual({ events: [{ type: 'delta', text: 'x' }], rest: 'da' });"
+      },
+      {
+        "name": "cut inside the empty line",
+        "code": "const a = feed('', 'data: [DONE]\\n');\nexpect(a.events).toEqual([]);\nexpect(feed(a.rest, '\\n')).toEqual({ events: [{ type: 'done' }], rest: '' });"
+      },
+      {
+        "name": "several events, an error and a ping",
+        "code": "expect(feed('', 'data: {\"delta\": \"a\"}\\n\\n: ping\\n\\nevent: error\\ndata: {\"error\": \"Timeout\"}\\n\\n').events).toEqual([{ type: 'delta', text: 'a' }, { type: 'error' }]);"
+      }
+    ],
+    "rubric": "All 4 tests pass. Splits at the empty line, keeps the last part as the rest, and parses JSON only from complete events.",
+    "hints": [
+      "`(buffer + chunk).split('\\n\\n')`: the last part is never complete.",
+      "Look for the line `event: error` before you parse the data.",
+      "A comment line starts with a colon and has no `data: `."
+    ],
+    "solutionMd": "```js\nfunction feed(buffer, chunk) {\n  const parts = (buffer + chunk).split('\\n\\n');\n  const rest = parts.pop();\n  const events = [];\n  for (const part of parts) {\n    const lines = part.split('\\n');\n    const data = lines.filter((l) => l.startsWith('data: ')).map((l) => l.slice(6)).join('\\n');\n    if (lines.includes('event: error')) events.push({ type: 'error' });\n    else if (data === '[DONE]') events.push({ type: 'done' });\n    else if (data) events.push({ type: 'delta', text: JSON.parse(data).delta });\n  }\n  return { events, rest };\n}\n```\n\nThe rule is simple: never parse what isn't finished. The same function works in a test, in the browser and in a command-line tool, because it knows nothing about the network."
+  },
+  "tags": [
+    "chat-ui",
+    "streaming",
+    "react",
+    "accessibility"
+  ],
+  "resources": [
+    {
+      "title": "MDN: using readable streams",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Streams_API/Using_readable_streams"
+    },
+    {
+      "title": "MDN: AbortController",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/AbortController"
+    },
+    {
+      "title": "MDN: ARIA live regions",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Guides/Live_regions"
+    }
+  ],
+  "teacherTip": "Test with a broken connection before you test with a nice one. That is what your users will remember.",
+  "nextStep": "Next: running a model yourself, first on paper."
+}

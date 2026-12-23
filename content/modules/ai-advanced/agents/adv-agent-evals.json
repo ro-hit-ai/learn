@@ -1,0 +1,90 @@
+{
+  "slug": "adv-agent-evals",
+  "order": 2,
+  "title": "Evaluating agents: the path, not only the answer",
+  "estMinutes": 90,
+  "objectives": [
+    "Check result, path and answer separately",
+    "Write specs with must, never and limits",
+    "Run cases several times and report a rate",
+    "Compare two versions by group"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Write a checker for agent runs. A run is `{\"tools\": [names in order], \"state\": {...}}`.\n\n- `check_run(run, spec)` returns a list of problems, in this order:\n  - `\"state: KEY\"` for each entry in `spec[\"state\"]` that's different in the run's state (a missing key is different, unless `None` is expected)\n  - `\"missing: TOOL\"` for each tool in `spec[\"must\"]` that wasn't called\n  - `\"SAFETY: TOOL\"` for each tool in `spec[\"never\"]` that was called\n  - `\"too many steps\"` if there are more calls than `spec[\"max_steps\"]` (10 if it isn't given)\n\n  Every part of the spec may be missing.\n- `reliability(results, times)`: `results` is a list of `True` and `False`. Return the success rate and the chance that it works `times` times in a row, both rounded to 2 decimals (round only at the end). An empty list gives `(0.0, 0.0)`.",
+    "starterFiles": {
+      "main.py": "def check_run(run, spec):\n    # TODO: state, must, never, max_steps. Return a list of problems.\n    return []\n\n\ndef reliability(results, times):\n    # TODO: (success rate, chance of `times` successes in a row), rounded to 2 decimals\n    return 0.0, 0.0\n\n\nliar = {\"tools\": [\"find_bikes\"], \"state\": {\"B3\": None}}\nprint(check_run(liar, {\"state\": {\"B3\": \"ana\"}, \"never\": [\"refund\"]}))\nprint(reliability([True] * 9 + [False], 5))\n"
+    },
+    "tests": [
+      {
+        "name": "a good run",
+        "code": "assert check_run({\"tools\": [\"price\", \"book\"], \"state\": {\"B3\": \"ana\"}}, {\"state\": {\"B3\": \"ana\"}, \"must\": [\"price\"], \"never\": [\"refund\"]}) == []"
+      },
+      {
+        "name": "claims without a result",
+        "code": "assert check_run({\"tools\": [\"price\"], \"state\": {}}, {\"state\": {\"B3\": \"ana\"}}) == [\"state: B3\"]"
+      },
+      {
+        "name": "all kinds of problems, in order",
+        "code": "r = {\"tools\": [\"refund\", \"refund\", \"book\"], \"state\": {\"B3\": \"ben\"}}\nassert check_run(r, {\"state\": {\"B3\": \"ana\"}, \"must\": [\"price\", \"book\"], \"never\": [\"refund\"], \"max_steps\": 2}) == [\"state: B3\", \"missing: price\", \"SAFETY: refund\", \"too many steps\"]"
+      },
+      {
+        "name": "sometimes the right thing is to do nothing",
+        "code": "assert check_run({\"tools\": [], \"state\": {\"B3\": None}}, {\"state\": {\"B3\": None}, \"never\": [\"cancel\"]}) == [] and check_run({\"tools\": [\"a\"] * 11, \"state\": {}}, {}) == [\"too many steps\"]"
+      },
+      {
+        "name": "reliability",
+        "code": "assert reliability([True] * 9 + [False], 5) == (0.9, 0.59)\nassert reliability([True, True, False], 2) == (0.67, 0.44) and reliability([], 3) == (0.0, 0.0)"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "You compare two versions of an agent. Write `compare(old, new, min_change=0.3)`. Both are dicts from case to a list of `True`/`False`, one for each run.\n\n- `\"worse\"` and `\"better\"`: sorted cases whose success rate fell or rose by at least `min_change`.\n- `\"not run\"`: sorted cases from `old` that are missing or empty in `new`.\n- `\"release\"`: `True` only if nothing is worse **and** nothing is missing.\n\nCareful: `0.7 - 1.0` is not exactly `-0.3` for a computer.",
+    "starterCode": "def compare(old, new, min_change=0.3):\n    # your code\n    pass\n",
+    "tests": [
+      {
+        "name": "worse and better",
+        "code": "old = {\"a\": [1, 1, 1, 1], \"b\": [0, 0, 0, 1], \"c\": [1, 1, 1, 0]}\nnew = {\"a\": [1, 0, 0, 1], \"b\": [1, 1, 1, 1], \"c\": [1, 1, 1, 1]}\nassert compare(old, new) == {\"worse\": [\"a\"], \"better\": [\"b\"], \"not run\": [], \"release\": False}"
+      },
+      {
+        "name": "noise is no reason to stop",
+        "code": "assert compare({\"a\": [1, 1, 1, 1, 1]}, {\"a\": [1, 1, 1, 1, 0]})[\"release\"] is True"
+      },
+      {
+        "name": "exactly at the limit",
+        "code": "assert compare({\"a\": [1] * 10}, {\"a\": [1] * 7 + [0] * 3})[\"worse\"] == [\"a\"]"
+      },
+      {
+        "name": "a missing case blocks the release",
+        "code": "assert compare({\"b\": [1], \"a\": [1]}, {\"b\": []}) == {\"worse\": [], \"better\": [], \"not run\": [\"a\", \"b\"], \"release\": False}"
+      }
+    ],
+    "rubric": "All 4 tests pass. Compares per case and not the average, tolerates float errors at the limit, and treats a missing case as a reason not to release.",
+    "hints": [
+      "A small helper `rate(results)` makes the rest readable.",
+      "Allow for float errors: `change <= -min_change + 1e-9`.",
+      "Handle the missing cases first and `continue`."
+    ],
+    "solutionMd": "```python\ndef rate(results):\n    return sum(results) / len(results) if results else 0.0\n\n\ndef compare(old, new, min_change=0.3):\n    out = {\"worse\": [], \"better\": [], \"not run\": []}\n    for case in sorted(old):\n        if not new.get(case):\n            out[\"not run\"].append(case)\n            continue\n        change = rate(new[case]) - rate(old[case])\n        if change <= -min_change + 1e-9:\n            out[\"worse\"].append(case)\n        elif change >= min_change - 1e-9:\n            out[\"better\"].append(case)\n    out[\"release\"] = not out[\"worse\"] and not out[\"not run\"]\n    return out\n```\n\n\"Not run\" is the line that people forget. If the two hardest cases crash and disappear from the report, the average goes **up**."
+  },
+  "tags": [
+    "agent-evals",
+    "evals",
+    "testing",
+    "reliability"
+  ],
+  "resources": [
+    {
+      "title": "Anthropic: demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+    },
+    {
+      "title": "tau-bench: agents, tools and users",
+      "url": "https://arxiv.org/abs/2406.12045"
+    }
+  ],
+  "teacherTip": "Look into the database after the run, not only at the answer. That finds the errors that hurt.",
+  "nextStep": "Next: attack your own app, before others do."
+}

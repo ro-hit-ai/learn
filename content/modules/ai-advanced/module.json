@@ -1,0 +1,25 @@
+{
+  "slug": "ai-advanced",
+  "title": "AI · Advanced AI engineering (optional)",
+  "order": 110,
+  "track": "ai",
+  "summary": "Optional: context engineering, agentic retrieval, text-to-SQL, messy documents, multi-agent systems, agent evals, red-teaming, the improvement loop, a chat interface and running open models.",
+  "estimatedHours": 17.5,
+  "topics": [
+    {
+      "slug": "context",
+      "title": "Context and data",
+      "order": 1
+    },
+    {
+      "slug": "agents",
+      "title": "Better agents",
+      "order": 2
+    },
+    {
+      "slug": "product",
+      "title": "Product and operations",
+      "order": 3
+    }
+  ]
+}

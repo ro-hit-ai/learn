@@ -1,0 +1,90 @@
+{
+  "slug": "adv-agentic-retrieval",
+  "order": 2,
+  "title": "Agentic retrieval: search, look, search again",
+  "estMinutes": 90,
+  "objectives": [
+    "Say when one search is enough and when it is not",
+    "Write a search loop with clear endings",
+    "Return sources and queries for debugging",
+    "Check citations against the sources that were found"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Write `research(question, search, decide, max_searches)`.\n\n- `decide(question, found)` plays the model. It returns `(\"search\", query)` or `(\"answer\", text)`. `found` is the list of page ids so far.\n- `search(query)` returns a list of page ids. Add new ones to the sources, in order and without duplicates.\n\nReturn `{\"answer\", \"sources\", \"queries\", \"stopped\"}`, where `stopped` is:\n\n- `\"answer\"`: the model answered and there is at least one source.\n- `\"no source\"`: it answered **without** any source. Then `answer` is `None`.\n- `\"repeat\"`: it asks for a query it already used (ignore case and spaces around it). Don't search again.\n- `\"limit\"`: it wants another search after `max_searches`.",
+    "starterFiles": {
+      "main.py": "def research(question, search, decide, max_searches):\n    found, queries = [], []\n    # TODO: a loop with four endings\n    return {\"answer\": None, \"sources\": found, \"queries\": queries, \"stopped\": \"limit\"}\n\n\npages = {\"recall\": [\"p1\"], \"LB-200\": [\"p2\"]}\nscript = [(\"search\", \"recall\"), (\"search\", \"LB-200\"), (\"answer\", \"B7\")]\nprint(research(\"?\", lambda q: pages.get(q, []), lambda q, found: script[len(found)], 5))\n"
+    },
+    "tests": [
+      {
+        "name": "several searches, then an answer",
+        "code": "pages = {\"recall\": [\"p1\"], \"lb-200\": [\"p1\", \"p2\"]}\ndef decide(q, found):\n    return (\"search\", \"recall\") if not found else (\"search\", \"lb-200\") if \"p2\" not in found else (\"answer\", \"B7\")\nassert research(\"?\", lambda q: pages[q], decide, 5) == {\"answer\": \"B7\", \"sources\": [\"p1\", \"p2\"], \"queries\": [\"recall\", \"lb-200\"], \"stopped\": \"answer\"}"
+      },
+      {
+        "name": "an answer without a source does not count",
+        "code": "r = research(\"?\", lambda q: [], lambda q, f: (\"answer\", \"from memory\"), 5)\nassert r[\"answer\"] is None and r[\"stopped\"] == \"no source\""
+      },
+      {
+        "name": "notices a repeated query",
+        "code": "calls = []\ndef search(q):\n    calls.append(q)\n    return []\nr = research(\"?\", search, lambda q, f: (\"search\", \"Brakes \" if calls else \"brakes\"), 5)\nassert r[\"stopped\"] == \"repeat\" and calls == [\"brakes\"]"
+      },
+      {
+        "name": "holds the limit",
+        "code": "n = iter(range(100))\nr = research(\"?\", lambda q: [q], lambda q, f: (\"search\", str(next(n))), 3)\nassert r[\"stopped\"] == \"limit\" and r[\"queries\"] == [\"0\", \"1\", \"2\"] and r[\"sources\"] == [\"0\", \"1\", \"2\"]"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "The model must cite its sources as `[page-id]`, before the full stop. Write `check_citations(answer, sources)`. It returns a dict:\n\n- `\"unknown\"`: cited ids that aren't in `sources`, each once, in order of appearance.\n- `\"without\"`: the sentences that have no citation at all.\n\nA sentence ends with `.`, `!` or `?` followed by a space or the end of the text.",
+    "starterCode": "import re\n\n\ndef check_citations(answer, sources):\n    # your code\n    pass\n",
+    "tests": [
+      {
+        "name": "all fine",
+        "code": "assert check_citations(\"B7 is for hire [status]. It has LB-200 [parts][recall].\", [\"status\", \"parts\", \"recall\"]) == {\"unknown\": [], \"without\": []}"
+      },
+      {
+        "name": "an invented source",
+        "code": "assert check_citations(\"Yes [p9]. Sure [p9]. No [p1].\", [\"p1\"])[\"unknown\"] == [\"p9\"]"
+      },
+      {
+        "name": "a sentence without a source",
+        "code": "assert check_citations(\"B7 is free [p1]. It is also the best bike!\", [\"p1\"])[\"without\"] == [\"It is also the best bike!\"]"
+      },
+      {
+        "name": "numbers with a point are not two sentences",
+        "code": "assert check_citations(\"It costs 4.50 euros [p1].\", [\"p1\"]) == {\"unknown\": [], \"without\": []}"
+      },
+      {
+        "name": "empty answer",
+        "code": "assert check_citations(\"\", []) == {\"unknown\": [], \"without\": []}"
+      }
+    ],
+    "rubric": "All 5 tests pass. Splits only where a space follows the punctuation, collects unknown ids once, and handles an empty answer.",
+    "hints": [
+      "`re.split(r\"(?<=[.!?])\\s+\", answer)` splits after the punctuation and keeps it.",
+      "`re.findall(r\"\\[([^\\[\\]]+)\\]\", sentence)` gives you the ids.",
+      "Remove empty strings: splitting an empty text gives `[\"\"]`."
+    ],
+    "solutionMd": "```python\nimport re\n\n\ndef check_citations(answer, sources):\n    sentences = [s.strip() for s in re.split(r\"(?<=[.!?])\\s+\", answer) if s.strip()]\n    unknown, without = [], []\n    for sentence in sentences:\n        cited = re.findall(r\"\\[([^\\[\\]]+)\\]\", sentence)\n        unknown += [c for c in cited if c not in sources and c not in unknown]\n        if not cited:\n            without.append(sentence)\n    return {\"unknown\": unknown, \"without\": without}\n```\n\nThis only checks that the source **exists**. Whether it really says that is a different question (faithfulness, module D). But invented sources are the cheaper error to find, so look for them first."
+  },
+  "tags": [
+    "agentic-retrieval",
+    "rag",
+    "search",
+    "citations"
+  ],
+  "resources": [
+    {
+      "title": "Anthropic: building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+    },
+    {
+      "title": "HotpotQA: questions that need several documents",
+      "url": "https://arxiv.org/abs/1809.09600"
+    }
+  ],
+  "teacherTip": "Read the queries of twenty bad answers. They show you which words your customers use and your pages do not.",
+  "nextStep": "Next: questions whose answer is a number in a database."
+}

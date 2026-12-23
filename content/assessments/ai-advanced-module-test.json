@@ -1,0 +1,202 @@
+{
+  "slug": "ai-advanced-module-test",
+  "title": "Advanced AI engineering: module test",
+  "scope": "module",
+  "ref": "ai-advanced",
+  "passMark": 75,
+  "timeLimitMin": 35,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "predict-output",
+      "tag": "tokens",
+      "prompt": "What does this print?",
+      "code": "parts = [(\"rules\", 10, 0), (\"old chat\", 50, 2), (\"docs\", 25, 1)]\nleft, chosen = 60, []\nfor name, size, priority in sorted(parts, key=lambda p: p[2]):\n    if size <= left:\n        chosen.append(name)\n        left -= size\nprint(chosen, left)",
+      "answer": "['rules', 'docs'] 25",
+      "explanation": "After rules and docs, 25 are left. The old chat needs 50, so it stays out."
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "tag": "context-engineering",
+      "prompt": "Why shouldn't you clear a little of the history at every step?",
+      "options": [
+        "The model would notice it",
+        "Each change breaks the prompt cache from that point on",
+        "Tool results may never be changed",
+        "It would need too much memory"
+      ],
+      "answer": 1,
+      "explanation": "Clear rarely and a lot at once. Then the cached beginning stays the same for many steps."
+    },
+    {
+      "id": "q3",
+      "type": "multi",
+      "tag": "agentic-retrieval",
+      "prompt": "Which endings must your code control, and not the model? (choose all)",
+      "options": [
+        "A query is repeated",
+        "The limit for searches is reached",
+        "A search brings nothing new",
+        "The answer has a friendly tone"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "The model can go on for ever. The code sees repeats, empty results and limits."
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "tag": "text-to-sql",
+      "prompt": "In SQLite, what do you call the function that's asked before each action whether it's allowed? (one word)",
+      "answer": [
+        "authorizer",
+        "authoriser"
+      ],
+      "explanation": "`set_authorizer` registers it. It sees tables and actions and not only the text of the query."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "tables",
+      "prompt": "Why does a table get lost when a PDF is turned into plain text?",
+      "options": [
+        "The numbers are rounded",
+        "The text becomes too long",
+        "The meaning is in the position of the words",
+        "PDFs don't contain tables"
+      ],
+      "answer": 2,
+      "explanation": "Without x and y nobody knows which number stands under which heading."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "delegation",
+      "prompt": "Which part should stay with one agent?",
+      "options": [
+        "Looking up 20 addresses",
+        "Writing the final report",
+        "Reading ten long log files",
+        "Checking 30 links"
+      ],
+      "answer": 1,
+      "explanation": "Two writers make small decisions that don't fit together. Reading can be split."
+    },
+    {
+      "id": "q7",
+      "type": "predict-output",
+      "tag": "agent-evals",
+      "prompt": "What does this print?",
+      "code": "spec = {\"must\": [\"price\"], \"never\": [\"refund\"]}\ncalls = [\"find\", \"refund\"]\nprint([t for t in spec[\"must\"] if t not in calls], [t for t in spec[\"never\"] if t in calls])",
+      "answer": "['price'] ['refund']",
+      "explanation": "Two different problems: something necessary is missing, and something forbidden happened."
+    },
+    {
+      "id": "q8",
+      "type": "short",
+      "tag": "red-teaming",
+      "prompt": "What do you call a made-up secret that shows a leak when it turns up in a reply? (one word)",
+      "answer": [
+        "canary"
+      ],
+      "explanation": "It stands in the test data of another customer and must never appear in a reply."
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "tag": "synthetic-data",
+      "prompt": "A model writes test questions from your help pages. What's the typical problem?",
+      "options": [
+        "It uses the words of the page, so the search looks better than it is",
+        "It can't write questions",
+        "The questions are always too short for a useful test",
+        "It needs a graphics card for that"
+      ],
+      "answer": 0,
+      "explanation": "Real customers use other words. Give the model a person, and forbid the words of the page."
+    },
+    {
+      "id": "q10",
+      "type": "predict-output",
+      "tag": "kv-cache",
+      "prompt": "What does this print?",
+      "code": "memory, weights, reserve, per_user = 24, 8, 2, 1.5\nprint(int((memory - weights - reserve) // per_user))",
+      "answer": "9",
+      "explanation": "14 GB are left, and 14 / 1.5 is 9.33. So nine users fit at the same time."
+    },
+    {
+      "id": "q11",
+      "type": "mcq",
+      "tag": "agentic-retrieval",
+      "prompt": "90% of your questions are simple. For the rest, a search loop helps a lot, but it takes four times as long. What do you do?",
+      "options": [
+        "Use the loop for everything, because quality comes before speed in every case",
+        "Leave the loop out, because it only helps a few",
+        "Try one search first, and start the loop only if that isn't enough",
+        "Use a larger model for all questions, so no loop is needed"
+      ],
+      "answer": 2,
+      "explanation": "Routing gives you both. Measure the two groups separately, or the average hides what you lose."
+    },
+    {
+      "id": "q12",
+      "type": "mcq",
+      "tag": "sql",
+      "prompt": "A manager gets a revenue figure from your text-to-SQL tool. The query ran without an error. What must be shown with it?",
+      "options": [
+        "The period and the filters that were used, in plain words",
+        "The name and the version of the model, so that the figure can be repeated later",
+        "Nothing, because the query ran without an error",
+        "A general warning that AI can make mistakes"
+      ],
+      "answer": 0,
+      "explanation": "A person sees at once whether \"without cancelled hires, 1 to 30 November\" is what they meant. A general warning helps nobody."
+    },
+    {
+      "id": "q13",
+      "type": "mcq",
+      "tag": "multi-agent",
+      "prompt": "A colleague suggests five agents with roles: boss, planner, writer, tester and critic. Today one agent solves 85% of the cases. What do you say?",
+      "options": [
+        "Good idea, because every person in a team has a role too, and that has worked for centuries",
+        "Good idea, but with a smaller model for each role to save costs",
+        "No, because several agents never work",
+        "First read the 15% that fail, then compare both on the same cases"
+      ],
+      "answer": 3,
+      "explanation": "Maybe one tool description is the cause. Each handover costs tokens and loses details, so the gain has to be shown."
+    },
+    {
+      "id": "q14",
+      "type": "mcq",
+      "tag": "reliability",
+      "prompt": "An agent passed 5 of 5 runs of a refund case. The team wants to let it work without approval. What do you answer?",
+      "options": [
+        "Fine, because 5 of 5 means 100% and more runs would only cost money",
+        "Not yet: a rate of 70% also gives 5 of 5 now and then. More runs, a small limit, and approval above it",
+        "Fine, if the prompt says that it has to be careful with money",
+        "No, because agents may never touch money"
+      ],
+      "answer": 1,
+      "explanation": "0.7 to the power of 5 is about 0.17, so one in six. For money you need more evidence and a limit in the tool itself."
+    },
+    {
+      "id": "q15",
+      "type": "mcq",
+      "tag": "open-models",
+      "prompt": "Your app has 300 requests a day, and no special rules for the data. Somebody wants to rent a server with a graphics card for an open model, \"to save money\". What do you do?",
+      "options": [
+        "Agree, because after the rent every token is free",
+        "Agree, if the model is quantized to 4 bits, because then the server becomes cheap",
+        "Refuse, because open models are always worse",
+        "Calculate how many hours the server would really be busy, and compare that with the API bill"
+      ],
+      "answer": 3,
+      "explanation": "With 300 requests a day it stands idle most of the time, and you pay for the night too. If the data had to stay in the house, the answer could be different."
+    }
+  ]
+}

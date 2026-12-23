@@ -1,0 +1,90 @@
+{
+  "slug": "adv-multi-agent",
+  "order": 1,
+  "title": "Multi-agent systems: when to delegate, and when not to",
+  "estMinutes": 90,
+  "objectives": [
+    "Name a good reason for a second agent, or keep one",
+    "Write a brief that works without the conversation",
+    "Survive failing helpers and report the gaps",
+    "Settle contradictions with a rule"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Write the lead's two tools.\n\n- `missing(brief)`: the names from `FIELDS` that aren't in the brief or are empty, in the order of `FIELDS`.\n- `run_team(briefs, helper, token_budget)`: `briefs` is a dict from name to brief. Go through them in order:\n  - an incomplete brief isn't started: `failed[name] = \"brief without known, limits\"`\n  - if `spent` has reached the budget: add the name to `skipped`\n  - otherwise call `helper` with a **copy** of the brief. It returns `{\"text\", \"tokens\"}`. If it raises, note `\"ErrorType: message\"` in `failed` and go on\n\nReturn `{\"done\", \"failed\", \"skipped\", \"spent\"}`.",
+    "starterFiles": {
+      "main.py": "FIELDS = (\"goal\", \"known\", \"limits\", \"answer_form\")\n\n\ndef missing(brief):\n    # TODO: the fields that aren't there or are empty, in the order of FIELDS\n    return []\n\n\ndef run_team(briefs, helper, token_budget):\n    # TODO: one helper after the other, each with a copy of its own brief\n    return {\"done\": {}, \"failed\": {}, \"skipped\": [], \"spent\": 0}\n\n\nfull = {\"goal\": \"g\", \"known\": \"k\", \"limits\": \"l\", \"answer_form\": \"a\"}\nprint(missing({\"goal\": \"Look into it\"}))\nprint(run_team({\"a\": full, \"b\": {\"goal\": \"?\"}}, lambda b: {\"text\": \"ok\", \"tokens\": 10}, 100))\n"
+    },
+    "tests": [
+      {
+        "name": "finds gaps in a brief",
+        "code": "assert missing({\"goal\": \"x\", \"limits\": \"\"}) == [\"known\", \"limits\", \"answer_form\"]\nassert missing({\"goal\": 1, \"known\": 1, \"limits\": 1, \"answer_form\": 1}) == []"
+      },
+      {
+        "name": "collects results and tokens",
+        "code": "B = {\"goal\": \"g\", \"known\": \"k\", \"limits\": \"l\", \"answer_form\": \"a\"}\nr = run_team({\"a\": B, \"b\": B}, lambda b: {\"text\": b[\"goal\"], \"tokens\": 10}, 100)\nassert r == {\"done\": {\"a\": \"g\", \"b\": \"g\"}, \"failed\": {}, \"skipped\": [], \"spent\": 20}"
+      },
+      {
+        "name": "one failure does not sink the rest",
+        "code": "B = {\"goal\": \"g\", \"known\": \"k\", \"limits\": \"l\", \"answer_form\": \"a\"}\ndef helper(b):\n    if b[\"goal\"] == \"bad\":\n        raise ValueError(\"no page\")\n    return {\"text\": \"ok\", \"tokens\": 5}\nr = run_team({\"a\": {**B, \"goal\": \"bad\"}, \"b\": B, \"c\": {\"goal\": \"?\"}}, helper, 100)\nassert r[\"done\"] == {\"b\": \"ok\"} and r[\"failed\"] == {\"a\": \"ValueError: no page\", \"c\": \"brief without known, limits, answer_form\"}"
+      },
+      {
+        "name": "the budget counts for the team",
+        "code": "B = {\"goal\": \"g\", \"known\": \"k\", \"limits\": \"l\", \"answer_form\": \"a\"}\nr = run_team({\"a\": B, \"b\": B, \"c\": B}, lambda b: {\"text\": \"ok\", \"tokens\": 60}, 100)\nassert r[\"skipped\"] == [\"c\"] and r[\"spent\"] == 120"
+      },
+      {
+        "name": "helpers can not change the brief",
+        "code": "B = {\"goal\": \"g\", \"known\": \"k\", \"limits\": \"l\", \"answer_form\": \"a\"}\nrun_team({\"a\": B}, lambda b: b.clear() or {\"text\": \"ok\", \"tokens\": 1}, 100)\nassert B[\"goal\"] == \"g\""
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Helpers can contradict each other. Write `merge_findings(reports, trust)`.\n\n- `reports`: helper name → `{topic: (value, source)}`.\n- `trust`: source → number. A source that isn't listed has 0.\n\nFor each topic, look only at the findings from the **most trusted** source level. If they all have the same value, put it in `\"agreed\"`. If they differ, put **all** findings on this topic, as a sorted list of `(value, source)`, in `\"conflicts\"`. Return `{\"agreed\": {...}, \"conflicts\": {...}}`.",
+    "starterCode": "def merge_findings(reports, trust):\n    # your code\n    pass\n",
+    "tests": [
+      {
+        "name": "the same value",
+        "code": "r = {\"a\": {\"price\": (\"18\", \"web\")}, \"b\": {\"price\": (\"18\", \"blog\")}}\nassert merge_findings(r, {}) == {\"agreed\": {\"price\": \"18\"}, \"conflicts\": {}}"
+      },
+      {
+        "name": "the better source wins",
+        "code": "r = {\"a\": {\"price\": (\"18\", \"price list\")}, \"b\": {\"price\": (\"21\", \"blog\")}}\nassert merge_findings(r, {\"price list\": 5, \"blog\": 1}) == {\"agreed\": {\"price\": \"18\"}, \"conflicts\": {}}"
+      },
+      {
+        "name": "no winner: show both",
+        "code": "r = {\"a\": {\"price\": (\"21\", \"web\")}, \"b\": {\"price\": (\"18\", \"shop\")}}\nassert merge_findings(r, {\"web\": 2, \"shop\": 2}) == {\"agreed\": {}, \"conflicts\": {\"price\": [(\"18\", \"shop\"), (\"21\", \"web\")]}}"
+      },
+      {
+        "name": "topics of only one helper",
+        "code": "r = {\"a\": {\"price\": (\"18\", \"web\")}, \"b\": {\"days\": (\"4\", \"web\")}}\nassert merge_findings(r, {})[\"agreed\"] == {\"price\": \"18\", \"days\": \"4\"}"
+      }
+    ],
+    "rubric": "All 4 tests pass. Collects by topic first, compares only the highest trust level, and never picks silently when values differ.",
+    "hints": [
+      "First turn it round: topic → list of `(value, source)`.",
+      "`best = max(trust.get(source, 0) for ...)`, then the set of values at that level.",
+      "A set with one element means that they agree."
+    ],
+    "solutionMd": "```python\ndef merge_findings(reports, trust):\n    claims = {}\n    for helper, findings in reports.items():\n        for topic, (value, source) in findings.items():\n            claims.setdefault(topic, []).append((value, source))\n    agreed, conflicts = {}, {}\n    for topic, found in claims.items():\n        best = max(trust.get(source, 0) for _, source in found)\n        top = {value for value, source in found if trust.get(source, 0) == best}\n        if len(top) == 1:\n            agreed[topic] = top.pop()\n        else:\n            conflicts[topic] = sorted(found)\n    return {\"agreed\": agreed, \"conflicts\": conflicts}\n```\n\nThe important line is the `else`: no winner means that a person, or at least the reader, sees both values. A lead that quietly picks one produces reports that look better than they are."
+  },
+  "tags": [
+    "multi-agent",
+    "delegation",
+    "orchestration",
+    "budgets"
+  ],
+  "resources": [
+    {
+      "title": "Anthropic: how we built our multi-agent research system",
+      "url": "https://www.anthropic.com/engineering/multi-agent-research-system"
+    },
+    {
+      "title": "Cognition: don't build multi-agents",
+      "url": "https://cognition.ai/blog/dont-build-multi-agents"
+    }
+  ],
+  "teacherTip": "Read a brief as if you had never seen the conversation. Could you start working?",
+  "nextStep": "Next: how to test something that takes a different way each time."
+}

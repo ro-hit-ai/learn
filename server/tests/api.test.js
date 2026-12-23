@@ -83,7 +83,7 @@ test('GET /api/modules returns seeded modules with completion', async () => {
   expect(senior.every((m) => m.track === 'senior')).toBe(true);
   expect(senior.map((m) => m.slug)).toContain('senior-js');
   const ai = res.body.modules.filter((m) => m.track === 'ai');
-  expect(ai.map((m) => m.slug)).toEqual(['ai-python', 'ai-python-apis', 'ai-llm', 'ai-rag', 'ai-agents', 'ai-production', 'ai-projects', 'ai-ml', 'ai-interview']);
+  expect(ai.map((m) => m.slug)).toEqual(['ai-python', 'ai-python-apis', 'ai-llm', 'ai-rag', 'ai-agents', 'ai-production', 'ai-projects', 'ai-ml', 'ai-interview', 'ai-advanced']);
   expect(res.body.modules.slice(-ai.length)).toEqual(ai);
   expect(res.body.modules[0]).toHaveProperty('percent', 0);
 });

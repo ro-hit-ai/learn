@@ -1,0 +1,94 @@
+{
+  "slug": "adv-context-engineering",
+  "order": 1,
+  "title": "Context engineering: decide what the model sees",
+  "estMinutes": 90,
+  "objectives": [
+    "See the context as a budget and measure where the tokens go",
+    "Clear old tool results without breaking the history",
+    "Choose parts by need and put them in a cache-friendly order",
+    "Say what must survive a summary"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Build the two tools that keep a context small.\n\n- `clear_old_results(messages, keep)`: a **new** list in which the content of all tool messages except the last `keep` is replaced by `\"[cleared, N characters]\"` (N is the old length). Contents of 100 characters or fewer stay. Other messages stay, and the input doesn't change.\n- `build_context(parts, budget)`: each part is `{\"name\", \"size\", \"priority\"}`. Priority 0 means **must**: if all of these don't fit together, raise `ValueError`. Then add the others, smallest priority number first, whenever one still fits (skip those that don't). Return the names **in their original order**.",
+    "starterFiles": {
+      "main.py": "def clear_old_results(messages, keep):\n    # TODO: replace the content of all but the last `keep` tool messages. Don't change the input.\n    return messages\n\n\ndef build_context(parts, budget):\n    # TODO: must parts first, then by priority, then back into the original order\n    return []\n\n\nchat = [{\"role\": \"tool\", \"content\": \"x\" * 500}, {\"role\": \"tool\", \"content\": \"new\"}]\nprint(clear_old_results(chat, 1))\nprint(build_context([{\"name\": \"rules\", \"size\": 5, \"priority\": 0}, {\"name\": \"old\", \"size\": 9, \"priority\": 2}], 10))\n"
+    },
+    "tests": [
+      {
+        "name": "old results become stubs",
+        "code": "m = [{\"role\": \"tool\", \"content\": \"a\" * 300}, {\"role\": \"assistant\", \"content\": \"b\" * 300}, {\"role\": \"tool\", \"content\": \"c\" * 300}]\nout = clear_old_results(m, 1)\nassert [x[\"content\"] for x in out] == [\"[cleared, 300 characters]\", \"b\" * 300, \"c\" * 300]"
+      },
+      {
+        "name": "keep 0, and more than there are",
+        "code": "m = [{\"role\": \"tool\", \"content\": \"a\" * 300}]\nassert clear_old_results(m, 0)[0][\"content\"].startswith(\"[cleared\") and clear_old_results(m, 5) == m"
+      },
+      {
+        "name": "short results stay, the input is unchanged",
+        "code": "m = [{\"role\": \"tool\", \"content\": \"short\"}, {\"role\": \"tool\", \"content\": \"x\" * 200}, {\"role\": \"tool\", \"content\": \"new\"}]\nout = clear_old_results(m, 1)\nassert out[0][\"content\"] == \"short\" and out[1][\"content\"] == \"[cleared, 200 characters]\" and m[1][\"content\"] == \"x\" * 200"
+      },
+      {
+        "name": "must parts first, then by priority",
+        "code": "p = [{\"name\": \"old\", \"size\": 50, \"priority\": 3}, {\"name\": \"rules\", \"size\": 10, \"priority\": 0}, {\"name\": \"docs\", \"size\": 30, \"priority\": 1}, {\"name\": \"question\", \"size\": 5, \"priority\": 0}]\nassert build_context(p, 50) == [\"rules\", \"docs\", \"question\"]"
+      },
+      {
+        "name": "a big part is skipped, a smaller one may follow",
+        "code": "p = [{\"name\": \"a\", \"size\": 90, \"priority\": 1}, {\"name\": \"b\", \"size\": 10, \"priority\": 2}]\nassert build_context(p, 20) == [\"b\"]"
+      },
+      {
+        "name": "must parts that do not fit",
+        "code": "with pytest.raises(ValueError):\n    build_context([{\"name\": \"rules\", \"size\": 10, \"priority\": 0}], 5)"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write `compact(messages, keep_last, summarise)`:\n\n- Keep about the last `keep_last` messages. Replace everything before them by **one** message: `{\"role\": \"user\", \"content\": \"Summary of the work so far:\\n\" + summarise(old_messages)}`.\n- Never begin the kept part with a `\"tool\"` message: move the cut back until its call is included.\n- If there's nothing old left to replace, return a copy, and **don't** call `summarise` (it costs money).",
+    "starterCode": "def compact(messages, keep_last, summarise):\n    # your code\n    pass\n",
+    "tests": [
+      {
+        "name": "summary plus the last messages",
+        "code": "m = [{\"role\": \"user\", \"content\": str(i)} for i in range(6)]\nout = compact(m, 2, lambda old: f\"{len(old)} messages\")\nassert out == [{\"role\": \"user\", \"content\": \"Summary of the work so far:\\n4 messages\"}] + m[4:]"
+      },
+      {
+        "name": "a tool result keeps its call",
+        "code": "m = [{\"role\": r, \"content\": r} for r in (\"user\", \"user\", \"assistant\", \"tool\", \"tool\", \"user\")]\nout = compact(m, 2, lambda old: str(len(old)))\nassert [x[\"role\"] for x in out[1:]] == [\"assistant\", \"tool\", \"tool\", \"user\"] and out[0][\"content\"].endswith(\"2\")"
+      },
+      {
+        "name": "no call to summarise when nothing is old",
+        "code": "calls = []\nm = [{\"role\": \"user\", \"content\": \"hi\"}]\nout = compact(m, 5, lambda old: calls.append(1) or \"x\")\nassert out == m and out is not m and calls == []"
+      },
+      {
+        "name": "the cut can move back to the start",
+        "code": "m = [{\"role\": \"assistant\", \"content\": \"call\"}, {\"role\": \"tool\", \"content\": \"result\"}]\nassert compact(m, 1, lambda old: \"x\") == m"
+      }
+    ],
+    "rubric": "All 4 tests pass. The cut moves back in a loop, not with a single if, and summarise is only called when there is something to replace.",
+    "hints": [
+      "`cut = len(messages) - keep_last` can be negative. Use `max(..., 0)`.",
+      "While `messages[cut]` is a tool message, make `cut` smaller by one.",
+      "Check `cut == 0` before you call `summarise`."
+    ],
+    "solutionMd": "```python\ndef compact(messages, keep_last, summarise):\n    cut = max(len(messages) - keep_last, 0)\n    while cut > 0 and messages[cut][\"role\"] == \"tool\":\n        cut -= 1                                   # take the call along with its result\n    if cut == 0:\n        return list(messages)\n    note = {\"role\": \"user\", \"content\": \"Summary of the work so far:\\n\" + summarise(messages[:cut])}\n    return [note] + messages[cut:]\n```\n\nSeveral tool results can follow one call, so an `if` wouldn't be enough: the cut has to move back until it reaches the call itself."
+  },
+  "tags": [
+    "context-engineering",
+    "context-window",
+    "tokens",
+    "memory"
+  ],
+  "resources": [
+    {
+      "title": "Anthropic: effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+    },
+    {
+      "title": "Lost in the middle: how language models use long contexts",
+      "url": "https://arxiv.org/abs/2307.03172"
+    }
+  ],
+  "teacherTip": "Print the tokens for each part of one real request. The biggest part is rarely the one you were working on.",
+  "nextStep": "Next: let the model decide what to fetch, and when to stop."
+}
