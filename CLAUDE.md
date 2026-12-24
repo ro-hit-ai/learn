@@ -43,7 +43,9 @@ Lesson slugs must be unique across all modules. Add the slug to the right day in
   alone, don't merge it. Don't touch `main`, `step3-wip`, `wip/avatar-face-old` or the stash.
   These are not on GitHub or in the Linux clone. `01da60b` copied the talking avatar from
   `wip/avatar-face` without merging.
-- Remote: `origin` = github.com/ro-hit-ai/learn, with only `ai-engineer-sprint`. Never push.
+- Remote: `origin` = github.com/ro-hit-ai/learn, with only `ai-engineer-sprint`. Pull before
+  work and push after each commit without asking (Rohith, 24 Dec 2026). Never force-push; merging
+  pull requests into `main` stays with Rohith.
 
 ### Done: Days 1-120, everything planned
 - A `48b7a07`, B `cecc2a3`, C `d53f876`, D `7d47a52`, E `e5e7ea4`, F `9a91225` (Days 1-66)
@@ -69,7 +71,7 @@ Lesson slugs must be unique across all modules. Add the slug to the right day in
 - Ask before installing any package, and give its size. Check free disk space before and after
   (C: on Windows).
 - Load new lessons into the app's database and check them.
-- One commit per module. Never push.
+- One commit per module, then push.
 
 ### Known issue
 - On Windows, `npm test` sometimes crashes at startup (Node 0xC0000409). Rerun it.
