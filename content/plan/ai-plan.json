@@ -1714,5 +1714,65 @@
       "Committed my work",
       "Wrote my explain-back note"
     ]
+  },
+  {
+    "day": 95,
+    "title": "Getting the job: CV, GitHub and your project",
+    "goals": [
+      "A CV with claims that somebody can check",
+      "A project in two minutes"
+    ],
+    "lessonSlugs": [
+      "aiint-cv-github",
+      "aiint-present-projects"
+    ],
+    "practiceTasks": [
+      "Record your two minutes and listen once"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 96,
+    "title": "Getting the job: behavioural questions",
+    "goals": [
+      "Six true stories"
+    ],
+    "lessonSlugs": [
+      "aiint-behavioural"
+    ],
+    "practiceTasks": [
+      "Tell one story aloud to somebody"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 97,
+    "title": "Getting the job: the take-home task",
+    "goals": [
+      "A small task, finished and explained"
+    ],
+    "lessonSlugs": [
+      "aiint-take-home"
+    ],
+    "practiceTasks": [
+      "Take the Getting the job topic test",
+      "Send one real application"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
   }
 ]

@@ -1,0 +1,70 @@
+{
+  "slug": "aiint-present-projects",
+  "order": 2,
+  "title": "Presenting a project: two minutes, one decision, one honest number",
+  "estMinutes": 90,
+  "objectives": [
+    "Present a project in four parts and two minutes",
+    "Explain a decision together with its alternative",
+    "Report small numbers honestly",
+    "Prepare a demo that can't fail"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Build a small coach for your two minutes.\n\n- `seconds(text, wpm=130)`: how long the text takes at `wpm` words per minute, rounded to whole seconds.\n- `check_talk(talk, limit=120)`: `talk` is a dict from part to text. Return a list of problems: `\"missing: <part>\"` for each of `PARTS` that isn't there or is empty (in the order of `PARTS`), then `\"too long: <n> seconds\"` if **all the text in `PARTS` together** takes longer than `limit`.\n- `honest(right, total)`: `\"36 of 40 (90%)\"`, but below 20 cases without the percentage: `\"9 of 10\"`. If `total` is below 1, or `right` isn't between 0 and `total`, raise a `ValueError`.",
+    "starterFiles": {
+      "main.py": "PARTS = [\"problem\", \"decision\", \"number\", \"limit\"]\n\n\ndef seconds(text, wpm=130):\n    # TODO\n    return 0\n\n\ndef check_talk(talk, limit=120):\n    # TODO: missing parts, then the length\n    return []\n\n\ndef honest(right, total):\n    # TODO: with the percentage only from 20 cases on\n    return \"\"\n\n\nprint(seconds(\"word \" * 130))\nprint(check_talk({\"problem\": \"Nobody finds the recalls.\", \"number\": \"9 of 9\"}))\nprint(honest(36, 40), \"|\", honest(9, 10))\n"
+    },
+    "tests": [
+      {
+        "name": "time to speak",
+        "code": "assert seconds(\"word \" * 130) == 60 and seconds(\"a b c\", wpm=60) == 3 and seconds(\"\") == 0"
+      },
+      {
+        "name": "missing and empty parts",
+        "code": "assert check_talk({\"number\": \"9 of 9\", \"problem\": \"  \"}) == [\"missing: problem\", \"missing: decision\", \"missing: limit\"]"
+      },
+      {
+        "name": "the parts count together",
+        "code": "t = {p: \"word \" * 70 for p in PARTS}\nassert check_talk(t) == [\"too long: 129 seconds\"] and check_talk(t, limit=129) == []\nt[\"notes\"] = \"word \" * 500\nassert check_talk(t, limit=129) == []"
+      },
+      {
+        "name": "honest numbers",
+        "code": "assert honest(36, 40) == \"36 of 40 (90%)\" and honest(9, 10) == \"9 of 10\" and honest(20, 20) == \"20 of 20 (100%)\" and honest(0, 19) == \"0 of 19\""
+      },
+      {
+        "name": "impossible numbers",
+        "code": "for bad in ((1, 0), (11, 10), (-1, 10)):\n    with pytest.raises(ValueError):\n        honest(*bad)"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Present **one of your projects**. Record yourself, then paste:\n\n1. The four parts as key words, and the time of the recording.\n2. The decision with its alternative, in two or three sentences.\n3. Your number: how many cases, measured on what, compared with what.\n4. Five questions that somebody could ask next, each with an answer of one or two sentences.\n5. One thing that you changed after listening.",
+    "rubric": "All four parts are there and the recording is about two minutes. The decision names a real alternative and a reason with a price. The number has a count, a source and a comparison, or says honestly that there's none; results with the fake model are named as such. The five questions are ones an engineer would ask (cost, scale, errors, alternatives, own part). The change after listening is concrete.",
+    "hints": [
+      "Begin with the person who has the problem, not with the tool.",
+      "For the decision: what would a colleague have done differently?",
+      "Questions that nearly always come: cost, many users, what went wrong, why not X, what was your part."
+    ],
+    "solutionMd": "An example for P6, as key words:\n\n- **Problem:** bike shop, recalls in five places, one missed page is dangerous.\n- **Decision:** the check of sources in code, not with a second model. Free, the same each time. Price: it doesn't understand meaning.\n- **Number:** 9 attacks, none does harm; without the walls 9 of 9. Scripted fake model, so it tests my code.\n- **Limit:** a false sentence with the right names passes. Next: show the source text beside it.\n\nA question that will come: *\"And with a real model?\"* If you haven't run it, say so: \"Not measured yet. The walls don't depend on the model, but how often it finds the right answer does.\""
+  },
+  "tags": [
+    "career",
+    "projects",
+    "communication"
+  ],
+  "resources": [
+    {
+      "title": "GitHub: your profile README",
+      "url": "https://docs.github.com/en/account-and-profile/how-tos/profile-customization/managing-your-profile-readme"
+    },
+    {
+      "title": "Hamel Husain: your AI product needs evals",
+      "url": "https://hamel.dev/blog/posts/evals/"
+    }
+  ],
+  "teacherTip": "Record it once today, badly. The second version will be better than anything you plan in your head.",
+  "nextStep": "Next: questions about people, not about code."
+}

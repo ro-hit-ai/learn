@@ -1,0 +1,120 @@
+{
+  "slug": "ai-interview-career",
+  "title": "Getting the job",
+  "scope": "topic",
+  "ref": "ai-interview/career",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "cv",
+      "prompt": "Which line is the strongest on a CV?",
+      "options": [
+        "Passionate about AI, agents and all modern frameworks",
+        "Document assistant that finds the right page for 36 of 40 test questions",
+        "Responsible for the quality of a modern chatbot that reached 100% accuracy",
+        "Python, five out of five stars"
+      ],
+      "answer": 1,
+      "explanation": "It names the thing and a result with its size, and somebody can check it."
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "tag": "advert",
+      "prompt": "The advert demands Azure, and you've never used it. What do you do?",
+      "options": [
+        "Write it on the CV, since the software filters for it",
+        "Don't apply, since every point in an advert is a must",
+        "Learn the basics, and say openly what you know",
+        "Hope that nobody asks, and change the subject quickly if they do"
+      ],
+      "answer": 2,
+      "explanation": "Adverts are often wish lists. Being honest about a gap, with a plan, is better than a claim that falls apart."
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "tag": "github",
+      "prompt": "An API key was in a commit last month. The file is deleted now. What comes first?",
+      "options": [
+        "Make the key invalid at the provider",
+        "Add `.env` to `.gitignore`",
+        "Delete the last commit and push again",
+        "Make the repository private for a week"
+      ],
+      "answer": 0,
+      "explanation": "The key is still in the history, and somebody may have copied it. Once it's invalid, you can clean up calmly."
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "tag": "presenting",
+      "prompt": "What belongs in the two minutes about a project?",
+      "options": [
+        "All tools with their versions",
+        "The problem, one decision, one number, one limit",
+        "The folder structure and the most important classes",
+        "The complete history from the first idea, so that nothing is missing"
+      ],
+      "answer": 1,
+      "explanation": "There's room for about 260 words. The rest comes with their questions."
+    },
+    {
+      "id": "q5",
+      "type": "multi",
+      "tag": "numbers",
+      "prompt": "9 of 10 test questions were right. Which sentences are honest?",
+      "options": [
+        "\"9 of 10 in my own test set\"",
+        "\"90% accuracy for our users\"",
+        "\"One was wrong, and I know why\"",
+        "\"Practically always right\""
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explanation": "Ten questions say little about real users. The count, and knowing the miss, are honest."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "behavioural",
+      "prompt": "\"Tell me about a mistake.\" Which answer is the best start?",
+      "options": [
+        "\"I work so carefully that this hardly ever happens.\"",
+        "\"My colleague forgot the backup, so I had to stay all night and save everything.\"",
+        "\"In March I released a price list without testing it. Two prices were wrong.\"",
+        "\"I always try to learn from every mistake.\""
+      ],
+      "answer": 2,
+      "explanation": "One real event with your own part. Then come what you did and what's different today."
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "tag": "take-home",
+      "prompt": "A take-home should take four hours. After four hours one extra is missing. What do you do?",
+      "options": [
+        "Send it, and list the extra under \"left out\"",
+        "Work through the night, finish it, and say it took four hours",
+        "Send it, and don't mention the extra",
+        "Ask for another week, so that it's complete"
+      ],
+      "answer": 0,
+      "explanation": "Keeping to the time and saying openly what's missing is part of what they're testing."
+    },
+    {
+      "id": "q8",
+      "type": "predict-output",
+      "tag": "bad-input",
+      "prompt": "What does this print?",
+      "code": "rows = [\"30\", \"soon\", \"-5\", \"40\"]\ngood = [int(r) for r in rows if r.isdecimal()]\nprint(len(good), \"used,\", len(rows) - len(good), \"rejected\")",
+      "answer": "2 used, 2 rejected",
+      "explanation": "\"soon\" and \"-5\" don't consist only of digits. The program doesn't crash, and it says how many rows are missing."
+    }
+  ]
+}

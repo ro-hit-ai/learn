@@ -1,0 +1,74 @@
+{
+  "slug": "aiint-cv-github",
+  "order": 1,
+  "title": "Your CV and GitHub: claims that somebody can check",
+  "estMinutes": 110,
+  "objectives": [
+    "Write CV lines with a result that somebody can check",
+    "Sort the words of a job advert into proven, unproven and missing",
+    "Write a README that a stranger can use",
+    "Check a repository before you make it public"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Build three small helpers for your own applications.\n\n- `check_line(line)`: a list of problems, in this order: `\"vague: <word>\"` for each word from `VAGUE` (in the order of the line, capitals don't matter, whole words only), `\"no number\"` if there's no digit, `\"too long\"` if it has more than 25 words (split at spaces).\n- `match(advert, cv)`: `advert` is a list of skills. `cv` is a dict from skill to evidence, for example `{\"Python\": \"P4, 57 tests\", \"Docker\": \"\"}`. Return `{\"proven\": [...], \"no evidence\": [...], \"missing\": [...]}` with the skills as the advert writes them, in its order. Capitals don't matter.\n- `readme_gaps(readme)`: which of `PARTS` have no heading? A heading is a line that begins with `#`. Capitals don't matter. `## Results and cost` counts for `results`.",
+    "starterFiles": {
+      "main.py": "import re\n\nVAGUE = {\"passionate\", \"various\", \"responsible\", \"helped\", \"several\"}\nPARTS = [\"what it does\", \"run it\", \"results\", \"limits\"]\n\n\ndef check_line(line):\n    # TODO: vague words, then \"no number\", then \"too long\"\n    return []\n\n\ndef match(advert, cv):\n    # TODO: sort the advert's skills into three groups\n    return {\"proven\": [], \"no evidence\": [], \"missing\": []}\n\n\ndef readme_gaps(readme):\n    # TODO: the parts without a heading\n    return PARTS\n\n\nprint(check_line(\"Helped with various projects\"))\nprint(match([\"python\", \"Docker\", \"Azure\"], {\"Python\": \"P4, 57 tests\", \"Docker\": \"\"}))\nprint(readme_gaps(\"# Desk\\n## Run it\\n## Results and cost\"))\n"
+    },
+    "tests": [
+      {
+        "name": "vague words, in the order of the line",
+        "code": "assert check_line(\"Responsible for VARIOUS things, helped 3 people\") == [\"vague: responsible\", \"vague: various\", \"vague: helped\"]"
+      },
+      {
+        "name": "numbers and length",
+        "code": "assert check_line(\"Built a search tool\") == [\"no number\"]\nassert check_line(\"Found 36 of 40 pages\") == []\nassert check_line(\"1 \" + \"word \" * 24) == [] and check_line(\"1 \" + \"word \" * 25) == [\"too long\"]"
+      },
+      {
+        "name": "only whole words",
+        "code": "assert check_line(\"Variousness 1, various 2\") == [\"vague: various\"]"
+      },
+      {
+        "name": "three groups for the advert",
+        "code": "assert match([\"python\", \"Docker\", \"Azure\", \"SQL\"], {\"Python\": \"P4\", \"docker\": \" \", \"sql\": \"P6\"}) == {\"proven\": [\"python\", \"SQL\"], \"no evidence\": [\"Docker\"], \"missing\": [\"Azure\"]}"
+      },
+      {
+        "name": "headings only",
+        "code": "assert readme_gaps(\"# Desk\\n## What it does\\nresults and limits are great\\n## RUN IT\") == [\"results\", \"limits\"]\nassert readme_gaps(\"## What it does\\n## Run it\\n## Results and cost\\n## Limits\") == [] and len(readme_gaps(\"\")) == 4"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Find **one real job advert** that interests you. Then paste, with private details left out:\n\n1. Its skills in three groups: proven (with the place where one can check it), no evidence, missing.\n2. The project part of your CV: two or three projects with two or three lines each.\n3. For **every number** in it: how many cases, and where it was measured.\n4. The README headings of your best repository, and the result of the two `git` checks from the lesson.",
+    "rubric": "The groups come from a real advert, and each proven skill has a place to check it. The CV lines name the thing, the tools and a result, without vague words. Every number has a count and a source, and guided projects are named as such. Projects aren't presented as paid work. The README has the four parts. The git checks were run. Take points off for anything that looks invented or can't be checked.",
+    "hints": [
+      "No number yet? Run the tests or your golden set and count.",
+      "Paste each line into `check_line` first.",
+      "For each line, ask: what would the second question be, and do I have an answer?"
+    ],
+    "solutionMd": "Your lines are your own. This is an example of the **form**, for project P6:\n\n> **Research desk** (Python, SQLite, pytest; guided project, extended)\n> Agent that answers from documents and a database and shows a source for every sentence.\n> 57 tests with a fake model; nine attacks do harm without the safety walls and none with them. Added three attacks of my own.\n\nWhere the numbers come from: `python -m pytest -q` and `python redteam.py`, measured with a scripted fake and not with a real model. If you say \"Added three attacks of my own\", they have to be in the repository."
+  },
+  "tags": [
+    "career",
+    "cv",
+    "github"
+  ],
+  "resources": [
+    {
+      "title": "GitHub: pin items to your profile",
+      "url": "https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-github-profile/customizing-your-profile/pinning-items-to-your-profile"
+    },
+    {
+      "title": "GitHub: remove sensitive data",
+      "url": "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository"
+    },
+    {
+      "title": "Make a README",
+      "url": "https://www.makeareadme.com/"
+    }
+  ],
+  "teacherTip": "Print your CV and mark each line you could talk about for five minutes. Look hard at the rest.",
+  "nextStep": "Next: the project you'll talk about most, in two minutes."
+}

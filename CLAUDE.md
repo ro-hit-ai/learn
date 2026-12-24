@@ -37,7 +37,7 @@ The seed validates every file (see `server/src/seed/contentSchemas.js`) and prin
 Lesson slugs must be unique across all modules. Add the slug to the right day in `content/plan/30-day-plan.json`.
 
 ## Project state (23 Dec 2026)
-- Course: "AI Engineer Sprint", an 84-day plan plus optional Days 85-94. See `content/reference/ai-coverage-map.md`
+- Course: "AI Engineer Sprint", an 84-day plan plus optional Days 85-97. See `content/reference/ai-coverage-map.md`
   and `content/plan/ai-plan.json`.
 - Work on `ai-engineer-sprint`. `wip/avatar-face` (`561e962`) holds parked avatar work: leave it
   alone, don't merge it. Don't touch `main`, `step3-wip`, `wip/avatar-face-old` or the stash.
@@ -45,7 +45,7 @@ Lesson slugs must be unique across all modules. Add the slug to the right day in
   `wip/avatar-face` without merging.
 - Remote: `origin` = github.com/ro-hit-ai/learn, with only `ai-engineer-sprint`. Never push.
 
-### Done: Days 1-94, everything planned
+### Done: Days 1-97, everything planned
 - A `48b7a07`, B `cecc2a3`, C `d53f876`, D `7d47a52`, E `e5e7ea4`, F `9a91225` (Days 1-66)
 - G `f7c2cd0` (Days 73-78)
 - P4 `b7e37cf`; P1, P2, P3, P5 and Module I (interview prep) `5e69b7b`
@@ -55,6 +55,7 @@ Lesson slugs must be unique across all modules. Add the slug to the right day in
 - Module J, `ai-advanced` (optional, Days 85-91). Days 1-84 keep their numbers.
 - P6 "research desk", `ai-projects/research` (optional, Days 92-94). Reuses P4's `llm.py`,
   `tooling.py`, `agent.py` and `tracing.py`; keep them compatible.
+- "Getting the job", `ai-interview/career` (optional, Days 95-97)
 
 ### Standards for every module
 - Outline first, then lessons. Include topic tests and a module test.

@@ -233,6 +233,20 @@ are the check.
 **Status: written.** Eight lessons, three topic tests and a module test. Each system design lesson (I4 to I7) has a small exercise
 for the browser. I8 is a speaking drill without code.
 
+### Topic "Getting the job" (OPTIONAL). 4 lessons, about 7 h
+
+Added 24 Dec 2026, in the interview module.
+
+| Slug | Lesson | Practice |
+|---|---|---|
+| `aiint-cv-github` | CV and GitHub: claims that somebody can check | Browser, written assignment |
+| `aiint-present-projects` | Presenting a project in two minutes | Browser, written assignment |
+| `aiint-behavioural` | Behavioural questions with true stories | Browser, written assignment |
+| `aiint-take-home` | A take-home task with ugly data | Browser, written assignment |
+
+**Status: written.** One topic test. The module test of Module I doesn't ask about these lessons. Learners fill in their own facts;
+examples in the text are marked as examples.
+
 ---
 
 ## Module J: Advanced AI engineering (OPTIONAL). 10 lessons, about 17.5 h
@@ -287,9 +301,9 @@ Lives in the module "Guided projects". It reuses four files from P4.
 
 Plus one topic assessment per topic (about 30) and one module test per module (9).
 
-Optional Module J comes on top: 10 lessons, 17.5 hours, 3 topic tests and a module test. So does the optional project P6: 2 lessons, 9 hours.
+Optional Module J comes on top: 10 lessons, 17.5 hours, 3 topic tests and a module test. So does the optional project P6: 2 lessons, 9 hours. And the topic "Getting the job": 4 lessons, 7 hours, 1 topic test.
 
-## Study plan: 84 study days (12 core weeks + 2 stretch weeks, 6 days each), then optional Days 85–94
+## Study plan: 84 study days (12 core weeks + 2 stretch weeks, 6 days each), then optional Days 85–97
 
 About 3 hours a day, 6 days a week. The 7th day is a rest or review day and is not numbered. The day-by-day
 plan is `content/plan/ai-plan.json`.
@@ -312,6 +326,7 @@ plan is `content/plan/ai-plan.json`.
 | 14 | 79–84 | **Stretch, module I**: Python coding rounds, practical AI coding, AI system design, concept questions, mock interview (Module I test) |
 | 15–16 | 85–91 | **Optional, module J**: context and agentic retrieval, text-to-SQL, messy documents, several agents and agent evals, red-teaming, improvement loop and chat UI, open models (Module J test) |
 | 16 | 92–94 | **Optional, project P6**: research desk with sources, attacks and a score for the steps |
+| 16–17 | 95–97 | **Optional**: getting the job (CV and GitHub, presenting, behavioural questions, take-home task) |
 
 ## LLM labs: cost and safety rules
 

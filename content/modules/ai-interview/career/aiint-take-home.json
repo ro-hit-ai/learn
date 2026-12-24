@@ -1,0 +1,74 @@
+{
+  "slug": "aiint-take-home",
+  "order": 4,
+  "title": "The take-home task: small, finished and explained",
+  "estMinutes": 150,
+  "objectives": [
+    "Ask the right questions before you start",
+    "Plan four hours so that something works early",
+    "Count and name bad input instead of hiding it",
+    "Write a README that explains your decisions"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "A short take-home task. Set a timer for **45 minutes**. An export of support tickets is a CSV text with the columns `id,product,minutes`.\n\n- `load(text)`: return `(good, rejected)`. Product names are cleaned: no spaces around them, lower case. `good` is a list of `{\"id\": str, \"product\": str, \"minutes\": int}`. `rejected` is a list of `(line number, reason)`; the first line after the names is line 2. The reasons, in this order: `\"no product\"`, `\"minutes isn't a number\"` (only digits are allowed), `\"same id again\"` (only if a row with this id was already **used**).\n- `report(good)`: a list of `(product, median minutes, number of tickets)`, the slowest product first, and by name if they're equal.\n- `summary(text)`: the text `\"3 of 6 rows used\"`, plus one line for each reason that occurs, with its count, the most frequent first and then by name: `\"- no product: 1\"`.",
+    "starterFiles": {
+      "main.py": "import csv\nimport io\nfrom statistics import median\n\nEXPORT = \"\"\"id,product,minutes\n1,App,30\n2,app ,50\n2,app ,50\n3,Web,soon\n4,,20\n5,Web,40\n\"\"\"\n\n\ndef load(text):\n    # TODO\n    return [], []\n\n\ndef report(good):\n    # TODO\n    return []\n\n\ndef summary(text):\n    # TODO\n    return \"\"\n\n\ngood, rejected = load(EXPORT)\nprint(rejected)\nprint(report(good))\nprint(summary(EXPORT))\n"
+    },
+    "tests": [
+      {
+        "name": "cleans the good rows",
+        "code": "good, bad = load(\"id,product,minutes\\n1, App ,30\\n2,WEB,0\\n\")\nassert good == [{\"id\": \"1\", \"product\": \"app\", \"minutes\": 30}, {\"id\": \"2\", \"product\": \"web\", \"minutes\": 0}] and bad == []"
+      },
+      {
+        "name": "names each bad row",
+        "code": "good, bad = load(\"id,product,minutes\\n1,App,30\\n1,App,30\\n2, ,5\\n3,Web,-4\\n4,Web,\\n\")\nassert len(good) == 1 and bad == [(3, \"same id again\"), (4, \"no product\"), (5, \"minutes isn't a number\"), (6, \"minutes isn't a number\")]"
+      },
+      {
+        "name": "a bad row doesn't block its id",
+        "code": "good, bad = load(\"id,product,minutes\\n7,App,soon\\n7,App,20\\n\")\nassert [g[\"minutes\"] for g in good] == [20] and bad == [(2, \"minutes isn't a number\")]"
+      },
+      {
+        "name": "the slowest first",
+        "code": "g = lambda p, m: {\"id\": \"x\", \"product\": p, \"minutes\": m}\nassert report([g(\"web\", 10), g(\"app\", 10), g(\"pos\", 30), g(\"web\", 10), g(\"pos\", 40)]) == [(\"pos\", 35, 2), (\"app\", 10, 1), (\"web\", 10, 2)] and report([]) == []"
+      },
+      {
+        "name": "the summary",
+        "code": "t = \"id,product,minutes\\n1,App,30\\n1,App,30\\n2,,5\\n3,Web,x\\n4,Web,y\\n\"\nassert summary(t) == \"1 of 5 rows used\\n- minutes isn't a number: 2\\n- no product: 1\\n- same id again: 1\"\nassert summary(\"id,product,minutes\\n\") == \"0 of 0 rows used\""
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Now treat the exercise like a real take-home. Paste:\n\n1. The message with your questions that you'd send **before** starting.\n2. A README for your solution: run, result, assumptions, left out, time, and what help you used.\n3. The answer to this message, in 4 to 6 sentences: *\"Thanks! Two rows of the biggest customer were rejected as 'same id again', but they were two real tickets. What happened, and what do you change?\"*",
+    "rubric": "The message asks about time, permitted help and unclear data, and is short. The README can be followed by a stranger, names the assumptions (names cleaned, same id is a copy) and what was left out, and is honest about time and help. The answer explains calmly that the id was treated as unique, that this was an assumption and that the rows were counted and not lost, asks or proposes how to tell a copy from a real second ticket (for example by comparing the whole row), adds a test with these two rows, and doesn't blame the data.",
+    "hints": [
+      "Which of your decisions would surprise the reader? They belong under assumptions.",
+      "For the third part: what did your report already show, and what was only guessed?",
+      "How could the code tell an exact copy from a second ticket with the same id?"
+    ],
+    "solutionMd": "An example for part 3:\n\n> My code treated the id as unique, so a second row with the same id counted as a copy. That was an assumption, and it's in the README, but it was wrong for these two rows. They weren't lost: the summary counts them, which is how you could find them. I'd now reject a row only if **all** its fields are the same, and count rows with the same id but other values as separate tickets, with a note in the report. I'd add these two rows as a test first. One question remains: can an exact copy also be a real second ticket? If so, we need the time of day in the export."
+  },
+  "tags": [
+    "career",
+    "take-home",
+    "data-cleaning"
+  ],
+  "resources": [
+    {
+      "title": "Python: csv",
+      "url": "https://docs.python.org/3/library/csv.html"
+    },
+    {
+      "title": "Python: statistics",
+      "url": "https://docs.python.org/3/library/statistics.html"
+    },
+    {
+      "title": "Make a README",
+      "url": "https://www.makeareadme.com/"
+    }
+  ],
+  "teacherTip": "Stop when the timer rings, even in the middle. Then write down what you'd do next. That's half of the skill.",
+  "nextStep": "Take the topic test. Then send one real application this week."
+}

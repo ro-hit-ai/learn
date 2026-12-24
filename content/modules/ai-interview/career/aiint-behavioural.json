@@ -1,0 +1,70 @@
+{
+  "slug": "aiint-behavioural",
+  "order": 3,
+  "title": "Behavioural questions: true stories, well told",
+  "estMinutes": 80,
+  "objectives": [
+    "Tell a true story in the order situation, action, result, learned",
+    "Cover the common topics with six stories",
+    "Answer questions that are typical for AI jobs",
+    "Stay calm with private questions, money and rejections"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Build a story bank. A story is a dict like `{\"name\": \"room lists\", \"topics\": [\"pressure\"], \"situation\": \"...\", \"action\": \"...\", \"result\": \"...\", \"learned\": \"...\"}`.\n\n- `gaps(stories, topics)`: the topics that no story covers, in the order of `topics`.\n- `pick(stories, topic, used)`: the name of the first story with this topic that isn't in `used`. If all of them are used or there's none, return `None`.\n- `check_story(story)`: a list of problems, in this order:\n  - `\"missing: <part>\"` for each of `PARTS` that isn't there or is empty\n  - `\"action is too short\"` if the action has fewer words than the situation\n  - `\"who did it?\"` if the action contains the word \"we\" more often than \"I\"\n\nWords are what `words()` returns. It's already there.",
+    "starterFiles": {
+      "main.py": "import re\n\nPARTS = [\"situation\", \"action\", \"result\", \"learned\"]\n\n\ndef words(text):\n    return re.findall(r\"[a-z']+\", text.lower())\n\n\ndef gaps(stories, topics):\n    # TODO\n    return topics\n\n\ndef pick(stories, topic, used):\n    # TODO\n    return None\n\n\ndef check_story(story):\n    # TODO\n    return []\n\n\nbank = [{\"name\": \"room lists\", \"topics\": [\"pressure\"]}, {\"name\": \"night shift\", \"topics\": [\"pressure\", \"conflict\"]}]\nprint(gaps(bank, [\"conflict\", \"failure\"]))\nprint(pick(bank, \"pressure\", {\"room lists\"}))\nprint(check_story({\"situation\": \"The lists were different.\", \"action\": \"We looked.\"}))\n"
+    },
+    "tests": [
+      {
+        "name": "topics without a story",
+        "code": "b = [{\"name\": \"a\", \"topics\": [\"x\"]}, {\"name\": \"b\", \"topics\": [\"y\", \"x\"]}]\nassert gaps(b, [\"z\", \"x\", \"w\", \"y\"]) == [\"z\", \"w\"] and gaps([], [\"x\"]) == [\"x\"]"
+      },
+      {
+        "name": "never the same story twice",
+        "code": "b = [{\"name\": \"a\", \"topics\": [\"x\"]}, {\"name\": \"b\", \"topics\": [\"y\", \"x\"]}]\nassert pick(b, \"x\", set()) == \"a\" and pick(b, \"x\", {\"a\"}) == \"b\" and pick(b, \"x\", {\"a\", \"b\"}) is None and pick(b, \"z\", set()) is None"
+      },
+      {
+        "name": "a complete story",
+        "code": "s = {\"situation\": \"It broke.\", \"action\": \"I read the log and called Eva.\", \"result\": \"It ran.\", \"learned\": \"Read first.\"}\nassert check_story(s) == [] and check_story({**s, \"learned\": \"\"}) == [\"missing: learned\"]"
+      },
+      {
+        "name": "missing parts",
+        "code": "assert check_story({\"situation\": \"It broke.\", \"action\": \"I read the log.\", \"result\": \" \"}) == [\"missing: result\", \"missing: learned\"]"
+      },
+      {
+        "name": "a short action, and we",
+        "code": "s = {\"situation\": \"It was a very long day in winter.\", \"action\": \"We fixed it, I think we did.\", \"result\": \"Good.\", \"learned\": \"Much.\"}\nassert check_story(s) == [\"action is too short\", \"who did it?\"]\nassert check_story({**s, \"situation\": \"Late.\", \"action\": \"I asked, and we fixed it.\"}) == []"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Write **three true stories** in the four parts, 80 to 150 words each. Together they should cover at least four of the six topics. At least one is about something that went wrong because of you. Change names and leave out what's confidential.\n\nThen write in two or three sentences: which topic is still missing, and where could you find a story for it?",
+    "rubric": "Three stories with situation, action, result and learned. Each describes one event and not a habit. The action is the longest part and says what the person did. At least four topics, one real own mistake with a change that followed. No confidential details. The missing topic is named with an idea. Don't judge the size of the event: a small true story is better than a big vague one. If something isn't believable or has no details, ask about it.",
+    "hints": [
+      "Look in your calendar, your commits and old messages. Stories hide there.",
+      "A story from another job, a club or a course is fine.",
+      "For the mistake: what do you do differently since then? Without that, the story isn't finished."
+    ],
+    "solutionMd": "Your stories are your own, so there's no model solution. Check each one with these questions:\n\n1. Could you say on which day it was?\n2. If somebody asks \"and what exactly did you do then?\", do you have two more details?\n3. Would a colleague who was there tell it in a similar way?\n4. Does the result say what happened, and not how good you are?\n\nIf an answer is no, take another story and don't decorate this one."
+  },
+  "tags": [
+    "career",
+    "behavioural",
+    "star"
+  ],
+  "resources": [
+    {
+      "title": "MIT: the STAR method",
+      "url": "https://capd.mit.edu/resources/the-star-method-for-behavioral-interviews/"
+    },
+    {
+      "title": "Google re:Work: structured interviewing",
+      "url": "https://rework.withgoogle.com/intl/en/guides/hiring-use-structured-interviewing"
+    }
+  ],
+  "teacherTip": "Tell one story to somebody who was there. If they frown, change the story.",
+  "nextStep": "Next: a take-home task, with ugly data and a clock."
+}

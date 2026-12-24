@@ -3,8 +3,8 @@
   "title": "AI · Interview prep (stretch)",
   "order": 109,
   "track": "ai",
-  "summary": "Optional: Python coding rounds, practical AI coding tasks, AI system design and common concept questions.",
-  "estimatedHours": 13,
+  "summary": "Optional: Python coding rounds, practical AI coding tasks, AI system design, common concept questions, and getting the job.",
+  "estimatedHours": 20,
   "topics": [
     {
       "slug": "coding",
@@ -20,6 +20,11 @@
       "slug": "concepts",
       "title": "Concept questions",
       "order": 3
+    },
+    {
+      "slug": "career",
+      "title": "Getting the job (optional)",
+      "order": 4
     }
   ]
 }
