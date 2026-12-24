@@ -1,0 +1,75 @@
+{
+  "slug": "work-cloud-access",
+  "order": 2,
+  "title": "Access in the cloud: small rights, no keys",
+  "estMinutes": 90,
+  "objectives": [
+    "Read a right as a sentence: who, what, on what",
+    "Use a role in place of a key",
+    "Find rights that are too wide",
+    "Give each program only what it needs"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Build a small checker for rights. A policy is a list of sentences: `{\"effect\": \"allow\" or \"deny\", \"actions\": [patterns], \"resource\": pattern}`. Compare with `fnmatchcase`.\n\n- `allowed(policy, action, resource)`: a sentence fits if one of its actions and its resource fit. Without an allow that fits: `False`. With a deny that fits: always `False`.\n- `missing(policy, needs)`: `needs` is a list of `(action, resource)`. Return those that aren't allowed, in the same order.\n- `too_wide(policy)`: the numbers (beginning with 1) of the **allow** sentences whose resource is exactly `\"*\"`, or that have an action that's `\"*\"` or ends with `\":*\"`.",
+    "starterFiles": {
+      "main.py": "from fnmatch import fnmatchcase\n\n\ndef allowed(policy, action, resource):\n    # TODO: no by default, and a deny beats every allow\n    return True\n\n\ndef missing(policy, needs):\n    # TODO: the (action, resource) pairs that the program needs and may not do\n    return []\n\n\ndef too_wide(policy):\n    # TODO: numbers of the allow sentences with a star that is too big\n    return []\n\n\nwebsite = [\n    {\"effect\": \"allow\", \"actions\": [\"files:Read*\"], \"resource\": \"uploads/*\"},\n    {\"effect\": \"deny\", \"actions\": [\"*\"], \"resource\": \"uploads/private/*\"},\n]\nprint(allowed(website, \"files:Read\", \"uploads/a.pdf\"), allowed(website, \"files:Read\", \"uploads/private/b.pdf\"))\n"
+    },
+    "tests": [
+      {
+        "name": "nothing is allowed by default",
+        "code": "assert allowed([], \"files:Read\", \"a\") is False and allowed([{\"effect\": \"allow\", \"actions\": [\"files:Read\"], \"resource\": \"a\"}], \"files:Delete\", \"a\") is False"
+      },
+      {
+        "name": "patterns",
+        "code": "p = [{\"effect\": \"allow\", \"actions\": [\"model:Call\", \"files:Read*\"], \"resource\": \"up/*\"}]\nassert allowed(p, \"files:ReadAll\", \"up/x\") is True and allowed(p, \"files:Read\", \"down/x\") is False and allowed(p, \"Files:Read\", \"up/x\") is False"
+      },
+      {
+        "name": "a deny wins, wherever it stands",
+        "code": "a, d = {\"effect\": \"allow\", \"actions\": [\"*\"], \"resource\": \"*\"}, {\"effect\": \"deny\", \"actions\": [\"files:*\"], \"resource\": \"secret/*\"}\nassert not allowed([a, d], \"files:Read\", \"secret/1\") and not allowed([d, a], \"files:Read\", \"secret/1\") and allowed([d, a], \"files:Read\", \"open/1\")"
+      },
+      {
+        "name": "what's missing",
+        "code": "p = [{\"effect\": \"allow\", \"actions\": [\"files:Read\"], \"resource\": \"up/*\"}]\nassert missing(p, [(\"model:Call\", \"small\"), (\"files:Read\", \"up/1\"), (\"jobs:Add\", \"q\")]) == [(\"model:Call\", \"small\"), (\"jobs:Add\", \"q\")]"
+      },
+      {
+        "name": "too wide",
+        "code": "p = [{\"effect\": \"allow\", \"actions\": [\"files:Read\"], \"resource\": \"*\"}, {\"effect\": \"deny\", \"actions\": [\"*\"], \"resource\": \"*\"}, {\"effect\": \"allow\", \"actions\": [\"files:Read*\"], \"resource\": \"up/*\"}, {\"effect\": \"allow\", \"actions\": [\"x:Do\", \"files:*\"], \"resource\": \"up/*\"}]\nassert too_wide(p) == [1, 4]"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Take your capstone (P5) or your research desk (P6), and imagine it running in a cloud.\n\n1. Make a table with one row for each program (website, worker, evaluation in CI, you yourself): what may it do, with which thing, and **what may it expressly not do**?\n2. Where does each one get its access from: a role, a short-lived token, a login? Is there a key anywhere that you can't avoid? Where is it kept?\n3. It's Friday, 6 pm. A key for the model provider was pushed to a public repository an hour ago. Write down your first five steps, in order.",
+    "rubric": "The table separates the programs, names concrete actions and resources without stars, and has real limits (for example the website can't delete and the CI can't reach production data). Access is by role or short-lived token where possible, and remaining keys are in a secret store. In the emergency, making the key invalid comes first, before cleaning the history; then a new key, looking at the use and the costs, informing the responsible people, and a measure against a repeat (scan before each commit). Honest gaps are welcome.",
+    "hints": [
+      "Ask for each program: what's the worst thing it could do with its rights?",
+      "The key has been public for an hour. Does it help to delete the file?",
+      "Who has to know about it, even though it's embarrassing?"
+    ],
+    "solutionMd": "An example for P6:\n\n| Program | May | May not |\n|---|---|---|\n| website | call one model, read `research.db`, write its own trace | read `shop.db`, read traces, change rights |\n| nightly copy | read `shop.db`, write `research.db` | call a model, reach the internet |\n| CI | read the repository, call the model with a small daily limit | see anything of production |\n| me | read traces, start the copy | read customers' phone numbers, normally |\n\nThe programs have roles, the CI has a short-lived token for this repository, and I log in with a second factor. The key of an outside provider stays in the secret store, readable only for the website.\n\n**Friday, 6 pm:**\n\n1. Make the key invalid at the provider. Now, before anything else.\n2. Create a new one, put it in the secret store, check that the app runs.\n3. Look at the use and the costs of the last hour.\n4. Tell the team and the person responsible, with facts and without looking for somebody to blame.\n5. Clean the history, and add a check that looks for keys before each commit. The key counts as known for ever, even after the cleaning."
+  },
+  "tags": [
+    "cloud",
+    "security",
+    "iam",
+    "least-privilege"
+  ],
+  "resources": [
+    {
+      "title": "AWS IAM: how policies are evaluated",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html"
+    },
+    {
+      "title": "Azure: role-based access control",
+      "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/overview"
+    },
+    {
+      "title": "GitHub: OpenID Connect",
+      "url": "https://docs.github.com/en/actions/concepts/security/openid-connect"
+    }
+  ],
+  "teacherTip": "Search your projects for the word key today. For each hit: who could read it?",
+  "nextStep": "Next: the bill, and why an alarm doesn't stop anything."
+}

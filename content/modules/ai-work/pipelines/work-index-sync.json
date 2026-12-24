@@ -1,0 +1,89 @@
+{
+  "slug": "work-index-sync",
+  "order": 3,
+  "title": "Keeping a search index up to date",
+  "estMinutes": 110,
+  "objectives": [
+    "Find new, changed and deleted pages by hash",
+    "Stop a job that wants to delete too much",
+    "Change the embedding model without a break",
+    "Read changes in batches without losing any"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Build the job that keeps an index in step with its source. `pages` is `{id: text}`. `index` is `{id: {\"digest\": ..., \"vector\": ...}}`. `digest` is already there.\n\n- `plan(pages, index, model)`: `{\"embed\": [...], \"delete\": [...]}`, both sorted. Embed what's new or has another digest. Delete what's no longer in `pages`.\n- `check_plan(todo, index, limit=0.2)`: raise a `RuntimeError` if **more than** this share of the index would be deleted. An empty index is never a problem.\n- `sync(pages, index, model, embed, limit=0.2)`: plan, then check, and only then change `index`. `embed(text)` returns the vector. Return `{\"embedded\": n, \"deleted\": n, \"kept\": n}`.",
+    "starterFiles": {
+      "main.py": "import hashlib\n\n\ndef digest(text, model):\n    return hashlib.sha256(f\"{model}\\n{text}\".encode()).hexdigest()[:12]\n\n\ndef plan(pages, index, model):\n    # TODO: {\"embed\": [...], \"delete\": [...]}, both sorted\n    return {\"embed\": [], \"delete\": []}\n\n\ndef check_plan(todo, index, limit=0.2):\n    # TODO: the brake\n    pass\n\n\ndef sync(pages, index, model, embed, limit=0.2):\n    # TODO: plan, check, embed, delete. Return {\"embedded\": n, \"deleted\": n, \"kept\": n}\n    return {}\n\n\npages = {\"a\": \"one\", \"b\": \"two\"}\nindex = {\"a\": {\"digest\": digest(\"one\", \"m1\"), \"vector\": [1]}}\nprint(plan(pages, index, \"m1\"))\n"
+    },
+    "tests": [
+      {
+        "name": "the plan",
+        "code": "i = {p: {\"digest\": digest(t, \"m\"), \"vector\": 0} for p, t in {\"a\": \"1\", \"b\": \"2\", \"c\": \"3\"}.items()}\nassert plan({\"b\": \"2\", \"a\": \"new\", \"d\": \"4\"}, i, \"m\") == {\"embed\": [\"a\", \"d\"], \"delete\": [\"c\"]} and plan({\"a\": \"1\"}, {}, \"m\") == {\"embed\": [\"a\"], \"delete\": []}"
+      },
+      {
+        "name": "another model, everything again",
+        "code": "p = {\"a\": \"1\", \"b\": \"2\"}\ni = {k: {\"digest\": digest(t, \"m1\"), \"vector\": 0} for k, t in p.items()}\nassert plan(p, i, \"m1\")[\"embed\"] == [] and plan(p, i, \"m2\")[\"embed\"] == [\"a\", \"b\"]"
+      },
+      {
+        "name": "embeds only what's needed",
+        "code": "p, i, calls = {\"a\": \"1\", \"b\": \"22\"}, {}, []\ndef embed(t):\n    calls.append(t)\n    return [len(t)]\nassert sync(p, i, \"m\", embed) == {\"embedded\": 2, \"deleted\": 0, \"kept\": 0} and i[\"b\"][\"vector\"] == [2]\np[\"a\"] = \"111\"\nassert sync(p, i, \"m\", embed) == {\"embedded\": 1, \"deleted\": 0, \"kept\": 1} and calls == [\"1\", \"22\", \"111\"]\nassert sync(p, i, \"m\", embed)[\"kept\"] == 2 and len(calls) == 3"
+      },
+      {
+        "name": "the brake holds before anything changes",
+        "code": "i = {str(n): {\"digest\": \"x\", \"vector\": 0} for n in range(10)}\ncalls = []\nwith pytest.raises(RuntimeError):\n    sync({\"new\": \"t\"}, i, \"m\", calls.append)\nassert len(i) == 10 and calls == []"
+      },
+      {
+        "name": "exactly at the limit is fine",
+        "code": "p = {str(n): \"t\" for n in range(10)}\ni = {k: {\"digest\": digest(t, \"m\"), \"vector\": 0} for k, t in p.items()}\ndel p[\"0\"], p[\"1\"]\nassert sync(p, i, \"m\", len) == {\"embedded\": 0, \"deleted\": 2, \"kept\": 8} and len(i) == 8"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "The quick way: fetch the changes in small batches. Many rows can have the **same** time, for example after an import. If you only remember the last time, rows get lost at the border between two batches.\n\nWrite `next_batch(rows, cursor, size)`:\n\n- `rows` are dicts with `\"id\"` (number) and `\"updated\"` (number), in any order.\n- `cursor` is `None` at the beginning, later the pair `(updated, id)` of the last row that you've had.\n- Return `(ids, new_cursor)`: at most `size` ids of rows **after** the cursor, sorted by `updated`, then by `id`. If there's nothing new, return `([], cursor)`.",
+    "tests": [
+      {
+        "name": "in the right order",
+        "code": "r = [{\"id\": 3, \"updated\": 5}, {\"id\": 1, \"updated\": 9}, {\"id\": 2, \"updated\": 5}]\nassert next_batch(r, None, 10) == ([2, 3, 1], (9, 1))"
+      },
+      {
+        "name": "the same time, over several batches",
+        "code": "r = [{\"id\": n, \"updated\": 7} for n in range(1, 8)]\nseen, cursor = [], None\nfor _ in range(4):\n    ids, cursor = next_batch(r, cursor, 3)\n    seen += ids\nassert seen == [1, 2, 3, 4, 5, 6, 7] and cursor == (7, 7)"
+      },
+      {
+        "name": "nothing new",
+        "code": "assert next_batch([], None, 5) == ([], None) and next_batch([{\"id\": 1, \"updated\": 1}], (1, 1), 5) == ([], (1, 1))"
+      },
+      {
+        "name": "a changed row comes again",
+        "code": "r = [{\"id\": 1, \"updated\": 1}, {\"id\": 2, \"updated\": 2}]\n_, c = next_batch(r, None, 5)\nr[0][\"updated\"] = 3\nassert next_batch(r, c, 5) == ([1], (3, 1))"
+      }
+    ],
+    "rubric": "All 4 tests pass. The cursor consists of time and id, and pairs are compared.",
+    "hints": [
+      "Python compares pairs from left to right: `(7, 2) > (7, 1)`.",
+      "Make a sorted list of `(updated, id)` first.",
+      "In SQL: `WHERE (updated, id) > (?, ?) ORDER BY updated, id LIMIT ?`."
+    ],
+    "starterCode": "def next_batch(rows, cursor, size):\n    # your code\n    pass\n",
+    "solutionMd": "```python\ndef next_batch(rows, cursor, size):\n    marks = sorted((row[\"updated\"], row[\"id\"]) for row in rows)\n    batch = [m for m in marks if cursor is None or m > cursor][:size]\n    return [row_id for _, row_id in batch], batch[-1] if batch else cursor\n```\n\nOne hole remains. A long transaction can become visible **after** a later one, with an older time. Then it's behind the cursor and nobody ever sees it. In practice you go back a few minutes each time (repeating does no harm, thanks to the hash), and the full comparison at night finds the rest. It also finds deletions, which this way never sees."
+  },
+  "tags": [
+    "data-pipelines",
+    "rag",
+    "embeddings"
+  ],
+  "resources": [
+    {
+      "title": "PostgreSQL: row comparison",
+      "url": "https://www.postgresql.org/docs/current/functions-comparisons.html"
+    },
+    {
+      "title": "Python: hashlib",
+      "url": "https://docs.python.org/3/library/hashlib.html"
+    }
+  ],
+  "teacherTip": "Delete a page in your RAG project today and search for it. That one test shows how good your pipeline is.",
+  "nextStep": "Take the topic test. Then: the same models behind a company's door."
+}

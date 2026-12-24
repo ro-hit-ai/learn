@@ -280,6 +280,25 @@ Lives in the module "Guided projects". It reuses four files from P4.
 
 **Status: written.** 57 tests, all with the fake model. Runs with a real model are marked "not run".
 
+## Module K: Working as an AI engineer (OPTIONAL). 9 lessons, about 16.5 h
+
+Added 24 Dec 2026. In the app: `ai-work`.
+
+| Slug | Lesson | Practice |
+|---|---|---|
+| `work-agent-tasks` | Giving a coding agent a good task | Browser, written assignment |
+| `work-review-generated` | Reviewing code that an AI wrote | Browser |
+| `work-tests-safety-net` | Tests as a safety net (mutation testing) | Browser |
+| `work-job-queues` | Job queues with leases | Browser, written assignment |
+| `work-safe-retries` | Idempotency, retries, outbox | Browser |
+| `work-index-sync` | Keeping a search index up to date | Browser |
+| `work-cloud-models` | Models on AWS (Bedrock) and Azure (Foundry) | Browser, no account |
+| `work-cloud-access` | Roles, small rights, no keys | Browser, written assignment, no account |
+| `work-cloud-cost` | Budgets, limits in code, cost per result | Browser, no account |
+
+**Status: written.** Three topic tests and a module test. Plain Python only: no package, no cloud account, no coding agent needed.
+Everything that needs an account, Postgres or SQS is marked "not run". Cloud facts were checked in the official docs on 24 Dec 2026.
+
 ---
 
 ## Totals
@@ -301,9 +320,9 @@ Lives in the module "Guided projects". It reuses four files from P4.
 
 Plus one topic assessment per topic (about 30) and one module test per module (9).
 
-Optional Module J comes on top: 10 lessons, 17.5 hours, 3 topic tests and a module test. So does the optional project P6: 2 lessons, 9 hours. And the topic "Getting the job": 4 lessons, 7 hours, 1 topic test.
+Optional Module J comes on top: 10 lessons, 17.5 hours, 3 topic tests and a module test. So does the optional project P6: 2 lessons, 9 hours. And the topic "Getting the job": 4 lessons, 7 hours, 1 topic test. And Module K: 9 lessons, 16.5 hours, 3 topic tests and a module test.
 
-## Study plan: 84 study days (12 core weeks + 2 stretch weeks, 6 days each), then optional Days 85–97
+## Study plan: 84 study days (12 core weeks + 2 stretch weeks, 6 days each), then optional Days 85–103
 
 About 3 hours a day, 6 days a week. The 7th day is a rest or review day and is not numbered. The day-by-day
 plan is `content/plan/ai-plan.json`.
@@ -327,6 +346,7 @@ plan is `content/plan/ai-plan.json`.
 | 15–16 | 85–91 | **Optional, module J**: context and agentic retrieval, text-to-SQL, messy documents, several agents and agent evals, red-teaming, improvement loop and chat UI, open models (Module J test) |
 | 16 | 92–94 | **Optional, project P6**: research desk with sources, attacks and a score for the steps |
 | 16–17 | 95–97 | **Optional**: getting the job (CV and GitHub, presenting, behavioural questions, take-home task) |
+| 17–18 | 98–103 | **Optional, module K**: coding agents, background jobs and data pipelines, AI in the cloud (Module K test) |
 
 ## LLM labs: cost and safety rules
 

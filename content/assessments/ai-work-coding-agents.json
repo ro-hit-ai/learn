@@ -1,0 +1,89 @@
+{
+  "slug": "ai-work-coding-agents",
+  "title": "Working with coding agents",
+  "scope": "topic",
+  "ref": "ai-work/coding-agents",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "task",
+      "prompt": "Which part of a task helps a coding agent the most to correct itself?",
+      "options": [
+        "A friendly and very detailed introduction to the company",
+        "A check that it can run, such as a failing test",
+        "The wish that it should work especially carefully",
+        "A list of all files in the repository"
+      ],
+      "answer": 1,
+      "explanation": "With something it can run, it sees its own mistakes. Otherwise you're the test."
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "tag": "instruction-file",
+      "prompt": "What belongs in `AGENTS.md`?",
+      "options": [
+        "\"Write clean and professional code at all times\"",
+        "The complete documentation of all functions and classes",
+        "\"Prices are whole cents. This has gone wrong twice\"",
+        "The password for the test database, so that it can work"
+      ],
+      "answer": 2,
+      "explanation": "Things that can't be seen in the code and that have gone wrong. General wishes change nothing, and secrets never belong there."
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "tag": "barriers",
+      "prompt": "The agent must never delete customer data. What's the right protection?",
+      "options": [
+        "A line in capital letters in the instruction file",
+        "A login without the right to delete",
+        "A reminder at the beginning of each conversation",
+        "A second agent that watches the first one"
+      ],
+      "answer": 1,
+      "explanation": "A text is a request. A missing right is a barrier."
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "tag": "review",
+      "prompt": "Tests are green, and the change is tidy. What do you look at next?",
+      "options": [
+        "Whether the tests would fail if the code were wrong",
+        "Whether all names are in the same style",
+        "Whether the description of the change is long enough",
+        "Nothing more, since green tests are the proof"
+      ],
+      "answer": 0,
+      "explanation": "A test that can't fail proves nothing. After that come the borders and what's missing."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "mutation",
+      "prompt": "You change `>=` to `>` on purpose, and all tests stay green. What does that mean?",
+      "options": [
+        "The code was wrong before, and is right now",
+        "Python treats both signs in the same way here",
+        "The tests run too slowly to notice it",
+        "No test looks at the value exactly at the limit"
+      ],
+      "answer": 3,
+      "explanation": "The mistake is only visible at the limit. Add a test with exactly this value."
+    },
+    {
+      "id": "q6",
+      "type": "predict-output",
+      "tag": "mutable-default",
+      "prompt": "What does this print?",
+      "code": "def note(text, box=[]):\n    box.append(text)\n    return len(box)\n\n\nprint(note(\"a\"), note(\"b\"), note(\"c\", []))",
+      "answer": "1 2 1",
+      "explanation": "The default list is made once and shared. The third call brings its own list."
+    }
+  ]
+}

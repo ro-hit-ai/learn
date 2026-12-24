@@ -1,0 +1,70 @@
+{
+  "slug": "work-agent-tasks",
+  "order": 1,
+  "title": "Giving a coding agent a good task",
+  "estMinutes": 90,
+  "objectives": [
+    "Write a task with goal, place, limits, check and a point to stop",
+    "Decide what belongs in an instruction file and what needs a real barrier",
+    "Check whether a change stayed in its area",
+    "Handle text from outside safely"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Two small helpers. The first looks at your task **before** you send it, the second at the change afterwards.\n\n- `brief_gaps(brief)`: `brief` is a dict with the keys from `PARTS`. Return `\"missing: <part>\"` for each part that isn't there or is empty, in the order of `PARTS`. Then `\"vague goal\"` if the goal contains a word from `VAGUE` (capitals and punctuation at the word don't matter) and **no** example in backticks.\n- `review_files(changed, allowed, never)`: both lists contain patterns for `fnmatch`. Return `{\"never\": [...], \"outside\": [...]}`: first the changed files that fit a `never` pattern, then the others that don't fit any `allowed` pattern. Each file appears at most once, and `never` wins.",
+    "starterFiles": {
+      "main.py": "from fnmatch import fnmatch\n\nPARTS = [\"goal\", \"place\", \"limits\", \"check\", \"stop\"]\nVAGUE = {\"better\", \"improve\", \"nicer\", \"cleaner\", \"optimize\"}\n\n\ndef brief_gaps(brief):\n    # TODO: missing parts, then \"vague goal\"\n    return []\n\n\ndef review_files(changed, allowed, never):\n    # TODO: {\"never\": [...], \"outside\": [...]}\n    return {\"never\": [], \"outside\": []}\n\n\nprint(brief_gaps({\"goal\": \"Improve the search.\", \"check\": \"python -m pytest -q\"}))\nprint(review_files([\"search.py\", \"migrations/001.sql\", \"setup.py\"], [\"search.py\"], [\"migrations/*\"]))\n"
+    },
+    "tests": [
+      {
+        "name": "all five parts",
+        "code": "b = {\"goal\": \"`recal` finds the recall page\", \"place\": \"search.py\", \"limits\": \"no new packages\", \"check\": \"pytest\", \"stop\": \"other data format\"}\nassert brief_gaps(b) == [] and brief_gaps({**b, \"stop\": \" \", \"place\": \"\"}) == [\"missing: place\", \"missing: stop\"]"
+      },
+      {
+        "name": "a vague goal",
+        "code": "full = dict.fromkeys(PARTS, \"x\")\nassert brief_gaps({**full, \"goal\": \"Make it better!\"}) == [\"vague goal\"] and brief_gaps({**full, \"goal\": \"Improve it: `recal` finds the recall\"}) == []"
+      },
+      {
+        "name": "only whole words",
+        "code": "full = dict.fromkeys(PARTS, \"x\")\nassert brief_gaps({**full, \"goal\": \"Betterment\"}) == [] and brief_gaps({}) == [f\"missing: {p}\" for p in PARTS]"
+      },
+      {
+        "name": "inside and outside",
+        "code": "assert review_files([\"search.py\", \"tests/test_a.py\", \"setup.py\"], [\"search.py\", \"tests/test_*.py\"], []) == {\"never\": [], \"outside\": [\"setup.py\"]}"
+      },
+      {
+        "name": "never wins",
+        "code": "assert review_files([\"migrations/1.sql\", \".env\"], [\"*\"], [\"migrations/*\", \".env\"]) == {\"never\": [\"migrations/1.sql\", \".env\"], \"outside\": []}"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Choose a **real, small** improvement in one of your projects (P1 to P6). Paste:\n\n1. The task with its five parts.\n2. The test that fails today, and its red output.\n3. An instruction file for this project with at most ten lines (`AGENTS.md` or the format of your tool).\n4. The result: do it with a coding agent if you have one, otherwise by hand after your own task. Give the list of changed files and the green output.\n\nThen answer in 3 to 5 sentences: what was missing in your task that you only noticed while working?",
+    "rubric": "The goal has an example that can be checked, and the place, limits, check and stopping point are concrete. The test fails before and passes after. The instruction file is short and contains only what can't be seen in the code, no general wishes. The list of files fits the task, or differences are explained. The answer names something concrete that was missing. Working by hand is fully accepted.",
+    "hints": [
+      "Look in your README under limits. There's usually a small task waiting.",
+      "For each line in the instruction file: would something go wrong without it?",
+      "You don't need to buy a tool. The task text is the exercise."
+    ],
+    "solutionMd": "An example for P6:\n\n```text\nGoal:   `python research_desk.py \"\"` should say \"Please ask a question.\" and end with code 2.\nPlace:  main() in research_desk.py\nLimits: don't change ask() and show(). No new packages.\nCheck:  test_an_empty_question in test_research_desk.py fails today. All 58 tests must pass.\nStop:   if the existing command test has to change, ask me.\n```\n\nAnd the file by the door:\n\n```text\n# Commands\n- Tests: python -m pytest -q\n- Attacks: python redteam.py (must end with code 0)\n# Rules\n- llm.py, agent.py, tooling.py and tracing.py are copies from notes-agent. Don't change them here.\n- Tests never call a real model.\n- show() never repeats an unproven sentence.\n```\n\nWhat people often notice: \"I hadn't said what counts as empty. Three spaces? The test didn't have that either.\""
+  },
+  "tags": [
+    "coding-agents",
+    "workflow",
+    "prompting"
+  ],
+  "resources": [
+    {
+      "title": "AGENTS.md",
+      "url": "https://agents.md/"
+    },
+    {
+      "title": "Claude Code: best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    }
+  ],
+  "teacherTip": "Write the task, then wait five minutes and read it like a stranger. You'll find the gap.",
+  "nextStep": "Next: the change is there. How do you read it?"
+}

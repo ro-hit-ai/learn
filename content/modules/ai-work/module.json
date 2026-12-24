@@ -1,0 +1,25 @@
+{
+  "slug": "ai-work",
+  "title": "AI · Working as an AI engineer (optional)",
+  "order": 111,
+  "track": "ai",
+  "summary": "Optional: working with coding agents, background jobs and data pipelines, and AI in the cloud on AWS and Azure. No cloud account needed.",
+  "estimatedHours": 16.5,
+  "topics": [
+    {
+      "slug": "coding-agents",
+      "title": "Working with coding agents",
+      "order": 1
+    },
+    {
+      "slug": "pipelines",
+      "title": "Background jobs and data pipelines",
+      "order": 2
+    },
+    {
+      "slug": "cloud",
+      "title": "AI in the cloud",
+      "order": 3
+    }
+  ]
+}

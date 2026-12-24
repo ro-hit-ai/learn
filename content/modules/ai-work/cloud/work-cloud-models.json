@@ -1,0 +1,102 @@
+{
+  "slug": "work-cloud-models",
+  "order": 1,
+  "title": "Models in the cloud: AWS and Azure without the fog",
+  "estMinutes": 90,
+  "objectives": [
+    "Explain what changes when a model runs behind a cloud door",
+    "Write an adapter and test it without an account",
+    "Tell one region, a group of regions and global apart",
+    "Choose a door with reasons"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Write the adapter for Bedrock's Converse API. No account and no network: you translate data.\n\n- `to_converse(messages, system=None, max_tokens=300, temperature=None)`: as in the lesson. `system` only if there's a text, and `temperature` in `inferenceConfig` only if it isn't `None` (0 is a value).\n- `from_converse(answer)`: `{\"text\", \"stop\", \"tokens_in\", \"tokens_out\"}`. Join all text parts, and skip parts without `\"text\"`. Translate the reason with `STOP`. Pass an unknown reason on unchanged.\n- `place(model, region)`: where may the request be processed? If the part of the model name before the first dot is in `GROUPS`, that's the answer. Otherwise it's the beginning of the region: `eu-central-1` gives `\"eu\"`, and `ap-southeast-2` gives `\"apac\"`.",
+    "starterFiles": {
+      "main.py": "GROUPS = {\"eu\", \"us\", \"apac\", \"global\"}\nSTOP = {\"end_turn\": \"end\", \"stop_sequence\": \"end\", \"max_tokens\": \"max_tokens\", \"tool_use\": \"tool_use\"}\n\n\ndef to_converse(messages, system=None, max_tokens=300, temperature=None):\n    # TODO: the body of a Converse request\n    return {}\n\n\ndef from_converse(answer):\n    # TODO: {\"text\", \"stop\", \"tokens_in\", \"tokens_out\"}\n    return {}\n\n\ndef place(model, region):\n    # TODO: \"eu\", \"us\", \"apac\" or \"global\"\n    return \"\"\n\n\nprint(to_converse([{\"role\": \"user\", \"content\": \"Open today?\"}], system=\"Be brief.\"))\nprint(place(\"eu.vendor.big-1\", \"eu-central-1\"), place(\"vendor.big-1\", \"us-east-1\"))\n"
+    },
+    "tests": [
+      {
+        "name": "the request",
+        "code": "assert to_converse([{\"role\": \"user\", \"content\": \"Hi\"}, {\"role\": \"assistant\", \"content\": \"Yes?\"}], system=\"Brief.\", max_tokens=50) == {\"messages\": [{\"role\": \"user\", \"content\": [{\"text\": \"Hi\"}]}, {\"role\": \"assistant\", \"content\": [{\"text\": \"Yes?\"}]}], \"system\": [{\"text\": \"Brief.\"}], \"inferenceConfig\": {\"maxTokens\": 50}}"
+      },
+      {
+        "name": "only what's set",
+        "code": "b = to_converse([], temperature=0)\nassert b == {\"messages\": [], \"inferenceConfig\": {\"maxTokens\": 300, \"temperature\": 0}} and \"temperature\" not in to_converse([])[\"inferenceConfig\"]"
+      },
+      {
+        "name": "the answer",
+        "code": "a = {\"output\": {\"message\": {\"role\": \"assistant\", \"content\": [{\"text\": \"a\"}, {\"toolUse\": {\"name\": \"x\"}}, {\"text\": \"b\"}]}}, \"stopReason\": \"end_turn\", \"usage\": {\"inputTokens\": 3, \"outputTokens\": 2}}\nassert from_converse(a) == {\"text\": \"ab\", \"stop\": \"end\", \"tokens_in\": 3, \"tokens_out\": 2}"
+      },
+      {
+        "name": "an unknown reason stays visible",
+        "code": "a = {\"output\": {\"message\": {\"content\": []}}, \"stopReason\": \"guardrail_intervened\", \"usage\": {\"inputTokens\": 3, \"outputTokens\": 0}}\nassert from_converse(a)[\"stop\"] == \"guardrail_intervened\" and from_converse(a)[\"text\"] == \"\""
+      },
+      {
+        "name": "where is it processed",
+        "code": "assert place(\"eu.vendor.big\", \"eu-west-1\") == \"eu\" and place(\"global.vendor.big\", \"eu-west-1\") == \"global\" and place(\"vendor.big\", \"us-east-1\") == \"us\"\nassert place(\"vendor.neuro\", \"ap-southeast-2\") == \"apac\" and place(\"europa.big\", \"us-east-1\") == \"us\""
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "If one door doesn't answer, use the next, but only where the data is allowed to go.\n\nWrite `ask_doors(doors, question, allowed)`:\n\n- `doors` is a list of `{\"name\", \"place\", \"ask\"}`, in the order you prefer them. `ask(question)` returns the answer.\n- Skip doors whose `place` isn't in `allowed`. They must **never** be called, not even in an emergency.\n- For a `ConnectionError` or `TimeoutError`, go to the next one. Let every other error through.\n- Return `(name, answer)`.\n- If none is left, raise a `RuntimeError`. Its text contains the names of all doors that were tried.",
+    "tests": [
+      {
+        "name": "the first one that answers",
+        "code": "d = [{\"name\": \"a\", \"place\": \"eu\", \"ask\": lambda q: q + \"!\"}, {\"name\": \"b\", \"place\": \"eu\", \"ask\": lambda q: 1 / 0}]\nassert ask_doors(d, \"hi\", {\"eu\"}) == (\"a\", \"hi!\")"
+      },
+      {
+        "name": "the reserve",
+        "code": "def down(q):\n    raise TimeoutError\nd = [{\"name\": \"a\", \"place\": \"eu\", \"ask\": down}, {\"name\": \"b\", \"place\": \"eu\", \"ask\": lambda q: \"ok\"}]\nassert ask_doors(d, \"hi\", {\"eu\"}) == (\"b\", \"ok\")"
+      },
+      {
+        "name": "never in the wrong place",
+        "code": "calls = []\ndef down(q):\n    raise ConnectionError\nd = [{\"name\": \"far\", \"place\": \"global\", \"ask\": calls.append}, {\"name\": \"near\", \"place\": \"eu\", \"ask\": down}]\nwith pytest.raises(RuntimeError, match=\"near\"):\n    ask_doors(d, \"hi\", {\"eu\"})\nassert calls == []"
+      },
+      {
+        "name": "wrong input isn't an outage",
+        "code": "def bad(q):\n    raise ValueError(\"too long\")\nd = [{\"name\": \"a\", \"place\": \"eu\", \"ask\": bad}, {\"name\": \"b\", \"place\": \"eu\", \"ask\": lambda q: \"ok\"}]\nwith pytest.raises(ValueError):\n    ask_doors(d, \"hi\", {\"eu\"})"
+      },
+      {
+        "name": "no door at all",
+        "code": "with pytest.raises(RuntimeError):\n    ask_doors([], \"hi\", {\"eu\"})"
+      }
+    ],
+    "rubric": "All 5 tests pass. A door in a place that isn't allowed is never called, and only connection errors lead to the next door.",
+    "hints": [
+      "First check the place, and only then call.",
+      "Collect the names in a list for the error message.",
+      "After the loop there's no answer, so raise the error there."
+    ],
+    "starterCode": "def ask_doors(doors, question, allowed):\n    # your code\n    pass\n",
+    "solutionMd": "```python\ndef ask_doors(doors, question, allowed):\n    tried = []\n    for door in doors:\n        if door[\"place\"] not in allowed:\n            continue\n        try:\n            return door[\"name\"], door[\"ask\"](question)\n        except (ConnectionError, TimeoutError) as err:\n            tried.append(f\"{door['name']}: {type(err).__name__}\")\n    raise RuntimeError(\"no answer. \" + (\"; \".join(tried) or \"no door is allowed\"))\n```\n\nThe name goes back with the answer, so that your log knows who answered. The reserve may be another model with other weaknesses, so run the golden set through it **before** the first outage. A reserve that nobody has tested is a hope."
+  },
+  "tags": [
+    "cloud",
+    "aws",
+    "azure",
+    "bedrock"
+  ],
+  "resources": [
+    {
+      "title": "Amazon Bedrock: Converse",
+      "url": "https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Converse.html"
+    },
+    {
+      "title": "Amazon Bedrock: cross-Region inference",
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/cross-region-inference.html"
+    },
+    {
+      "title": "Microsoft Foundry: the v1 API",
+      "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/api-version-lifecycle"
+    },
+    {
+      "title": "Claude in Amazon Bedrock",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock"
+    }
+  ],
+  "teacherTip": "Look at three job adverts. Which cloud do they name? Learn that one, and only that one.",
+  "nextStep": "Next: how the app logs in there without a key."
+}

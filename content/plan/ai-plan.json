@@ -1774,5 +1774,120 @@
       "Submitted the assignment",
       "Wrote my explain-back note"
     ]
+  },
+  {
+    "day": 98,
+    "title": "Coding agents: tasks and reviews",
+    "goals": [
+      "A task that can be checked",
+      "Read generated code critically"
+    ],
+    "lessonSlugs": [
+      "work-agent-tasks",
+      "work-review-generated"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 99,
+    "title": "Coding agents: tests that notice mistakes",
+    "goals": [
+      "Check your tests with small mistakes"
+    ],
+    "lessonSlugs": [
+      "work-tests-safety-net"
+    ],
+    "practiceTasks": [
+      "Take the Working with coding agents topic test"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 100,
+    "title": "Background jobs and safe retries",
+    "goals": [
+      "A queue with leases",
+      "Actions that may be repeated"
+    ],
+    "lessonSlugs": [
+      "work-job-queues",
+      "work-safe-retries"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 101,
+    "title": "Keeping a search index fresh",
+    "goals": [
+      "Find new, changed and deleted pages"
+    ],
+    "lessonSlugs": [
+      "work-index-sync"
+    ],
+    "practiceTasks": [
+      "Take the Background jobs and data pipelines topic test"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 102,
+    "title": "AI in the cloud: models and access",
+    "goals": [
+      "Bedrock and Azure without the fog",
+      "Roles in place of keys"
+    ],
+    "lessonSlugs": [
+      "work-cloud-models",
+      "work-cloud-access"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 103,
+    "title": "AI in the cloud: costs",
+    "goals": [
+      "A brake and not only an alarm"
+    ],
+    "lessonSlugs": [
+      "work-cloud-cost"
+    ],
+    "practiceTasks": [
+      "Take the AI in the cloud topic test",
+      "Take the Working as an AI engineer module test"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
   }
 ]

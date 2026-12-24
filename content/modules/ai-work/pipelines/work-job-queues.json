@@ -1,0 +1,74 @@
+{
+  "slug": "work-job-queues",
+  "order": 1,
+  "title": "Job queues: work that takes longer than a request",
+  "estMinutes": 100,
+  "objectives": [
+    "Decide what belongs in a background job",
+    "Lend jobs to workers for a limited time",
+    "Give up on broken jobs in a controlled way",
+    "Watch the numbers that matter"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Build a queue in plain Python. `now` is a number that the tests choose, so nobody has to wait.\n\n- `add(task)`: a new job in state `\"waiting\"`. Ids begin at 1. Return the id.\n- `claim(now)`: take the **first** job (lowest id) that's `\"waiting\"` or `\"running\"` and whose `free_at` is `now` or earlier. If it has already had `max_attempts` attempts, it becomes `\"dead\"`, and you look further. Otherwise: state `\"running\"`, one attempt more, `free_at = now + lease`. Return `(id, task, attempt)`, or `None`.\n- `finish(job_id, attempt)`: only if the job is running **and** this is its current attempt: `\"done\"`, return `True`. Otherwise change nothing and return `False`.\n- `fail(job_id, attempt, now, wait)`: the same condition. Then it's `\"waiting\"` with `free_at = now + wait`, or `\"dead\"` if that was the last attempt. Return `True` or `False`.\n- `oldest_waiting()`: the id of the first waiting job, or `None`.",
+    "starterFiles": {
+      "main.py": "class Queue:\n    \"\"\"Jobs are dicts: id, task, state (\"waiting\", \"running\", \"done\", \"dead\"), attempts, free_at.\"\"\"\n\n    def __init__(self, lease=60, max_attempts=3):\n        self.lease, self.max_attempts = lease, max_attempts\n        self.jobs = []\n\n    def add(self, task):\n        # TODO: ids begin at 1. Return the id.\n        return 0\n\n    def claim(self, now):\n        # TODO: (id, task, attempt) or None\n        return None\n\n    def finish(self, job_id, attempt):\n        # TODO: True only if this attempt still owns the job\n        return False\n\n    def fail(self, job_id, attempt, now, wait):\n        # TODO: waiting again (free at now + wait), or dead after the last attempt\n        return False\n\n    def oldest_waiting(self):\n        # TODO: the id of the first waiting job, or None\n        return None\n\n\nq = Queue()\nprint(q.add(\"index manual.pdf\"), q.claim(now=0), q.claim(now=61))\n"
+    },
+    "tests": [
+      {
+        "name": "in order, each only once",
+        "code": "q = Queue()\nassert [q.add(t) for t in \"ab\"] == [1, 2]\nassert q.claim(0) == (1, \"a\", 1) and q.claim(0) == (2, \"b\", 1) and q.claim(0) is None"
+      },
+      {
+        "name": "a crashed worker loses the job",
+        "code": "q = Queue(lease=60)\nq.add(\"a\")\nq.claim(0)\nassert q.claim(59) is None and q.claim(60) == (1, \"a\", 2)\nassert q.finish(1, 1) is False and q.finish(1, 2) is True and q.finish(1, 2) is False and q.claim(999) is None"
+      },
+      {
+        "name": "failed jobs wait",
+        "code": "q = Queue()\nq.add(\"a\")\nq.claim(0)\nassert q.oldest_waiting() is None and q.fail(1, 1, now=5, wait=10) is True and q.oldest_waiting() == 1\nassert q.claim(14) is None and q.claim(15) == (1, \"a\", 2)"
+      },
+      {
+        "name": "give up after the last attempt",
+        "code": "q = Queue(max_attempts=2)\nq.add(\"bad\")\nq.claim(0)\nq.fail(1, 1, 0, 0)\nq.claim(0)\nassert q.fail(1, 2, 0, 0) is True and q.jobs[0][\"state\"] == \"dead\" and q.claim(999) is None"
+      },
+      {
+        "name": "crashes count as attempts too",
+        "code": "q = Queue(lease=10, max_attempts=1)\nq.add(\"crash\")\nq.add(\"good\")\nassert q.claim(0) == (1, \"crash\", 1) and q.claim(10) == (2, \"good\", 1) and q.jobs[0][\"state\"] == \"dead\""
+      },
+      {
+        "name": "too late to fail",
+        "code": "q = Queue(lease=10)\nq.add(\"a\")\nq.claim(0)\nq.claim(10)\nassert q.fail(1, 1, 11, 0) is False and q.jobs[0][\"state\"] == \"running\""
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Your document app (P3 or P5) now has to accept uploads of up to 500 pages. Write a short design, about one page:\n\n1. What does the web request do, and what does it answer?\n2. Which jobs are there, and what's in each? (One for the whole document, or several?)\n3. How long is the lease, and why? What happens if a worker crashes at page 300?\n4. How many workers, if embedding a page takes 0.5 seconds and the provider allows 10 requests at the same time? How long does a document of 500 pages take?\n5. What does the user see: while waiting, when it's done, and after the last failed attempt?\n6. Which two numbers do you watch, and from which value on do you want an alarm?",
+    "rubric": "The request stores the file and a job and answers at once (202 and a number). Jobs are small, contain ids and not the text, and can be repeated without paying for finished pages again. The lease is longer than the slowest normal job, with a reason. The calculation fits: with 10 at a time about 20 pages per second, so 500 pages take about 25 seconds, plus reading and storing; more workers than the limit don't help. The user sees a state, also for the final failure. The numbers include the age of the oldest job or the dead jobs, with a threshold.",
+    "hints": [
+      "A document of 500 pages in one job: what's lost in a crash?",
+      "500 pages times 0.5 seconds, divided by 10 at a time.",
+      "What would you want to know as a user who has been waiting for ten minutes?"
+    ],
+    "solutionMd": "One possible design:\n\n1. The request checks type and size, stores the file, writes the job `split:<document>` in the same transaction, and answers `202` with the document's number.\n2. `split` reads the file and writes one job for every 20 pages: `embed:<document>:<part>`. The last finished part switches the document to \"ready\". Jobs contain numbers and no text.\n3. A part takes about 10 seconds if done one page at a time. Lease: 60 seconds. If a worker crashes at page 300, only its part is done again, and pages with a stored result are skipped.\n4. 10 workers with one request each. 10 / 0.5 s = 20 pages per second, so 500 pages take about 25 seconds, plus reading the file. An 11th worker would only wait for the provider.\n5. \"Being processed, 12 of 25 parts\", then \"ready\", or \"Page 212 couldn't be read. The rest is searchable\" with a button to try again.\n6. Age of the oldest waiting job over 5 minutes, and any dead job.\n\nOther designs are fine if the numbers fit and a crash loses little."
+  },
+  "tags": [
+    "queues",
+    "background-jobs",
+    "reliability"
+  ],
+  "resources": [
+    {
+      "title": "PostgreSQL: SELECT, the locking clause",
+      "url": "https://www.postgresql.org/docs/current/sql-select.html#SQL-FOR-UPDATE-SHARE"
+    },
+    {
+      "title": "Amazon SQS: visibility timeout",
+      "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html"
+    }
+  ],
+  "teacherTip": "Draw the life of a job on paper, with a crash at each arrow. What happens to it?",
+  "nextStep": "Next: jobs that may safely run twice."
+}

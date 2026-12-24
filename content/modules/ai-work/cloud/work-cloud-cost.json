@@ -1,0 +1,94 @@
+{
+  "slug": "work-cloud-cost",
+  "order": 3,
+  "title": "Cloud costs: an alarm isn't a brake",
+  "estMinutes": 90,
+  "objectives": [
+    "Explain why a budget alarm comes too late",
+    "Stop spending in your own code",
+    "Assign costs with labels",
+    "Report the cost per result"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Build the fast brake and the slow alarm. Amounts in the ledger are whole numbers.\n\n- `Ledger(per_user, total)`: `spent` is `{user: amount}`.\n  - `reserve(user, worst_case)`: would this user stay within `per_user` **and** everybody together within `total`? Then note it and return `True`. Otherwise change nothing and return `False`. Exactly at the limit is allowed.\n  - `settle(user, worst_case, real)`: replace the reserved amount by the real one.\n- `alarm(spent, day, budget, days_in_month=30)`:\n  - `\"over budget\"` if `spent` has reached the budget\n  - from day 5 on: `\"forecast <n>\"` if the forecast (`spent / day * days_in_month`, rounded to a whole number) is above 110% of the budget\n  - otherwise `\"ok\"`",
+    "starterFiles": {
+      "main.py": "class Ledger:\n    \"\"\"Amounts are whole millicents (1000 = 1 cent), so nothing gets lost by rounding.\"\"\"\n\n    def __init__(self, per_user, total):\n        self.per_user, self.total = per_user, total\n        self.spent = {}\n\n    def reserve(self, user, worst_case):\n        # TODO: True and noted, or False and nothing changed\n        return True\n\n    def settle(self, user, worst_case, real):\n        # TODO: replace the reserved amount by the real one\n        pass\n\n\ndef alarm(spent, day, budget, days_in_month=30):\n    # TODO: \"over budget\", \"forecast <n>\" or \"ok\"\n    return \"ok\"\n\n\nledger = Ledger(per_user=100, total=250)\nprint(ledger.reserve(\"ana\", 80), ledger.reserve(\"ana\", 80), ledger.spent)\nprint(alarm(80, 6, budget=100))\n"
+    },
+    "tests": [
+      {
+        "name": "a limit for each user",
+        "code": "l = Ledger(per_user=100, total=1000)\nassert l.reserve(\"ana\", 60) and l.reserve(\"ana\", 40) and not l.reserve(\"ana\", 1) and l.reserve(\"ben\", 100)\nassert l.spent == {\"ana\": 100, \"ben\": 100}"
+      },
+      {
+        "name": "a limit for everybody",
+        "code": "l = Ledger(per_user=100, total=150)\nassert l.reserve(\"ana\", 100) and not l.reserve(\"ben\", 51) and \"ben\" not in l.spent and l.reserve(\"ben\", 50)"
+      },
+      {
+        "name": "the real cost makes room again",
+        "code": "l = Ledger(per_user=100, total=1000)\nl.reserve(\"ana\", 90)\nl.settle(\"ana\", 90, 20)\nassert l.spent[\"ana\"] == 20 and l.reserve(\"ana\", 80)"
+      },
+      {
+        "name": "the alarm looks ahead",
+        "code": "assert alarm(80, 6, 100) == \"forecast 400\" and alarm(80, 28, 100) == \"ok\" and alarm(100, 30, 100) == \"over budget\" and alarm(500, 1, 100) == \"over budget\""
+      },
+      {
+        "name": "no forecast in the first days",
+        "code": "assert alarm(50, 4, 100) == \"ok\" and alarm(50, 5, 100) == \"forecast 300\" and alarm(11, 10, 30, days_in_month=31) == \"forecast 34\""
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write `bill_report(rows, answers)`.\n\n- `rows` is the bill: `{\"name\": \"db-1\", \"cents\": 4000, \"tags\": {\"project\": \"desk\"}}`. `tags` may be missing, or may not have a `project`.\n- `answers` is the number of answers for each project: `{\"desk\": 10000}`.\n\nReturn a dict:\n\n- `\"projects\"`: a list of `(project, cents)`, the most expensive first, and by name if they're equal\n- `\"no_label\"`: the names of the rows without a project, in the order of the bill\n- `\"cents_per_answer\"`: `{project: cents per answer, rounded to 2 places}`, only for projects that have answers (0 doesn't count)",
+    "tests": [
+      {
+        "name": "adds up per project",
+        "code": "r = [{\"name\": \"a\", \"cents\": 100, \"tags\": {\"project\": \"x\"}}, {\"name\": \"b\", \"cents\": 300, \"tags\": {\"project\": \"y\"}}, {\"name\": \"c\", \"cents\": 50, \"tags\": {\"project\": \"x\"}}]\nassert bill_report(r, {})[\"projects\"] == [(\"y\", 300), (\"x\", 150)]"
+      },
+      {
+        "name": "equal ones by name",
+        "code": "r = [{\"name\": n, \"cents\": 5, \"tags\": {\"project\": n}} for n in \"ba\"]\nassert bill_report(r, {})[\"projects\"] == [(\"a\", 5), (\"b\", 5)]"
+      },
+      {
+        "name": "things that nobody owns",
+        "code": "r = [{\"name\": \"gpu\", \"cents\": 9}, {\"name\": \"ok\", \"cents\": 1, \"tags\": {\"project\": \"x\"}}, {\"name\": \"old\", \"cents\": 2, \"tags\": {\"env\": \"test\"}}]\nassert bill_report(r, {})[\"no_label\"] == [\"gpu\", \"old\"]"
+      },
+      {
+        "name": "per answer",
+        "code": "r = [{\"name\": \"a\", \"cents\": 42000, \"tags\": {\"project\": \"desk\"}}, {\"name\": \"b\", \"cents\": 10, \"tags\": {\"project\": \"new\"}}, {\"name\": \"c\", \"cents\": 10, \"tags\": {\"project\": \"none\"}}]\nassert bill_report(r, {\"desk\": 21000, \"new\": 0})[\"cents_per_answer\"] == {\"desk\": 2.0}"
+      },
+      {
+        "name": "an empty bill",
+        "code": "assert bill_report([], {\"x\": 1}) == {\"projects\": [], \"no_label\": [], \"cents_per_answer\": {}}"
+      }
+    ],
+    "rubric": "All 5 tests pass. Rows without a label are shown and not silently added to a project, and there's no division by zero.",
+    "hints": [
+      "`row.get(\"tags\", {}).get(\"project\")` works in both cases.",
+      "`sorted(..., key=lambda p: (-p[1], p[0]))`.",
+      "`answers.get(p)` is `None` or 0 if there's nothing to divide by."
+    ],
+    "starterCode": "def bill_report(rows, answers):\n    # your code\n    pass\n",
+    "solutionMd": "```python\ndef bill_report(rows, answers):\n    projects, no_label = {}, []\n    for row in rows:\n        project = row.get(\"tags\", {}).get(\"project\")\n        if project:\n            projects[project] = projects.get(project, 0) + row[\"cents\"]\n        else:\n            no_label.append(row[\"name\"])\n    return {\n        \"projects\": sorted(projects.items(), key=lambda p: (-p[1], p[0])),\n        \"no_label\": no_label,\n        \"cents_per_answer\": {p: round(cents / answers[p], 2) for p, cents in projects.items() if answers.get(p)},\n    }\n```\n\n`no_label` is the list to begin with on Monday. Nobody feels responsible for these things, so nobody turns them off. In a real bill, shared costs come on top, for example one database for three projects. Divide them by a simple rule that everybody knows, and don't look for a perfect one."
+  },
+  "tags": [
+    "cloud",
+    "cost",
+    "budgets",
+    "tags"
+  ],
+  "resources": [
+    {
+      "title": "AWS Budgets",
+      "url": "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html"
+    },
+    {
+      "title": "Azure: create budgets",
+      "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets"
+    }
+  ],
+  "teacherTip": "If you ever open a cloud account: first the budget with an alarm, then everything else.",
+  "nextStep": "You've reached the end of this module. Take its module test."
+}

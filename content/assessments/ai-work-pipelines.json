@@ -1,0 +1,89 @@
+{
+  "slug": "ai-work-pipelines",
+  "title": "Background jobs and data pipelines",
+  "scope": "topic",
+  "ref": "ai-work/pipelines",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "lease",
+      "prompt": "A worker takes a job and crashes. How does the queue notice?",
+      "options": [
+        "The worker sends a message shortly before it crashes",
+        "The lease runs out, and the job is free again",
+        "The user presses the button for a second time",
+        "It doesn't, and an administrator has to look every morning"
+      ],
+      "answer": 1,
+      "explanation": "The job was only lent, until a certain time. Nobody has to report the crash."
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "tag": "timeout",
+      "prompt": "A payment ends in a timeout. What do you know?",
+      "options": [
+        "The payment has failed, so it has to be sent again",
+        "The payment worked, since there was no error message",
+        "Nothing certain: it may have worked or not",
+        "The bank has received it but refused it"
+      ],
+      "answer": 2,
+      "explanation": "The request or the answer may have been lost, or it's just slow. That's why the repeat needs the same key."
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "tag": "key",
+      "prompt": "Which key protects a refund from being paid twice?",
+      "options": [
+        "`refund-order-1042`",
+        "A new random number for each attempt",
+        "The time of the attempt, down to the millisecond",
+        "The text that the model wrote as a reason"
+      ],
+      "answer": 0,
+      "explanation": "The key has to be the same for each repeat of the same matter."
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "tag": "index",
+      "prompt": "Why isn't \"all pages changed since yesterday\" enough for the index?",
+      "options": [
+        "Pages from yesterday are already too old for a search",
+        "Embeddings can only be calculated for all pages together",
+        "The date of a page is never correct in a database",
+        "Deleted pages don't appear in that list"
+      ],
+      "answer": 3,
+      "explanation": "What's gone has no date of change. A full comparison finds it."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "brake",
+      "prompt": "The nightly job wants to delete 95% of the index. What should it do?",
+      "options": [
+        "Delete, since the source is always right",
+        "Stop, and tell somebody",
+        "Delete half of it and the rest tomorrow night",
+        "Embed all pages again first, and then delete"
+      ],
+      "answer": 1,
+      "explanation": "More often than not, the source couldn't be read. A brake costs little and saves the search."
+    },
+    {
+      "id": "q6",
+      "type": "predict-output",
+      "tag": "hash",
+      "prompt": "What does this print?",
+      "code": "index = {\"a\": \"h1\", \"b\": \"h2\", \"c\": \"h3\"}\nsource = {\"a\": \"h1\", \"b\": \"h9\", \"d\": \"h4\"}\nprint(sorted(k for k in source if index.get(k) != source[k]))\nprint(sorted(set(index) - set(source)))",
+      "answer": "['b', 'd']\n['c']",
+      "explanation": "`b` has changed and `d` is new, so both are embedded. `c` no longer exists in the source."
+    }
+  ]
+}

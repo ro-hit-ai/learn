@@ -1,0 +1,97 @@
+{
+  "slug": "work-safe-retries",
+  "order": 2,
+  "title": "Safe retries: twice is the same as once",
+  "estMinutes": 110,
+  "objectives": [
+    "Explain why a timeout says nothing about the result",
+    "Make actions repeatable with a good key",
+    "Decide which errors deserve another try",
+    "Keep data and messages together with an outbox"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Three building blocks for jobs that may be repeated.\n\n- `next_wait(status, attempt, retry_after=None, max_attempts=4)`: how many seconds to wait after failed attempt number `attempt` (beginning with 1)? `None` means give up. Repeat only 408, 429 and everything from 500 on, and only while `attempt` is below `max_attempts`. Use `retry_after` if it's given (0 counts too), otherwise 1, 2, 4... seconds.\n- `run_once(store, key, action)`: if the dict `store` knows the key, return the stored result. Otherwise run `action()`, store its result and return it. If the action raises an error, nothing is stored. `None` is a result like any other.\n- `run_steps(job_id, steps, store)`: `steps` is a list of `(name, function)`. Each function gets the result of the step before (the first gets `None`). Use `run_once` with the key `\"<job_id>:<name>\"`, so that a second run skips finished steps. Return the last result.",
+    "starterFiles": {
+      "main.py": "def next_wait(status, attempt, retry_after=None, max_attempts=4):\n    # TODO: seconds to wait, or None if we give up\n    return None\n\n\ndef run_once(store, key, action):\n    # TODO: do the action only if the store doesn't know the key\n    return action()\n\n\ndef run_steps(job_id, steps, store):\n    # TODO: each step gets the result of the one before. Finished steps are not repeated.\n    return None\n\n\nprint(next_wait(503, 2), next_wait(404, 1))\nstore = {}\nprint(run_once(store, \"refund-1042\", lambda: \"paid back\"), store)\n"
+    },
+    "tests": [
+      {
+        "name": "which errors, how long",
+        "code": "assert [next_wait(503, n) for n in (1, 2, 3, 4)] == [1, 2, 4, None]\nassert next_wait(429, 1, retry_after=30) == 30 and next_wait(429, 1, retry_after=0) == 0 and next_wait(408, 1) == 1"
+      },
+      {
+        "name": "some errors stay",
+        "code": "assert [next_wait(s, 1) for s in (400, 401, 404, 422)] == [None] * 4 and next_wait(500, 1, retry_after=5, max_attempts=1) is None and next_wait(500, 1) == 1"
+      },
+      {
+        "name": "only once",
+        "code": "n = []\nstore = {}\nfor _ in range(3):\n    assert run_once(store, \"k\", lambda: n.append(1)) is None\nassert len(n) == 1 and store == {\"k\": None}"
+      },
+      {
+        "name": "an error isn't a result",
+        "code": "def bad():\n    raise TimeoutError\nstore = {}\nwith pytest.raises(TimeoutError):\n    run_once(store, \"k\", bad)\nassert store == {} and run_once(store, \"k\", lambda: 7) == 7 and run_once(store, \"k\", lambda: 8) == 7"
+      },
+      {
+        "name": "goes on where it stopped",
+        "code": "log = []\nbroken = [True]\ndef read(_):\n    log.append(\"read\")\n    return [\"p1\", \"p2\"]\ndef embed(pages):\n    log.append(\"embed\")\n    if broken[0]:\n        raise ConnectionError\n    return len(pages)\nstore, steps = {}, [(\"read\", read), (\"embed\", embed)]\nwith pytest.raises(ConnectionError):\n    run_steps(\"doc1\", steps, store)\nbroken[0] = False\nassert run_steps(\"doc1\", steps, store) == 2 and log == [\"read\", \"embed\", \"embed\"]"
+      },
+      {
+        "name": "jobs don't mix",
+        "code": "store = {}\nassert run_steps(\"a\", [(\"s\", lambda _: 1)], store) == 1 and run_steps(\"b\", [(\"s\", lambda _: 2)], store) == 2 and set(store) == {\"a:s\", \"b:s\"}"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write the sender for an outbox: `relay(outbox, send, max_tries=3)`.\n\n- `outbox` is a list of dicts: `{\"key\", \"text\", \"state\", \"tries\"}`. Only messages in state `\"waiting\"` are sent, in their order, with `send(key, text)`.\n- If it works, the state becomes `\"sent\"`. Not before!\n- For a `ConnectionError` or `TimeoutError`, `tries` goes up by one. After `max_tries` failed tries the state is `\"dead\"`, otherwise it stays `\"waiting\"`. Go on with the **next** message: one that's stuck mustn't hold up the others.\n- Let any other error through. It's a mistake in the program.\n- Return how many were sent this time.",
+    "tests": [
+      {
+        "name": "sends what's waiting",
+        "code": "box = [{\"key\": \"a\", \"text\": \"A\", \"state\": \"waiting\", \"tries\": 0}, {\"key\": \"b\", \"text\": \"B\", \"state\": \"sent\", \"tries\": 0}, {\"key\": \"c\", \"text\": \"C\", \"state\": \"waiting\", \"tries\": 0}]\ngot = []\nassert relay(box, lambda k, t: got.append((k, t))) == 2 and got == [(\"a\", \"A\"), (\"c\", \"C\")] and relay(box, got.append) == 0"
+      },
+      {
+        "name": "one that's stuck doesn't hold up the others",
+        "code": "box = [{\"key\": k, \"text\": k, \"state\": \"waiting\", \"tries\": 0} for k in \"ab\"]\ndef send(k, t):\n    if k == \"a\":\n        raise TimeoutError\nassert relay(box, send) == 1 and [m[\"state\"] for m in box] == [\"waiting\", \"sent\"] and box[0][\"tries\"] == 1"
+      },
+      {
+        "name": "gives up at some point",
+        "code": "box = [{\"key\": \"a\", \"text\": \"a\", \"state\": \"waiting\", \"tries\": 0}]\ncalls = []\ndef send(k, t):\n    calls.append(k)\n    raise ConnectionError\nfor _ in range(5):\n    assert relay(box, send) == 0\nassert len(calls) == 3 and box[0][\"state\"] == \"dead\""
+      },
+      {
+        "name": "noted only afterwards",
+        "code": "box = [{\"key\": \"a\", \"text\": \"a\", \"state\": \"waiting\", \"tries\": 0}]\nseen = []\nrelay(box, lambda k, t: seen.append(box[0][\"state\"]))\nassert seen == [\"waiting\"] and box[0][\"state\"] == \"sent\""
+      },
+      {
+        "name": "mistakes in the program are visible",
+        "code": "box = [{\"key\": \"a\", \"text\": \"a\", \"state\": \"waiting\", \"tries\": 0}]\ndef send(k, t):\n    raise KeyError(\"oops\")\nwith pytest.raises(KeyError):\n    relay(box, send)\nassert box[0][\"state\"] == \"waiting\" and box[0][\"tries\"] == 0"
+      }
+    ],
+    "rubric": "All 5 tests pass. The state changes only after sending, only the two connection errors are caught, and one failing message doesn't stop the loop.",
+    "hints": [
+      "`try` contains only the call of `send`.",
+      "`continue` in the `except` part takes you to the next message.",
+      "Why not `except Exception`? Look at the last test."
+    ],
+    "starterCode": "def relay(outbox, send, max_tries=3):\n    # your code\n    pass\n",
+    "solutionMd": "```python\ndef relay(outbox, send, max_tries=3):\n    count = 0\n    for message in outbox:\n        if message[\"state\"] != \"waiting\":\n            continue\n        try:\n            send(message[\"key\"], message[\"text\"])\n        except (ConnectionError, TimeoutError):\n            message[\"tries\"] += 1\n            if message[\"tries\"] >= max_tries:\n                message[\"state\"] = \"dead\"\n            continue\n        message[\"state\"] = \"sent\"\n        count += 1\n    return count\n```\n\nIf the program crashes between `send` and the note, the message goes out again the next time. That's intended: the receiver recognises the key. And there's one more limit: messages can overtake each other when an early one fails. If the order matters, for example \"opened\" before \"closed\", stop at the first failure **for this customer**."
+  },
+  "tags": [
+    "idempotency",
+    "retries",
+    "outbox"
+  ],
+  "resources": [
+    {
+      "title": "Stripe: idempotent requests",
+      "url": "https://docs.stripe.com/api/idempotent_requests"
+    },
+    {
+      "title": "PostgreSQL: INSERT, ON CONFLICT",
+      "url": "https://www.postgresql.org/docs/current/sql-insert.html"
+    }
+  ],
+  "teacherTip": "Run every job of yours twice, on purpose. It's the cheapest test for reliability.",
+  "nextStep": "Next: a job that every RAG app needs, keeping the index fresh."
+}

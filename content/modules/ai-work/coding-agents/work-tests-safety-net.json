@@ -1,0 +1,101 @@
+{
+  "slug": "work-tests-safety-net",
+  "order": 3,
+  "title": "Tests as a safety net: can they notice a mistake?",
+  "estMinutes": 110,
+  "objectives": [
+    "Check your tests with small mistakes made on purpose",
+    "Test at the limits",
+    "Record the behaviour of old code before changing it",
+    "Build a tiny mutation tester"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "This time you don't write the function but its **check**. `to_pay` is right. Write `check(fn)` so that it accepts `to_pay` and raises an `AssertionError` (or lets another error through) for each wrong version.\n\nThe hidden tests try your check on seven wrong versions. Their names tell you what's wrong with them. Read the promise in the docstring, sentence by sentence, and look for its limits.",
+    "starterFiles": {
+      "main.py": "def to_pay(cents, member):\n    \"\"\"Members pay 10% less from 100 euros (10000 cents) on. Below 0 is a ValueError. The result is whole cents.\"\"\"\n    if cents < 0:\n        raise ValueError(\"negative price\")\n    if member and cents >= 10000:\n        return cents - cents // 10\n    return cents\n\n\ndef check(fn):\n    \"\"\"Raise an AssertionError if `fn` doesn't do what the text above promises.\"\"\"\n    # TODO: this check is far too friendly\n    assert fn(5000, False) == 5000\n\n\ncheck(to_pay)\nprint(\"the right code passes\")\n"
+    },
+    "tests": [
+      {
+        "name": "the limit itself: > in place of >=",
+        "code": "def caught(wrong):\n    check(to_pay)                       # the right code has to pass\n    try:\n        check(wrong)\n    except Exception:\n        return True\n    return False\n\n\ndef right(cents, member):\n    if cents < 0:\n        raise ValueError\n    return cents - cents // 10 if member and cents >= 10000 else cents\n\n\nassert caught(lambda c, m: c if c == 10000 else right(c, m))"
+      },
+      {
+        "name": "the discount begins one cent too early",
+        "code": "def caught(wrong):\n    check(to_pay)                       # the right code has to pass\n    try:\n        check(wrong)\n    except Exception:\n        return True\n    return False\n\n\ndef right(cents, member):\n    if cents < 0:\n        raise ValueError\n    return cents - cents // 10 if member and cents >= 10000 else cents\n\n\nassert caught(lambda c, m: 9000 if c == 9999 and m else right(c, m))"
+      },
+      {
+        "name": "everybody gets the discount",
+        "code": "def caught(wrong):\n    check(to_pay)                       # the right code has to pass\n    try:\n        check(wrong)\n    except Exception:\n        return True\n    return False\n\n\ndef right(cents, member):\n    if cents < 0:\n        raise ValueError\n    return cents - cents // 10 if member and cents >= 10000 else cents\n\n\nassert caught(lambda c, m: right(c, True))"
+      },
+      {
+        "name": "members never get it",
+        "code": "def caught(wrong):\n    check(to_pay)                       # the right code has to pass\n    try:\n        check(wrong)\n    except Exception:\n        return True\n    return False\n\n\ndef right(cents, member):\n    if cents < 0:\n        raise ValueError\n    return cents - cents // 10 if member and cents >= 10000 else cents\n\n\nassert caught(lambda c, m: right(c, False))"
+      },
+      {
+        "name": "negative prices are accepted",
+        "code": "def caught(wrong):\n    check(to_pay)                       # the right code has to pass\n    try:\n        check(wrong)\n    except Exception:\n        return True\n    return False\n\n\ndef right(cents, member):\n    if cents < 0:\n        raise ValueError\n    return cents - cents // 10 if member and cents >= 10000 else cents\n\n\nassert caught(lambda c, m: c if c < 0 else right(c, m))"
+      },
+      {
+        "name": "a price of 0 is refused",
+        "code": "def caught(wrong):\n    check(to_pay)                       # the right code has to pass\n    try:\n        check(wrong)\n    except Exception:\n        return True\n    return False\n\n\ndef right(cents, member):\n    if cents < 0:\n        raise ValueError\n    return cents - cents // 10 if member and cents >= 10000 else cents\n\n\ndef wrong(c, m):\n    if c <= 0:\n        raise ValueError\n    return right(c, m)\nassert caught(wrong)"
+      },
+      {
+        "name": "cents with a fraction",
+        "code": "def caught(wrong):\n    check(to_pay)                       # the right code has to pass\n    try:\n        check(wrong)\n    except Exception:\n        return True\n    return False\n\n\ndef right(cents, member):\n    if cents < 0:\n        raise ValueError\n    return cents - cents // 10 if member and cents >= 10000 else cents\n\n\nassert caught(lambda c, m: c * 0.9 if m and c >= 10000 else right(c, m))"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write a small mutation tester: `survivors(source, name, check)`.\n\n- `source` is Python code as text, and `name` is the function in it. `check(fn)` raises an error if it notices a mistake.\n- Make mutants: for each comparison, swap `<` with `<=` and `>` with `>=`, in both directions. **One** change per mutant. (In `a < b < c`, only the first sign.)\n- Run `check` on the changed function. Any error means: noticed.\n- Return the line numbers of the mutants that **nobody** noticed, sorted.\n\nUse the module `ast`: `ast.parse`, `ast.walk`, `compile(tree, \"<mutant>\", \"exec\")`.",
+    "tests": [
+      {
+        "name": "finds the hole",
+        "code": "src = \"def ship(t):\\n    if t >= 50:\\n        return 0\\n    return 5\\n\"\ndef weak(fn):\n    assert fn(100) == 0 and fn(10) == 5\ndef strong(fn):\n    weak(fn)\n    assert fn(50) == 0\nassert survivors(src, \"ship\", weak) == [2] and survivors(src, \"ship\", strong) == []"
+      },
+      {
+        "name": "one change at a time",
+        "code": "src = \"def f(a):\\n    x = a > 1\\n    y = a < 9\\n    return x, y\\n\"\ndef check(fn):\n    assert fn(5) == (True, True) and fn(1) == (False, True)\nassert survivors(src, \"f\", check) == [3]"
+      },
+      {
+        "name": "all four signs",
+        "code": "src = \"def f(a):\\n    return [\\n        a < 1,\\n        a <= 1,\\n        a > 1,\\n        a >= 1,\\n    ]\\n\"\nassert survivors(src, \"f\", lambda fn: None) == [3, 4, 5, 6]\ndef check(fn):\n    assert fn(1) == [False, True, False, True]\nassert survivors(src, \"f\", check) == []"
+      },
+      {
+        "name": "other comparisons stay",
+        "code": "src = \"def f(a):\\n    return a == 1 or a in (2, 3)\\n\"\nassert survivors(src, \"f\", lambda fn: None) == []"
+      },
+      {
+        "name": "any error counts as noticed",
+        "code": "src = \"def f(a):\\n    return 1 / 0 if a > 1 else 0\\n\"\nassert survivors(src, \"f\", lambda fn: fn(1)) == []"
+      }
+    ],
+    "rubric": "All 5 tests pass. Each mutant has exactly one change, and the tree is restored afterwards (or built again).",
+    "hints": [
+      "`node.ops[0]` is the first sign of an `ast.Compare` node. Replace it with `ast.LtE()`, for example.",
+      "Put the old sign back before you go to the next one.",
+      "`space = {}; exec(compile(...), space); fn = space[name]`."
+    ],
+    "starterCode": "import ast\n\n\ndef survivors(source, name, check):\n    # your code\n    pass\n",
+    "solutionMd": "```python\nimport ast\n\nSWAP = {ast.Lt: ast.LtE, ast.LtE: ast.Lt, ast.Gt: ast.GtE, ast.GtE: ast.Gt}\n\n\ndef survivors(source, name, check):\n    tree = ast.parse(source)\n    alive = []\n    for node in ast.walk(tree):\n        if not isinstance(node, ast.Compare) or type(node.ops[0]) not in SWAP:\n            continue\n        original = node.ops[0]\n        node.ops[0] = SWAP[type(original)]()\n        space = {}\n        exec(compile(tree, \"<mutant>\", \"exec\"), space)\n        try:\n            check(space[name])\n            alive.append(node.lineno)\n        except Exception:\n            pass                                # noticed: any error counts here\n        node.ops[0] = original\n    return sorted(alive)\n```\n\nReal tools do the same with many more kinds of mistakes: `+` and `-`, `and` and `or`, removed lines. Some mutants survive because the change makes no difference at all, for example `len(x) > 0` in a place where `x` is never empty. So the aim isn't zero survivors. The aim is to look at each one and be able to say why it's still alive."
+  },
+  "tags": [
+    "testing",
+    "mutation-testing",
+    "coding-agents"
+  ],
+  "resources": [
+    {
+      "title": "Python: ast",
+      "url": "https://docs.python.org/3/library/ast.html"
+    },
+    {
+      "title": "mutmut",
+      "url": "https://mutmut.readthedocs.io/"
+    }
+  ],
+  "teacherTip": "Take a function from your own project and break it in one place. If no test complains, you've learned more than from ten new tests.",
+  "nextStep": "Take the topic test. Then: work that takes longer than a request."
+}

@@ -1,0 +1,97 @@
+{
+  "slug": "work-review-generated",
+  "order": 2,
+  "title": "Reviewing code that an AI wrote",
+  "estMinutes": 100,
+  "objectives": [
+    "Review a change in a useful order",
+    "Find the typical mistakes in tidy code",
+    "Follow a value through the code",
+    "Search a diff for risky lines"
+  ],
+  "examples": [],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "An assistant wrote three functions. The text in each function says what was asked for, and it's right. The code isn't. Find and repair the mistakes.\n\n- `page(items, number, size)`: two mistakes.\n- `good_hits(hits, limit=0.8)`: two mistakes. One only shows at the second call.\n- `parse_prices(lines)`: three mistakes. One is only a single cent.\n\nRead first, and write down what you suspect. Only then run the tests.",
+    "starterFiles": {
+      "main.py": "# An assistant wrote these three functions. They look tidy, and each has at least one mistake. Repair them.\n\n\ndef page(items, number, size):\n    \"\"\"Page numbers begin at 1. The last page may be shorter. A number below 1 is a ValueError.\"\"\"\n    pages = len(items) // size\n    if number > pages:\n        return []\n    return items[(number - 1) * size:number * size]\n\n\ndef good_hits(hits, limit=0.8, found=[]):\n    \"\"\"The names of all hits with a score of at least `limit`, in the same order.\"\"\"\n    for name, score in hits:\n        if score > limit:\n            found.append(name)\n    return found\n\n\ndef parse_prices(lines):\n    \"\"\"Lines like \"bell: 12.29\". Returns ({name: whole cents}, [lines that couldn't be read]).\"\"\"\n    prices = {}\n    for line in lines:\n        try:\n            name, value = line.split(\":\")\n            prices[name.strip()] = int(float(value) * 100)\n        except Exception:\n            pass\n    return prices, []\n\n\nprint(page(list(\"abcdefg\"), 3, 3))\nprint(good_hits([(\"a\", 0.8), (\"b\", 0.9)]))\nprint(parse_prices([\"bell: 12.29\", \"lamp - 5\"]))\n"
+    },
+    "tests": [
+      {
+        "name": "page: the short last page",
+        "code": "assert page(list(\"abcdefg\"), 3, 3) == [\"g\"] and page(list(\"abcdef\"), 2, 3) == [\"d\", \"e\", \"f\"] and page([1], 2, 3) == []"
+      },
+      {
+        "name": "page: numbers below 1",
+        "code": "for bad in (0, -1):\n    with pytest.raises(ValueError):\n        page([1, 2], bad, 1)"
+      },
+      {
+        "name": "good_hits: exactly at the limit",
+        "code": "assert good_hits([(\"a\", 0.8), (\"b\", 0.79), (\"c\", 1.0)]) == [\"a\", \"c\"]"
+      },
+      {
+        "name": "good_hits: a second call starts fresh",
+        "code": "good_hits([(\"a\", 0.9)])\nassert good_hits([(\"b\", 0.9)]) == [\"b\"] and good_hits([], limit=0.1) == []"
+      },
+      {
+        "name": "parse_prices: whole cents",
+        "code": "assert parse_prices([\"bell: 12.29\", \" lamp : 5\", \"pump: 0.29\"])[0] == {\"bell\": 1229, \"lamp\": 500, \"pump\": 29}"
+      },
+      {
+        "name": "parse_prices: names what it couldn't read",
+        "code": "assert parse_prices([\"bell: 1\", \"lamp - 5\", \"x: cheap\"]) == ({\"bell\": 100}, [\"lamp - 5\", \"x: cheap\"])"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write `risky_lines(diff)`. It reads the output of `git diff` and returns a list of `(file, line number, reason)` for **added** lines, in their order.\n\n| Reason | When |\n|---|---|\n| `\"new package\"` | any line that isn't empty in `requirements.txt` |\n| `\"swallowed error\"` | the line is `except:` or `except Exception:` (spaces in front are allowed) |\n| `\"skipped test\"` | it begins with `@pytest.mark.skip` (spaces in front are allowed) |\n| `\"possible key\"` | it contains a word `sk-` with at least 8 more letters, digits, `-` or `_` |\n\n- The file is in the line `+++ b/search.py`.\n- `@@ -10,3 +12,4 @@` means: the next line has number **12** in the new file. Added and unchanged lines count, removed ones don't.",
+    "tests": [
+      {
+        "name": "the right number",
+        "code": "d = \"--- a/a.py\\n+++ b/a.py\\n@@ -10,3 +12,4 @@ def f():\\n x = 1\\n-old = 2\\n+try:\\n+    f()\\n+except Exception:\\n     pass\"\nassert risky_lines(d) == [(\"a.py\", 15, \"swallowed error\")]"
+      },
+      {
+        "name": "new packages",
+        "code": "d = \"--- a/requirements.txt\\n+++ b/requirements.txt\\n@@ -1 +1,3 @@\\n httpx\\n+left-pad\\n+\"\nassert risky_lines(d) == [(\"requirements.txt\", 2, \"new package\")]"
+      },
+      {
+        "name": "keys and skipped tests",
+        "code": "k = \"sk-\" + \"a1b2c3d4e5\"\nd = f\"--- a/t.py\\n+++ b/t.py\\n@@ -1,0 +1,2 @@\\n+@pytest.mark.skip(reason=1)\\n+KEY = '{k}'\"\nassert risky_lines(d) == [(\"t.py\", 1, \"skipped test\"), (\"t.py\", 2, \"possible key\")]"
+      },
+      {
+        "name": "two files, and removed lines",
+        "code": "d = \"--- a/a.py\\n+++ b/a.py\\n@@ -1,2 +1 @@\\n-except:\\n ok\\n--- a/b.py\\n+++ b/b.py\\n@@ -5 +7 @@\\n-x\\n+    except:\"\nassert risky_lines(d) == [(\"b.py\", 7, \"swallowed error\")]"
+      },
+      {
+        "name": "nothing to report",
+        "code": "assert risky_lines(\"\") == [] and risky_lines(\"--- a/a.py\\n+++ b/a.py\\n@@ -1 +1 @@\\n-a\\n+except ValueError:\") == []"
+      }
+    ],
+    "rubric": "All 5 tests pass. The file and line number come from the diff, removed lines don't count, and unchanged lines do.",
+    "hints": [
+      "Go through it line by line, and remember the current file and the current number.",
+      "`re.match(r\"@@ -\\d+(?:,\\d+)? \\+(\\d+)\", line)` gives you the first number.",
+      "Check for `+++ ` before you check for `+`."
+    ],
+    "starterCode": "import re\n\n\ndef risky_lines(diff):\n    # your code\n    pass\n",
+    "solutionMd": "```python\nimport re\n\nRISKS = [\n    (\"swallowed error\", re.compile(r\"\\s*except( Exception)?:\")),\n    (\"skipped test\", re.compile(r\"\\s*@pytest\\.mark\\.skip\")),\n    (\"possible key\", re.compile(r\".*\\bsk-[\\w-]{8,}\")),\n]\n\n\ndef risky_lines(diff):\n    found, file, number = [], None, 0\n    for line in diff.splitlines():\n        if line.startswith(\"+++ \"):\n            file = line[4:].removeprefix(\"b/\")\n        elif line.startswith(\"--- \"):\n            continue\n        elif hunk := re.match(r\"@@ -\\d+(?:,\\d+)? \\+(\\d+)\", line):\n            number = int(hunk[1])\n        elif line.startswith(\"+\"):\n            text = line[1:]\n            if file == \"requirements.txt\" and text.strip():\n                found.append((file, number, \"new package\"))\n            found += [(file, number, reason) for reason, pattern in RISKS if pattern.match(text)]\n            number += 1\n        elif line.startswith(\" \"):\n            number += 1\n    return found\n```\n\nSuch a script finds lines that deserve a second look. It doesn't decide anything, and it can be fooled: `except BaseException:` gets through. An added line that itself begins with `++ ` would be mistaken for a file name. For your own use that's fine, and for strict rules there are finished tools."
+  },
+  "tags": [
+    "code-review",
+    "coding-agents",
+    "quality"
+  ],
+  "resources": [
+    {
+      "title": "Claude Code: best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "title": "Google: how to do a code review",
+      "url": "https://google.github.io/eng-practices/review/reviewer/"
+    }
+  ],
+  "teacherTip": "Say aloud what you expect before you run the tests. Then you're reviewing. Otherwise you're only trying.",
+  "nextStep": "Next: tests that really notice a mistake."
+}

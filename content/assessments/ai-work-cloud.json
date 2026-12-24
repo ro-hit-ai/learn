@@ -1,0 +1,89 @@
+{
+  "slug": "ai-work-cloud",
+  "title": "AI in the cloud",
+  "scope": "topic",
+  "ref": "ai-work/cloud",
+  "passMark": 70,
+  "timeLimitMin": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "doors",
+      "prompt": "A company uses a model through its own cloud and not directly. What's the usual reason?",
+      "options": [
+        "The models there give better answers in general",
+        "Contract, rights, logs and region are already settled there",
+        "New models always appear there first",
+        "It's the only way to use a model from Python"
+      ],
+      "answer": 1,
+      "explanation": "The model is the same kind. What changes is everything around it."
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "tag": "region",
+      "prompt": "Customer data must stay in the EU. Which setting do you need to look at?",
+      "options": [
+        "The language in which the prompt is written",
+        "The country in which the developer is working",
+        "Where a request may be processed: region, group or global",
+        "The price for each million tokens in euros"
+      ],
+      "answer": 2,
+      "explanation": "\"Global\" may process a request anywhere. Set the place, write it down and check it."
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "tag": "rights",
+      "prompt": "No sentence in a policy fits the action. What happens in AWS?",
+      "options": [
+        "It's refused",
+        "It's allowed, but written to the log",
+        "It's allowed for the owner of the account only",
+        "The administrator gets a question by mail"
+      ],
+      "answer": 0,
+      "explanation": "Nothing is allowed by default."
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "tag": "role",
+      "prompt": "Why is a role better than a key in a file?",
+      "options": [
+        "It makes each call to the model a little faster",
+        "It allows more actions than a key ever could",
+        "It works without an internet connection",
+        "There's no lasting secret that somebody could steal"
+      ],
+      "answer": 3,
+      "explanation": "The access is short-lived and is renewed by itself."
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "tag": "budget",
+      "prompt": "Friday, 6 pm: an endless loop spends 2 dollars a minute. The budget has an alarm at 100 dollars. What happens?",
+      "options": [
+        "The cloud stops the loop at exactly 100 dollars",
+        "It goes on, and the message arrives hours later",
+        "The loop gets slower, the closer it gets to the limit",
+        "The provider pays for everything above 100 dollars"
+      ],
+      "answer": 1,
+      "explanation": "A budget normally only informs, and its figures are hours old. A limit in your code stops at once."
+    },
+    {
+      "id": "q6",
+      "type": "predict-output",
+      "tag": "cost",
+      "prompt": "What does this print?",
+      "code": "bills = {\"May\": (600, 20_000), \"June\": (900, 45_000)}\nfor month, (dollars, answers) in bills.items():\n    print(month, dollars * 100 / answers)",
+      "answer": "May 3.0\nJune 2.0",
+      "explanation": "The bill has gone up, and one answer has become cheaper: from 3 cents to 2."
+    }
+  ]
+}
