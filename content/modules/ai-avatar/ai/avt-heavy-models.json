@@ -1,0 +1,95 @@
+{
+  "slug": "avt-heavy-models",
+  "order": 4,
+  "title": "Heavy models, kept optional: a talking photo and a 3D head",
+  "estMinutes": 70,
+  "objectives": [
+    "Decide whether a model is worth it: hardware, time per second of output, licence, privacy",
+    "Keep a heavy model optional: off by default, its own environment, a setup script, a clear reason when it is off",
+    "Measure before promising: time a real run and write the numbers down",
+    "Read a model licence for what it allows (personal, commercial, sharing)"
+  ],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Write three small decision helpers like the ones THREE-DIMENSION's notes and panels use: **`estimate_seconds`** (from the measured CPU speed), **`candidates`** (models a licence and a computer allow) and **`status`** (is an optional feature on, and if not, why).",
+    "starterFiles": {
+      "main.py": "# Measured in THREE-DIMENSION (docs/TALKING_PHOTO.md): seconds of work per second of speech, on 4 CPU cores, with OpenVINO.\nCPU_SECONDS_PER_SECOND = {\"normal\": 67, \"quick\": 36}\n\n# A few open models and what their licences allow (from THREE-DIMENSION's notes; always read the licence yourself).\nMODELS = [\n    {\"name\": \"SadTalker\", \"job\": \"talking photo\", \"licence\": \"Apache-2.0\", \"commercial\": True, \"needs_gpu\": False},\n    {\"name\": \"Wav2Lip\", \"job\": \"talking photo\", \"licence\": \"non-commercial\", \"commercial\": False, \"needs_gpu\": False},\n    {\"name\": \"Hallo3\", \"job\": \"talking photo\", \"licence\": \"open\", \"commercial\": True, \"needs_gpu\": True},\n    {\"name\": \"GaussianAvatars\", \"job\": \"3D head\", \"licence\": \"CC BY-NC-SA 4.0\", \"commercial\": False, \"needs_gpu\": True},\n]\n\n\ndef estimate_seconds(speech_seconds, speed=\"normal\"):\n    \"\"\"How long the CPU will work on a video of this much speech, rounded up to whole seconds.\"\"\"\n    return 0\n\n\ndef candidates(job, commercial, has_gpu):\n    \"\"\"Names of the models for this job that the licence allows (commercial use only if the licence does)\n    and that this computer can run (no GPU: only models that do not need one), in the order of MODELS.\"\"\"\n    return []\n\n\ndef status(feature, settings):\n    \"\"\"An optional feature is on only when everything it needs is set up. settings: {\"python\": path or \"\", \"model_file\": bool}.\n    Returns (True, None) or (False, reason). Reasons, checked in this order:\n      no python  -> \"<feature> is not set up: run its setup script first.\"\n      no model   -> \"<feature> has no model file yet: run its setup script again.\"   \"\"\"\n    return False, \"TODO\"\n\n\nprint(estimate_seconds(7, \"quick\"))  # 252\n"
+    },
+    "tests": [
+      {
+        "name": "estimates in whole seconds",
+        "code": "assert estimate_seconds(7) == 469\nassert estimate_seconds(7, 'quick') == 252\nassert estimate_seconds(0.5) == 34"
+      },
+      {
+        "name": "an unknown speed is an error",
+        "code": "with pytest.raises(KeyError):\n    estimate_seconds(3, 'turbo')"
+      },
+      {
+        "name": "on a laptop with no GPU, for a personal app",
+        "code": "assert candidates('talking photo', commercial=False, has_gpu=False) == ['SadTalker', 'Wav2Lip']"
+      },
+      {
+        "name": "for a product, the licence decides",
+        "code": "assert candidates('talking photo', commercial=True, has_gpu=True) == ['SadTalker', 'Hallo3']\nassert candidates('3D head', commercial=True, has_gpu=True) == []"
+      },
+      {
+        "name": "with a GPU, for yourself",
+        "code": "assert candidates('3D head', commercial=False, has_gpu=True) == ['GaussianAvatars']"
+      },
+      {
+        "name": "off with a reason until it is set up",
+        "code": "assert status('Talking photo', {'python': '', 'model_file': False}) == (False, 'Talking photo is not set up: run its setup script first.')\nassert status('Talking photo', {'python': '/x/python', 'model_file': False})[1].endswith('run its setup script again.')\nassert status('Talking photo', {'python': '/x/python', 'model_file': True}) == (True, None)"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Write a short decision note (8 to 12 sentences), as THREE-DIMENSION's `docs/M4_FEASIBILITY.md` and `docs/TALKING_PHOTO.md` do.\n\nThe question: *should the app make a talking video of the uploaded photo by default?* Use the facts in the lesson: SadTalker is Apache-2.0 and runs on a CPU at about 67 seconds per second of speech (36 with Quick); the owner's rule is no GPU and no paid services; the photo-real 3D head needs an NVIDIA GPU (free in Google Colab) and its licences allow personal, non-commercial use only.\n\nSay what you recommend, what the person would wait for a 10-second answer, what stays off and why, and what must be shown to the person in the panel.",
+    "rubric": "A clear recommendation (optional, off by default); a number (about 11 minutes on Normal, 6 on Quick for 10 seconds of speech); the hardware and licence limits named; the fallback named (the 3D avatar with lip sync is always there); privacy (the photo stays on the computer; the GPU route needs uploading a video to a cloud machine you control); what the panel says when it is off.",
+    "hints": [
+      "10 x 67 seconds is how many minutes?",
+      "What does the person see if the feature is not set up? Write the sentence.",
+      "Which licence words decide whether you could ever sell the app?"
+    ],
+    "solutionMd": "A good note: \"Recommendation: keep the talking photo optional and off by default. It looks real, but on this laptop's CPU a 10-second answer takes about 11 minutes (Normal) or 6 minutes (Quick), so it cannot be part of a conversation. The 3D avatar with lip sync answers in about a second and is always there; the talking photo is for making a video to keep. SadTalker is Apache-2.0, so the licence is fine; others such as Wav2Lip are non-commercial only. It needs about 450 MB of packages and its own environment, so it has a setup script and the main app does not depend on it. When it is not set up, the panel says 'Talking photo is not set up: run backend/scripts/setup_talking.ps1' and hides the button, instead of failing. The photo-real 3D head needs an NVIDIA GPU, which the owner's rule excludes on this laptop; it can be built in Google Colab and added as a file. Its licences (FLAME, VHAP, GaussianAvatars) allow personal, non-commercial use only, so heads made with it must not be shared or sold, and every head file says so. Nothing leaves the computer in the default setup.\""
+  },
+  "tags": [
+    "model-selection",
+    "licences",
+    "performance",
+    "optional-features",
+    "gpu"
+  ],
+  "resources": [
+    {
+      "title": "THREE-DIMENSION: docs/TALKING_PHOTO.md (choice, setup, measured times)",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/docs/TALKING_PHOTO.md"
+    },
+    {
+      "title": "THREE-DIMENSION: docs/HEAD_3D.md (the 3D head from a video)",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/docs/HEAD_3D.md"
+    },
+    {
+      "title": "THREE-DIMENSION: docs/M4_FEASIBILITY.md (the GPU route, parked)",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/docs/M4_FEASIBILITY.md"
+    },
+    {
+      "title": "THREE-DIMENSION pull request #3: Talking photo",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/pull/3"
+    },
+    {
+      "title": "THREE-DIMENSION pull request #4: 3D head from a video",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/pull/4"
+    },
+    {
+      "title": "SadTalker (Apache-2.0)",
+      "url": "https://github.com/OpenTalker/SadTalker"
+    },
+    {
+      "title": "choosealicense.com: compare licences",
+      "url": "https://choosealicense.com/licenses/"
+    }
+  ],
+  "teacherTip": "Ask: 'What is the number?' Every claim about speed in THREE-DIMENSION's docs comes with how it was measured, on what, and what was not measured. Do the same.",
+  "nextStep": "Next: recording the stage to an MP4 in the browser, with the voice in the right place."
+}

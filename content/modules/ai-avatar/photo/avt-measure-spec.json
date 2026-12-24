@@ -1,0 +1,122 @@
+{
+  "slug": "avt-measure-spec",
+  "order": 2,
+  "title": "Measuring the face: from pixels to an avatar spec",
+  "estMinutes": 80,
+  "objectives": [
+    "Sample a colour robustly: drop shadows and highlights, then take a median",
+    "Describe why exposure must be corrected before reading skin tone",
+    "Turn measurements into a validated spec with ranges and defaults",
+    "Keep the measurement and the person's own changes apart, with notes that explain"
+  ],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "THREE-DIMENSION reads the skin tone from small patches of the cheeks. Write **`luma`**, **`trimmed_median`** (sort by brightness, keep the middle 15 % to 85 %, median per channel), **`to_hex`** and **`clamp_into`**. Pure Python, no numpy needed.",
+    "starterFiles": {
+      "main.py": "import statistics\n\nRANGES = {\"face_ratio\": (0.72, 0.95), \"eye_spacing\": (0.36, 0.52), \"mouth_width\": (0.30, 0.48), \"jaw_width\": (0.85, 1.15)}\n\n\ndef luma(rgb):\n    \"\"\"Brightness of an (r, g, b) colour, 0..255: 0.299 r + 0.587 g + 0.114 b.\"\"\"\n    return 0\n\n\ndef trimmed_median(pixels, lo=15, hi=85):\n    \"\"\"Sort by luma; keep the pixels whose rank i is lo/100*n <= i < hi/100*n (drops shadows and highlights);\n    return the median of each channel over the kept ones, rounded to an int.\"\"\"\n    return (0, 0, 0)\n\n\ndef to_hex(rgb):\n    \"\"\"(224, 176, 140) -> \"#e0b08c\"; values are clamped to 0..255 and rounded first.\"\"\"\n    return \"#000000\"\n\n\ndef clamp_into(name, value):\n    \"\"\"Clamp into RANGES[name] and round to 3 decimals.\"\"\"\n    return value\n\n\ncheek = [(224, 176, 140)] * 8 + [(30, 20, 15), (255, 255, 255)]\nprint(to_hex(trimmed_median(cheek)))  # should print #e0b08c: the shadow and the highlight are dropped\n"
+    },
+    "tests": [
+      {
+        "name": "luma weights green most",
+        "code": "assert luma((255, 0, 0)) == pytest.approx(76.245)\nassert luma((0, 255, 0)) > luma((255, 0, 0)) > luma((0, 0, 255))"
+      },
+      {
+        "name": "hex is lower case with two digits",
+        "code": "assert to_hex((224, 176, 140)) == '#e0b08c'\nassert to_hex((1, 2, 3)) == '#010203'\nassert to_hex((300, -5, 127.6)) == '#ff0080'"
+      },
+      {
+        "name": "shadows and highlights are dropped",
+        "code": "cheek = [(224, 176, 140)] * 8 + [(30, 20, 15), (255, 255, 255)]\nassert trimmed_median(cheek) == (224, 176, 140)"
+      },
+      {
+        "name": "median per channel of what is kept",
+        "code": "px = [(10 * i, 100, 200 - i) for i in range(20)]\nassert trimmed_median(px) == (95, 100, 190)"
+      },
+      {
+        "name": "one pixel still works",
+        "code": "assert trimmed_median([(1, 2, 3)]) == (1, 2, 3)"
+      },
+      {
+        "name": "clamps and rounds",
+        "code": "assert clamp_into('face_ratio', 1.2) == 0.95\nassert clamp_into('face_ratio', 0.5) == 0.72\nassert clamp_into('eye_spacing', 0.44449) == 0.444"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write `spec_from_measurements(m)`, a small version of `spec_from_analysis` in `backend/app/spec.py`. It returns `(spec, notes)`:\n\n- Start from a **copy** of `DEFAULTS`; start the notes from a copy of `m.get(\"notes\", [])`.\n- `skin_tone` is `m[\"skin_hex\"]`. `face_ratio`, `eye_spacing` and `mouth_width` are clamped into `RANGES` (round to 3). `jaw_width` too, but only when `m.get(\"jaw_width\")` is not `None`. `facial_hair` is `m.get(\"facial_hair\", \"none\")`.\n- Hair: with `m[\"hair\"]`, the style is `\"bald\"` when its `kind` is `\"bald\"`, else `\"photo\"`. Without it, keep `\"short\"` and add a note that contains *hair could not be read*. A `hair_hex` sets `hair_color`.\n- With `m.get(\"outline\")`, set `face_ratio` and `jaw_width` back to their defaults and add a note that contains *outline* (the measured outline shapes the head instead).",
+    "starterCode": "DEFAULTS = {\"skin_tone\": \"#e0b08c\", \"hair_color\": \"#2b1f1a\", \"hair_style\": \"short\", \"face_ratio\": 0.82,\n            \"eye_spacing\": 0.44, \"mouth_width\": 0.38, \"jaw_width\": 1.0, \"facial_hair\": \"none\"}\nRANGES = {\"face_ratio\": (0.72, 0.95), \"eye_spacing\": (0.36, 0.52), \"mouth_width\": (0.30, 0.48), \"jaw_width\": (0.85, 1.15)}\n\n\ndef spec_from_measurements(m):\n    \"\"\"m: what was measured in the photo. Returns (spec, notes).\"\"\"\n    return dict(DEFAULTS), []\n",
+    "tests": [
+      {
+        "name": "measured values go in, the rest keep defaults",
+        "code": "spec, notes = spec_from_measurements({\"skin_hex\": \"#c99a7a\", \"face_ratio\": 0.8, \"eye_spacing\": 0.45, \"mouth_width\": 0.4})\nassert spec['skin_tone'] == '#c99a7a'\nassert spec['face_ratio'] == 0.8\nassert spec['jaw_width'] == 1.0\nassert spec['hair_color'] == '#2b1f1a'"
+      },
+      {
+        "name": "values are clamped into range",
+        "code": "spec, _ = spec_from_measurements({'skin_hex': '#aaaaaa', 'face_ratio': 1.3, 'eye_spacing': 0.2, 'mouth_width': 0.41, 'jaw_width': 2})\nassert (spec['face_ratio'], spec['eye_spacing'], spec['jaw_width']) == (0.95, 0.36, 1.15)"
+      },
+      {
+        "name": "no hair reading gives a note and a short cut",
+        "code": "spec, notes = spec_from_measurements({\"skin_hex\": \"#c99a7a\", \"face_ratio\": 0.8, \"eye_spacing\": 0.45, \"mouth_width\": 0.4})\nassert spec['hair_style'] == 'short'\nassert any('hair could not be read' in n for n in notes)"
+      },
+      {
+        "name": "hair from the photo, or bald",
+        "code": "m = dict({\"skin_hex\": \"#c99a7a\", \"face_ratio\": 0.8, \"eye_spacing\": 0.45, \"mouth_width\": 0.4}, hair={'kind': 'short'}, hair_hex='#3b2417')\nspec, notes = spec_from_measurements(m)\nassert (spec['hair_style'], spec['hair_color']) == ('photo', '#3b2417')\nassert notes == []\nspec, _ = spec_from_measurements(dict({\"skin_hex\": \"#c99a7a\", \"face_ratio\": 0.8, \"eye_spacing\": 0.45, \"mouth_width\": 0.4}, hair={'kind': 'bald'}))\nassert spec['hair_style'] == 'bald'"
+      },
+      {
+        "name": "a measured outline replaces the width estimates",
+        "code": "m = dict({\"skin_hex\": \"#c99a7a\", \"face_ratio\": 0.8, \"eye_spacing\": 0.45, \"mouth_width\": 0.4}, face_ratio=0.9, jaw_width=1.1, outline=True, hair={'kind': 'short'})\nspec, notes = spec_from_measurements(m)\nassert (spec['face_ratio'], spec['jaw_width']) == (0.82, 1.0)\nassert any('outline' in n for n in notes)"
+      },
+      {
+        "name": "notes from the analysis are kept, and the input is not changed",
+        "code": "m = dict({\"skin_hex\": \"#c99a7a\", \"face_ratio\": 0.8, \"eye_spacing\": 0.45, \"mouth_width\": 0.4}, notes=['The photo looks dark.'], hair={'kind': 'short'})\nspec, notes = spec_from_measurements(m)\nassert notes == ['The photo looks dark.']\nnotes.append('x')\nassert m['notes'] == ['The photo looks dark.']"
+      },
+      {
+        "name": "facial hair is copied",
+        "code": "spec, _ = spec_from_measurements(dict({\"skin_hex\": \"#c99a7a\", \"face_ratio\": 0.8, \"eye_spacing\": 0.45, \"mouth_width\": 0.4}, facial_hair='stubble'))\nassert spec['facial_hair'] == 'stubble'"
+      }
+    ],
+    "rubric": "All 7 tests pass. Defaults are copied, not changed; every number is clamped; missing readings keep defaults and say so in a note; the outline replaces the landmark estimates.",
+    "hints": [
+      "`dict(DEFAULTS)` and `list(m.get('notes', []))` make copies, so nothing outside changes.",
+      "Write a small `_clamp(name, value)` helper and use it four times.",
+      "Do the outline last, because it overrides values set earlier."
+    ],
+    "solutionMd": "```python\ndef _clamp(name, value):\n    lo, hi = RANGES[name]\n    return round(min(hi, max(lo, value)), 3)\n\n\ndef spec_from_measurements(m):\n    spec, notes = dict(DEFAULTS), list(m.get(\"notes\", []))\n    spec[\"skin_tone\"] = m[\"skin_hex\"]\n    for name in (\"face_ratio\", \"eye_spacing\", \"mouth_width\"):\n        spec[name] = _clamp(name, m[name])\n    if m.get(\"jaw_width\") is not None:\n        spec[\"jaw_width\"] = _clamp(\"jaw_width\", m[\"jaw_width\"])\n    spec[\"facial_hair\"] = m.get(\"facial_hair\", \"none\")\n    hair = m.get(\"hair\")\n    if hair:\n        spec[\"hair_style\"] = \"bald\" if hair[\"kind\"] == \"bald\" else \"photo\"\n    else:\n        notes.append(\"The hair could not be read in this photo, so a short cut is shown. Pick a style yourself.\")\n    if m.get(\"hair_hex\"):\n        spec[\"hair_color\"] = m[\"hair_hex\"]\n    if m.get(\"outline\"):\n        spec[\"face_ratio\"] = DEFAULTS[\"face_ratio\"]\n        spec[\"jaw_width\"] = DEFAULTS[\"jaw_width\"]\n        notes.append(\"The head width and length follow the outline of the face in your photo.\")\n    return spec, notes\n```\n\nIn THREE-DIMENSION the spec is then a Pydantic model (`AvatarSpec`, `extra=\"forbid\"`, every number with `ge`/`le`), so a slider sent from the page can never put a value out of range or add an unknown field."
+  },
+  "tags": [
+    "image-analysis",
+    "colour",
+    "pydantic",
+    "validation",
+    "avatar"
+  ],
+  "resources": [
+    {
+      "title": "THREE-DIMENSION: backend/app/analysis.py (skin, exposure, hair, jaw)",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/backend/app/analysis.py"
+    },
+    {
+      "title": "THREE-DIMENSION: backend/app/spec.py (AvatarSpec)",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/backend/app/spec.py"
+    },
+    {
+      "title": "THREE-DIMENSION: specEditor.js (the sliders)",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/frontend/src/specEditor.js"
+    },
+    {
+      "title": "THREE-DIMENSION: docs/AVATAR_SPEC.md",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/docs/AVATAR_SPEC.md"
+    },
+    {
+      "title": "Pydantic: fields and constraints",
+      "url": "https://docs.pydantic.dev/latest/concepts/fields/"
+    },
+    {
+      "title": "Wikipedia: CIELAB colour space",
+      "url": "https://en.wikipedia.org/wiki/CIELAB_color_space"
+    }
+  ],
+  "teacherTip": "Ask: 'Which of these numbers could be wrong, and what does the person see then?' Each one becomes a slider with a sensible range and a note.",
+  "nextStep": "Next: putting the photo itself on the face as a texture: levelled, cropped and faded at the edges."
+}

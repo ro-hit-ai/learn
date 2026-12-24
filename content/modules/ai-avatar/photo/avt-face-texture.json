@@ -1,0 +1,118 @@
+{
+  "slug": "avt-face-texture",
+  "order": 3,
+  "title": "The photo on the face: levelled, cropped and feathered",
+  "estMinutes": 80,
+  "objectives": [
+    "Level a face by rotating about the midpoint of the eyes",
+    "Crop a square around the face from the eye distance, always inside the image",
+    "Feather the edge with a smooth falloff so the patch has no visible seam",
+    "Hand the texture to the 3D head as landmark positions in fractions, not pixels"
+  ],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "These are the geometry steps of `backend/app/texture.py`. Write **`eye_roll_degrees`**, **`crop_square`** (the same rules as THREE-DIMENSION: side 2.9 eye distances, eyes 42 % down, shifted inside the image with a note), **`smootherstep`** and **`feather`**.",
+    "starterFiles": {
+      "main.py": "import math\n\nSIDE_FACTOR = 2.9  # crop side / distance between the eyes\nEYE_FRAC = 0.42  # the eyes sit this far down the crop\n\n\ndef eye_roll_degrees(right_eye, left_eye):\n    \"\"\"Angle of the eye line in image coordinates (y down), from the right eye (left of the picture) to the left eye.\n    Positive when the left eye is lower.\"\"\"\n    return 0.0\n\n\ndef crop_square(mid, eye_dist, width, height):\n    \"\"\"A square around the face, always inside the image. Returns (left, top, side, notes).\n    side = round(SIDE_FACTOR * eye_dist), at least 8; if it is larger than the image, use min(width, height) and add a note.\n    left puts mid in the middle; top puts mid at EYE_FRAC of the side. Then shift both inside the image;\n    if either moved by more than 1 pixel, add a note that the face may sit off centre.\"\"\"\n    return 0, 0, 8, []\n\n\ndef smootherstep(t):\n    \"\"\"0 at t <= 0, 1 at t >= 1, and 6t^5 - 15t^4 + 10t^3 in between.\"\"\"\n    return t\n\n\ndef feather(d, start=0.62, end=1.0):\n    \"\"\"Alpha for a point at distance d (1 = on the ellipse): 1 inside start, 0 at end or beyond, smootherstep in between.\"\"\"\n    return 1.0\n\n\nprint(eye_roll_degrees((100, 100), (200, 110)))  # about 5.71\n"
+    },
+    "tests": [
+      {
+        "name": "the eye line's angle",
+        "code": "assert eye_roll_degrees((100, 100), (200, 100)) == pytest.approx(0.0)\nassert eye_roll_degrees((100, 100), (200, 110)) == pytest.approx(5.711, abs=1e-3)\nassert eye_roll_degrees((100, 110), (200, 100)) == pytest.approx(-5.711, abs=1e-3)"
+      },
+      {
+        "name": "a crop in the middle of a big photo",
+        "code": "left, top, side, notes = crop_square((500, 400), 100, 1000, 1000)\nassert side == 290\nassert (left, top) == (355.0, pytest.approx(278.2))\nassert notes == []"
+      },
+      {
+        "name": "near the edge it is shifted inside, with a note",
+        "code": "left, top, side, notes = crop_square((60, 400), 100, 1000, 1000)\nassert left == 0.0\nassert len(notes) == 1 and 'edge' in notes[0]"
+      },
+      {
+        "name": "a crop larger than the photo shrinks",
+        "code": "left, top, side, notes = crop_square((150, 150), 200, 300, 260)\nassert side == 260\nassert 0 <= left <= 300 - 260 and 0 <= top <= 0\nassert any('tight' in n for n in notes)"
+      },
+      {
+        "name": "tiny faces still get 8 px",
+        "code": "assert crop_square((5, 5), 1, 100, 100)[2] == 8"
+      },
+      {
+        "name": "smootherstep has flat ends",
+        "code": "assert smootherstep(-1) == 0 and smootherstep(0) == 0\nassert smootherstep(0.5) == pytest.approx(0.5)\nassert smootherstep(1) == 1 and smootherstep(3) == 1\nassert smootherstep(0.1) == pytest.approx(0.00856)"
+      },
+      {
+        "name": "feather: 1 in the middle, 0 at the edge",
+        "code": "assert feather(0.0) == 1 and feather(0.62) == 1\nassert feather(1.0) == 0 and feather(1.5) == 0\nassert feather(0.81) == pytest.approx(0.5)"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Finish the geometry: the landmarks have to follow the photo when it is levelled and cropped.\n\n- `rotate_about(pt, centre, degrees)`: rotate as OpenCV's `getRotationMatrix2D` does in image coordinates (formula in the starter).\n- `level_landmarks(landmarks)`: compute the eye line's angle (right eye to left eye, degrees), rotate **every** point about the eyes' midpoint by that angle, and return `(new_landmarks, angle)`.\n- `to_fractions(landmarks, left, top, side)`: each point as `((x - left) / side, (y - top) / side)`, rounded to 5 decimals.",
+    "starterCode": "import math\n\n\ndef rotate_about(pt, centre, degrees):\n    \"\"\"Rotate a point in image coordinates (y down) about centre, as OpenCV's getRotationMatrix2D does:\n    a positive angle turns counter-clockwise on screen.\n    x' = cos*(x-cx) + sin*(y-cy) + cx,  y' = -sin*(x-cx) + cos*(y-cy) + cy\"\"\"\n\n\ndef level_landmarks(landmarks):\n    \"\"\"Rotate every point about the midpoint of the eyes by the eye line's angle, so the eyes end up level.\n    Returns (new_landmarks, angle_in_degrees).\"\"\"\n\n\ndef to_fractions(landmarks, left, top, side):\n    \"\"\"Positions in the square crop as fractions 0..1 of its side (x right, y down), rounded to 5 decimals.\"\"\"\n",
+    "tests": [
+      {
+        "name": "zero degrees changes nothing",
+        "code": "assert rotate_about((3, 4), (1, 1), 0) == pytest.approx((3, 4))"
+      },
+      {
+        "name": "90 degrees counter-clockwise on screen (y down)",
+        "code": "x, y = rotate_about((2, 1), (1, 1), 90)\nassert (x, y) == (pytest.approx(1), pytest.approx(0))"
+      },
+      {
+        "name": "levelled eyes have the same height",
+        "code": "lm = {'right_eye': (100, 100), 'left_eye': (200, 130), 'nose': (140, 170)}\nnew, angle = level_landmarks(lm)\nassert angle == pytest.approx(16.699, abs=1e-3)\nassert new['right_eye'][1] == pytest.approx(new['left_eye'][1])"
+      },
+      {
+        "name": "levelling keeps the eye distance and the midpoint",
+        "code": "lm = {'right_eye': (100, 100), 'left_eye': (200, 130), 'nose': (140, 170)}\nnew, _ = level_landmarks(lm)\n(rx, ry), (lx, ly) = new['right_eye'], new['left_eye']\nassert lx - rx == pytest.approx(math.hypot(100, 30))\nassert ((rx + lx) / 2, (ry + ly) / 2) == (pytest.approx(150), pytest.approx(115))"
+      },
+      {
+        "name": "an already level face stays put",
+        "code": "lm = {'right_eye': (10, 50), 'left_eye': (90, 50), 'nose': (50, 80)}\nnew, angle = level_landmarks(lm)\nassert angle == 0\nassert new['nose'] == pytest.approx((50, 80))"
+      },
+      {
+        "name": "fractions of the crop",
+        "code": "f = to_fractions({'right_eye': (355 + 72.5, 278.2 + 121.8), 'mouth': (500, 520)}, 355, 278.2, 290)\nassert f == {'right_eye': (0.25, 0.42), 'mouth': (0.5, 0.83379)}"
+      }
+    ],
+    "rubric": "All 6 tests pass. The rotation keeps distances and the centre; after levelling both eyes have the same y; fractions do not depend on the photo's size.",
+    "hints": [
+      "Rotating by the eye line's own angle (positive = counter-clockwise on screen with y down) brings the left eye up to the right eye's height.",
+      "Work with offsets from the centre: `dx, dy = x - cx, y - cy`, rotate them, add the centre back.",
+      "A dict comprehension keeps every landmark name: `{k: f(p) for k, p in landmarks.items()}`."
+    ],
+    "solutionMd": "```python\nimport math\n\n\ndef rotate_about(pt, centre, degrees):\n    a = math.radians(degrees)\n    c, s = math.cos(a), math.sin(a)\n    dx, dy = pt[0] - centre[0], pt[1] - centre[1]\n    return (c * dx + s * dy + centre[0], -s * dx + c * dy + centre[1])\n\n\ndef level_landmarks(landmarks):\n    (rx, ry), (lx, ly) = landmarks[\"right_eye\"], landmarks[\"left_eye\"]\n    angle = math.degrees(math.atan2(ly - ry, lx - rx))\n    mid = ((rx + lx) / 2, (ry + ly) / 2)\n    return {k: rotate_about(p, mid, angle) for k, p in landmarks.items()}, angle\n\n\ndef to_fractions(landmarks, left, top, side):\n    return {k: (round((x - left) / side, 5), round((y - top) / side, 5)) for k, (x, y) in landmarks.items()}\n```\n\nThe page receives these fractions in `/api/avatars/{id}/face-texture/info` and lines the texture's eyes, nose and mouth up with the 3D head's own (the `facePatch.js` and `headFit.js` code), whatever the size of the photo was."
+  },
+  "tags": [
+    "image-processing",
+    "geometry",
+    "textures",
+    "opencv",
+    "avatar"
+  ],
+  "resources": [
+    {
+      "title": "THREE-DIMENSION: backend/app/texture.py",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/backend/app/texture.py"
+    },
+    {
+      "title": "THREE-DIMENSION: avatar/facePatch.js",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/frontend/src/avatar/facePatch.js"
+    },
+    {
+      "title": "THREE-DIMENSION: docs/PHOTO_FACE.md (every lesson learnt about the photo face)",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/docs/PHOTO_FACE.md"
+    },
+    {
+      "title": "OpenCV: geometric transformations (getRotationMatrix2D, warpAffine)",
+      "url": "https://docs.opencv.org/4.x/da/d6e/tutorial_py_geometric_transformations.html"
+    },
+    {
+      "title": "Wikipedia: Smoothstep (and smootherstep)",
+      "url": "https://en.wikipedia.org/wiki/Smoothstep"
+    }
+  ],
+  "teacherTip": "Ask: 'Where does the photo end and the 3D skin begin?' If you can see the line, the feather or the tone match is wrong. Most of THREE-DIMENSION's December commits are about that line.",
+  "nextStep": "Next: hundreds of 3D points from a landmark model that lives in its own environment, and a face model fitted to them."
+}

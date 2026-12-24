@@ -1,0 +1,89 @@
+{
+ "slug": "ai-avatar-ai",
+ "title": "AI on top of the avatar",
+ "scope": "topic",
+ "ref": "ai-avatar/ai",
+ "passMark": 70,
+ "timeLimitMin": 15,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "mcq",
+   "tag": "llm",
+   "prompt": "Why does THREE-DIMENSION stream the model's answer sentence by sentence?",
+   "options": [
+    "To use less memory",
+    "So the avatar starts talking after the first sentence instead of the whole answer",
+    "Ollama cannot answer in one piece",
+    "To translate it"
+   ],
+   "answer": 1,
+   "explanation": "Time to the first word matters most in a conversation. The voice for sentence 2 is made while sentence 1 is said."
+  },
+  {
+   "id": "q2",
+   "type": "predict-output",
+   "tag": "parsing",
+   "prompt": "What does this print?",
+   "code": "import re\nTAG = re.compile(r\"^\\s*[\\[(<{]\\s*([A-Za-z][A-Za-z ]{0,20}?)\\s*[\\])>}]\\s*[:\\-]?\\s*\")\nm = TAG.match(\"(Thinking): Let me see.\")\nprint(m.group(1), '|', \"(Thinking): Let me see.\"[m.end():])",
+   "answer": "Thinking | Let me see.",
+   "explanation": "The tag may use (), [], <> or {} and be followed by a colon; group 1 is the word, and the rest is the text to say."
+  },
+  {
+   "id": "q3",
+   "type": "multi",
+   "tag": "privacy",
+   "prompt": "Which are true of mirror mode?",
+   "options": [
+    "The face tracker runs in the browser",
+    "Its files are served by the app itself",
+    "Frames are uploaded for better accuracy",
+    "The tracker version is pinned on purpose"
+   ],
+   "answer": [
+    0,
+    1,
+    3
+   ],
+   "explanation": "Nothing leaves the computer and nothing is saved. Version 0.10.35 is pinned because from 1.0.0 the package reports usage to a server."
+  },
+  {
+   "id": "q4",
+   "type": "mcq",
+   "tag": "filtering",
+   "prompt": "What does a One Euro filter do?",
+   "options": [
+    "Removes faces from video",
+    "Smooths a lot when the value rests and little when it moves fast",
+    "Averages exactly the last ten values",
+    "Converts blendshapes to bones"
+   ],
+   "answer": 1,
+   "explanation": "Its cutoff rises with the speed of the signal: little jitter at rest, little lag in motion."
+  },
+  {
+   "id": "q5",
+   "type": "mcq",
+   "tag": "rules",
+   "prompt": "\"No red hat\": what should a good command parser do?",
+   "options": [
+    "Put on a red hat",
+    "Make the hat red",
+    "Take the hat off",
+    "Ask what colour"
+   ],
+   "answer": 2,
+   "explanation": "Negation is checked first, so a colour is never put on something the person asked to remove."
+  },
+  {
+   "id": "q6",
+   "type": "short",
+   "tag": "models",
+   "prompt": "SadTalker on 4 CPU cores takes about 67 seconds per second of speech. Roughly how many minutes for a 10-second answer? (a number)",
+   "answer": [
+    "11"
+   ],
+   "explanation": "10 x 67 = 670 s, about 11 minutes. That is why the talking photo is an optional 'make a video' feature, not part of the chat."
+  }
+ ]
+}

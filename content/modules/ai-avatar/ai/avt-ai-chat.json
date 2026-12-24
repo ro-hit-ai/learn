@@ -1,0 +1,142 @@
+{
+  "slug": "avt-ai-chat",
+  "order": 1,
+  "title": "AI chat: a local model answers out loud",
+  "estMinutes": 100,
+  "objectives": [
+    "Run a free model on your own computer with Ollama, behind the same interface as a hosted API",
+    "Ask the model for a mood tag and parse it robustly, then clean the text for a voice",
+    "Stream the answer sentence by sentence so the avatar starts talking early",
+    "Stop the model when the person presses Stop, and keep keys out of logs and errors"
+  ],
+  "examples": [
+    {
+      "title": "Ollama's chat API, streamed",
+      "language": "bash",
+      "code": "curl http://localhost:11434/api/chat -d '{\"model\": \"llama3.2:1b\", \"stream\": true,\n  \"messages\": [{\"role\": \"user\", \"content\": \"Say hi in five words\"}]}'\n",
+      "explanation": "One JSON object per line, each with a piece of `message.content`, then one with `done: true`. THREE-DIMENSION reads it with the standard library only (urllib)."
+    }
+  ],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "The model is asked to start every answer with a mood tag such as `[happy]`. Write the parsing half of `backend/app/chat.py`: **`mood_of`**, **`clean_for_speech`**, **`parse_reply`** and **`first_sentence_end`**, which decides when a streamed answer holds a whole sentence the avatar can start saying. The regular expressions are given.",
+    "starterFiles": {
+      "main.py": "import re\n\nMOODS = (\"neutral\", \"happy\", \"surprised\", \"angry\", \"thinking\")\nREACTIONS = (\"laugh\",)\nMOOD_WORDS = {\"glad\": \"happy\", \"joy\": \"happy\", \"excited\": \"happy\", \"shocked\": \"surprised\", \"wow\": \"surprised\",\n              \"annoyed\": \"angry\", \"mad\": \"angry\", \"curious\": \"thinking\", \"unsure\": \"thinking\", \"calm\": \"neutral\",\n              \"laughing\": \"laugh\", \"lol\": \"laugh\"}\nTAG = re.compile(r\"^\\s*[\\[(<{]\\s*([A-Za-z][A-Za-z ]{0,20}?)\\s*[\\])>}]\\s*[:\\-]?\\s*\")\nTHINK = re.compile(r\"<think>.*?(</think>|$)\", re.S | re.I)\nSENTENCE_END = re.compile(r\"[.!?]+[\\\"')\\]*_]*\\s+\")\nNOT_AN_END = re.compile(r\"(\\b(Mr|Mrs|Ms|Dr|Prof|St|vs|etc)|(^|\\s)\\d+|\\b[A-Z])\\.\\s+$\")\nMIN_PART = 12\n\n\ndef mood_of(word):\n    \"\"\"(mood, reaction) for a tag word: a known mood -> (mood, None); a word in MOOD_WORDS is read as what it stands for;\n    'laugh' -> (\"happy\", \"laugh\"); anything else -> (None, None). Case and spaces do not matter.\"\"\"\n    return None, None\n\n\ndef clean_for_speech(text):\n    \"\"\"Plain words for the voice: links -> \"the link\"; heading marks, bullets and numbers at the start of a line out;\n    the marks * _ ` # ~ | > out; runs of white space -> one space; stripped.\"\"\"\n    return text\n\n\ndef parse_reply(raw):\n    \"\"\"{\"text\", \"mood\", \"reaction\"}: drop <think>...</think>; a known tag at the very start sets the mood and is taken off\n    (an unknown tag stays in the text); then clean the text.\"\"\"\n    return {\"text\": raw, \"mood\": None, \"reaction\": None}\n\n\ndef first_sentence_end(text):\n    \"\"\"Where the first whole sentence ends (index after its punctuation and the space after it), or 0.\n    A sentence is whole when something follows it. Skip ends inside an open ``` block, after \"Dr.\" and the like\n    (NOT_AN_END), and while the sentence is shorter than MIN_PART characters once parsed.\"\"\"\n    return 0\n\n\nprint(parse_reply(\"[happy] Hello! I am **Ava**.\"))\nprint(first_sentence_end(\"Hi! Nice to meet you. How are\"))  # 22: \"Hi!\" alone is too short to say on its own\n"
+    },
+    "tests": [
+      {
+        "name": "moods and the words for them",
+        "code": "assert mood_of('happy') == ('happy', None)\nassert mood_of(' Glad ') == ('happy', None)\nassert mood_of('lol') == ('happy', 'laugh')\nassert mood_of('sleepy') == (None, None)"
+      },
+      {
+        "name": "the tag sets the mood and goes",
+        "code": "r = parse_reply('[happy] Hello! I am **Ava**.')\nassert r == {'text': 'Hello! I am Ava.', 'mood': 'happy', 'reaction': None}"
+      },
+      {
+        "name": "other brackets and a colon work too",
+        "code": "assert parse_reply('(Thinking): Let me see.')['mood'] == 'thinking'\nassert parse_reply('<laugh> That is funny.')['reaction'] == 'laugh'"
+      },
+      {
+        "name": "an unknown tag stays, no mood",
+        "code": "r = parse_reply('[note] Read this.')\nassert r['mood'] is None and r['text'].startswith('[note]')"
+      },
+      {
+        "name": "thoughts, markdown and links are not read out",
+        "code": "r = parse_reply('<think>user wants a fact</think>[neutral] # Facts\\n- See https://example.com for *more*.')\nassert r['text'] == 'Facts See the link for more.'\nassert r['mood'] == 'neutral'"
+      },
+      {
+        "name": "a sentence is whole only when something follows",
+        "code": "assert first_sentence_end('I like the lights here.') == 0\nassert first_sentence_end('I like the lights here. And') == 24"
+      },
+      {
+        "name": "too short to say alone",
+        "code": "assert first_sentence_end('Hi! Nice to meet you. How are') == 22"
+      },
+      {
+        "name": "not after Dr. or a number",
+        "code": "assert first_sentence_end('Ask Dr. Rao about it tomorrow. Then') == 31\nassert first_sentence_end('Step 2. is the easy part of it. Then') == 32"
+      },
+      {
+        "name": "not inside a code block",
+        "code": "assert first_sentence_end('```\\nx = 1. y = 2. z\\n') == 0"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write `answer_parts(pieces, stopped)`, a generator. `pieces` is the model's answer arriving in small pieces; `stopped()` is true once the person pressed Stop.\n\n- Add each piece to a `waiting` string. While `first_sentence_end(waiting)` finds an end, cut that sentence off and **yield** it as soon as it is whole. The first part goes through `parse_reply` (it carries the mood tag); later ones only through `clean_for_speech`, with mood and reaction `None`. Skip parts whose text is empty.\n- Check `stopped()` **before** adding each piece; when it is true, return at once.\n- Count what was said (`len(text) + 1` per part). Stop once it reaches `MAX_CHARS - MIN_PART`: spoken answers are short.\n- At the end, yield what is left. If nothing at all was said, raise `ValueError`.\n\nThe solved practice functions are in the starter.",
+    "starterCode": "import re\n\nMOODS = (\"neutral\", \"happy\", \"surprised\", \"angry\", \"thinking\")\nREACTIONS = (\"laugh\",)\nMOOD_WORDS = {\"glad\": \"happy\", \"joy\": \"happy\", \"excited\": \"happy\", \"shocked\": \"surprised\", \"wow\": \"surprised\",\n              \"annoyed\": \"angry\", \"mad\": \"angry\", \"curious\": \"thinking\", \"unsure\": \"thinking\", \"calm\": \"neutral\",\n              \"laughing\": \"laugh\", \"lol\": \"laugh\"}\nTAG = re.compile(r\"^\\s*[\\[(<{]\\s*([A-Za-z][A-Za-z ]{0,20}?)\\s*[\\])>}]\\s*[:\\-]?\\s*\")\nTHINK = re.compile(r\"<think>.*?(</think>|$)\", re.S | re.I)\nSENTENCE_END = re.compile(r\"[.!?]+[\\\"')\\]*_]*\\s+\")\nNOT_AN_END = re.compile(r\"(\\b(Mr|Mrs|Ms|Dr|Prof|St|vs|etc)|(^|\\s)\\d+|\\b[A-Z])\\.\\s+$\")\nMIN_PART = 12\n\n\ndef mood_of(word):\n    w = word.strip().lower()\n    w = MOOD_WORDS.get(w, w)\n    if w in REACTIONS:\n        return \"happy\", w\n    if w in MOODS:\n        return w, None\n    return None, None\n\n\ndef clean_for_speech(text):\n    t = re.sub(r\"https?://\\S+|www\\.\\S+\", \"the link\", text)\n    t = re.sub(r\"(?m)^\\s*(#{1,6}|[-*+]|\\d+[.)])\\s+\", \"\", t)\n    t = re.sub(r\"[*_`#~|>]+\", \"\", t)\n    return re.sub(r\"\\s+\", \" \", t).strip()\n\n\ndef parse_reply(raw):\n    text = THINK.sub(\" \", raw or \"\").strip()\n    mood = reaction = None\n    m = TAG.match(text)\n    if m:\n        mood, reaction = mood_of(m.group(1))\n        if mood:\n            text = text[m.end():]\n    return {\"text\": clean_for_speech(text), \"mood\": mood, \"reaction\": reaction}\n\n\ndef first_sentence_end(text):\n    if text.count(\"```\") % 2 or (re.search(r\"<think>\", text, re.I) and not re.search(r\"</think>\", text, re.I)):\n        return 0\n    for m in SENTENCE_END.finditer(text):\n        if not NOT_AN_END.search(text[: m.end()]) and len(parse_reply(text[: m.end()])[\"text\"]) >= MIN_PART:\n            return m.end()\n    return 0\n\n\nMAX_CHARS = 600\n\n\ndef answer_parts(pieces, stopped=lambda: False):\n    \"\"\"pieces: the model's answer as it streams (an iterable of text pieces).\n    Yields {\"text\", \"mood\", \"reaction\"} one sentence at a time, as soon as each is whole.\"\"\"\n",
+    "tests": [
+      {
+        "name": "sentence by sentence, the mood with the first",
+        "code": "out = list(answer_parts(['[happy] Hi', ' there, friend! How', ' are you today? Fine']))\nassert [p['text'] for p in out] == ['Hi there, friend!', 'How are you today?', 'Fine']\nassert [p['mood'] for p in out] == ['happy', None, None]"
+      },
+      {
+        "name": "a part comes as soon as it is whole",
+        "code": "def pieces():\n    yield 'The lights are on. '\n    raise AssertionError('read too far')\ngen = answer_parts(pieces())\nassert next(gen)['text'] == 'The lights are on.'"
+      },
+      {
+        "name": "whatever is left comes at the end",
+        "code": "out = list(answer_parts(['One more ', 'thing to say']))\nassert [p['text'] for p in out] == ['One more thing to say']"
+      },
+      {
+        "name": "stop means stop, also mid-sentence",
+        "code": "calls = []\ndef stopped():\n    return len(calls) >= 1\ndef pieces():\n    for p in ['This is the first sentence. ', 'And here is ', 'more of it.']:\n        yield p\n        calls.append(p)\nout = list(answer_parts(pieces(), stopped))\nassert [p['text'] for p in out] == ['This is the first sentence.']"
+      },
+      {
+        "name": "an empty answer is an error",
+        "code": "with pytest.raises(ValueError):\n    list(answer_parts(['<think>hmm</think>', '  ']))"
+      },
+      {
+        "name": "a long answer is cut",
+        "code": "text = ''.join(f'This is sentence number {i} of many. ' for i in range(60))\nout = list(answer_parts([text]))\nassert sum(len(p['text']) + 1 for p in out) <= 600 + 30\nassert len(out) < 60"
+      }
+    ],
+    "rubric": "All 6 tests pass. Parts are yielded the moment they are whole (the generator does not read ahead), the mood comes with the first part only, Stop is honoured between pieces, and an empty answer is an error.",
+    "hints": [
+      "`while end := first_sentence_end(waiting):` keeps cutting while there is a whole sentence.",
+      "Keep a `first` flag and turn it off after the first yielded part.",
+      "After the loop, `waiting` holds the last unfinished sentence."
+    ],
+    "solutionMd": "```python\ndef answer_parts(pieces, stopped=lambda: False):\n    waiting, said, first = \"\", 0, True\n\n    def part(raw):\n        if first:\n            return parse_reply(raw)\n        return {\"text\": clean_for_speech(raw), \"mood\": None, \"reaction\": None}\n\n    for piece in pieces:\n        if stopped():\n            return\n        waiting += piece\n        while end := first_sentence_end(waiting):\n            p, waiting = part(waiting[:end]), waiting[end:]\n            if p[\"text\"]:\n                yield p\n                said, first = said + len(p[\"text\"]) + 1, False\n            if said >= MAX_CHARS - MIN_PART:\n                return\n    p = part(waiting)\n    if p[\"text\"]:\n        yield p\n    elif first:\n        raise ValueError(\"The model gave an empty answer.\")\n```\n\nIn THREE-DIMENSION, `POST /api/chat/stream` runs this generator in a thread and sends each part as one line of NDJSON. While it waits for the next part it checks `request.is_disconnected()` every 0.2 s: when the page hangs up (Stop), it sets the `stopped` event and the model stops at its next word. The page makes the voice for sentence 2 while sentence 1 is being said, so there is no gap."
+  },
+  "tags": [
+    "llm",
+    "ollama",
+    "streaming",
+    "fastapi",
+    "parsing"
+  ],
+  "resources": [
+    {
+      "title": "THREE-DIMENSION: backend/app/chat.py",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/backend/app/chat.py"
+    },
+    {
+      "title": "THREE-DIMENSION: backend/app/chat_api.py (the NDJSON stream)",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/backend/app/chat_api.py"
+    },
+    {
+      "title": "THREE-DIMENSION: chat/session.js (speaking while the model writes)",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/frontend/src/chat/session.js"
+    },
+    {
+      "title": "THREE-DIMENSION: docs/AI_CHAT.md",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/docs/AI_CHAT.md"
+    },
+    {
+      "title": "THREE-DIMENSION pull request #29: AI chat",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/pull/29"
+    },
+    {
+      "title": "Ollama API: chat",
+      "url": "https://github.com/ollama/ollama/blob/main/docs/api.md#generate-a-chat-completion"
+    },
+    {
+      "title": "FastAPI: StreamingResponse",
+      "url": "https://fastapi.tiangolo.com/advanced/custom-response/#streamingresponse"
+    }
+  ],
+  "teacherTip": "Time it: how long from pressing Enter to the first word you hear? Streaming by sentence turned THREE-DIMENSION's wait from the whole answer into one sentence.",
+  "nextStep": "Next: mirror mode. A face tracker in the browser gives 52 scores and a head pose; the avatar copies them."
+}

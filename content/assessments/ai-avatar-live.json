@@ -1,0 +1,90 @@
+{
+ "slug": "ai-avatar-live",
+ "title": "Recording, conversations and live rooms",
+ "scope": "topic",
+ "ref": "ai-avatar/live",
+ "passMark": 70,
+ "timeLimitMin": 15,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "mcq",
+   "tag": "recording",
+   "prompt": "A slow laptop records a spoken text frame by frame. What happens?",
+   "options": [
+    "Frames are dropped",
+    "It takes longer, but no frame is dropped",
+    "The voice runs ahead of the lips",
+    "It falls back to MediaRecorder"
+   ],
+   "answer": 1,
+   "explanation": "Each picture gets its time n / 30 s and the next waits for the encoder. Only live recording can drop frames."
+  },
+  {
+   "id": "q2",
+   "type": "predict-output",
+   "tag": "mp4",
+   "prompt": "What does this print?",
+   "code": "function runs(values) {\n  const out = [];\n  for (const v of values) { if (out.length && out.at(-1)[1] === v) out.at(-1)[0]++; else out.push([1, v]); }\n  return out;\n}\nconsole.log(JSON.stringify(runs([3000, 3000, 6000, 3000, 3000])));",
+   "answer": "[[2,3000],[1,6000],[2,3000]]",
+   "explanation": "Equal neighbours are counted together: this is how an MP4's stts table stores frame durations, with one dropped frame in the middle."
+  },
+  {
+   "id": "q3",
+   "type": "mcq",
+   "tag": "webrtc",
+   "prompt": "In THREE-DIMENSION's live rooms, what goes through the room server once two browsers are connected?",
+   "options": [
+    "Everything, all the time",
+    "Only the handshake and a fallback when there is no direct line; moves and voice go browser to browser",
+    "Only the voice",
+    "Nothing at all, ever"
+   ],
+   "answer": 1,
+   "explanation": "The server introduces (signalling). WebRTC then carries the moves 20 times a second, events and the voice directly."
+  },
+  {
+   "id": "q4",
+   "type": "multi",
+   "tag": "rooms",
+   "prompt": "Which protect a room server that others can reach?",
+   "options": [
+    "A rate limit per connection (token bucket)",
+    "A maximum message size",
+    "Room codes without look-alike characters",
+    "Storing every message for later"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explanation": "Limits stop floods; a good alphabet stops misread codes. Nothing is stored: a room lives as long as someone is in it."
+  },
+  {
+   "id": "q5",
+   "type": "mcq",
+   "tag": "conversation",
+   "prompt": "Why does the speaker turn only 0.4 of the way to the listener?",
+   "options": [
+    "To save CPU",
+    "So the camera still sees more of the speaker's face",
+    "Because of the neck bone limits",
+    "The script says so"
+   ],
+   "answer": 1,
+   "explanation": "The listener turns fully, which already reads as listening; the speaker's partial turn keeps both faces visible."
+  },
+  {
+   "id": "q6",
+   "type": "short",
+   "tag": "testing",
+   "prompt": "The Hub returns (id, message) pairs instead of sending them. What does that make possible without opening a socket?",
+   "answer": [
+    "test",
+    "testing"
+   ],
+   "explanation": "Testing the room rules with plain asserts. The network code only delivers what the Hub returns."
+  }
+ ]
+}

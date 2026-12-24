@@ -1525,5 +1525,225 @@
       "Submitted the assignment",
       "Wrote my explain-back note"
     ]
+  },
+  {
+    "day": 85,
+    "title": "Avatar: the stage and gestures",
+    "goals": [
+      "A three.js stage with lights and orbit controls",
+      "Named joints and layered gestures"
+    ],
+    "lessonSlugs": [
+      "avt-stage-tour",
+      "avt-gestures"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 86,
+    "title": "Avatar: a real rigged body",
+    "goals": [
+      "Map a model's bones to the 16 joints",
+      "Retargeting and licences"
+    ],
+    "lessonSlugs": [
+      "avt-rigged-bodies"
+    ],
+    "practiceTasks": [
+      "Take the topic assessment: The stage, the body and gestures"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 87,
+    "title": "Avatar: photo checks and measuring",
+    "goals": [
+      "Face checks with pass, warn and fail",
+      "From pixels to an avatar spec"
+    ],
+    "lessonSlugs": [
+      "avt-photo-checks",
+      "avt-measure-spec"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 88,
+    "title": "Avatar: the face texture and the face model",
+    "goals": [
+      "Level, crop and feather the photo",
+      "Fit a model to measured points"
+    ],
+    "lessonSlugs": [
+      "avt-face-texture",
+      "avt-face-fit"
+    ],
+    "practiceTasks": [
+      "Take the topic assessment: From a photo to a face"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 89,
+    "title": "Avatar: local speech (lab)",
+    "goals": [
+      "A speech API with a fake engine and an envelope"
+    ],
+    "lessonSlugs": [
+      "avt-local-voices"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 90,
+    "title": "Avatar: lip sync and moods",
+    "goals": [
+      "Lips on the audio clock",
+      "Moods that blend"
+    ],
+    "lessonSlugs": [
+      "avt-lip-sync",
+      "avt-moods"
+    ],
+    "practiceTasks": [
+      "Take the topic assessment: Voice, lip sync and moods"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 91,
+    "title": "Avatar: AI chat and mirror mode",
+    "goals": [
+      "Stream a local model's answer sentence by sentence",
+      "A face tracker in the browser"
+    ],
+    "lessonSlugs": [
+      "avt-ai-chat",
+      "avt-mirror-mode"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 92,
+    "title": "Avatar: plain-rule commands and heavy models",
+    "goals": [
+      "Commands in plain words, with undo",
+      "When a model is worth it"
+    ],
+    "lessonSlugs": [
+      "avt-tell-it",
+      "avt-heavy-models"
+    ],
+    "practiceTasks": [
+      "Take the topic assessment: AI on top of the avatar"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 93,
+    "title": "Avatar: recording and conversations",
+    "goals": [
+      "MP4 in the browser",
+      "Two avatars taking turns"
+    ],
+    "lessonSlugs": [
+      "avt-recording",
+      "avt-conversation"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 94,
+    "title": "Avatar: live rooms",
+    "goals": [
+      "A room hub with no networking",
+      "A WebSocket room server (lab)"
+    ],
+    "lessonSlugs": [
+      "avt-live-rooms",
+      "avt-rooms-lab"
+    ],
+    "practiceTasks": [
+      "Take the topic assessment: Recording, conversations and live rooms"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 95,
+    "title": "Avatar: shipping it",
+    "goals": [
+      "Private profiles done carefully",
+      "Tests and render checks in CI"
+    ],
+    "lessonSlugs": [
+      "avt-dating-profiles",
+      "avt-tests-ci"
+    ],
+    "practiceTasks": [
+      "Take the topic assessment: Shipping it",
+      "Take the Build a talking 3D avatar module test"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note",
+      "Passed the Build a talking 3D avatar module test"
+    ]
   }
 ]

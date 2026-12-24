@@ -1,0 +1,126 @@
+{
+  "slug": "avt-mirror-mode",
+  "order": 2,
+  "title": "Mirror mode: a face tracker in the browser",
+  "estMinutes": 85,
+  "objectives": [
+    "Run a face tracker (MediaPipe Face Landmarker) in the browser from files the app serves itself",
+    "Turn 52 blendshape scores and a 4x4 face transform into head turns, blinks and mouth movement",
+    "Smooth noisy measurements with a One Euro filter",
+    "Get sides right in a mirror, and keep the camera picture on the computer"
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Write the small tools of `frontend/src/avatar/mirror.js`: **`ramp`**, a **One Euro filter** (`oneEuro`), **`lidFrom`** (a blink score to an eyelid that really shuts) and **`sides`** (swap Left and Right in a mirror). The formulas are in the comments.",
+    "starterFiles": {
+      "index.js": "const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));\n\n/** 0 below a, 1 above b, a straight line in between. */\nfunction ramp(a, b, v) {\n  return 0;\n}\n\n/**\n * One Euro filter (Casiez, Roussel and Vogel, 2012): smooth when the value rests, quick when it moves.\n *   alpha(cutoff, dt) = 1 / (1 + 1 / (2 * PI * cutoff * dt))\n *   first value (or dt <= 0): x = v, dx = 0, return v\n *   otherwise: d = (v - x) / dt; dx += alpha(dCutoff, dt) * (d - dx); x += alpha(minCutoff + beta * |dx|, dt) * (v - x); return x\n */\nfunction oneEuro({ minCutoff = 1.5, beta = 0.5, dCutoff = 1 } = {}) {\n  return { filter(v, dt) { return v; }, reset() {} };\n}\n\n/** How shut the avatar's eyelid is (0..1) from the tracker's blink score. A shut eye only reads about 0.4, and an open one is the\n * person's own resting value, so ramp from (rest + 0.05) to 0.4. */\nfunction lidFrom(score, rest) {\n  return 0;\n}\n\n/** The tracker names sides after the person. In a mirror, the person's left eye is the avatar's right one: swap 'Left' and 'Right'\n * in every name when mirrored. Returns a new object. */\nfunction sides(scores, mirrored = true) {\n  return scores;\n}\n\nconst f = oneEuro();\nconsole.log([0, 0, 1, 1, 1].map((v) => f.filter(v, 1 / 30).toFixed(2))); // smooth steps towards 1\n"
+    },
+    "tests": [
+      {
+        "name": "ramp",
+        "code": "expect(ramp(0.2, 0.4, 0.1)).toBe(0);\nexpect(Math.round(ramp(0.2, 0.4, 0.3) * 1000) / 1000).toBe(0.5);\nexpect(ramp(0.2, 0.4, 0.9)).toBe(1);"
+      },
+      {
+        "name": "the filter starts at the first value",
+        "code": "const f = oneEuro();\nexpect(f.filter(0.7, 1 / 30)).toBe(0.7);"
+      },
+      {
+        "name": "a resting value is smoothed a lot",
+        "code": "const f = oneEuro();\nf.filter(0, 1 / 30);\nconst y = f.filter(1, 1 / 30);\nexpect(y > 0 && y < 0.5).toBe(true);"
+      },
+      {
+        "name": "it gets there, and faster with more beta",
+        "code": "const slow = oneEuro({ beta: 0 }), fast = oneEuro({ beta: 5 });\nslow.filter(0, 1 / 30); fast.filter(0, 1 / 30);\nlet a, b; for (let i = 0; i < 5; i++) { a = slow.filter(1, 1 / 30); b = fast.filter(1, 1 / 30); }\nexpect(b > a).toBe(true);\nlet c; for (let i = 0; i < 200; i++) c = slow.filter(1, 1 / 30);\nexpect(Math.abs(c - 1) < 1e-3).toBe(true);"
+      },
+      {
+        "name": "reset forgets",
+        "code": "const f = oneEuro();\nf.filter(0, 1 / 30); f.filter(1, 1 / 30);\nf.reset();\nexpect(f.filter(5, 1 / 30)).toBe(5);"
+      },
+      {
+        "name": "the lid ramps up from the person's open eye",
+        "code": "expect(lidFrom(0.1, 0.1)).toBe(0);\nexpect(Math.round(lidFrom(0.275, 0.1) * 1000) / 1000).toBe(0.5);\nexpect(lidFrom(0.45, 0.1)).toBe(1);"
+      },
+      {
+        "name": "sides swap in a mirror",
+        "code": "expect(sides({ eyeBlinkLeft: 0.9, eyeBlinkRight: 0.1, jawOpen: 0.3 })).toEqual({ eyeBlinkRight: 0.9, eyeBlinkLeft: 0.1, jawOpen: 0.3 });\nexpect(sides({ mouthSmileLeft: 1 }, false)).toEqual({ mouthSmileLeft: 1 });"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write `headAngles(m)`: read yaw, pitch and roll from the tracker's 4x4 face transform. The steps are in the starter's comment. Normalise the forward and up vectors first (the matrix may carry a scale), and return `null` for a missing, short or all-zero matrix.",
+    "starterCode": "/**\n * Head angles from the tracker's 4x4 face transform (16 numbers, column-major as MediaPipe gives it).\n * The face's forward direction is the third column (m[8], m[9], m[10]); its up direction the second (m[4], m[5], m[6]).\n *   yaw   = atan2(f.x, f.z)                       (+ = turned to the face's own left)\n *   up    = atan2(f.y, hypot(f.x, f.z));  pitch = -up   (+ = looking down)\n *   roll: turn the up vector back by -yaw about y, then by up about x, and read  roll = -atan2(u.x, u.y)\n * Returns { yaw, pitch, roll }, or null for a missing or broken matrix.\n */\nfunction headAngles(m) {\n}\n",
+    "tests": [
+      {
+        "name": "looking straight at the camera",
+        "code": "// column-major 4x4 from a 3x3 rotation given by rows\nconst mat = (r) => [r[0][0], r[1][0], r[2][0], 0, r[0][1], r[1][1], r[2][1], 0, r[0][2], r[1][2], r[2][2], 0, 0, 0, -50, 1];\nconst rotY = (a) => mat([[Math.cos(a), 0, Math.sin(a)], [0, 1, 0], [-Math.sin(a), 0, Math.cos(a)]]);\nconst rotX = (a) => mat([[1, 0, 0], [0, Math.cos(a), -Math.sin(a)], [0, Math.sin(a), Math.cos(a)]]);\nconst rotZ = (a) => mat([[Math.cos(a), -Math.sin(a), 0], [Math.sin(a), Math.cos(a), 0], [0, 0, 1]]);\nconst near = (a, b) => Math.abs(a - b) < 1e-9;\nconst a = headAngles(mat([[1, 0, 0], [0, 1, 0], [0, 0, 1]]));\nexpect(near(a.yaw, 0) && near(a.pitch, 0) && near(a.roll, 0)).toBe(true);"
+      },
+      {
+        "name": "a turn is yaw",
+        "code": "// column-major 4x4 from a 3x3 rotation given by rows\nconst mat = (r) => [r[0][0], r[1][0], r[2][0], 0, r[0][1], r[1][1], r[2][1], 0, r[0][2], r[1][2], r[2][2], 0, 0, 0, -50, 1];\nconst rotY = (a) => mat([[Math.cos(a), 0, Math.sin(a)], [0, 1, 0], [-Math.sin(a), 0, Math.cos(a)]]);\nconst rotX = (a) => mat([[1, 0, 0], [0, Math.cos(a), -Math.sin(a)], [0, Math.sin(a), Math.cos(a)]]);\nconst rotZ = (a) => mat([[Math.cos(a), -Math.sin(a), 0], [Math.sin(a), Math.cos(a), 0], [0, 0, 1]]);\nconst near = (a, b) => Math.abs(a - b) < 1e-9;\nconst a = headAngles(rotY(0.3));\nexpect(near(a.yaw, 0.3) && near(a.pitch, 0) && near(a.roll, 0)).toBe(true);"
+      },
+      {
+        "name": "a nod down is positive pitch",
+        "code": "// column-major 4x4 from a 3x3 rotation given by rows\nconst mat = (r) => [r[0][0], r[1][0], r[2][0], 0, r[0][1], r[1][1], r[2][1], 0, r[0][2], r[1][2], r[2][2], 0, 0, 0, -50, 1];\nconst rotY = (a) => mat([[Math.cos(a), 0, Math.sin(a)], [0, 1, 0], [-Math.sin(a), 0, Math.cos(a)]]);\nconst rotX = (a) => mat([[1, 0, 0], [0, Math.cos(a), -Math.sin(a)], [0, Math.sin(a), Math.cos(a)]]);\nconst rotZ = (a) => mat([[Math.cos(a), -Math.sin(a), 0], [Math.sin(a), Math.cos(a), 0], [0, 0, 1]]);\nconst near = (a, b) => Math.abs(a - b) < 1e-9;\nconst a = headAngles(rotX(0.25));\nexpect(near(a.pitch, 0.25) && near(a.yaw, 0)).toBe(true);"
+      },
+      {
+        "name": "a tilt is roll",
+        "code": "// column-major 4x4 from a 3x3 rotation given by rows\nconst mat = (r) => [r[0][0], r[1][0], r[2][0], 0, r[0][1], r[1][1], r[2][1], 0, r[0][2], r[1][2], r[2][2], 0, 0, 0, -50, 1];\nconst rotY = (a) => mat([[Math.cos(a), 0, Math.sin(a)], [0, 1, 0], [-Math.sin(a), 0, Math.cos(a)]]);\nconst rotX = (a) => mat([[1, 0, 0], [0, Math.cos(a), -Math.sin(a)], [0, Math.sin(a), Math.cos(a)]]);\nconst rotZ = (a) => mat([[Math.cos(a), -Math.sin(a), 0], [Math.sin(a), Math.cos(a), 0], [0, 0, 1]]);\nconst near = (a, b) => Math.abs(a - b) < 1e-9;\nconst a = headAngles(rotZ(0.2));\nexpect(near(a.roll, 0.2) && near(a.yaw, 0) && near(a.pitch, 0)).toBe(true);"
+      },
+      {
+        "name": "a scaled matrix gives the same angles",
+        "code": "// column-major 4x4 from a 3x3 rotation given by rows\nconst mat = (r) => [r[0][0], r[1][0], r[2][0], 0, r[0][1], r[1][1], r[2][1], 0, r[0][2], r[1][2], r[2][2], 0, 0, 0, -50, 1];\nconst rotY = (a) => mat([[Math.cos(a), 0, Math.sin(a)], [0, 1, 0], [-Math.sin(a), 0, Math.cos(a)]]);\nconst rotX = (a) => mat([[1, 0, 0], [0, Math.cos(a), -Math.sin(a)], [0, Math.sin(a), Math.cos(a)]]);\nconst rotZ = (a) => mat([[Math.cos(a), -Math.sin(a), 0], [Math.sin(a), Math.cos(a), 0], [0, 0, 1]]);\nconst near = (a, b) => Math.abs(a - b) < 1e-9;\nconst m = rotY(-0.4).map((v, i) => (i < 12 ? v * 30 : v));\nexpect(near(headAngles(m).yaw, -0.4)).toBe(true);"
+      },
+      {
+        "name": "broken input",
+        "code": "// column-major 4x4 from a 3x3 rotation given by rows\nconst mat = (r) => [r[0][0], r[1][0], r[2][0], 0, r[0][1], r[1][1], r[2][1], 0, r[0][2], r[1][2], r[2][2], 0, 0, 0, -50, 1];\nconst rotY = (a) => mat([[Math.cos(a), 0, Math.sin(a)], [0, 1, 0], [-Math.sin(a), 0, Math.cos(a)]]);\nconst rotX = (a) => mat([[1, 0, 0], [0, Math.cos(a), -Math.sin(a)], [0, Math.sin(a), Math.cos(a)]]);\nconst rotZ = (a) => mat([[Math.cos(a), -Math.sin(a), 0], [Math.sin(a), Math.cos(a), 0], [0, 0, 1]]);\nconst near = (a, b) => Math.abs(a - b) < 1e-9;\nexpect(headAngles(null)).toBe(null);\nexpect(headAngles([1, 2, 3])).toBe(null);\nexpect(headAngles(new Array(16).fill(0))).toBe(null);"
+      }
+    ],
+    "rubric": "All 6 tests pass. Forward and up are read from the right columns of a column-major matrix and normalised; yaw and pitch come from the forward vector; roll is read after the yaw and pitch are taken back out.",
+    "hints": [
+      "Column-major: the third column is `m[8], m[9], m[10]`, the second is `m[4], m[5], m[6]`.",
+      "`Math.hypot(...f)` is the length of `f`. Check it is above a tiny number before you divide.",
+      "Turning a vector by -yaw about y: `x' = cos(yaw) * x - sin(yaw) * z`, `z' = sin(yaw) * x + cos(yaw) * z`."
+    ],
+    "solutionMd": "```js\nfunction headAngles(m) {\n  if (!m || m.length < 16) return null;\n  const f = [m[8], m[9], m[10]], u = [m[4], m[5], m[6]];\n  const nf = Math.hypot(...f), nu = Math.hypot(...u);\n  if (!(nf > 1e-6) || !(nu > 1e-6)) return null;\n  for (let i = 0; i < 3; i++) { f[i] /= nf; u[i] /= nu; }\n  const yaw = Math.atan2(f[0], f[2]), up = Math.atan2(f[1], Math.hypot(f[0], f[2]));\n  const cy = Math.cos(yaw), sy = Math.sin(yaw);\n  const ux = cy * u[0] - sy * u[2], uz1 = sy * u[0] + cy * u[2];\n  const cp = Math.cos(up), sp = Math.sin(up);\n  const uy = cp * u[1] - sp * uz1;\n  return { yaw, pitch: -up, roll: -Math.atan2(ux, uy) };\n}\n```\n\nThis is THREE-DIMENSION's own function. Around it, `mirror.js` learns where \"straight ahead\" is during the first 0.6 s (a webcam sits above or below the screen), limits the turn (yaw 0.75, pitch 0.5, roll 0.45 rad) because the model's neck stretches badly past that, gives 35 % of the turn to the neck, and eases back to the avatar's own life over 0.35 s when the face is lost."
+  },
+  "tags": [
+    "mediapipe",
+    "computer-vision",
+    "filtering",
+    "webcam",
+    "privacy"
+  ],
+  "resources": [
+    {
+      "title": "THREE-DIMENSION: avatar/mirror.js",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/frontend/src/avatar/mirror.js"
+    },
+    {
+      "title": "THREE-DIMENSION: mirror/tracker.js (the pinned tracker)",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/frontend/src/mirror/tracker.js"
+    },
+    {
+      "title": "THREE-DIMENSION: docs/MIRROR_MODE.md",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/docs/MIRROR_MODE.md"
+    },
+    {
+      "title": "THREE-DIMENSION pull request #28: Mirror mode",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/pull/28"
+    },
+    {
+      "title": "MediaPipe Face Landmarker for web",
+      "url": "https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker/web_js"
+    },
+    {
+      "title": "The One Euro filter (Casiez, Roussel, Vogel)",
+      "url": "https://gery.casiez.net/1euro/"
+    },
+    {
+      "title": "MDN: getUserMedia",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia"
+    }
+  ],
+  "teacherTip": "Ask: 'Close your left eye. Which eye does the avatar close?' Sides are the bug everyone ships. THREE-DIMENSION checks it on every render run by closing one eye of a drawn face.",
+  "nextStep": "Next: the avatar takes orders in plain words ('red hair and a hat'), with plain rules instead of a model, and undo for everything."
+}

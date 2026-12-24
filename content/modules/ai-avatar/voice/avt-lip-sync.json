@@ -1,0 +1,122 @@
+{
+  "slug": "avt-lip-sync",
+  "order": 2,
+  "title": "Lips on the audio clock",
+  "estMinutes": 75,
+  "objectives": [
+    "Drive the mouth from the audio element's own time, never from a timer",
+    "Interpolate a sampled envelope at any time",
+    "Fire events (gesture beats) once as a clock passes them, also after seeking",
+    "Correct for the delay between the audio clock and what the speakers play"
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Write the lookup half of THREE-DIMENSION's `frontend/src/speech/sync.js`. **`sampleEnvelope(track, t)`** reads the mouth opening at any time. **`BeatTracker`** hands out each gesture beat once, a little early, and copes with a clock that jumps back.",
+    "starterFiles": {
+      "index.js": "// track: what POST /api/speech returned: { frame_ms: 25, envelope: [0..1, ...], beats: [{ t, kind }] }\n\n/** The envelope at time t (seconds), interpolated. Frame i is centred on (i + 0.5) * frame.\n * 0 for t < 0 or not a number, the first value before the first centre, the last value up to 50 ms past the end, then 0. */\nfunction sampleEnvelope(track, t) {\n  return 0;\n}\n\n/** Hands out each beat once as the clock passes it. A beat fires `lead` seconds early (the hand needs time to get there).\n * A beat older than maxLate when first seen is skipped. Going backwards (t < last - 0.05) re-arms from there. */\nclass BeatTracker {\n  constructor(beats = [], { lead = 0.2, maxLate = 0.35 } = {}) {\n    this.beats = [...beats].sort((a, b) => a.t - b.t);\n    this.lead = lead;\n    this.maxLate = maxLate;\n    this.next = 0;\n    this.last = -Infinity;\n  }\n  reset(t = 0) {\n    // TODO: next = the first beat with b.t - lead >= t - maxLate (or beats.length); last = t\n  }\n  poll(t) {\n    // TODO: re-arm when the clock went back; then return every beat that is due and still timely\n    return [];\n  }\n}\n\nconst track = { frame_ms: 25, envelope: [0, 0.5, 1, 0.5] };\nconsole.log(sampleEnvelope(track, 0.05)); // 0.75: halfway between frame 1 (0.5) and frame 2 (1)\n"
+    },
+    "tests": [
+      {
+        "name": "interpolates between frame centres",
+        "code": "const track = { frame_ms: 25, envelope: [0, 0.5, 1, 0.5] };\nconst r = (v) => Math.round(v * 1000) / 1000;\nexpect(r(sampleEnvelope(track, 0.05))).toBe(0.75);\nexpect(r(sampleEnvelope(track, 0.0375))).toBe(0.5);"
+      },
+      {
+        "name": "before the first centre and after the end",
+        "code": "const track = { frame_ms: 25, envelope: [0, 0.5, 1, 0.5] };\nexpect(sampleEnvelope(track, 0.005)).toBe(0);\nexpect(sampleEnvelope({ frame_ms: 25, envelope: [0.4, 1] }, 0)).toBe(0.4);\nexpect(sampleEnvelope(track, 0.11)).toBe(0.5);\nexpect(sampleEnvelope(track, 0.2)).toBe(0);"
+      },
+      {
+        "name": "no audio time, no mouth",
+        "code": "const track = { frame_ms: 25, envelope: [0, 0.5, 1, 0.5] };\nexpect(sampleEnvelope(track, -1)).toBe(0);\nexpect(sampleEnvelope(track, NaN)).toBe(0);\nexpect(sampleEnvelope({ frame_ms: 25, envelope: [] }, 0.1)).toBe(0);"
+      },
+      {
+        "name": "each beat once, a little early",
+        "code": "const b = new BeatTracker([{ t: 1, kind: 'a' }, { t: 2, kind: 'b' }]);\nexpect(b.poll(0.5)).toEqual([]);\nexpect(b.poll(0.85).map((x) => x.kind)).toEqual(['a']);\nexpect(b.poll(0.9)).toEqual([]);\nexpect(b.poll(1.9).map((x) => x.kind)).toEqual(['b']);"
+      },
+      {
+        "name": "a late beat is skipped, not replayed",
+        "code": "const b = new BeatTracker([{ t: 1, kind: 'a' }, { t: 2, kind: 'b' }]);\nexpect(b.poll(1.5)).toEqual([]);\nexpect(b.poll(1.85).map((x) => x.kind)).toEqual(['b']);"
+      },
+      {
+        "name": "going back re-arms",
+        "code": "const b = new BeatTracker([{ t: 1, kind: 'a' }]);\nexpect(b.poll(0.9).length).toBe(1);\nexpect(b.poll(0.2)).toEqual([]);\nexpect(b.poll(0.85).length).toBe(1);"
+      },
+      {
+        "name": "beats are sorted first",
+        "code": "const b = new BeatTracker([{ t: 1.1, kind: 'b' }, { t: 1, kind: 'a' }]);\nexpect(b.poll(0.95).map((x) => x.kind)).toEqual(['a', 'b']);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write the other half.\n\n- `audioElementClock(audio, delay)`: `time()` is `audio.currentTime - delay()`. `playing()` is true only when the audio is not paused, not ended and `readyState >= 3` (it has data to play, not buffering).\n- `createLipSync(track, clock, { release = 0.08 })` returns `{ update(dt) }`. Each update: when playing, the target is `sampleEnvelope(track, clock.time())`, otherwise 0. The mouth **jumps up** to a higher target at once; it moves **down** by `1 - Math.exp(-dt / release)` of the gap. Below 0.004 it snaps to 0. Return `{ open, time, active }` (active = playing).\n\nCopy `sampleEnvelope` from the practice.",
+    "starterCode": "// Copy sampleEnvelope from the practice here.\n\n/** A clock from an <audio> element: time() = currentTime - delay() (what is heard comes a little later); playing() = really playing. */\nfunction audioElementClock(audio, delay = () => 0) {\n}\n\n/** { update(dt) -> { open, time, active } } */\nfunction createLipSync(track, clock, { release = 0.08 } = {}) {\n}\n",
+    "tests": [
+      {
+        "name": "the clock takes the delay off",
+        "code": "const a = { currentTime: 1.5, paused: false, ended: false, readyState: 4 };\nconst c = audioElementClock(a, () => 0.02);\nexpect(c.time()).toBe(1.48);\nexpect(c.playing()).toBe(true);"
+      },
+      {
+        "name": "paused, ended or buffering is not playing",
+        "code": "for (const a of [{ paused: true, ended: false, readyState: 4 }, { paused: false, ended: true, readyState: 4 }, { paused: false, ended: false, readyState: 2 }]) expect(audioElementClock(a).playing()).toBe(false);"
+      },
+      {
+        "name": "the mouth follows the audio while it plays",
+        "code": "const audio = { currentTime: 0, paused: false, ended: false, readyState: 4 };\nconst track = { frame_ms: 25, envelope: [0, 1, 1, 1, 1, 0] };\nconst ls = createLipSync(track, audioElementClock(audio));\naudio.currentTime = 0.05;\nexpect(ls.update(0.016).open).toBe(1);\nexpect(ls.update(0.016).active).toBe(true);"
+      },
+      {
+        "name": "a stall relaxes the mouth instead of freezing it",
+        "code": "const audio = { currentTime: 0, paused: false, ended: false, readyState: 4 };\nconst track = { frame_ms: 25, envelope: [0, 1, 1, 1, 1, 0] };\nconst ls = createLipSync(track, audioElementClock(audio));\naudio.currentTime = 0.05; ls.update(0.016);\naudio.readyState = 2;\nconst a = ls.update(0.08).open;\nexpect(a > 0.3 && a < 0.4).toBe(true);\nlet o; for (let i = 0; i < 40; i++) o = ls.update(0.016).open;\nexpect(o).toBe(0);"
+      },
+      {
+        "name": "before the audio starts the mouth is shut",
+        "code": "const audio = { currentTime: 0, paused: false, ended: false, readyState: 4 };\nconst track = { frame_ms: 25, envelope: [0, 1, 1, 1, 1, 0] };\naudio.currentTime = 0; audio.paused = true;\nconst ls = createLipSync(track, audioElementClock(audio));\nexpect(ls.update(0.016)).toEqual({ open: 0, time: 0, active: false });"
+      },
+      {
+        "name": "the delay holds the lips back",
+        "code": "const audio = { currentTime: 0, paused: false, ended: false, readyState: 4 };\nconst track = { frame_ms: 25, envelope: [0, 1, 1, 1, 1, 0] };\nconst ls = createLipSync(track, audioElementClock(audio, () => 0.05));\naudio.currentTime = 0.05;\nexpect(ls.update(0.016).open).toBe(0);\naudio.currentTime = 0.1;\nexpect(ls.update(0.016).open).toBe(1);"
+      }
+    ],
+    "rubric": "All 6 tests pass. The time always comes from the clock, never from counting dt; a stall closes the mouth gently; the delay is taken off the clock, so the lips match what is heard.",
+    "hints": [
+      "`1 - Math.exp(-dt / release)` is the share of the gap closed in `dt`: after `release` seconds about 63 %.",
+      "Keep only `open` between updates. Everything else comes from the clock.",
+      "With a delay of 0.05, the clock says 0 when `currentTime` is 0.05."
+    ],
+    "solutionMd": "```js\nfunction audioElementClock(audio, delay = () => 0) {\n  return {\n    time: () => audio.currentTime - delay(),\n    playing: () => !audio.paused && !audio.ended && audio.readyState >= 3,\n  };\n}\n\nfunction createLipSync(track, clock, { release = 0.08 } = {}) {\n  let open = 0;\n  return {\n    update(dt) {\n      const playing = clock.playing();\n      const t = clock.time();\n      const target = playing ? sampleEnvelope(track, t) : 0;\n      const k = target >= open ? 1 : 1 - Math.exp(-Math.max(dt, 0) / release);\n      open += (target - open) * k;\n      if (open < 0.004) open = 0;\n      return { open, time: t, active: playing };\n    },\n  };\n}\n```\n\nThe real one also moves the mouth's width (round for \"oo\", wide for \"ee\"), follows the voice's exact mouth shapes when the engine reported them, and polls the `BeatTracker` for talking gestures. The delay is the \"Lip timing\" slider: 20 ms was the value the owner found right on their laptop (commit `f678ead`)."
+  },
+  "tags": [
+    "lip-sync",
+    "audio",
+    "timing",
+    "animation",
+    "javascript"
+  ],
+  "resources": [
+    {
+      "title": "THREE-DIMENSION: speech/sync.js",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/frontend/src/speech/sync.js"
+    },
+    {
+      "title": "THREE-DIMENSION: speech/panel.js (the Lip timing slider)",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/frontend/src/speech/panel.js"
+    },
+    {
+      "title": "THREE-DIMENSION: backend/app/visemes.py (exact mouth shapes)",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/backend/app/visemes.py"
+    },
+    {
+      "title": "MDN: HTMLMediaElement.currentTime",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/currentTime"
+    },
+    {
+      "title": "MDN: HTMLMediaElement.readyState",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/readyState"
+    },
+    {
+      "title": "MDN: AudioContext.outputLatency",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/AudioContext/outputLatency"
+    }
+  ],
+  "teacherTip": "Ask: 'What happens if the audio buffers for a second?' With a timer the mouth keeps talking into silence. With the audio clock it waits. That one choice removes a whole class of bugs.",
+  "nextStep": "Next: moods. A face and a posture that stay, blend over 0.6 s, and keep while the avatar talks."
+}

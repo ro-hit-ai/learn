@@ -1,0 +1,118 @@
+{
+  "slug": "avt-gestures",
+  "order": 2,
+  "title": "Named joints and gestures that fade in and out",
+  "estMinutes": 75,
+  "objectives": [
+    "Explain why THREE-DIMENSION's gestures only touch 16 joints by name",
+    "Describe a gesture as a pose that is a function of time",
+    "Fade gestures in and out with a small state machine and an eased weight",
+    "Layer several gestures over an idle pose with linear interpolation"
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Write the two pieces at the heart of THREE-DIMENSION's animator (`frontend/src/avatar/index.js`). **`advance(layer, dt)`** moves one playing gesture on: time, fade in, hold, fade out. **`blendInto(rot, pose, w)`** moves the current joint angles towards a gesture's pose by a weight. Press **Run** (Ctrl+Enter) to see the console and the tests.",
+    "starterFiles": {
+      "index.js": "const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);\nconst lerp = (a, b, t) => a + (b - a) * t;\n\n// A gesture: { duration, fadeIn, fadeOut, pose(t) -> { joint: [x, y, z] } } (radians)\n// A layer is one playing gesture: { gesture, t: 0, k: 0, state: 'in' }\n//   t: seconds since it started, k: how far it has faded in (0..1), state: 'in' | 'hold' | 'out'\n\nfunction advance(layer, dt) {\n  // TODO 1: add dt to layer.t\n  // TODO 2: while 'in', raise k by dt / fadeIn; at 1, clamp it and switch to 'hold'\n  // TODO 3: when t reaches duration - fadeOut (from 'in' or 'hold'), switch to 'out'\n  // TODO 4: while 'out', lower k by dt / fadeOut (it may go below 0: that means finished)\n}\n\nfunction blendInto(rot, pose, w) {\n  // TODO: for every joint in pose that rot also has, move its 3 angles from rot towards pose by w (use lerp)\n  // joints rot does not have are ignored\n}\n\nconst wave = { duration: 2, fadeIn: 0.4, fadeOut: 0.5, pose: () => ({ shoulder_r: [0, 0, -1.35] }) };\nconst layer = { gesture: wave, t: 0, k: 0, state: 'in' };\nfor (let i = 0; i < 10; i++) advance(layer, 0.05);\nconsole.log(layer.state, layer.k.toFixed(2)); // should print: hold 1.00\n"
+    },
+    "tests": [
+      {
+        "name": "fades in and holds",
+        "code": "const l = { gesture: { duration: 3, fadeIn: 0.5, fadeOut: 0.5, pose: () => ({}) }, t: 0, k: 0, state: 'in' };\nfor (let i = 0; i < 4; i++) advance(l, 0.1);\nexpect(l.state).toBe('in');\nexpect(Math.round(l.k * 100)).toBe(80);\nadvance(l, 0.1); advance(l, 0.1);\nexpect(l.state).toBe('hold');\nexpect(l.k).toBe(1);"
+      },
+      {
+        "name": "time moves on",
+        "code": "const l = { gesture: { duration: 3, fadeIn: 0.5, fadeOut: 0.5, pose: () => ({}) }, t: 0, k: 0, state: 'in' };\nadvance(l, 0.25); advance(l, 0.25);\nexpect(l.t).toBe(0.5);"
+      },
+      {
+        "name": "starts fading out before the end",
+        "code": "const l = { gesture: { duration: 2, fadeIn: 0.2, fadeOut: 0.5, pose: () => ({}) }, t: 0, k: 0, state: 'in' };\nfor (let i = 0; i < 14; i++) advance(l, 0.1);\nexpect(l.state).toBe('hold');\nadvance(l, 0.1);\nexpect(l.state).toBe('out');\nexpect(Math.round(l.k * 100)).toBe(80);"
+      },
+      {
+        "name": "finishes with k at or below 0",
+        "code": "const l = { gesture: { duration: 1, fadeIn: 0.2, fadeOut: 0.4, pose: () => ({}) }, t: 0, k: 0, state: 'in' };\nfor (let i = 0; i < 20; i++) advance(l, 0.1);\nexpect(l.state).toBe('out');\nexpect(l.k <= 0).toBe(true);"
+      },
+      {
+        "name": "blends by weight",
+        "code": "const rot = { head: [0, 0, 0], neck: [0.2, 0, 0] };\nblendInto(rot, { head: [1, 0.5, -1] }, 0.5);\nexpect(rot.head).toEqual([0.5, 0.25, -0.5]);\nexpect(rot.neck).toEqual([0.2, 0, 0]);"
+      },
+      {
+        "name": "weight 0 changes nothing, 1 takes the pose",
+        "code": "const rot = { head: [0.1, 0.2, 0.3] };\nblendInto(rot, { head: [1, 1, 1] }, 0);\nexpect(rot.head).toEqual([0.1, 0.2, 0.3]);\nblendInto(rot, { head: [1, 1, 1] }, 1);\nexpect(rot.head).toEqual([1, 1, 1]);"
+      },
+      {
+        "name": "unknown joints are ignored",
+        "code": "const rot = { head: [0, 0, 0] };\nblendInto(rot, { tail: [1, 1, 1] }, 1);\nexpect(Object.keys(rot)).toEqual(['head']);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Build a small animator. `createAnimator(jointNames)` returns:\n\n- `play(gesture)`: starts the gesture and returns a **Promise** that resolves when it has faded out completely.\n- `update(dt)`: returns `{ joint: [x, y, z] }` for every name in `jointNames`. Start every joint at `[0, 0, 0]`, then for each playing layer: `advance` it, take `w = easeInOutCubic(k clamped to 0..1)`, and `blendInto` its `pose(layer.t)`. Layers played later are blended later, so they win. Finished layers (state `'out'` and `k <= 0`) resolve their promise and are removed.\n- `playing()`: how many layers are still playing.\n\nCopy `easeInOutCubic`, `lerp`, `advance` and `blendInto` from the practice.",
+    "starterCode": "// Copy easeInOutCubic, lerp, advance and blendInto from the practice here.\n\nfunction createAnimator(jointNames) {\n  // return { play(gesture) -> Promise, update(dt) -> rot, playing() -> number of layers }\n}\n",
+    "tests": [
+      {
+        "name": "rests at zero with nothing playing",
+        "code": "const a = createAnimator(['head', 'neck']);\nexpect(a.update(0.1)).toEqual({ head: [0, 0, 0], neck: [0, 0, 0] });"
+      },
+      {
+        "name": "a held gesture shows its full pose",
+        "code": "const a = createAnimator(['head']);\na.play({ duration: 5, fadeIn: 0.2, fadeOut: 0.2, pose: () => ({ head: [0.4, 0, 0] }) });\nlet r; for (let i = 0; i < 10; i++) r = a.update(0.05);\nexpect(r.head[0]).toBe(0.4);"
+      },
+      {
+        "name": "fading in uses the eased weight",
+        "code": "const a = createAnimator(['head']);\na.play({ duration: 5, fadeIn: 1, fadeOut: 0.2, pose: () => ({ head: [1, 0, 0] }) });\nconst r = a.update(0.25);\nexpect(Math.round(r.head[0] * 1000)).toBe(63);"
+      },
+      {
+        "name": "the promise resolves and the layer goes away",
+        "code": "const a = createAnimator(['head']);\nlet done = false;\na.play({ duration: 0.6, fadeIn: 0.1, fadeOut: 0.2, pose: () => ({ head: [1, 0, 0] }) }).then(() => { done = true; });\nfor (let i = 0; i < 30; i++) a.update(0.05);\nawait sleep(0);\nexpect(done).toBe(true);\nexpect(a.playing()).toBe(0);\nexpect(a.update(0.05).head).toEqual([0, 0, 0]);"
+      },
+      {
+        "name": "a later gesture wins where both move a joint",
+        "code": "const a = createAnimator(['head']);\na.play({ duration: 5, fadeIn: 0.1, fadeOut: 0.1, pose: () => ({ head: [1, 0, 0] }) });\na.play({ duration: 5, fadeIn: 0.1, fadeOut: 0.1, pose: () => ({ head: [-1, 0, 0] }) });\nlet r; for (let i = 0; i < 5; i++) r = a.update(0.05);\nexpect(r.head[0]).toBe(-1);"
+      },
+      {
+        "name": "unknown joints in a pose do not appear",
+        "code": "const a = createAnimator(['head']);\na.play({ duration: 5, fadeIn: 0.1, fadeOut: 0.1, pose: () => ({ tail: [1, 0, 0] }) });\nexpect(Object.keys(a.update(0.2))).toEqual(['head']);"
+      }
+    ],
+    "rubric": "All 6 tests pass. Every frame starts from rest, layers are blended in the order they were played, the weight is eased, and finished layers resolve and are removed in the same update.",
+    "hints": [
+      "Keep the `resolve` function of each promise on its layer: `new Promise((resolve) => layers.push({ ..., resolve }))`.",
+      "Build a fresh `rot` object every update with `Object.fromEntries(jointNames.map(...))`.",
+      "Remove finished layers with `filter` after you have resolved them."
+    ],
+    "solutionMd": "```js\nfunction createAnimator(jointNames) {\n  let layers = [];\n  return {\n    play(gesture) {\n      return new Promise((resolve) => layers.push({ gesture, t: 0, k: 0, state: 'in', resolve }));\n    },\n    update(dt) {\n      const rot = Object.fromEntries(jointNames.map((n) => [n, [0, 0, 0]]));\n      for (const layer of layers) {\n        advance(layer, dt);\n        const w = easeInOutCubic(Math.max(0, Math.min(1, layer.k)));\n        blendInto(rot, layer.gesture.pose(layer.t), w);\n      }\n      for (const l of layers) if (l.state === 'out' && l.k <= 0) l.resolve();\n      layers = layers.filter((l) => !(l.state === 'out' && l.k <= 0));\n      return rot;\n    },\n    playing: () => layers.length,\n  };\n}\n```\n\nTHREE-DIMENSION's real `update` starts from the idle pose (breathing and sway), adds the mood's posture, then blends the layers exactly like this. It also clamps `dt` to 0.1 s and lets a quiet talking beat skip itself instead of cutting off a gesture the user asked for."
+  },
+  "tags": [
+    "animation",
+    "state-machine",
+    "easing",
+    "avatar",
+    "gestures"
+  ],
+  "resources": [
+    {
+      "title": "THREE-DIMENSION: avatar/index.js (the interface and animator)",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/frontend/src/avatar/index.js"
+    },
+    {
+      "title": "THREE-DIMENSION: avatar/gestures.js (idle, wave, nod, think)",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/frontend/src/avatar/gestures.js"
+    },
+    {
+      "title": "THREE-DIMENSION: avatar/rig.js (the 16 joint names)",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/frontend/src/avatar/rig.js"
+    },
+    {
+      "title": "Easing functions cheat sheet",
+      "url": "https://easings.net/"
+    },
+    {
+      "title": "three.js manual: scene graph",
+      "url": "https://threejs.org/manual/#en/scenegraph"
+    }
+  ],
+  "teacherTip": "Ask: 'Could you swap the body tomorrow without touching a gesture?' If yes, your boundary is right. That one rule is why THREE-DIMENSION could add two realistic bodies later.",
+  "nextStep": "Next: a real rigged body from a file, and how its bones follow your 16 named joints."
+}

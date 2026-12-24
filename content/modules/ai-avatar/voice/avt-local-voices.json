@@ -1,0 +1,119 @@
+{
+  "slug": "avt-local-voices",
+  "order": 1,
+  "title": "Local speech behind an interface",
+  "estMinutes": 120,
+  "objectives": [
+    "Put a text-to-speech engine behind a small interface, with a fake that makes tones for tests",
+    "Call a system program safely: a list of arguments and stdin, never a shell string with the text in it",
+    "Turn a WAV file into a mouth-opening envelope (RMS, gate, fast attack and slower release)",
+    "Return one error shape: 422 for bad input, 503 when no voice is available"
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build `speech-lab`, the speech part of THREE-DIMENSION in four files: `engines.py`, `lipsync.py`, `app.py` and `test_api.py`. It runs with the fake engine everywhere; eSpeak NG is optional. No download beyond the Python packages (a few MB).",
+    "steps": [
+      {
+        "text": "Make the project folder and go into it",
+        "command": "mkdir speech-lab && cd speech-lab",
+        "powershell": "mkdir speech-lab; cd speech-lab"
+      },
+      {
+        "text": "Create the project's environment",
+        "py": "project-init"
+      },
+      {
+        "text": "Activate it (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Install the packages (a few MB)",
+        "py": "install",
+        "args": "fastapi uvicorn httpx pytest"
+      },
+      {
+        "text": "Stage 1: create `engines.py` from the lesson (the interface, `make_wav`, `FakeEngine`, `EspeakEngine`)."
+      },
+      {
+        "text": "Stage 2: create `lipsync.py` (`read_wav`, `compute_envelope`)."
+      },
+      {
+        "text": "Stage 3: create `app.py` and `test_api.py`."
+      },
+      {
+        "text": "Run the tests: 8 should pass",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Start the server",
+        "command": "uvicorn app:app --reload --port 8000"
+      },
+      {
+        "text": "Open http://127.0.0.1:8000/docs and send `{\"text\": \"Hello there. How are you?\"}` to POST /api/speech. Look at the envelope: where are the two words, where is the pause?"
+      },
+      {
+        "text": "Optional, Linux: install eSpeak NG (`sudo apt install espeak-ng`), set SPEECH_ENGINE=espeak and restart the server",
+        "py": "env",
+        "args": "SPEECH_ENGINE=espeak"
+      },
+      {
+        "text": "Send text with a quote, a semicolon and `$(whoami)` in it. Nothing runs, because the text goes in on stdin, never into a command line."
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste:\n\n1. Your test run (8 passed).\n2. The first 20 values of the envelope for `Hello there.`\n\nThen answer in 5 to 7 sentences: why does THREE-DIMENSION have a `SpeechEngine` interface at all, when it only ever had one voice at a time? Why is `subprocess.run([exe, \"-w\", path, \"--stdin\"], input=text)` safe and `subprocess.run(f\"espeak-ng '{text}'\", shell=True)` not? Why does the mouth open faster than it closes?",
+    "rubric": "8 tests pass; the envelope rises from 0 to near 1 and falls back in the pause. Interface: SAPI on Windows, eSpeak NG on Linux, Piper later, and the fake for tests all plug in without changing the routes. Safety: with a list of arguments and stdin the text is data; with a shell string a quote ends the argument and the rest runs as a command. Attack and release: lips part quickly on a sound and relax more slowly; a symmetric filter looks like chewing.",
+    "hints": [
+      "Look at how the route gets its engine: `Depends(get_engine)`. What do the tests replace it with?",
+      "What does the shell do with `'; rm -rf ~; echo '` inside a quoted string?",
+      "Try `ATTACK_MS = RELEASE_MS = 35` and watch the mouth in the next lesson."
+    ],
+    "solutionMd": "Your envelope will look like this (the fake engine is the same every time): the first word, then the mouth closing in the short pause, then the second word starts:\n\n```text\n[0.0, 0.0, 0.364, 0.689, 0.848, 0.925, 0.963, 0.982, 0.991, 0.996, 0.998, 0.999, 0.999, 1.0, 1.0, 1.0, 0.95, 0.665, 0.465, 0.503]\n```\n\nA good answer: \"The interface is what let THREE-DIMENSION start with Windows' own SAPI voices, add eSpeak NG for Linux and Piper for natural voices, and test everything with a fake, without changing one route. The tests swap the engine through `dependency_overrides`, so they run in milliseconds and need no voice installed. With a list of arguments there is no shell: the program gets the text as bytes on stdin, so quotes and `$(...)` are just characters. With `shell=True` and the text in the string, a quote closes the argument and whatever follows is run as a command. The mouth opens in about 35 ms and closes in about 70 ms because lips part quickly at the start of a sound and relax more slowly; equal times make it look like chewing.\""
+  },
+  "tags": [
+    "fastapi",
+    "tts",
+    "subprocess",
+    "security",
+    "testing"
+  ],
+  "resources": [
+    {
+      "title": "THREE-DIMENSION: backend/app/tts.py (SAPI, eSpeak NG, Piper, fake)",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/backend/app/tts.py"
+    },
+    {
+      "title": "THREE-DIMENSION: backend/app/lipsync.py (the envelope)",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/backend/app/lipsync.py"
+    },
+    {
+      "title": "THREE-DIMENSION: backend/app/speech.py (the routes)",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/backend/app/speech.py"
+    },
+    {
+      "title": "THREE-DIMENSION: docs/SPEECH.md",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/docs/SPEECH.md"
+    },
+    {
+      "title": "THREE-DIMENSION pull request #19: Speech on Linux: eSpeak NG and optional Piper voices",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/pull/19"
+    },
+    {
+      "title": "Python: subprocess, security considerations",
+      "url": "https://docs.python.org/3/library/subprocess.html#security-considerations"
+    },
+    {
+      "title": "Python: wave module",
+      "url": "https://docs.python.org/3/library/wave.html"
+    },
+    {
+      "title": "eSpeak NG",
+      "url": "https://github.com/espeak-ng/espeak-ng"
+    }
+  ],
+  "teacherTip": "Ask: 'Which test would fail if someone put the text in the command line?' Then write that test: send a semicolon and check the fake got the whole text.",
+  "nextStep": "Next: the page. The mouth looks the envelope up on the audio's own clock, so it can never drift from the sound."
+}

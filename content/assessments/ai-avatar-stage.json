@@ -1,0 +1,88 @@
+{
+ "slug": "ai-avatar-stage",
+ "title": "The stage, the body and gestures",
+ "scope": "topic",
+ "ref": "ai-avatar/stage",
+ "passMark": 70,
+ "timeLimitMin": 15,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "mcq",
+   "tag": "threejs",
+   "prompt": "The avatar on a new three.js stage is completely black. What is the most likely cause?",
+   "options": [
+    "The camera is too far away",
+    "It uses MeshStandardMaterial and the scene has no lights",
+    "The renderer has no pixel ratio",
+    "Shadows are switched on"
+   ],
+   "answer": 1,
+   "explanation": "Lit materials such as MeshStandardMaterial need lights. MeshBasicMaterial would show its colour without any."
+  },
+  {
+   "id": "q2",
+   "type": "mcq",
+   "tag": "vite-proxy",
+   "prompt": "Why does THREE-DIMENSION's page call `/api/...` on its own address in development?",
+   "options": [
+    "Vite's proxy passes /api to FastAPI on port 8000, so there is one origin and no CORS",
+    "FastAPI runs inside Vite",
+    "Browsers cannot call port 8000",
+    "It makes the API faster"
+   ],
+   "answer": 0,
+   "explanation": "One origin for the page and the API: no CORS setup, and the same paths as behind one server in production."
+  },
+  {
+   "id": "q3",
+   "type": "predict-output",
+   "tag": "gestures",
+   "prompt": "What does this print?",
+   "code": "const lerp = (a, b, t) => a + (b - a) * t;\nconst rot = { head: [0, 0, 0] };\nfor (const [pose, w] of [[[1, 0, 0], 1], [[-1, 0, 0], 0.5]]) {\n  rot.head = rot.head.map((v, i) => lerp(v, pose[i], w));\n}\nconsole.log(rot.head[0]);",
+   "answer": "0",
+   "explanation": "The first layer at weight 1 takes the head to 1. The second moves it halfway towards -1: 1 + (-1 - 1) * 0.5 = 0. Later layers win in proportion to their weight."
+  },
+  {
+   "id": "q4",
+   "type": "multi",
+   "tag": "avatar",
+   "prompt": "Which follow from THREE-DIMENSION's rule that gestures touch joints only by name?",
+   "options": [
+    "A new rigged body can be added without changing any gesture",
+    "Gestures must be keyframed in Blender",
+    "Every rig must keep the 16 joint names (tests check it)",
+    "Gesture code may reach into a rig's meshes"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": "Named joints are the contract. Any body that keeps the names and the rest pose works with every gesture; reaching into meshes would break that."
+  },
+  {
+   "id": "q5",
+   "type": "short",
+   "tag": "retargeting",
+   "prompt": "In retargeting, the bone's world rotation each frame is the joint's world rotation multiplied by which rotation, found once at load?",
+   "answer": [
+    "neutral"
+   ],
+   "explanation": "The neutral rotation: what the bone's rotation would be in our zero pose. It corrects for the model's own rest pose (an A-pose for Rocketbox)."
+  },
+  {
+   "id": "q6",
+   "type": "mcq",
+   "tag": "licences",
+   "prompt": "Before putting a free 3D model into the project, which is the most important check?",
+   "options": [
+    "Its polygon count",
+    "Its licence allows your use, and the licence file is kept next to it",
+    "That it is in GLB format",
+    "That it was made in 2026"
+   ],
+   "answer": 1,
+   "explanation": "THREE-DIMENSION picked Microsoft Rocketbox (MIT), keeps the licence beside the file and lists every model in THIRD_PARTY.md."
+  }
+ ]
+}

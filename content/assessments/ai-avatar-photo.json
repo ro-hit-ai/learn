@@ -1,0 +1,92 @@
+{
+ "slug": "ai-avatar-photo",
+ "title": "From a photo to a face",
+ "scope": "topic",
+ "ref": "ai-avatar/photo",
+ "passMark": 70,
+ "timeLimitMin": 15,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "mcq",
+   "tag": "checks",
+   "prompt": "A photo has one face but it is small (200 px wide; the minimum is 120 and 240 looks best). What does the upload do?",
+   "options": [
+    "Rejects it",
+    "Accepts it with a warning that the texture will be soft",
+    "Accepts it silently",
+    "Asks for a second photo"
+   ],
+   "answer": 1,
+   "explanation": "Small is a soft, non-hard check: the photo is stored and the person is told why it may look soft. Only hard failures reject."
+  },
+  {
+   "id": "q2",
+   "type": "multi",
+   "tag": "testing",
+   "prompt": "How do THREE-DIMENSION's backend tests check the upload without real photos?",
+   "options": [
+    "A FakeFaceDetector returns known faces",
+    "dependency_overrides swaps the detector and settings",
+    "Images are generated with Pillow",
+    "A few real selfies are kept in tests/"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explanation": "No photo of a real person is ever committed. The fake detector plus generated images test every rule."
+  },
+  {
+   "id": "q3",
+   "type": "predict-output",
+   "tag": "colour",
+   "prompt": "What does this print?",
+   "code": "import statistics\npx = sorted([224] * 8 + [30, 255])\nn = len(px)\nkept = [p for i, p in enumerate(px) if 0.15 * n <= i < 0.85 * n]\nprint(len(kept), statistics.median(kept), round(sum(px) / n))",
+   "answer": "7 224 208",
+   "explanation": "Ranks 2 to 8 are kept (1.5 <= i < 8.5): the shadow (30) and the highlight (255) go, and the median is the skin, 224. The plain mean of all ten would be 208, too dark."
+  },
+  {
+   "id": "q4",
+   "type": "mcq",
+   "tag": "geometry",
+   "prompt": "With y pointing down, the right eye at (100, 100) and the left eye at (200, 110), what is `eye_roll_degrees`?",
+   "options": [
+    "About -5.7",
+    "About 5.7",
+    "About 84.3",
+    "0"
+   ],
+   "answer": 1,
+   "explanation": "atan2(10, 100) is about 5.71 degrees, positive because the left eye (image right) is lower."
+  },
+  {
+   "id": "q5",
+   "type": "mcq",
+   "tag": "subprocess",
+   "prompt": "Why does the landmark model run in its own virtual environment, called as a subprocess?",
+   "options": [
+    "It is faster that way",
+    "Its dependencies (another OpenCV build) would clash with the project's, and it stays optional with a fallback",
+    "Python cannot load MediaPipe",
+    "To hide it from the tests"
+   ],
+   "answer": 1,
+   "explanation": "Isolation: the project's environment is not changed, a crash cannot take the server down, and when it is not set up the app keeps its older estimate and says why."
+  },
+  {
+   "id": "q6",
+   "type": "short",
+   "tag": "least-squares",
+   "prompt": "What is the name of least squares with a penalty on large weights, used to keep the fitted face plausible?",
+   "answer": [
+    "ridge",
+    "regularis",
+    "regulariz",
+    "tikhonov"
+   ],
+   "explanation": "Ridge regression (regularised least squares): a face the model finds unlikely costs more, so noise cannot make a strange head."
+  }
+ ]
+}
