@@ -2109,5 +2109,115 @@
       "Wrote my explain-back note",
       "Passed the Build a talking 3D avatar module test"
     ]
+  },
+  {
+    "day": 115,
+    "title": "Avatar: eyes and skin that look real",
+    "goals": [
+      "Shade, highlights and a median",
+      "Detail that fades out in time"
+    ],
+    "lessonSlugs": [
+      "avt-eyes-skin"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 116,
+    "title": "Avatar: hair measured from a photo",
+    "goals": [
+      "Measurements in eye distances",
+      "Build it, then measure it again"
+    ],
+    "lessonSlugs": [
+      "avt-hair-measure"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 117,
+    "title": "Avatar: a clean microphone",
+    "goals": [
+      "A gate that follows the room",
+      "Telling a voice from a car"
+    ],
+    "lessonSlugs": [
+      "avt-clean-mic"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 118,
+    "title": "Avatar: touch it, and let it present",
+    "goals": [
+      "Find the touched part of a 3D figure",
+      "Slides from plain text"
+    ],
+    "lessonSlugs": [
+      "avt-touch-present"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 119,
+    "title": "Avatar: matching, and a private no",
+    "goals": [
+      "A fair score for both sides",
+      "What an answer gives away"
+    ],
+    "lessonSlugs": [
+      "avt-matching"
+    ],
+    "practiceTasks": [],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
+  },
+  {
+    "day": 120,
+    "title": "Avatar: how it was really built",
+    "goals": [
+      "Read a project's history",
+      "Tell your own project's story"
+    ],
+    "lessonSlugs": [
+      "avt-how-we-built-it"
+    ],
+    "practiceTasks": [
+      "Take the topic assessment: Realism, sound and the story"
+    ],
+    "checklist": [
+      "Read the theory",
+      "Did the practice",
+      "Submitted the assignment",
+      "Wrote my explain-back note"
+    ]
   }
 ]

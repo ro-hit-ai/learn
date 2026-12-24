@@ -301,11 +301,11 @@ Everything that needs an account, Postgres or SQS is marked "not run". Cloud fac
 
 ---
 
-## Module L: Build a talking 3D avatar (STRETCH, added 24 Dec 2026). 20 lessons, about 29 h
+## Module L: Build a talking 3D avatar (STRETCH, added 24 Dec 2026). 26 lessons, about 38 h
 
 How THREE-DIMENSION (Avatar Studio, github.com/ro-hit-ai/THREE-DIMENSION) was built, one feature per lesson, in the order it
 happened. Each lesson gives the idea, the real files and pull requests, and a small piece to rebuild by hand. Everything is free and
-local: the labs use fake engines by default, and Ollama, eSpeak NG and MediaPipe are optional. It comes after module K, as days 104 to 114.
+local: the labs use fake engines by default, and Ollama, eSpeak NG and MediaPipe are optional. It comes after module K, as days 104 to 114, with L21 to L26 (topic `polish`) as days 115 to 120.
 
 | # | Slug | Topics | Run mode | Hours |
 |---|---|---|---|---|
@@ -329,8 +329,14 @@ local: the labs use fake engines by default, and Ollama, eSpeak NG and MediaPipe
 | L18 | `avt-rooms-lab` | Lab: a room server in FastAPI, and two tabs that meet | Local Lab | 2 |
 | L19 | `avt-dating-profiles` | Private profiles: sign-up done carefully | Pyodide | 1.5 |
 | L20 | `avt-tests-ci` | Tests, fakes and render checks in CI | Local Lab | 2 |
+| L21 | `avt-eyes-skin` | Making eyes and skin look real | JS worker | 1.5 |
+| L22 | `avt-hair-measure` | Hair measured from a photo | Pyodide | 1.5 |
+| L23 | `avt-clean-mic` | A clean microphone in live rooms | JS worker | 1.5 |
+| L24 | `avt-touch-present` | The avatar as the menu, and as a presenter | JS worker | 1.5 |
+| L25 | `avt-matching` | Matching people, and a "no" that stays private | Pyodide | 1.5 |
+| L26 | `avt-how-we-built-it` | How the avatar was really built | Pyodide, written assignment | 1.5 |
 
-**Status: written.** Twenty lessons, six topic tests and a module test. Every practice and code assignment was run against its tests
+**Status: written.** Twenty-six lessons, seven topic tests and a module test (which covers L1 to L20). Every practice and code assignment was run against its tests
 (the browser harnesses, run in Node and CPython). The three local labs (`avt-local-voices`, `avt-rooms-lab`, `avt-tests-ci`) were run
 on Linux; the eSpeak NG engine, the lab pages in a real browser and the lab's GitHub workflow were not. The totals below are for
 modules A to I.
@@ -356,9 +362,9 @@ modules A to I.
 
 Plus one topic assessment per topic (about 30) and one module test per module (9).
 
-Optional Module J comes on top: 10 lessons, 17.5 hours, 3 topic tests and a module test. So does the optional project P6: 2 lessons, 9 hours. And the topic "Getting the job": 4 lessons, 7 hours, 1 topic test. And Module K: 9 lessons, 16.5 hours, 3 topic tests and a module test. And Module L: 20 lessons, about 29 hours, 6 topic tests and a module test.
+Optional Module J comes on top: 10 lessons, 17.5 hours, 3 topic tests and a module test. So does the optional project P6: 2 lessons, 9 hours. And the topic "Getting the job": 4 lessons, 7 hours, 1 topic test. And Module K: 9 lessons, 16.5 hours, 3 topic tests and a module test. And Module L: 26 lessons, about 38 hours, 7 topic tests and a module test.
 
-## Study plan: 84 study days (12 core weeks + 2 stretch weeks, 6 days each), then optional Days 85–114
+## Study plan: 84 study days (12 core weeks + 2 stretch weeks, 6 days each), then optional Days 85–120
 
 About 3 hours a day, 6 days a week. The 7th day is a rest or review day and is not numbered. The day-by-day
 plan is `content/plan/ai-plan.json`.
@@ -384,6 +390,7 @@ plan is `content/plan/ai-plan.json`.
 | 16–17 | 95–97 | **Optional**: getting the job (CV and GitHub, presenting, behavioural questions, take-home task) |
 | 17–18 | 98–103 | **Optional, module K**: coding agents, background jobs and data pipelines, AI in the cloud (Module K test) |
 | 18–19 | 104–114 | **Optional, module L**: build a talking 3D avatar: stage, photo to face, voice, AI chat, live rooms, shipping (Module L test) |
+| 20 | 115–120 | **Optional, module L**: eyes and skin, hair from a photo, clean microphone, touch and presenter, private matching, how it was built |
 
 ## LLM labs: cost and safety rules
 

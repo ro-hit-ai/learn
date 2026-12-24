@@ -1,0 +1,109 @@
+{
+  "slug": "avt-hair-measure",
+  "order": 2,
+  "title": "Hair measured from a photo",
+  "estMinutes": 90,
+  "objectives": [
+    "Measure in eye distances so the size of the photo doesn't matter",
+    "Use medians, and return None when something can't be read",
+    "Allow for a camera that's close to the face",
+    "Check a result by measuring it again"
+  ],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Measure hair the way `backend/app/hair.py` does, on small masks made of text.\n\n- `half_width(mask, top, bottom, px)`: half the width of head and hair in eye distances.\n- `is_bald(skin, crown, gap=11.0)`: is the colour on top of the head practically skin? The distance is the straight line between two Lab colours.\n\nLoose hairs, rows without a person and photos cut off at the side are all in the tests.",
+    "starterFiles": {
+      "main.py": "def half_width(mask, top, bottom, px):\n    \"\"\"Half the width of head and hair, in eye distances, over the rows top..bottom (bottom not included).\n\n    mask: rows of text, \"#\" = person, \".\" = wall. px: pixels per eye distance.\n    One row gives (last \"#\" - first \"#\" + 1) / 2 / px. The answer is the median, rounded to 3 places.\n    Skip rows without a person, and rows where the person touches the left or right edge.\n    Fewer than 4 usable rows: None.\n    \"\"\"\n\n\ndef is_bald(skin, crown, gap=11.0):\n    \"\"\"True when the colour on top of the head is closer to the skin than gap. Both are Lab colours (L, a, b).\"\"\"\n\n\nHEAD = [\n    \"....................\",\n    \".......######.......\",\n    \".....##########.....\",\n    \"....############....\",\n    \"....############....\",\n    \"....############..#.\",\n    \"....############....\",\n]\nprint(half_width(HEAD, 2, 7, px=5))\n"
+    },
+    "tests": [
+      {
+        "name": "a plain head",
+        "code": "mask = [\"..######..\"] * 5\nassert half_width(mask, 0, 5, px=5) == 0.6"
+      },
+      {
+        "name": "one loose hair doesn't count",
+        "code": "mask = [\"...####...\"] * 5 + [\"...####.#.\"]\nassert half_width(mask, 0, 6, px=4) == 0.5"
+      },
+      {
+        "name": "only the rows asked for",
+        "code": "mask = [\".########.\"] * 4 + [\"....##....\"] * 4\nassert half_width(mask, 4, 8, px=2) == 0.5 and half_width(mask, 0, 4, px=2) == 2.0"
+      },
+      {
+        "name": "cut off by the photo",
+        "code": "mask = [\"######....\"] * 6\nassert half_width(mask, 0, 6, px=5) is None\nassert half_width([row[::-1] for row in mask], 0, 6, px=5) is None\nassert half_width(mask + [\"..##......\"] * 4, 0, 10, px=2) == 0.5"
+      },
+      {
+        "name": "too few rows",
+        "code": "assert half_width([\".##.\"] * 3, 0, 3, px=1) is None and half_width([\".##.\"] * 4, 0, 4, px=1) == 1.0\nassert half_width([\".##.\"] * 3 + [\"....\"] * 5, 0, 8, px=1) is None"
+      },
+      {
+        "name": "bald or not",
+        "code": "assert is_bald((70, 14, 18), (68, 15, 17)) is True\nassert is_bald((70, 14, 18), (25, 4, 6)) is False\nassert is_bald((70, 0, 0), (59, 0, 0)) is False"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "`seen_at` says where the edge of the hair appears in the photo when the hair stands `stand` metres off the head. Write the way back, and the check.\n\n- `stand_for(seen, bare, most=0.035)`: `seen_at` solved for `stand`, never below 0 and never above `most`.\n- `worst_error(photo, bare)`: two lists with one value per direction. For each measured value: build with `stand_for`, measure again with `seen_at`, and compare with the photo. Return the largest difference. `None` in `photo` means \"not measured\" and is skipped. Nothing measured: `0.0`.",
+    "tests": [
+      {
+        "name": "there and back",
+        "code": "for stand in (0.0, 0.004, 0.012, 0.03):\n    assert stand_for(seen_at(stand, 1.1), 1.1) == pytest.approx(stand, abs=1e-9)"
+      },
+      {
+        "name": "the camera counts",
+        "code": "naive = (1.32 - 1.1) * EYE\nassert stand_for(1.32, 1.1) > (naive - ROOT) / ENVELOPE"
+      },
+      {
+        "name": "limits on both sides",
+        "code": "assert stand_for(1.0, 1.1) == 0 and stand_for(3.0, 1.1) == 0.035 and stand_for(3.0, 1.1, most=0.02) == 0.02"
+      },
+      {
+        "name": "a good photo fits",
+        "code": "assert worst_error([1.3, None, 1.45], [1.1, 1.1, 1.15]) == pytest.approx(0, abs=1e-9)"
+      },
+      {
+        "name": "the check finds what can't be built",
+        "code": "assert worst_error([1.3, 1.0], [1.1, 1.1]) == pytest.approx(0.1 + ROOT * SEEN / EYE)\nassert worst_error([None], [1.1]) == 0.0"
+      }
+    ],
+    "rubric": "All 5 tests pass. The way back undoes every step in the opposite order, with limits at the end. The check uses both functions and skips what wasn't measured.",
+    "hints": [
+      "Undo it from the outside in: minus `bare`, times `EYE / SEEN`, minus `ROOT`, divided by `ENVELOPE`.",
+      "`max(errors, default=0.0)` covers the empty list."
+    ],
+    "starterCode": "EYE = 0.065       # metres between the eyes\nSEEN = 0.855      # the side of the head is further from the camera, so it looks this much smaller\nENVELOPE = 0.9    # how much of the stand shows in the outline\nROOT = 0.0045     # metres: every strand starts this far off the skin\n\n\ndef seen_at(stand, bare):\n    \"\"\"Where the edge of the hair appears in the photo (eye distances).\"\"\"\n    return bare + (stand * ENVELOPE + ROOT) * SEEN / EYE\n\n\ndef stand_for(seen, bare, most=0.035):\n    \"\"\"The way back: how far (metres) the hair must stand off the head, from 0 to most.\"\"\"\n\n\ndef worst_error(photo, bare):\n    \"\"\"Build the hair for each measurement, measure it again, and return the largest difference. None in photo = not measured.\"\"\"\n",
+    "solutionMd": "```python\nEYE = 0.065       # metres between the eyes\nSEEN = 0.855      # the side of the head is further from the camera, so it looks this much smaller\nENVELOPE = 0.9    # how much of the stand shows in the outline\nROOT = 0.0045     # metres: every strand starts this far off the skin\n\n\ndef seen_at(stand, bare):\n    return bare + (stand * ENVELOPE + ROOT) * SEEN / EYE\n\n\ndef stand_for(seen, bare, most=0.035):\n    stand = ((seen - bare) * EYE / SEEN - ROOT) / ENVELOPE\n    return min(most, max(0.0, stand))\n\n\ndef worst_error(photo, bare):\n    errors = [abs(seen_at(stand_for(v, b), b) - v) for v, b in zip(photo, bare) if v is not None]\n    return max(errors, default=0.0)\n```\n\nThe last test shows why the check is worth it. When the photo says the hair lies *inside* the bare head, no hair can match it. The formula answers 0 without a complaint, and only the measurement afterwards shows the gap. In the project the same check runs on the finished 3D hair."
+  },
+  "tags": [
+    "computer-vision",
+    "measurement",
+    "testing",
+    "avatar",
+    "python"
+  ],
+  "resources": [
+    {
+      "title": "THREE-DIMENSION: app/hair.py",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/backend/app/hair.py"
+    },
+    {
+      "title": "THREE-DIMENSION: test/hairvolume.test.js",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/frontend/test/hairvolume.test.js"
+    },
+    {
+      "title": "THREE-DIMENSION pull request #12: hair volume",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/pull/12"
+    },
+    {
+      "title": "THREE-DIMENSION pull request #16: clean ears, true colour",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/pull/16"
+    },
+    {
+      "title": "OpenCV: GrabCut tutorial",
+      "url": "https://docs.opencv.org/4.x/d8/d83/tutorial_py_grabcut.html"
+    }
+  ],
+  "teacherTip": "Draw one mask on paper and measure it with a ruler before you write code. The +1 for the last column is easy to forget.",
+  "nextStep": "Next: from pictures to sound. How does the fan stay out of the microphone?"
+}

@@ -1,0 +1,114 @@
+{
+  "slug": "avt-clean-mic",
+  "order": 3,
+  "title": "A clean microphone in live rooms",
+  "estMinutes": 100,
+  "objectives": [
+    "Compare sound with the room's own noise",
+    "Build a gate with two limits and a hold time",
+    "Recognise a pitch by comparing sound with itself",
+    "Say honestly what a simple filter can't do"
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "The gate from PR #39, without the audio parts. Loudness is a plain list of numbers in dB, one for every 10 ms.\n\n- `background(pieces)`: how loud is the room?\n- `gate(levels, noise, options)`: open or shut, for each 10 ms.\n\nCloser to 0 is louder: −25 dB is a word, −60 dB is a quiet room.",
+    "starterFiles": {
+      "index.js": "/**\n * How loud the room is (dB), from the quietest moment of each quarter of a second.\n * Under 12 pieces (3 seconds) we aren't sure yet: -48. Otherwise the third-quietest of the last 12, but never above -32.\n */\nfunction background(pieces) {\n}\n\n/**\n * levels: loudness in dB, one per 10 ms. Returns true (open) or false (shut) for each.\n *  - Shut: opens at the `enough`-th level in a row that is more than `start` dB over the noise.\n *  - Open: a level more than `stop` dB over the noise keeps it open. After more than `hold` quieter ones in a row it shuts.\n */\nfunction gate(levels, noise, { start = 9, stop = 5, enough = 5, hold = 45 } = {}) {\n}\n\nconst word = [...Array(3).fill(-60), ...Array(8).fill(-25), ...Array(4).fill(-60)];\nconsole.log(gate(word, -60, { hold: 2 })?.map((v) => (v ? '#' : '.')).join(''));\n"
+    },
+    "tests": [
+      {
+        "name": "the room's noise",
+        "code": "expect(background([-60, -61])).toBe(-48);\nexpect(background([-20, -60, -58, -62, -30, -30, -30, -30, -30, -30, -30, -30])).toBe(-58);"
+      },
+      {
+        "name": "only the last three seconds, and never above -32",
+        "code": "expect(background([...Array(5).fill(-90), ...Array(12).fill(-50)])).toBe(-50);\nexpect(background(Array(12).fill(-10))).toBe(-32);\nconst p = Array.from({ length: 12 }, (_, i) => -40 - i);\nbackground(p);\nexpect(p[0]).toBe(-40);"
+      },
+      {
+        "name": "a click is too short",
+        "code": "expect(gate([-60, -10, -10, -60, -10, -10, -60], -60).includes(true)).toBe(false);"
+      },
+      {
+        "name": "a word opens it at the fifth level",
+        "code": "expect(gate(Array(7).fill(-25), -60)).toEqual([false, false, false, false, true, true, true]);"
+      },
+      {
+        "name": "two limits: quieter keeps it open, but doesn't open it",
+        "code": "const soft = -53; // 7 dB over the room\nexpect(gate(Array(20).fill(soft), -60).includes(true)).toBe(false);\nconst g = gate([...Array(5).fill(-25), ...Array(100).fill(soft)], -60);\nexpect(g.at(-1)).toBe(true);"
+      },
+      {
+        "name": "it holds, then shuts",
+        "code": "const g = gate([...Array(5).fill(-25), ...Array(5).fill(-60)], -60, { hold: 3 });\nexpect(g.slice(4)).toEqual([true, true, true, true, false, false]);"
+      },
+      {
+        "name": "a gap between two words isn't chopped",
+        "code": "const g = gate([...Array(5).fill(-25), ...Array(30).fill(-60), ...Array(5).fill(-25), ...Array(45).fill(-60)], -60);\nexpect(g.slice(4).every(Boolean)).toBe(true);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "A passing lorry gets louder and quieter like a word, but it has no pitch. Write the check from PR #47.\n\n- `pitchScore(x, rate, lowest = 80, highest = 400)`: how well does the sound match itself a moment earlier? The steps are in the comment.\n- `isVoice(x, rate)`: `true` when the score is above 0.45.",
+    "tests": [
+      {
+        "name": "a vowel has a pitch",
+        "code": "const x = Array.from({ length: 480 }, (_, i) => Math.sin(2 * Math.PI * 150 * i / 8000) + 0.5 * Math.sin(2 * Math.PI * 300 * i / 8000));\nexpect(pitchScore(x, 8000) > 0.95).toBe(true);\nexpect(isVoice(x, 8000)).toBe(true);"
+      },
+      {
+        "name": "noise has none",
+        "code": "let s = 7;\nconst x = Array.from({ length: 480 }, () => ((s = (s * 16807) % 2147483647) / 2147483647) * 2 - 1);\nexpect(isVoice(x, 8000)).toBe(false);"
+      },
+      {
+        "name": "loudness doesn't matter",
+        "code": "const v = Array.from({ length: 480 }, (_, i) => Math.sin(2 * Math.PI * 200 * i / 8000));\nconst r = (n) => Math.round(n * 1000);\nexpect(pitchScore(v, 8000) > 0.9).toBe(true);\nexpect(r(pitchScore(v.map((a) => a / 10), 8000))).toBe(r(pitchScore(v, 8000)));"
+      },
+      {
+        "name": "silence is no voice, and no NaN",
+        "code": "expect(pitchScore(Array(480).fill(0), 8000)).toBe(0);\nexpect(isVoice(Array(480).fill(0), 8000)).toBe(false);"
+      },
+      {
+        "name": "only the lags asked for",
+        "code": "const x = Array.from({ length: 480 }, (_, i) => Math.sin(2 * Math.PI * 25 * i / 8000));\nconst y = Array.from({ length: 480 }, (_, i) => Math.sin(2 * Math.PI * 100 * i / 8000));\nexpect(pitchScore(x, 8000, 390, 400) > 0.9).toBe(true);\nexpect(pitchScore(y, 8000) > 0.99).toBe(true);\nexpect(pitchScore(y, 8000, 180, 220)).toBe(0);"
+      }
+    ],
+    "rubric": "All 5 tests pass. Every lag uses the same range of i, the score is divided by the loudness of both parts, and silence gives 0.",
+    "hints": [
+      "Three loops aren't needed: one over the lags, one over the samples.",
+      "Start with `best = 0`, then negative scores never win.",
+      "The small `1e-12` prevents dividing by zero."
+    ],
+    "starterCode": "/**\n * How well a sound looks like itself a moment earlier, 0..1. Try every lag (in samples) from ceil(rate / highest) to\n * far = floor(rate / lowest). For each, over i from far to the end:\n *   both = sum of x[i] * x[i - lag],  now = sum of x[i] ** 2,  then = sum of x[i - lag] ** 2\n *   score = both / sqrt(now * then + 1e-12)\n * Return the best score, at least 0.\n */\nfunction pitchScore(x, rate, lowest = 80, highest = 400) {\n}\n\n/** A pitch above 0.45 counts as a voice. */\nfunction isVoice(x, rate) {\n}\n",
+    "solutionMd": "```js\nfunction pitchScore(x, rate, lowest = 80, highest = 400) {\n  const far = Math.floor(rate / lowest);\n  let best = 0;\n  for (let lag = Math.ceil(rate / highest); lag <= far; lag++) {\n    let both = 0, now = 0, then = 0;\n    for (let i = far; i < x.length; i++) {\n      both += x[i] * x[i - lag];\n      now += x[i] * x[i];\n      then += x[i - lag] * x[i - lag];\n    }\n    best = Math.max(best, both / Math.sqrt(now * then + 1e-12));\n  }\n  return best;\n}\n\nfunction isVoice(x, rate) {\n  return pitchScore(x, rate) > 0.45;\n}\n```\n\nThe last test also shows a weakness. A very deep hum scores high at short lags, because it hardly changes in such a short time. That's why the project first removes low sound (below 100 Hz) and turns the remaining lows down before it looks for a pitch. A single check is rarely enough: the gate asks about loudness, length, pitch **and** whether it fits your own voice."
+  },
+  "tags": [
+    "audio",
+    "signal-processing",
+    "realtime",
+    "avatar",
+    "javascript"
+  ],
+  "resources": [
+    {
+      "title": "THREE-DIMENSION: public/audio/voice-gate.js",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/frontend/public/audio/voice-gate.js"
+    },
+    {
+      "title": "THREE-DIMENSION: test/voicegate.test.js",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/frontend/test/voicegate.test.js"
+    },
+    {
+      "title": "THREE-DIMENSION pull request #39: background sounds",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/pull/39"
+    },
+    {
+      "title": "THREE-DIMENSION pull request #47: the surroundings, also while you speak",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/pull/47"
+    },
+    {
+      "title": "MDN: AudioWorklet",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/AudioWorklet"
+    }
+  ],
+  "teacherTip": "Say 'Park' and 'sssst' aloud. Which one has a pitch, and where does it start? That explains the delay and the waiting time.",
+  "nextStep": "Next: the avatar becomes the menu. How does the page know that you mean the hair?"
+}

@@ -1,0 +1,144 @@
+{
+  "slug": "ai-avatar-polish",
+  "title": "Realism, sound and the story",
+  "scope": "topic",
+  "ref": "ai-avatar/polish",
+  "passMark": 70,
+  "timeLimitMin": 18,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "tag": "realism",
+      "prompt": "A lamp is reflected in two of seven samples around the pupil. Which value describes the iris?",
+      "options": [
+        "The average of all seven",
+        "The darkest one",
+        "The median",
+        "The sample nearest to the pupil"
+      ],
+      "answer": 2,
+      "explanation": "The middle value ignores the lamp as long as it covers fewer than half of the samples. The average is pulled up, and the darkest sample may be a lash."
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "tag": "graphics",
+      "prompt": "The skin sparkles when the camera moves away. What's the likely cause?",
+      "options": [
+        "The pores are smaller than a pixel and still drawn",
+        "The key light is much too weak for the face",
+        "The breathing moves the head too quickly",
+        "The median was taken over too few samples"
+      ],
+      "answer": 0,
+      "explanation": "Detail finer than the pixels turns into false patterns that change with every movement. Fade it out by the size of a pixel."
+    },
+    {
+      "id": "q3",
+      "type": "predict-output",
+      "tag": "measurement",
+      "prompt": "What does this print?",
+      "code": "rows = [\"########..\"] * 2 + [\"..######..\"] * 4\nw = [(r.rindex(\"#\") - r.index(\"#\") + 1) / 2 / 5 for r in rows if r.index(\"#\") > 0]\nprint(w[0])",
+      "answer": "0.6",
+      "explanation": "Only the last 4 rows are complete. 6 columns, half of that is 3, divided by 5 pixels per eye distance gives 0.6."
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "tag": "testing",
+      "prompt": "The test builds the hair, looks at it from the camera's place and measures it like a photo. What could it still miss?",
+      "options": [
+        "Hair that's flat at the sides",
+        "Hair that stands too high on top of the head",
+        "A camera that was forgotten when building",
+        "The same wrong constant in both directions"
+      ],
+      "answer": 3,
+      "explanation": "A mistake that's in both the building and the measuring cancels out. That's why the project also checks the bare head against a fixed value."
+    },
+    {
+      "id": "q5",
+      "type": "multi",
+      "tag": "audio",
+      "prompt": "Which belong to a gate that doesn't cut off words?",
+      "options": [
+        "A lower limit for staying open than for opening",
+        "Total silence as soon as it's shut",
+        "A hold time after the last loud moment",
+        "A short delay of the sound"
+      ],
+      "answer": [
+        0,
+        2,
+        3
+      ],
+      "explanation": "Two limits stop the flutter, holding bridges the gap between words, and the delay saves the beginning. Total silence sounds like a broken line, which is why a little is left."
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "tag": "audio",
+      "prompt": "A car passes and gets louder and quieter like a word. How does the project tell it from a voice?",
+      "options": [
+        "Cars are always louder than voices",
+        "The sound has no pitch",
+        "A model recognises the car",
+        "The browser reports the type of sound"
+      ],
+      "answer": 1,
+      "explanation": "Voices repeat many times a second, so the sound matches itself a moment earlier. The noise of a car doesn't."
+    },
+    {
+      "id": "q7",
+      "type": "predict-output",
+      "tag": "ranking",
+      "prompt": "What does this print?",
+      "code": "from math import sqrt\na, b = 1.0, 0.0\nprint(sqrt(a * b), (a + b) / 2)",
+      "answer": "0.0 0.5",
+      "explanation": "The geometric mean needs both sides. The average hides that one person isn't happy with anything."
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "tag": "privacy",
+      "prompt": "Asha would like to meet again. Ravi said no. What does Asha's page get?",
+      "options": [
+        "both: false, and that Ravi has answered",
+        "An error saying it isn't possible",
+        "both: false, just as before he answered",
+        "A message as soon as she opens the chat"
+      ],
+      "answer": 2,
+      "explanation": "The answer is the same as when Ravi hasn't replied. Any difference would tell her about the no."
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "tag": "distributed-state",
+      "prompt": "Both pages change the shared place at the same moment and reach version 5. What's needed?",
+      "options": [
+        "The same tie rule on both pages",
+        "Each page takes the other one's state",
+        "The clock of each computer decides",
+        "Both changes are thrown away"
+      ],
+      "answer": 0,
+      "explanation": "Any rule works as long as both pages apply the same one. Taking the other's state makes them swap, and clocks on two computers differ."
+    },
+    {
+      "id": "q10",
+      "type": "mcq",
+      "tag": "process",
+      "prompt": "The eyes were made 30 % larger and four minutes later put back. What was the real mistake?",
+      "options": [
+        "The change went in without a test",
+        "The two pictures weren't compared at the same scale",
+        "The first value came from an estimate by the AI",
+        "It was taken back too quickly"
+      ],
+      "answer": 1,
+      "explanation": "At the same eye distance the eyes were already the right size. Bring two pictures to the same scale before you judge."
+    }
+  ]
+}

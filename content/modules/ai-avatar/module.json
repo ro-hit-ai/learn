@@ -3,8 +3,8 @@
   "title": "AI · Build a talking 3D avatar",
   "order": 112,
   "track": "ai",
-  "summary": "How THREE-DIMENSION (Avatar Studio) was built, one feature at a time: a three.js stage and gestures, a face from a photo, local speech with lip sync, AI chat, mirror mode, recording, live rooms and shipping. You rebuild a small piece of each by hand.",
-  "estimatedHours": 31,
+  "summary": "How THREE-DIMENSION (Avatar Studio) was built, one feature at a time: a three.js stage and gestures, a face from a photo, local speech with lip sync, AI chat, mirror mode, recording, live rooms, shipping, and the story of how it was built. You rebuild a small piece of each by hand.",
+  "estimatedHours": 40,
   "topics": [
     {
       "slug": "stage",
@@ -41,6 +41,12 @@
       "title": "Shipping it",
       "order": 6,
       "summary": "Private user data done carefully, and tests and render checks in CI."
+    },
+    {
+      "slug": "polish",
+      "title": "Realism, sound and the story",
+      "order": 7,
+      "summary": "Living eyes and skin, hair from a photo, a clean microphone, the avatar as menu and presenter, private matching, and how it was really built."
     }
   ]
 }

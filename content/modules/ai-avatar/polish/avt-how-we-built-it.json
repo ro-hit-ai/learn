@@ -1,0 +1,87 @@
+{
+  "slug": "avt-how-we-built-it",
+  "order": 6,
+  "title": "How the avatar was really built",
+  "estMinutes": 100,
+  "objectives": [
+    "Tell a project's story from its history",
+    "Learn from decisions that were taken back",
+    "Write a decision record others can use",
+    "Describe openly how you worked with a coding agent"
+  ],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Read a project's diary with code. The starter has six real commits from THREE-DIMENSION.\n\n- `parse(line)`: a line of the log as a dict.\n- `area(subject)`: which part of the project was it?\n- `busiest(commits)`: where did the work go?\n- `lived(commits, added, removed)`: how many minutes did something last?\n\nAfterwards you can use it on your own project: `git log --reverse --format=\"%h %aI %s\"`.",
+    "starterFiles": {
+      "main.py": "from datetime import datetime\n\n# Real commits from THREE-DIMENSION: short id, time with its offset, subject (shortened)\nLOG = \"\"\"\\\n64cc5f5 2026-12-17T16:34:08+05:30 Eyes about 30% larger: the photo is looked up nearer each eye's centre\n81e2f17 2026-12-17T16:38:20+05:30 Eyes: magnification 0.32 -> 0.1 so they match the photo's size\n5f4585d 2026-12-17T16:38:20+05:30 Lip timing: take the audio output delay off the clock, with a remembered slider\nf678ead 2026-12-17T16:52:30+05:30 Lip timing default 20 ms (the value the owner found right)\n3807e04 2026-12-21T11:12:48+00:00 Skin: forehead, nose and chin are oilier, and light from behind shows red through the ears\nf918db2 2026-12-21T11:24:58+00:00 Ears: drop the light-through-the-ear term, which ignored the head's own shadow\"\"\"\n\n\ndef parse(line):\n    \"\"\"{\"sha\": ..., \"when\": a datetime, \"subject\": ...}\"\"\"\n\n\ndef area(subject):\n    \"\"\"The part before the first colon, in small letters, when it has at most three words. Otherwise \"other\".\"\"\"\n\n\ndef busiest(commits):\n    \"\"\"[(area, how many)], most first. Areas with the same count keep the order they first appeared in.\"\"\"\n\n\ndef lived(commits, added, removed):\n    \"\"\"Whole minutes between two commits, found by their short ids.\"\"\"\n\n\ncommits = [parse(line) for line in LOG.splitlines()]\nprint(commits[0])\n"
+    },
+    "tests": [
+      {
+        "name": "a line of the log",
+        "code": "from datetime import timedelta\nc = parse(\"64cc5f5 2026-12-17T16:34:08+05:30 Eyes about 30% larger: a b\")\nassert c[\"sha\"] == \"64cc5f5\" and c[\"subject\"] == \"Eyes about 30% larger: a b\"\nassert c[\"when\"].hour == 16 and c[\"when\"].utcoffset() == timedelta(hours=5, minutes=30)"
+      },
+      {
+        "name": "the area",
+        "code": "assert area(\"Lip timing: take the delay off\") == \"lip timing\" and area(\"Ears: drop: it\") == \"ears\""
+      },
+      {
+        "name": "no area",
+        "code": "assert area(\"Fix the page\") == \"other\"\nassert area(\"Eyes about 30% larger: the photo\") == \"other\""
+      },
+      {
+        "name": "where the work went",
+        "code": "cs = [parse(f\"a 2026-12-17T10:00:00+00:00 {s}\") for s in (\"Hair: a\", \"Eyes: b\", \"Fix\", \"eyes: c\", \"Skin: d\")]\nassert busiest(cs) == [(\"eyes\", 2), (\"hair\", 1), (\"other\", 1), (\"skin\", 1)]"
+      },
+      {
+        "name": "how long it lived",
+        "code": "log = \"\"\"64cc5f5 2026-12-17T16:34:08+05:30 a\n81e2f17 2026-12-17T16:38:20+05:30 b\n5f4585d 2026-12-17T16:38:20+05:30 c\nf678ead 2026-12-17T16:52:30+05:30 d\n3807e04 2026-12-21T11:12:48+00:00 e\nf918db2 2026-12-21T11:24:58+00:00 f\"\"\"\ncs = [parse(x) for x in log.splitlines()]\nassert lived(cs, \"64cc5f5\", \"81e2f17\") == 4 and lived(cs, \"3807e04\", \"f918db2\") == 12 and lived(cs, \"5f4585d\", \"f678ead\") == 14"
+      },
+      {
+        "name": "across time zones",
+        "code": "cs = [parse(\"a 2026-12-20T10:00:00+05:30 x\"), parse(\"b 2026-12-20T05:00:00+00:00 y\")]\nassert lived(cs, \"a\", \"b\") == 30"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Now your own story. Choose one of your projects (THREE-DIMENSION, or P1 to P6), open `git log`, and write:\n\n1. **The journey in five lines.** Real dates, and what was there afterwards that wasn't there before.\n2. **One decision record**, at most 15 lines: the situation, what you chose, what you didn't choose, what it cost, and when you'd look at it again.\n3. **One thing that was taken back.** What did you believe, what did you see, and what do you check since?\n4. **Your part and the AI's part**, in three or four sentences, the way you'd say it in an interview.\n\nThen say part 3 out loud in under 60 seconds.",
+    "rubric": "The dates and facts come from the history, not from memory. The decision record names a real alternative and a real cost. The thing taken back has a cause, not only \"it didn't work\". The part about the AI is specific: what it did, what you decided, how you checked it. Someone who doesn't know the project can follow all of it.",
+    "hints": [
+      "Search the log for words like *back*, *drop*, *instead*, *no longer*. That's where the good stories are.",
+      "No cost found? Then you haven't looked at the alternative closely enough.",
+      "In small projects a decision like \"SQLite instead of Postgres\" is quite enough."
+    ],
+    "solutionMd": "An example for parts 2 to 4, from THREE-DIMENSION:\n\n```text\nDecision: no graphics card (16 Dec 2026)\nSituation:   Making a whole 3D person from one photo needs a strong graphics card. The laptop has none.\nChosen:      A ready-made body with a free licence. The photo gives the face, the hair and the measurements.\nNot chosen:  Renting a graphics card. It costs money every month, and photos would leave the computer.\nCost:        The body isn't the person's own. The likeness took many days of work.\nLook again:  When such a model runs on a normal laptop in a few minutes.\n```\n\n**Taken back:** \"I thought the avatar's eyes were too small, and made them 30 % larger. Then I compared both pictures at the same eye distance, and the eyes had been right all along. My comparison was wrong, not the avatar. Since then I bring two pictures to the same size before I judge them.\"\n\n**The AI's part:** \"A coding agent had a part in every commit. I set the limits: free, on this laptop, ask before every download. I decided what came next, and tried the results on my own computer. The lip timing is an example: the estimate was 120 ms, and I found that 20 was right.\"\n\nThe sentence about photos leaving the computer is a reason you could give today. It isn't in the commit. If you add something like that, say so."
+  },
+  "tags": [
+    "project-story",
+    "git",
+    "decision-records",
+    "interview",
+    "avatar"
+  ],
+  "resources": [
+    {
+      "title": "THREE-DIMENSION: all commits",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/commits/main"
+    },
+    {
+      "title": "THREE-DIMENSION: CLAUDE.md (the rules for the assistant)",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/CLAUDE.md"
+    },
+    {
+      "title": "THREE-DIMENSION: docs/M4_FEASIBILITY.md (the parked plan)",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/docs/M4_FEASIBILITY.md"
+    },
+    {
+      "title": "Architecture decision records",
+      "url": "https://adr.github.io/"
+    },
+    {
+      "title": "git log documentation",
+      "url": "https://git-scm.com/docs/git-log"
+    }
+  ],
+  "teacherTip": "Tell someone the story of the four minutes. If they ask 'and what do you do now?', it was a good story.",
+  "nextStep": "You've reached the last day of the plan. Take one open point from your own notes and finish it. Then apply for something."
+}

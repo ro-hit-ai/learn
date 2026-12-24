@@ -37,7 +37,7 @@ The seed validates every file (see `server/src/seed/contentSchemas.js`) and prin
 Lesson slugs must be unique across all modules. Add the slug to the right day in `content/plan/30-day-plan.json`.
 
 ## Project state (24 Dec 2026)
-- Course: "AI Engineer Sprint", an 84-day plan plus optional Days 85-114. See `content/reference/ai-coverage-map.md`
+- Course: "AI Engineer Sprint", an 84-day plan plus optional Days 85-120. See `content/reference/ai-coverage-map.md`
   and `content/plan/ai-plan.json`.
 - Work on `ai-engineer-sprint`. `wip/avatar-face` (`561e962`) holds parked avatar work: leave it
   alone, don't merge it. Don't touch `main`, `step3-wip`, `wip/avatar-face-old` or the stash.
@@ -45,7 +45,7 @@ Lesson slugs must be unique across all modules. Add the slug to the right day in
   `wip/avatar-face` without merging.
 - Remote: `origin` = github.com/ro-hit-ai/learn, with only `ai-engineer-sprint`. Never push.
 
-### Done: Days 1-114, everything planned
+### Done: Days 1-120, everything planned
 - A `48b7a07`, B `cecc2a3`, C `d53f876`, D `7d47a52`, E `e5e7ea4`, F `9a91225` (Days 1-66)
 - G `f7c2cd0` (Days 73-78)
 - P4 `b7e37cf`; P1, P2, P3, P5 and Module I (interview prep) `5e69b7b`
@@ -60,6 +60,7 @@ Lesson slugs must be unique across all modules. Add the slug to the right day in
   date from 24 Dec 2026; check the official docs before changing them.
 - Module L, `ai-avatar` (optional, Days 104-114): how THREE-DIMENSION was built. Written in a cloud
   session, merged from GitHub (PR #1) on 24 Dec 2026, where it was called Module J, Days 85-95.
+  Topic `polish` (Days 115-120) added after it. Day 120 is the limit (`MAX_PLAN_DAYS`).
 
 ### Standards for every module
 - Outline first, then lessons. Include topic tests and a module test.

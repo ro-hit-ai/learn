@@ -1,0 +1,109 @@
+{
+  "slug": "avt-matching",
+  "order": 5,
+  "title": "Matching people, and a \"no\" that stays private",
+  "estMinutes": 90,
+  "objectives": [
+    "Check hard rules in both directions before scoring",
+    "Calculate a score that's the same for both people",
+    "Find out what an answer gives away without saying it",
+    "Resolve two changes at the same moment"
+  ],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "The rules from `backend/app/dating_matches.py`, without a database.\n\n- `suits(a, b)`: does a dealbreaker stand between them, on either side?\n- `satisfied(a, b)`: how much of what matters to `a` do `b`'s answers meet?\n- `fit(a, b)`: the score both of them see.\n\nA person is a dict: question → answer, accepted answers, importance.",
+    "starterFiles": {
+      "main.py": "WEIGHT = {\"not_at_all\": 0, \"a_little\": 1, \"somewhat\": 10, \"very\": 50, \"dealbreaker\": 50}\n\n# A person here is a dict: question -> {\"answer\": ..., \"accepted\": [answers they'd like], \"importance\": a key of WEIGHT}\n\n\ndef suits(a, b):\n    \"\"\"False when an answer breaks a dealbreaker, on either side. A question the other person didn't answer breaks nothing.\"\"\"\n\n\ndef satisfied(a, b):\n    \"\"\"0..1: of the weight a gives to the questions both answered, the share where b's answer is one a accepts. Total weight 0: 1.0.\"\"\"\n\n\ndef fit(a, b):\n    \"\"\"0..100 in steps of 5: sqrt(satisfied both ways, multiplied) - 1 / (number of shared questions), never below 0. No shared question: None.\"\"\"\n\n\ndef said(answer, accepted, importance=\"somewhat\"):\n    return {\"answer\": answer, \"accepted\": accepted, \"importance\": importance}\n\n\nasha = {\"pets\": said(\"cat\", [\"cat\", \"dog\"]), \"smoking\": said(\"no\", [\"no\"], \"dealbreaker\"), \"early\": said(\"yes\", [\"yes\"], \"a_little\")}\nravi = {\"pets\": said(\"dog\", [\"dog\"]), \"smoking\": said(\"no\", [\"no\"]), \"early\": said(\"no\", [\"no\", \"yes\"])}\nprint(suits(asha, ravi), satisfied(asha, ravi), fit(asha, ravi), fit(ravi, asha))\n"
+    },
+    "tests": [
+      {
+        "name": "a dealbreaker counts from both sides",
+        "code": "def said(answer, accepted, importance=\"somewhat\"):\n    return {\"answer\": answer, \"accepted\": accepted, \"importance\": importance}\n\na = {\"s\": said(\"yes\", [\"yes\", \"no\"])}\nb = {\"s\": said(\"no\", [\"no\"], \"dealbreaker\")}\nassert suits(a, b) is False and suits(b, a) is False\nassert suits(a, {\"s\": said(\"no\", [\"yes\"], \"dealbreaker\")}) is True"
+      },
+      {
+        "name": "an unanswered question breaks nothing",
+        "code": "def said(answer, accepted, importance=\"somewhat\"):\n    return {\"answer\": answer, \"accepted\": accepted, \"importance\": importance}\n\nassert suits({\"s\": said(\"no\", [\"no\"], \"dealbreaker\")}, {\"x\": said(1, [1])}) is True and suits({}, {}) is True"
+      },
+      {
+        "name": "importance counts",
+        "code": "def said(answer, accepted, importance=\"somewhat\"):\n    return {\"answer\": answer, \"accepted\": accepted, \"importance\": importance}\n\na = {\"p\": said(\"x\", [\"x\"], \"very\"), \"q\": said(\"x\", [\"x\"], \"somewhat\")}\nb = {\"p\": said(\"x\", [\"x\"]), \"q\": said(\"y\", [\"y\"])}\nassert satisfied(a, b) == pytest.approx(50 / 60) and satisfied(b, a) == 0.5"
+      },
+      {
+        "name": "when nothing matters to someone",
+        "code": "def said(answer, accepted, importance=\"somewhat\"):\n    return {\"answer\": answer, \"accepted\": accepted, \"importance\": importance}\n\na = {\"p\": said(\"x\", [\"x\"], \"not_at_all\")}\nassert satisfied(a, {\"p\": said(\"y\", [\"y\"])}) == 1.0"
+      },
+      {
+        "name": "few questions, less certainty",
+        "code": "def said(answer, accepted, importance=\"somewhat\"):\n    return {\"answer\": answer, \"accepted\": accepted, \"importance\": importance}\n\nfull = lambda n: {i: said(\"x\", [\"x\"]) for i in range(n)}\nassert fit(full(20), full(20)) == 95 and fit(full(4), full(4)) == 75 and fit(full(1), full(1)) == 0"
+      },
+      {
+        "name": "the same for both, in steps of 5",
+        "code": "def said(answer, accepted, importance=\"somewhat\"):\n    return {\"answer\": answer, \"accepted\": accepted, \"importance\": importance}\n\na = {i: said(\"x\", [\"x\"], \"very\" if i else \"a_little\") for i in range(10)}\nb = {i: said(\"y\" if i < 3 else \"x\", [\"x\", \"y\"]) for i in range(10)}\nassert fit(a, b) == fit(b, a) and fit(a, b) % 5 == 0 and fit(a, b) == 80"
+      },
+      {
+        "name": "nothing in common",
+        "code": "def said(answer, accepted, importance=\"somewhat\"):\n    return {\"answer\": answer, \"accepted\": accepted, \"importance\": importance}\n\nassert fit({\"p\": said(1, [1])}, {\"q\": said(1, [1])}) is None\nassert fit({\"p\": said(1, [1])}, {\"p\": said(2, [2])}) == 0"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "After the date, and two presses at once.\n\n- `newer(mine, theirs)`: which shared state do both pages keep? The higher `rev`. On a tie, the higher `by`. Both pages have to reach the same result.\n- `AfterDate`: collects the answers to \"Would you like to meet again?\". Only two yeses are ever told. The docstrings say the rest.",
+    "tests": [
+      {
+        "name": "the higher version",
+        "code": "old, new = {\"rev\": 4, \"by\": \"p9\"}, {\"rev\": 5, \"by\": \"p1\"}\nassert newer(old, new) == new and newer(new, old) == new"
+      },
+      {
+        "name": "a tie ends the same on both pages",
+        "code": "x, y = {\"rev\": 5, \"by\": \"p1\", \"place\": \"beach\"}, {\"rev\": 5, \"by\": \"p2\", \"place\": \"forest\"}\nassert newer(x, y) == newer(y, x) == y"
+      },
+      {
+        "name": "a no looks like no answer",
+        "code": "d1, d2 = AfterDate(\"asha\", \"ravi\"), AfterDate(\"asha\", \"ravi\")\nd2.say(\"ravi\", False)\nassert d1.say(\"asha\", True) == d2.say(\"asha\", True) == {\"again\": True, \"both\": False}"
+      },
+      {
+        "name": "two yeses, and changing your mind",
+        "code": "d = AfterDate(\"asha\", \"ravi\")\nassert d.say(\"asha\", True)[\"both\"] is False and d.say(\"asha\", True)[\"both\"] is False\nassert d.say(\"ravi\", True) == {\"again\": True, \"both\": True} and d.both() is True\nassert d.say(\"asha\", False) == {\"again\": False, \"both\": False}"
+      },
+      {
+        "name": "strangers, and the end",
+        "code": "d = AfterDate(\"asha\", \"ravi\")\nwith pytest.raises(PermissionError, match=\"not your date\"):\n    d.say(\"eve\", True)\nd.say(\"asha\", True); d.say(\"ravi\", True); d.end()\nassert d.both() is False and d.say(\"asha\", True)[\"both\"] is False"
+      }
+    ],
+    "rubric": "All 5 tests pass. The answer never contains whether the other person has replied. The tie rule gives the same result in both orders.",
+    "hints": [
+      "Tuples compare from left to right: `(rev, by)`.",
+      "Store answers by person, not in a counter. Then saying yes twice is still only one yes."
+    ],
+    "starterCode": "def newer(mine, theirs):\n    \"\"\"Which shared state both pages keep. A state has \"rev\" (a number) and \"by\" (the id of who changed it).\n    The higher rev wins. With the same rev, the higher \"by\" wins.\"\"\"\n\n\nclass AfterDate:\n    \"\"\"Would they meet again? Only two yeses are ever told.\"\"\"\n\n    def __init__(self, a, b):\n        self.people = {a, b}\n        self.answers = {}\n\n    def say(self, who, again):\n        \"\"\"Stores (or changes) the answer. Returns {\"again\": your own answer, \"both\": True only when both said yes}.\n        Someone who wasn't on this date: PermissionError(\"not your date\").\"\"\"\n\n    def both(self):\n        \"\"\"True only when both said yes.\"\"\"\n\n    def end(self):\n        \"\"\"The match ended: the answers are deleted.\"\"\"\n",
+    "solutionMd": "```python\ndef newer(mine, theirs):\n    return max(mine, theirs, key=lambda s: (s[\"rev\"], s[\"by\"]))\n\n\nclass AfterDate:\n    def __init__(self, a, b):\n        self.people = {a, b}\n        self.answers = {}\n\n    def say(self, who, again):\n        if who not in self.people:\n            raise PermissionError(\"not your date\")\n        self.answers[who] = again\n        return {\"again\": again, \"both\": self.both()}\n\n    def both(self):\n        return len(self.answers) == 2 and all(self.answers.values())\n\n    def end(self):\n        self.answers.clear()\n```\n\nOne thing the code can't fix: someone who said yes and hears nothing for a week can guess. That's true in life too. What counts is that the system never confirms it. In the project the room id decides a tie, which is random and gives nobody an advantage for long."
+  },
+  "tags": [
+    "privacy",
+    "ranking",
+    "distributed-state",
+    "avatar",
+    "python"
+  ],
+  "resources": [
+    {
+      "title": "THREE-DIMENSION: app/dating_matches.py",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/backend/app/dating_matches.py"
+    },
+    {
+      "title": "THREE-DIMENSION: dating/date.js",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/frontend/src/dating/date.js"
+    },
+    {
+      "title": "THREE-DIMENSION: docs/DATING_MATCHES.md",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/docs/DATING_MATCHES.md"
+    },
+    {
+      "title": "THREE-DIMENSION pull request #48: Date night",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/pull/48"
+    }
+  ],
+  "teacherTip": "Read every answer of the server as a curious person: what do I know now that I didn't know before?",
+  "nextStep": "Last lesson: how all of this came about, with the wrong turns."
+}

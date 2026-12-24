@@ -1,0 +1,114 @@
+{
+  "slug": "avt-touch-present",
+  "order": 4,
+  "title": "The avatar as the menu, and as a presenter",
+  "estMinutes": 90,
+  "objectives": [
+    "Tell a tap from a drag",
+    "Find the touched part of a 3D figure cheaply",
+    "Read a forgiving text format for slides",
+    "Know why a clean merge can still break the page"
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "The heart of \"touch to change\", from `frontend/src/living/parts.js` and `touch.js`.\n\n- `isTap(down, up)`: tap or drag?\n- `partAt(points, x, y, perMetre, reach)`: which part of the avatar is under the pointer?\n\nThe points are already on the screen, with their depth. You choose the winner.",
+    "starterFiles": {
+      "index.js": "/** A tap moves at most 6 pixels and lasts at most 450 ms. Anything else turns the view. down and up: { x, y, time } */\nfunction isTap(down, up) {\n}\n\n/**\n * The part of the avatar under the pointer, or null.\n * points: [{ x, y, depth, part }], x and y in pixels, depth in metres from the camera.\n * perMetre(depth) gives pixels per metre at that depth.\n *  - Points with a depth of 0 or less are behind the camera: skip them.\n *  - off = the distance to the pointer in METRES. More than `reach`: skip.\n *  - The lowest depth + 1.5 * off wins.\n */\nfunction partAt(points, x, y, perMetre, reach = 0.045) {\n}\n\nconst perMetre = (depth) => 800 / depth;\nconst arm = { x: 104, y: 100, depth: 1.8, part: 'skin' };\nconst shirt = { x: 100, y: 100, depth: 2.1, part: 'top' };\nconsole.log(partAt([shirt, arm], 100, 100, perMetre));\n"
+    },
+    "tests": [
+      {
+        "name": "a tap",
+        "code": "expect(isTap({ x: 10, y: 10, time: 0 }, { x: 13, y: 14, time: 200 })).toBe(true);\nexpect(isTap({ x: 0, y: 0, time: 0 }, { x: 6, y: 0, time: 450 })).toBe(true);"
+      },
+      {
+        "name": "a drag, or held too long",
+        "code": "expect(isTap({ x: 0, y: 0, time: 0 }, { x: 5, y: 5, time: 100 })).toBe(false);\nexpect(isTap({ x: 0, y: 0, time: 0 }, { x: 0, y: 0, time: 451 })).toBe(false);"
+      },
+      {
+        "name": "the arm in front of the shirt",
+        "code": "const pm = (d) => 800 / d;\nexpect(partAt([{ x: 100, y: 100, depth: 2.1, part: 'top' }, { x: 104, y: 100, depth: 1.8, part: 'skin' }], 100, 100, pm)).toBe('skin');"
+      },
+      {
+        "name": "beside the avatar",
+        "code": "expect(partAt([{ x: 300, y: 100, depth: 2, part: 'top' }], 100, 100, (d) => 800 / d)).toBe(null);\nexpect(partAt([], 0, 0, () => 1)).toBe(null);"
+      },
+      {
+        "name": "the reach is in metres, so it shrinks with distance",
+        "code": "const pm = (d) => 800 / d;\nexpect(partAt([{ x: 120, y: 100, depth: 1, part: 'hair' }], 100, 100, pm)).toBe('hair');\nexpect(partAt([{ x: 120, y: 100, depth: 4, part: 'hair' }], 100, 100, pm)).toBe(null);"
+      },
+      {
+        "name": "behind the camera",
+        "code": "expect(partAt([{ x: 100, y: 100, depth: -1, part: 'top' }, { x: 101, y: 100, depth: 2, part: 'face' }], 100, 100, () => 400)).toBe('face');"
+      },
+      {
+        "name": "same depth: the closer one",
+        "code": "const at = (x, part) => ({ x, y: 0, depth: 2, part });\nexpect(partAt([at(8, 'top'), at(3, 'bottom'), at(-9, 'skin')], 0, 0, () => 400)).toBe('bottom');"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write `readSlides(text)` for the presenter, a smaller version of `frontend/src/present/slides.js`. It returns `[{ title, points, picture, say }]`.\n\n- Empty lines (also several, also with spaces) begin the next slide. There are no empty slides.\n- `# Text` is the title. A second one on the same slide is spoken text, without the `#`.\n- `- Text` is a point.\n- `[picture: name.jpg]` is the picture. Capitals in `picture` don't matter.\n- Every other line is spoken. Several are joined with a space.\n- Nothing to say? Then `say` is the title and the points, each one passed through `end`, joined with a space.",
+    "tests": [
+      {
+        "name": "a full slide",
+        "code": "expect(readSlides('# Our shop\\n- Open daily\\n- Free tea\\n[picture: shop.jpg]\\nWe open\\non Monday.')).toEqual([{ title: 'Our shop', points: ['Open daily', 'Free tea'], picture: 'shop.jpg', say: 'We open on Monday.' }]);"
+      },
+      {
+        "name": "without spoken text",
+        "code": "expect(readSlides('# Ready?\\n- One\\n- Two!')[0].say).toBe('Ready? One. Two!');"
+      },
+      {
+        "name": "empty lines",
+        "code": "const s = readSlides('\\n\\n# A\\n\\n   \\n\\n# B\\n\\n');\nexpect(s.map((x) => x.title)).toEqual(['A', 'B']);\nexpect(readSlides('')).toEqual([]);"
+      },
+      {
+        "name": "only text",
+        "code": "expect(readSlides('Hello there.')).toEqual([{ title: null, points: [], picture: null, say: 'Hello there.' }]);"
+      },
+      {
+        "name": "forgiving",
+        "code": "const [s] = readSlides('  # A\\r\\n# B\\r\\n[Picture:  my cat.png ]\\r\\n-no space');\nexpect(s).toEqual({ title: 'A', points: [], picture: 'my cat.png', say: 'B -no space' });"
+      }
+    ],
+    "rubric": "All 5 tests pass. No line is lost: what doesn't fit is spoken. Empty lines never make empty slides.",
+    "hints": [
+      "First split into blocks, then read each block. Two easy steps instead of a hard one.",
+      "`/^-\\s+(.+)$/` asks for a space after the dash.",
+      "`[title, ...points].filter(Boolean)` leaves out a missing title."
+    ],
+    "starterCode": "/** Adds a full stop when a text doesn't end with one of . ! ? : */\nconst end = (s) => (/[.!?:]$/.test(s) ? s : `${s}.`);\n\n/** Returns [{ title, points, picture, say }]. title and picture are null when missing. */\nfunction readSlides(text) {\n}\n",
+    "solutionMd": "```js\nconst end = (s) => (/[.!?:]$/.test(s) ? s : `${s}.`);\n\nfunction readSlides(text) {\n  const blocks = [[]];\n  for (const raw of text.split(/\\r?\\n/)) {\n    const line = raw.trim();\n    if (line) blocks.at(-1).push(line);\n    else if (blocks.at(-1).length) blocks.push([]);\n  }\n  return blocks.filter((b) => b.length).map((lines) => {\n    const slide = { title: null, points: [], picture: null, say: '' }, words = [];\n    for (const line of lines) {\n      const title = /^#\\s+(.+)$/.exec(line), point = /^-\\s+(.+)$/.exec(line), picture = /^\\[picture:\\s*(.+?)\\s*\\]$/i.exec(line);\n      if (picture) slide.picture = picture[1];\n      else if (point) slide.points.push(point[1]);\n      else if (title && !slide.title) slide.title = title[1];\n      else words.push(title ? title[1] : line);\n    }\n    slide.say = words.join(' ') || [slide.title, ...slide.points].filter(Boolean).map(end).join(' ');\n    return slide;\n  });\n}\n```\n\nThe version in the project knows a few more things: `---` as a break, numbered points, and a short first line without a full stop counts as the title. Each addition came with a test, because it could change how old talks are read."
+  },
+  "tags": [
+    "ui",
+    "parsing",
+    "graphics",
+    "avatar",
+    "javascript"
+  ],
+  "resources": [
+    {
+      "title": "THREE-DIMENSION: living/parts.js",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/frontend/src/living/parts.js"
+    },
+    {
+      "title": "THREE-DIMENSION: present/slides.js",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/frontend/src/present/slides.js"
+    },
+    {
+      "title": "THREE-DIMENSION pull request #40: Living stage",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/pull/40"
+    },
+    {
+      "title": "THREE-DIMENSION pull request #44: Presenter",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/pull/44"
+    },
+    {
+      "title": "three.js docs: Raycaster (the other way)",
+      "url": "https://threejs.org/docs/#api/en/core/Raycaster"
+    }
+  ],
+  "teacherTip": "Try it on your phone: how often do you tap a little to the side? That's why the reach is a few centimetres and not one pixel.",
+  "nextStep": "Next: two people, one date, and a 'no' that nobody hears about."
+}
