@@ -1,0 +1,75 @@
+{
+ "slug": "ai-avatar-ship",
+ "title": "Shipping it",
+ "scope": "topic",
+ "ref": "ai-avatar/ship",
+ "passMark": 70,
+ "timeLimitMin": 15,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "predict-output",
+   "tag": "dates",
+   "prompt": "What does this print?",
+   "code": "from datetime import date\nb, t = date(2008, 2, 29), date(2026, 2, 28)\nprint(t.year - b.year - ((t.month, t.day) < (b.month, b.day)))",
+   "answer": "17",
+   "explanation": "The birthday (29 Feb) has not come yet on 28 Feb, so one year is taken off. Comparing (month, day) tuples handles leap days."
+  },
+  {
+   "id": "q2",
+   "type": "mcq",
+   "tag": "security",
+   "prompt": "Why does the profile server compare key hashes with hmac.compare_digest instead of ==?",
+   "options": [
+    "It is faster",
+    "It takes the same time whatever matches, so timing does not leak the secret",
+    "== does not work on strings",
+    "It also checks the length"
+   ],
+   "answer": 1,
+   "explanation": "A constant-time comparison stops an attacker learning the hash one character at a time from response times."
+  },
+  {
+   "id": "q3",
+   "type": "mcq",
+   "tag": "privacy",
+   "prompt": "How should the public view of a profile be built?",
+   "options": [
+    "Copy the record and delete the private fields",
+    "From an allow-list of public fields",
+    "Send everything and let the page hide it",
+    "Encrypt the private fields"
+   ],
+   "answer": 1,
+   "explanation": "An allow-list makes new fields private by default; a deny-list leaks the next field someone adds."
+  },
+  {
+   "id": "q4",
+   "type": "multi",
+   "tag": "testing",
+   "prompt": "Which belong in THREE-DIMENSION-style tests?",
+   "options": [
+    "A fake chat engine with scripted answers",
+    "A test that reads the API schema number in both the backend and the page",
+    "A real person's photo for realism",
+    "A fixed 'today' passed into validate"
+   ],
+   "answer": [
+    0,
+    1,
+    3
+   ],
+   "explanation": "Fakes, a test that keeps two numbers in step, and fixed dates. Never a real person's photo."
+  },
+  {
+   "id": "q5",
+   "type": "short",
+   "tag": "ci",
+   "prompt": "Which npm option installs Playwright on the CI machine without adding it to package.json?",
+   "answer": [
+    "--no-save"
+   ],
+   "explanation": "`npm install --no-save --no-package-lock playwright` keeps the project's dependencies unchanged."
+  }
+ ]
+}

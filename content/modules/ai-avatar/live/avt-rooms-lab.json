@@ -1,0 +1,106 @@
+{
+  "slug": "avt-rooms-lab",
+  "order": 4,
+  "title": "Lab: a room server in FastAPI, and two tabs that meet",
+  "estMinutes": 120,
+  "objectives": [
+    "Serve WebSockets from FastAPI and deliver a Hub's output to the right connections",
+    "Clean up on disconnect, so the others are told",
+    "Refuse what is too large or broken with an error instead of a crash",
+    "Test WebSockets in-process with TestClient"
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build `rooms-lab`: your `Hub` behind a WebSocket at `/rooms`, a tiny page, and four tests. Open the page in two tabs and see yourself join your own room.",
+    "steps": [
+      {
+        "text": "Make the project folder and go into it",
+        "command": "mkdir rooms-lab && cd rooms-lab",
+        "powershell": "mkdir rooms-lab; cd rooms-lab"
+      },
+      {
+        "text": "Create the project's environment",
+        "py": "project-init"
+      },
+      {
+        "text": "Activate it (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Install the packages. `uvicorn[standard]` brings WebSocket support (a few MB).",
+        "py": "install",
+        "args": "fastapi \"uvicorn[standard]\" httpx pytest"
+      },
+      {
+        "text": "Create `hub.py`: your Hub from the last lesson, plus `handle()` from this one."
+      },
+      {
+        "text": "Create `server.py`, `index.html` and `test_rooms.py` from the lesson."
+      },
+      {
+        "text": "Run the tests: 4 should pass",
+        "py": "test",
+        "args": "-q"
+      },
+      {
+        "text": "Start the server",
+        "command": "uvicorn server:app --port 8001"
+      },
+      {
+        "text": "Open http://127.0.0.1:8001/ in two tabs. Start a room in one, type its code in the other and join. Send a line each way."
+      },
+      {
+        "text": "Close one tab. What does the other one see?"
+      },
+      {
+        "text": "Stretch: open your browser's developer tools, Network, WS, and watch the JSON messages go by."
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste your test run (4 passed) and the log of one tab after the other joined, sent a line and left.\n\nThen answer in 5 to 7 sentences: what would you add before letting people on the internet use this server? Think of the token bucket, message size, room codes, idle connections, and what THREE-DIMENSION sends directly between browsers instead of through the server.",
+    "rubric": "Tests pass and the log shows join, relay and peer-left. A good answer names: a rate limit per connection (token bucket), the size limit, idle timeout with pings, a check of the page's Origin, TLS (wss), not storing anything, STUN/TURN for connections across the internet, and keeping the server as signalling only, with moves and voice over WebRTC.",
+    "hints": [
+      "Which messages per second does one avatar produce, and should they go through your server?",
+      "What happens to a connection whose laptop lid was closed? How would the server know?",
+      "Who else could open a WebSocket to your server from their own page?"
+    ],
+    "solutionMd": "A good answer: \"First a token bucket per connection (40 a second, bursts of 120) and the 64 KB limit, so one page cannot flood the room. Then a ping every 20 seconds from the browser and a 75-second idle timeout on the server, so closed laptops leave the room and the others are told. I would check the `Origin` header so only my own page can connect, and serve it over TLS (`wss://`). Room codes stay random from an alphabet without look-alike characters, and nothing is stored: a room dies with its last member. Across the internet the browsers need a STUN server to find their public addresses and sometimes a TURN relay. Most important, the server stays a host at the door: the avatar's moves (20 a second), the face and the voice go directly between the browsers over WebRTC, and only the handshake goes through the server.\""
+  },
+  "tags": [
+    "fastapi",
+    "websockets",
+    "lab",
+    "testing",
+    "realtime"
+  ],
+  "resources": [
+    {
+      "title": "THREE-DIMENSION: backend/app/rooms.py",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/backend/app/rooms.py"
+    },
+    {
+      "title": "THREE-DIMENSION: backend/tests/test_rooms.py",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/backend/tests/test_rooms.py"
+    },
+    {
+      "title": "FastAPI: WebSockets",
+      "url": "https://fastapi.tiangolo.com/advanced/websockets/"
+    },
+    {
+      "title": "FastAPI: testing WebSockets",
+      "url": "https://fastapi.tiangolo.com/advanced/testing-websockets/"
+    },
+    {
+      "title": "MDN: WebSocket",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebSocket"
+    },
+    {
+      "title": "MDN: a simple RTCDataChannel sample",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API/Simple_RTCDataChannel_sample"
+    }
+  ],
+  "teacherTip": "Ask: 'What happens if a tab disappears without saying leave?' The `finally` block is the answer. Unplug the network in one tab and watch.",
+  "nextStep": "Next: shipping. Private profiles that never leave the computer, done carefully."
+}

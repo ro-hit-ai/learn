@@ -1,0 +1,130 @@
+{
+  "slug": "avt-photo-checks",
+  "order": 1,
+  "title": "Photo upload with face checks",
+  "estMinutes": 80,
+  "objectives": [
+    "Put a face detector behind a small interface with a fake for tests",
+    "Write checks that each return pass, warn, fail or skip with a plain message",
+    "Reject only on hard failures, and warn without blocking on the rest",
+    "Keep photos private: consent first, size limits, nothing stored on rejection"
+  ],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Rebuild the core of `backend/app/checks.py`. Write **`check_one_face`**, **`check_face_size`**, **`check_lighting`**, **`run_checks`** and **`hard_failures`**. Every check returns a `Result` with a status and a message a person can act on. A doubtful detection counts as no face. Warnings are `hard=False`, so they never reject the photo.",
+    "starterFiles": {
+      "main.py": "from dataclasses import dataclass, field\n\n\n@dataclass\nclass Face:\n    box: tuple  # x, y, w, h in pixels\n    landmarks: dict | None = None  # \"right_eye\", \"left_eye\", \"nose\": (x, y)\n    problems: list = field(default_factory=list)  # why the detector doubts it (empty = confident)\n\n\n@dataclass\nclass Result:\n    id: str\n    status: str  # \"pass\" | \"warn\" | \"fail\" | \"skip\"\n    message: str\n    hard: bool = True  # a failed hard check rejects the upload; warnings are never hard\n\n\nSETTINGS = {\"min_face_width_px\": 120, \"soft_face_width_px\": 240, \"min_brightness\": 50, \"max_brightness\": 215}\nSKIP = \"Not checked because there is not exactly one face.\"\n\n\ndef check_one_face(faces):\n    # pass for one confident face; fail for none, for several, or for one with problems\n    return Result(\"one_face\", \"skip\", \"TODO\")\n\n\ndef check_face_size(face, s):\n    # skip when face is None; fail under min_face_width_px; warn (hard=False) under soft_face_width_px; else pass\n    return Result(\"face_size\", \"skip\", \"TODO\")\n\n\ndef check_lighting(face, mean, s):\n    # skip when face is None; fail when mean < min_brightness or > max_brightness; else pass\n    return Result(\"lighting\", \"skip\", \"TODO\")\n\n\ndef run_checks(faces, face_mean, s=SETTINGS):\n    # the three checks in order; the face is only used when check_one_face passed\n    return []\n\n\ndef hard_failures(results):\n    return []\n\n\nfor r in run_checks([Face((10, 10, 300, 300))], 120):\n    print(r.id, r.status)\n"
+    },
+    "tests": [
+      {
+        "name": "one good face passes everything",
+        "code": "rs = run_checks([Face((0, 0, 300, 300))], 120)\nassert [r.id for r in rs] == [\"one_face\", \"face_size\", \"lighting\"]\nassert [r.status for r in rs] == [\"pass\", \"pass\", \"pass\"]\nassert hard_failures(rs) == []"
+      },
+      {
+        "name": "no face: fail, the rest are skipped",
+        "code": "rs = run_checks([], 120)\nassert [r.status for r in rs] == [\"fail\", \"skip\", \"skip\"]\nassert \"No face\" in rs[0].message"
+      },
+      {
+        "name": "two faces are refused and counted",
+        "code": "rs = run_checks([Face((0, 0, 300, 300)), Face((400, 0, 300, 300))], 120)\nassert rs[0].status == \"fail\"\nassert \"2 faces\" in rs[0].message"
+      },
+      {
+        "name": "a doubtful face is not trusted",
+        "code": "rs = run_checks([Face((0, 0, 300, 300), problems=[\"eyes too close\"])], 120)\nassert rs[0].status == \"fail\"\nassert \"eyes too close\" in rs[0].message\nassert rs[1].status == \"skip\""
+      },
+      {
+        "name": "too small fails, small only warns",
+        "code": "small = run_checks([Face((0, 0, 100, 100))], 120)[1]\nsoft = run_checks([Face((0, 0, 200, 200))], 120)[1]\nassert small.status == \"fail\" and small.hard\nassert \"100 px\" in small.message\nassert soft.status == \"warn\" and soft.hard is False"
+      },
+      {
+        "name": "too dark and too bright",
+        "code": "assert run_checks([Face((0, 0, 300, 300))], 30)[2].status == \"fail\"\nassert run_checks([Face((0, 0, 300, 300))], 230)[2].status == \"fail\"\nassert run_checks([Face((0, 0, 300, 300))], 50)[2].status == \"pass\""
+      },
+      {
+        "name": "warnings never reject the photo",
+        "code": "rs = run_checks([Face((0, 0, 200, 200))], 120)\nassert hard_failures(rs) == []\nrs = run_checks([Face((0, 0, 100, 100))], 20)\nassert [r.id for r in hard_failures(rs)] == [\"face_size\", \"lighting\"]"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Add the **facing the camera** check, as THREE-DIMENSION does with the detector's five landmarks.\n\n- `head_angle(landmarks)` returns `(yaw_ratio, roll_degrees)`. The eye line goes from the right eye to the left eye. **Yaw**: how far the nose is from the midpoint of the eyes, measured **along** the eye line, divided by the eye distance (absolute value). **Roll**: the angle of the eye line in degrees, absolute value (`math.atan2`). Return `None` when the eye distance is about 0.\n- `check_frontal(landmarks)` returns `(status, message)`: `skip` without landmarks; `fail` when the angle cannot be measured, when yaw > 0.30 or roll > 20 (say the degrees); `warn` when yaw > 0.15 or roll > 10; otherwise `pass`. Check the fails before the warnings.",
+    "starterCode": "import math\n\nS = {\"max_yaw_ratio\": 0.30, \"warn_yaw_ratio\": 0.15, \"max_roll_deg\": 20.0, \"warn_roll_deg\": 10.0}\n\n\ndef head_angle(landmarks):\n    \"\"\"(yaw_ratio, roll_degrees) from the right eye, left eye and nose, or None when the eyes are on top of each other.\"\"\"\n\n\ndef check_frontal(landmarks, s=S):\n    \"\"\"(\"pass\" | \"warn\" | \"fail\" | \"skip\", message).\"\"\"\n",
+    "tests": [
+      {
+        "name": "a straight face",
+        "code": "yaw, roll = head_angle({\"right_eye\": (100, 100), \"left_eye\": (200, 100), \"nose\": (150, 150)})\nassert yaw == pytest.approx(0.0)\nassert roll == pytest.approx(0.0)\nassert check_frontal({\"right_eye\": (100, 100), \"left_eye\": (200, 100), \"nose\": (150, 150)})[0] == 'pass'"
+      },
+      {
+        "name": "yaw is the nose offset along the eye line, in eye distances",
+        "code": "yaw, roll = head_angle({'right_eye': (100, 100), 'left_eye': (200, 100), 'nose': (170, 150)})\nassert yaw == pytest.approx(0.2)"
+      },
+      {
+        "name": "turned a little warns, far fails",
+        "code": "assert check_frontal({'right_eye': (100, 100), 'left_eye': (200, 100), 'nose': (170, 150)})[0] == 'warn'\nassert check_frontal({'right_eye': (100, 100), 'left_eye': (200, 100), 'nose': (190, 150)})[0] == 'fail'"
+      },
+      {
+        "name": "roll in degrees, either way",
+        "code": "_, roll = head_angle({'right_eye': (100, 100), 'left_eye': (200, 127), 'nose': (150, 150)})\nassert roll == pytest.approx(15.11, abs=0.01)\n_, roll2 = head_angle({'right_eye': (100, 127), 'left_eye': (200, 100), 'nose': (150, 150)})\nassert roll2 == pytest.approx(roll)"
+      },
+      {
+        "name": "tilted a lot fails and says how much",
+        "code": "status, msg = check_frontal({'right_eye': (100, 100), 'left_eye': (200, 150), 'nose': (150, 150)})\nassert status == 'fail'\nassert '27 degrees' in msg"
+      },
+      {
+        "name": "a tilted face still measures yaw along its own eye line",
+        "code": "a = math.radians(15)\nr, l = (100, 100), (100 + 100 * math.cos(a), 100 + 100 * math.sin(a))\nmid = ((r[0] + l[0]) / 2, (r[1] + l[1]) / 2)\nnose = (mid[0] - 50 * math.sin(a), mid[1] + 50 * math.cos(a))\nyaw, roll = head_angle({'right_eye': r, 'left_eye': l, 'nose': nose})\nassert yaw == pytest.approx(0.0, abs=1e-9)\nassert check_frontal({'right_eye': r, 'left_eye': l, 'nose': nose})[0] == 'warn'"
+      },
+      {
+        "name": "no landmarks or no eye distance",
+        "code": "assert check_frontal(None)[0] == 'skip'\nassert check_frontal({'right_eye': (5, 5), 'left_eye': (5, 5), 'nose': (5, 9)})[0] == 'fail'"
+      }
+    ],
+    "rubric": "All 7 tests pass. Yaw uses the dot product with the unit eye vector, so a tilted head is not mistaken for a turned one; fails come before warnings; the message for a tilt names the degrees.",
+    "hints": [
+      "The unit eye vector is `(ex / dist, ey / dist)`; the nose offset is `(nx - mx, ny - my)`. Their dot product is the offset along the eye line.",
+      "`math.degrees(math.atan2(ey, ex))` is the eye line's angle; take `abs` of it.",
+      "Order the `if`s: fail yaw, fail roll, warn yaw, warn roll, pass."
+    ],
+    "solutionMd": "```python\nimport math\n\nS = {\"max_yaw_ratio\": 0.30, \"warn_yaw_ratio\": 0.15, \"max_roll_deg\": 20.0, \"warn_roll_deg\": 10.0}\n\n\ndef head_angle(landmarks):\n    (rx, ry), (lx, ly), (nx, ny) = landmarks[\"right_eye\"], landmarks[\"left_eye\"], landmarks[\"nose\"]\n    ex, ey = lx - rx, ly - ry\n    dist = math.hypot(ex, ey)\n    if dist < 1e-6:\n        return None\n    mx, my = (rx + lx) / 2, (ry + ly) / 2\n    yaw = abs((nx - mx) * ex / dist + (ny - my) * ey / dist) / dist\n    roll = abs(math.degrees(math.atan2(ey, ex)))\n    return yaw, roll\n\n\ndef check_frontal(landmarks, s=S):\n    if not landmarks:\n        return \"skip\", \"No landmarks, so the head angle was not checked.\"\n    angle = head_angle(landmarks)\n    if angle is None:\n        return \"fail\", \"Could not measure the head angle.\"\n    yaw, roll = angle\n    if yaw > s[\"max_yaw_ratio\"]:\n        return \"fail\", \"The head is turned to the side. Look straight at the camera.\"\n    if roll > s[\"max_roll_deg\"]:\n        return \"fail\", f\"The head is tilted by about {roll:.0f} degrees. Keep it level.\"\n    if yaw > s[\"warn_yaw_ratio\"]:\n        return \"warn\", \"The head is turned a little to the side.\"\n    if roll > s[\"warn_roll_deg\"]:\n        return \"warn\", f\"The head is tilted by about {roll:.0f} degrees. It is levelled automatically.\"\n    return \"pass\", \"The face looks roughly frontal.\"\n```\n\nThis is the same rule as in `run_checks` in THREE-DIMENSION. A small tilt is only a warning there because the face texture is levelled anyway (next lessons)."
+  },
+  "tags": [
+    "fastapi",
+    "opencv",
+    "validation",
+    "testing",
+    "privacy"
+  ],
+  "resources": [
+    {
+      "title": "THREE-DIMENSION: backend/app/checks.py",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/backend/app/checks.py"
+    },
+    {
+      "title": "THREE-DIMENSION: backend/app/faces.py (detector interface and fake)",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/backend/app/faces.py"
+    },
+    {
+      "title": "THREE-DIMENSION: backend/app/avatars.py (the upload route)",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/backend/app/avatars.py"
+    },
+    {
+      "title": "THREE-DIMENSION: docs/PHOTO_CHECKS.md",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/docs/PHOTO_CHECKS.md"
+    },
+    {
+      "title": "OpenCV: FaceDetectorYN (YuNet)",
+      "url": "https://docs.opencv.org/4.x/df/d20/classcv_1_1FaceDetectorYN.html"
+    },
+    {
+      "title": "FastAPI: request files",
+      "url": "https://fastapi.tiangolo.com/tutorial/request-files/"
+    },
+    {
+      "title": "FastAPI: testing dependencies with overrides",
+      "url": "https://fastapi.tiangolo.com/advanced/testing-dependencies/"
+    }
+  ],
+  "teacherTip": "Read each message out loud. If the person cannot act on it ('Error 3'), rewrite it. THREE-DIMENSION's messages always say what to do next.",
+  "nextStep": "Next: measuring skin tone, hair colour and proportions from the photo, and turning them into sliders."
+}

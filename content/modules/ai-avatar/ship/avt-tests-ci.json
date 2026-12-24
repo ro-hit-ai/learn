@@ -1,0 +1,115 @@
+{
+  "slug": "avt-tests-ci",
+  "order": 2,
+  "title": "Tests, fakes and render checks in CI",
+  "estMinutes": 120,
+  "objectives": [
+    "Test Python with pytest and fakes, and JavaScript with node's built-in test runner (no extra packages)",
+    "Keep a number shared by two programs in step with a test that reads both",
+    "Run both test suites in GitHub Actions on every push",
+    "Take pictures of a 3D page in headless Chrome on GitHub, with drawn test faces only"
+  ],
+  "practice": {
+    "mode": "local-lab",
+    "prompt": "Build `ci-lab`: a backend with a health check that reports its API schema, the page's `checkSchema`, a test on each side (including one that checks the two numbers agree), and a GitHub Actions workflow that runs them.",
+    "steps": [
+      {
+        "text": "Make the project folders",
+        "command": "mkdir -p ci-lab/backend ci-lab/frontend/test ci-lab/.github/workflows && cd ci-lab",
+        "powershell": "mkdir ci-lab/backend, ci-lab/frontend/test, ci-lab/.github/workflows; cd ci-lab"
+      },
+      {
+        "text": "Create the environment for the backend",
+        "py": "project-init"
+      },
+      {
+        "text": "Activate it (uv users can skip this)",
+        "py": "venv-activate"
+      },
+      {
+        "text": "Install the packages (a few MB)",
+        "py": "install",
+        "args": "fastapi httpx pytest"
+      },
+      {
+        "text": "Create `backend/app.py` and `backend/test_health.py` from the lesson."
+      },
+      {
+        "text": "Create `frontend/apiSchema.js`, `frontend/test/apiSchema.test.js` and `frontend/package.json`."
+      },
+      {
+        "text": "Run the backend tests: 2 should pass",
+        "command": "cd backend && python -m pytest -q && cd ..",
+        "powershell": "cd backend; python -m pytest -q; cd .."
+      },
+      {
+        "text": "Run the frontend tests: 3 should pass (node's own runner, nothing to install)",
+        "command": "cd frontend && npm test && cd ..",
+        "powershell": "cd frontend; npm test; cd .."
+      },
+      {
+        "text": "Change `API_SCHEMA` to 2 in `backend/app.py` only, and run the backend tests again. Which test catches it? Put it back."
+      },
+      {
+        "text": "Create `.github/workflows/tests.yml` from the lesson."
+      },
+      {
+        "text": "Start a Git repository and make the first commit",
+        "command": "git init && git add . && git commit -m \"ci-lab: health schema, tests on both sides, workflow\""
+      },
+      {
+        "text": "Optional: create an empty repository on your own GitHub account, push to it, and open the Actions tab. Both jobs should go green."
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "Paste both test runs and, if you pushed, the link to the green Actions run.\n\nThen answer in 6 to 8 sentences: THREE-DIMENSION's render workflow (`.github/workflows/render.yml`) takes pictures of the avatar on GitHub's computers. Why was that worth building for an app whose owner has a laptop with a screen? Why does it use drawn test faces only, and what does `npm install --no-save playwright` protect? Which of your own projects would gain from one check like this?",
+    "rubric": "Both suites pass; the schema test catches the mismatch. Render checks: every branch gets the same pictures from the same views, so a change in skin or hair is seen before merging, also by someone (or an assistant) without a GPU or a screen; pictures are kept as artifacts and on a branch the API can read. Drawn faces because the repository and its run artifacts are public and no real person's photo is ever committed. --no-save keeps Playwright out of the project's dependencies (the owner's rule: ask before adding packages).",
+    "hints": [
+      "Think of a change like PR #12 (hair volume): how would you judge it without pictures?",
+      "Who can see a public repository's Actions artifacts?",
+      "What would `npm install playwright` without `--no-save` change in `package.json`?"
+    ],
+    "solutionMd": "A good answer: \"Most of THREE-DIMENSION's December work is about how the face, skin and hair look, and a test of numbers cannot tell you that. The render workflow opens the test page in headless Chrome with software WebGL, draws the realistic body with drawn test faces from fixed views (front, three-quarter, side, back, close-ups), and keeps the pictures as an artifact and on a `render-shots` branch. So every branch gets the same pictures and a change can be judged before it is merged, even from a computer without a screen or a graphics card. The faces are drawn in code because the repository and its run artifacts are public, and the project's rule is that no photo of a real person is ever committed. `--no-save --no-package-lock` installs Playwright only on the CI machine, so the project's own dependencies stay as they are. For my own project I would add one check like the schema test: two numbers in two languages that must agree.\""
+  },
+  "tags": [
+    "testing",
+    "ci",
+    "github-actions",
+    "pytest",
+    "node-test"
+  ],
+  "resources": [
+    {
+      "title": "THREE-DIMENSION: the render workflow",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/.github/workflows/render.yml"
+    },
+    {
+      "title": "THREE-DIMENSION: render-shots.mjs (the views and drawn faces)",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/frontend/tools/render-shots.mjs"
+    },
+    {
+      "title": "THREE-DIMENSION: chat-tests.yml",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/.github/workflows/chat-tests.yml"
+    },
+    {
+      "title": "THREE-DIMENSION: backend/tests/conftest.py (fakes and fixtures)",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/backend/tests/conftest.py"
+    },
+    {
+      "title": "Node.js: test runner",
+      "url": "https://nodejs.org/api/test.html"
+    },
+    {
+      "title": "GitHub Actions: workflow syntax",
+      "url": "https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions"
+    },
+    {
+      "title": "Playwright: screenshots",
+      "url": "https://playwright.dev/docs/screenshots"
+    }
+  ],
+  "teacherTip": "Ask: 'Which bug would you have shipped without the tests?' For THREE-DIMENSION: wrong eye sides, a stale backend, a page broken by a merge. Each one is a test now.",
+  "nextStep": "You have rebuilt a piece of every feature. Next: pick one THREE-DIMENSION feature, read its pull request end to end, and add one small improvement yourself."
+}

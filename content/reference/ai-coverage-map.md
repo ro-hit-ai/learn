@@ -235,6 +235,42 @@ for the browser. I8 is a speaking drill without code.
 
 ---
 
+## Module J: Build a talking 3D avatar (STRETCH, added 24 Dec 2026). 20 lessons, about 29 h
+
+How THREE-DIMENSION (Avatar Studio, github.com/ro-hit-ai/THREE-DIMENSION) was built, one feature per lesson, in the order it
+happened. Each lesson gives the idea, the real files and pull requests, and a small piece to rebuild by hand. Everything is free and
+local: the labs use fake engines by default, and Ollama, eSpeak NG and MediaPipe are optional. It comes after module I, as days 85 to 95.
+
+| # | Slug | Topics | Run mode | Hours |
+|---|---|---|---|---|
+| J1 | `avt-stage-tour` | The map of the app, and the 3D stage | Sandpack | 1.5 |
+| J2 | `avt-gestures` | Named joints and gestures that fade in and out | JS worker | 1 |
+| J3 | `avt-rigged-bodies` | A real body: rigged models, retargeting and dress up | JS worker | 1.5 |
+| J4 | `avt-photo-checks` | Photo upload with face checks | Pyodide | 1.5 |
+| J5 | `avt-measure-spec` | Measuring the face: from pixels to an avatar spec | Pyodide | 1.5 |
+| J6 | `avt-face-texture` | The photo on the face: levelled, cropped and feathered | Pyodide | 1.5 |
+| J7 | `avt-face-fit` | Landmarks in their own environment, and fitting a 3D face model | Pyodide | 1.5 |
+| J8 | `avt-local-voices` | Local speech behind an interface | Local Lab | 2 |
+| J9 | `avt-lip-sync` | Lips on the audio clock | JS worker | 1 |
+| J10 | `avt-moods` | Moods and reactions that blend | JS worker | 1 |
+| J11 | `avt-ai-chat` | AI chat: a local model answers out loud | Pyodide | 1.5 |
+| J12 | `avt-mirror-mode` | Mirror mode: a face tracker in the browser | JS worker | 1.5 |
+| J13 | `avt-tell-it` | Tell it what you want: plain rules and undo | JS worker | 1.5 |
+| J14 | `avt-heavy-models` | Heavy models, kept optional: a talking photo and a 3D head | Pyodide | 1 |
+| J15 | `avt-recording` | Recording the stage to MP4 in the browser | JS worker | 1.5 |
+| J16 | `avt-conversation` | Two avatars in conversation | JS worker | 1 |
+| J17 | `avt-live-rooms` | Live rooms: a room server that only introduces | Pyodide | 1.5 |
+| J18 | `avt-rooms-lab` | Lab: a room server in FastAPI, and two tabs that meet | Local Lab | 2 |
+| J19 | `avt-dating-profiles` | Private profiles: sign-up done carefully | Pyodide | 1.5 |
+| J20 | `avt-tests-ci` | Tests, fakes and render checks in CI | Local Lab | 2 |
+
+**Status: written.** Twenty lessons, six topic tests and a module test. Every practice and code assignment was run against its tests
+(the browser harnesses, run in Node and CPython). The three local labs (`avt-local-voices`, `avt-rooms-lab`, `avt-tests-ci`) were run
+on Linux; the eSpeak NG engine, the lab pages in a real browser and the lab's GitHub workflow were not. The totals below are for
+modules A to I.
+
+---
+
 ## Totals
 
 | Module | Level | Lessons | Hours |

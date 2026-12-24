@@ -1,0 +1,130 @@
+{
+  "slug": "avt-live-rooms",
+  "order": 3,
+  "title": "Live rooms: a room server that only introduces",
+  "estMinutes": 90,
+  "objectives": [
+    "Separate the room logic (who is where, who gets what) from the network, so it is testable without sockets",
+    "Design a small JSON protocol: create, join, leave, relay, ping, and errors",
+    "Explain WebRTC's split: the server introduces (signalling), the browsers then talk directly",
+    "Protect a server others can reach: room codes, capacity, message size and rate limits, checking what arrives"
+  ],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "Write THREE-DIMENSION's `Hub` (from `backend/app/rooms.py`): rooms and who is in them, with **no networking at all**. Every method returns the list of `(id, message)` pairs to send. That one decision makes the whole room server testable with plain asserts.",
+    "starterFiles": {
+      "main.py": "import re\nimport secrets\n\nCODE_ALPHABET = \"ABCDEFGHJKMNPQRSTUVWXYZ23456789\"  # no I, L, O, 0, 1: a code read out loud is not misread\nCODE_LEN = 6\nCAPACITY = 6\n\n\ndef normalize_code(text):\n    \"\"\"A code as typed: any case, spaces and dashes ignored. None -> \"\".\"\"\"\n    return text\n\n\ndef error(code, message):\n    return {\"type\": \"error\", \"code\": code, \"message\": message}\n\n\nclass Hub:\n    \"\"\"Rooms and who is in them. No networking: every call returns the (id, message) pairs to send.\"\"\"\n\n    def __init__(self, capacity=CAPACITY, new_code=None):\n        self.capacity = capacity\n        self.new_code = new_code or (lambda: \"\".join(secrets.choice(CODE_ALPHABET) for _ in range(CODE_LEN)))\n        self.rooms = {}  # code -> [ids, in the order they came]\n        self.where = {}  # id -> code\n\n    def create(self, cid):\n        \"\"\"Leave any room first. A new code (draw again while it is taken). -> joined, with no peers.\"\"\"\n        return []\n\n    def join(self, cid, room):\n        \"\"\"Errors: bad_code (not 6 of the alphabet), no_room, room_full. Already in it: joined again, nothing else.\n        Otherwise leave the old room, then: joined (peers = who was there) to cid, peer-joined to each of them.\"\"\"\n        return []\n\n    def leave(self, cid):\n        \"\"\"peer-left to everyone still in the room; an empty room is removed. Not in a room: nothing.\"\"\"\n        return []\n\n    def relay(self, cid, data, to=None):\n        \"\"\"To everyone else in the room, or only those in `to` (one id or a list): {\"type\": \"relay\", \"from\": cid, \"data\": data}.\n        Not in a room: error not_in_room.\"\"\"\n        return []\n\n\nhub = Hub(new_code=lambda: \"K7P2QX\")\nprint(hub.create(\"a\"))\nprint(hub.join(\"b\", \"k7p 2qx\"))\n"
+    },
+    "tests": [
+      {
+        "name": "codes as typed",
+        "code": "assert normalize_code(' k7p-2qx ') == 'K7P2QX'\nassert normalize_code(None) == ''"
+      },
+      {
+        "name": "create gives a room of one",
+        "code": "codes = iter(['K7P2QX', 'K7P2QX', 'ABC234', 'QWE234'])\nhub = Hub(capacity=3, new_code=lambda: next(codes))\nassert hub.create('a') == [('a', {'type': 'joined', 'room': 'K7P2QX', 'you': 'a', 'peers': []})]\nassert hub.rooms == {'K7P2QX': ['a']}"
+      },
+      {
+        "name": "a taken code is drawn again",
+        "code": "codes = iter(['K7P2QX', 'K7P2QX', 'ABC234', 'QWE234'])\nhub = Hub(capacity=3, new_code=lambda: next(codes))\nhub.create('a')\nout = hub.create('b')\nassert out[-1][1]['room'] == 'ABC234'"
+      },
+      {
+        "name": "join tells both sides",
+        "code": "codes = iter(['K7P2QX', 'K7P2QX', 'ABC234', 'QWE234'])\nhub = Hub(capacity=3, new_code=lambda: next(codes))\nhub.create('a')\nout = hub.join('b', 'k7p 2qx')\nassert out == [('b', {'type': 'joined', 'room': 'K7P2QX', 'you': 'b', 'peers': ['a']}), ('a', {'type': 'peer-joined', 'id': 'b'})]"
+      },
+      {
+        "name": "errors for bad, missing and full rooms",
+        "code": "codes = iter(['K7P2QX', 'K7P2QX', 'ABC234', 'QWE234'])\nhub = Hub(capacity=3, new_code=lambda: next(codes))\nhub.create('a'); hub.join('b', 'K7P2QX'); hub.join('c', 'K7P2QX')\nassert hub.join('x', 'K7P2Q')[0][1]['code'] == 'bad_code'\nassert hub.join('x', 'K7P2Q0')[0][1]['code'] == 'bad_code'\nassert hub.join('x', 'MNP234')[0][1]['code'] == 'no_room'\nassert hub.join('d', 'K7P2QX')[0][1]['code'] == 'room_full'"
+      },
+      {
+        "name": "joining another room leaves the first",
+        "code": "codes = iter(['K7P2QX', 'K7P2QX', 'ABC234', 'QWE234'])\nhub = Hub(capacity=3, new_code=lambda: next(codes))\nhub.create('a'); hub.join('b', 'K7P2QX')\nhub.create('c')\nout = hub.join('b', 'ABC234')\nassert ('a', {'type': 'peer-left', 'id': 'b'}) in out\nassert hub.rooms == {'K7P2QX': ['a'], 'ABC234': ['c', 'b']}"
+      },
+      {
+        "name": "the last one out closes the room",
+        "code": "codes = iter(['K7P2QX', 'K7P2QX', 'ABC234', 'QWE234'])\nhub = Hub(capacity=3, new_code=lambda: next(codes))\nhub.create('a'); hub.join('b', 'K7P2QX')\nassert hub.leave('b') == [('a', {'type': 'peer-left', 'id': 'b'})]\nassert hub.leave('a') == []\nassert hub.rooms == {} and hub.where == {}\nassert hub.leave('a') == []"
+      },
+      {
+        "name": "relay to everyone else, or to some",
+        "code": "codes = iter(['K7P2QX', 'K7P2QX', 'ABC234', 'QWE234'])\nhub = Hub(capacity=3, new_code=lambda: next(codes))\nhub.create('a'); hub.join('b', 'K7P2QX'); hub.join('c', 'K7P2QX')\nassert [p for p, _ in hub.relay('a', {'k': 'f'})] == ['b', 'c']\nassert hub.relay('a', 'hi', to='c') == [('c', {'type': 'relay', 'from': 'a', 'data': 'hi'})]\nassert hub.relay('zz', 'hi')[0][1]['code'] == 'not_in_room'"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "A room server that other computers can reach must not let one browser flood it. THREE-DIMENSION allows 40 messages a second on average and 120 in one go (the first WebRTC offer and its network addresses come together). Write `TokenBucket(rate, burst)` with `allow(now)`:\n\n- It starts **full** (`burst` tokens).\n- On each call, add `(now - last) * rate` tokens (not on the first call), capped at `burst`.\n- If there is at least one token, use it and return `True`; otherwise `False`.",
+    "starterCode": "class TokenBucket:\n    \"\"\"A browser may send `rate` messages a second on average and at most `burst` in one go.\n    allow(now) -> True and uses one token, or False. Tokens refill at `rate` a second, never above `burst`. It starts full.\"\"\"\n\n    def __init__(self, rate=40.0, burst=120):\n        pass\n\n    def allow(self, now):\n        return True\n",
+    "tests": [
+      {
+        "name": "a full bucket lets a burst through",
+        "code": "b = TokenBucket(rate=10, burst=5)\nassert [b.allow(0) for _ in range(6)] == [True] * 5 + [False]"
+      },
+      {
+        "name": "it refills with time",
+        "code": "b = TokenBucket(rate=10, burst=5)\nfor _ in range(5): b.allow(0)\nassert b.allow(0.05) is False\nassert b.allow(0.1) is True"
+      },
+      {
+        "name": "never more than the burst",
+        "code": "b = TokenBucket(rate=10, burst=3)\nb.allow(0)\nassert sum(b.allow(100) for _ in range(10)) == 3"
+      },
+      {
+        "name": "a steady rate is fine for ever",
+        "code": "b = TokenBucket(rate=40, burst=120)\nassert all(b.allow(i / 40) for i in range(2000))"
+      },
+      {
+        "name": "too fast is cut to the rate",
+        "code": "b = TokenBucket(rate=40, burst=120)\nok = sum(b.allow(i / 400) for i in range(4000))\nassert 515 <= ok <= 521  # the burst of 120, then 40 a second for 10 seconds"
+      }
+    ],
+    "rubric": "All 5 tests pass. The bucket refills from the time passed, never above the burst, and a steady sender at the rate is never refused.",
+    "hints": [
+      "Keep `tokens` (a float) and `last` (the time of the previous call, `None` at first).",
+      "`min(self.burst, self.tokens + (now - self.last) * self.rate)`.",
+      "Use a token only when `tokens >= 1`."
+    ],
+    "solutionMd": "```python\nclass TokenBucket:\n    def __init__(self, rate=40.0, burst=120):\n        self.rate, self.burst = rate, burst\n        self.tokens = float(burst)\n        self.last = None\n\n    def allow(self, now):\n        if self.last is not None:\n            self.tokens = min(self.burst, self.tokens + (now - self.last) * self.rate)\n        self.last = now\n        if self.tokens >= 1:\n            self.tokens -= 1\n            return True\n        return False\n```\n\nThe room server keeps one bucket per connection and passes `time.monotonic()` (never the wall clock, which can jump). A browser that keeps going over is sent an error and, if it goes on, disconnected. Other limits there: 64 KB a message, 256 queued messages for a slow browser, and 75 s of silence means gone (browsers ping every 20 s)."
+  },
+  "tags": [
+    "websockets",
+    "webrtc",
+    "protocols",
+    "rate-limiting",
+    "testing"
+  ],
+  "resources": [
+    {
+      "title": "THREE-DIMENSION: backend/app/rooms.py (the Hub and a WebSocket server on the standard library)",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/backend/app/rooms.py"
+    },
+    {
+      "title": "THREE-DIMENSION: rooms/protocol.js (checks everything that arrives)",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/frontend/src/rooms/protocol.js"
+    },
+    {
+      "title": "THREE-DIMENSION: rooms/peer.js (the WebRTC connection)",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/frontend/src/rooms/peer.js"
+    },
+    {
+      "title": "THREE-DIMENSION: docs/ROOMS.md",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/docs/ROOMS.md"
+    },
+    {
+      "title": "THREE-DIMENSION pull request #30: Live rooms",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/pull/30"
+    },
+    {
+      "title": "THREE-DIMENSION pull request #34: Live rooms for a group",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/pull/34"
+    },
+    {
+      "title": "MDN: WebRTC connectivity (signalling, ICE)",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API/Connectivity"
+    },
+    {
+      "title": "Wikipedia: Token bucket",
+      "url": "https://en.wikipedia.org/wiki/Token_bucket"
+    }
+  ],
+  "teacherTip": "Ask: 'Can you test the room rules without opening a socket?' If the answer is no, the logic is tangled with the network. The Hub returning (id, message) pairs is the fix.",
+  "nextStep": "Next, the lab: put your Hub behind a WebSocket in FastAPI and meet yourself from two browser tabs."
+}
