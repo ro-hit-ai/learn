@@ -1,0 +1,126 @@
+{
+  "slug": "avt-tell-it",
+  "order": 3,
+  "title": "Tell it what you want: plain rules and undo",
+  "estMinutes": 80,
+  "objectives": [
+    "Decide when plain rules beat a language model (instant, private, never does what it did not understand)",
+    "Turn a short sentence into changes, with negation and things that are not possible",
+    "Answer every wish: what was done, and in words what could not be",
+    "Build undo and redo that watch for changes instead of being told about each one"
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Write a small `understand(text)`, the idea of `frontend/src/living/understand.js`: split a sentence into wishes, find the thing, then whether to take it off, colour it or put it on. Say what you did (`words`) and what you could not (`problems`). The rules are in the comment.",
+    "starterFiles": {
+      "index.js": "const COLOURS = { red: '#c0392b', blue: '#2f5fb3', black: '#111111', white: '#f2f2f2', green: '#3f9a52' };\n// what can be named, and what changing it means\nconst THINGS = {\n  hair: { colour: 'hair_color', label: 'hair' },\n  shirt: { colour: 'shirt_color', label: 'shirt' },\n  hat: { on: ['hat', 'cap'], off: ['hat', 'none'], colour: 'hatColor', label: 'hat' },\n  cap: { on: ['hat', 'cap'], off: ['hat', 'none'], colour: 'hatColor', label: 'cap' },\n  glasses: { on: ['glasses', 'square'], off: ['glasses', 'none'], label: 'glasses' },\n};\nconst NOT_HERE = ['eyes', 'dress', 'shoes', 'lipstick'];\nconst OFF_WORDS = /\\b(no|without|remove)\\b|\\btake (off|away)\\b/;\nconst cap = (s) => s[0].toUpperCase() + s.slice(1);\n\n/**\n * understand(text) -> { changes, words, problems }\n * Split the text into clauses at \" and \" and commas. In each clause (lower case, words only):\n *   - the thing is the first word that is in THINGS; with none: a word in NOT_HERE -> problem \"I can't change <word> yet.\"\n *     otherwise problem: I didn't understand \"<clause>\".\n *   - an off word (OFF_WORDS): a thing with `off` -> changes[off[0]] = off[1], word \"No <label>\"; without `off`: \"I can't take off the <label>.\"\n *   - else a colour word: a thing with `colour` -> changes[colour] = hex (a thing with `on` is also put on), word \"<Colour> <label>\";\n *     a colour for a thing without one: \"I can't change the colour of the <label>.\"\n *   - else a thing with `on` -> put it on, word \"<Label>\"; otherwise: \"What should I change about the <label>?\"\n */\nfunction understand(text) {\n  return { changes: {}, words: [], problems: [] };\n}\n\nconsole.log(understand('Make my hair red and take off the hat'));\n"
+    },
+    "tests": [
+      {
+        "name": "two wishes in one sentence",
+        "code": "const r = understand('Make my hair red and take off the hat');\nexpect(r.changes).toEqual({ hair_color: '#c0392b', hat: 'none' });\nexpect(r.words).toEqual(['Red hair', 'No hat']);\nexpect(r.problems).toEqual([]);"
+      },
+      {
+        "name": "putting something on, with or without a colour",
+        "code": "expect(understand('put on glasses').changes).toEqual({ glasses: 'square' });\nconst r = understand('a blue cap');\nexpect(r.changes).toEqual({ hat: 'cap', hatColor: '#2f5fb3' });\nexpect(r.words).toEqual(['Blue cap']);"
+      },
+      {
+        "name": "no, without and remove all take off",
+        "code": "for (const t of ['no glasses', 'without glasses please', 'remove the glasses']) expect(understand(t).changes).toEqual({ glasses: 'none' });"
+      },
+      {
+        "name": "a colour is never turned round by 'no'",
+        "code": "const r = understand('no red hat');\nexpect(r.changes).toEqual({ hat: 'none' });\nexpect(r.words).toEqual(['No hat']);"
+      },
+      {
+        "name": "what is not possible is said",
+        "code": "expect(understand('blue eyes').problems).toEqual([\"I can't change eyes yet.\"]);\nexpect(understand('take off the shirt').problems).toEqual([\"I can't take off the shirt.\"]);\nexpect(understand('green glasses').problems).toEqual([\"I can't change the colour of the glasses.\"]);"
+      },
+      {
+        "name": "nothing understood changes nothing",
+        "code": "const r = understand('dance like nobody is watching');\nexpect(r.changes).toEqual({});\nexpect(r.problems).toEqual(['I didn\\'t understand \"dance like nobody is watching\".']);"
+      },
+      {
+        "name": "commas split too, and capitals do not matter",
+        "code": "const r = understand('Black HAIR, white shirt');\nexpect(r.changes).toEqual({ hair_color: '#111111', shirt_color: '#f2f2f2' });"
+      },
+      {
+        "name": "a thing with no wish asks",
+        "code": "expect(understand('my hair').problems).toEqual(['What should I change about the hair?']);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "Write `createHistory({ calm, most })`, a small version of `frontend/src/living/history.js`. It **watches** the look instead of being told about each change, so touch, panels, sliders and words all get undo for free.\n\n- `update(state, dt)`: the first call only remembers `state` as **now**. When `state` differs from the last one seen, remember it and restart the stillness timer. When it is the same as the last one seen but differs from **now**, add `dt`; once the timer reaches `calm`, push **now** onto the undo list (keep at most `most`), clear the redo list, and make `state` the new **now**.\n- `undo()`: if a change is still settling (the last seen differs from now), settle it first. Then, if there is a step, push **now** onto redo, take the last undo step as **now**, and return it (otherwise `null`). `redo()` is the mirror image.\n- `canUndo`, `canRedo`.\n\nCompare states with the given `same`.",
+    "starterCode": "const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);\n\n/**\n * Undo and redo that watch instead of being told: whatever changed the look is one step once it has stood still for `calm` seconds.\n *   update(state, dt): call every frame with how it looks now\n *   undo() / redo(): return the state to show (and remember it as now), or null when there is none\n *   canUndo, canRedo\n */\nfunction createHistory({ calm = 0.45, most = 60 } = {}) {\n}\n",
+    "tests": [
+      {
+        "name": "a change becomes a step once it stands still",
+        "code": "const run = (h, s, seconds) => { for (let t = 0; t < seconds; t += 0.05) h.update(s, 0.05); };\nconst h = createHistory();\nrun(h, { hair: 'brown' }, 1);\nexpect(h.canUndo).toBe(false);\nh.update({ hair: 'red' }, 0.05);\nrun(h, { hair: 'red' }, 0.3);\nexpect(h.canUndo).toBe(false);\nrun(h, { hair: 'red' }, 0.3);\nexpect(h.canUndo).toBe(true);"
+      },
+      {
+        "name": "dragging a slider is one step, not twenty",
+        "code": "const run = (h, s, seconds) => { for (let t = 0; t < seconds; t += 0.05) h.update(s, 0.05); };\nconst h = createHistory();\nrun(h, { x: 0 }, 1);\nfor (let i = 1; i <= 20; i++) h.update({ x: i }, 0.05);\nrun(h, { x: 20 }, 1);\nexpect(h.undo()).toEqual({ x: 0 });\nexpect(h.canUndo).toBe(false);"
+      },
+      {
+        "name": "undo and redo",
+        "code": "const run = (h, s, seconds) => { for (let t = 0; t < seconds; t += 0.05) h.update(s, 0.05); };\nconst h = createHistory();\nrun(h, { a: 1 }, 1); run(h, { a: 2 }, 1); run(h, { a: 3 }, 1);\nexpect(h.undo()).toEqual({ a: 2 });\nexpect(h.undo()).toEqual({ a: 1 });\nexpect(h.undo()).toBe(null);\nexpect(h.redo()).toEqual({ a: 2 });\nexpect(h.canRedo).toBe(true);"
+      },
+      {
+        "name": "showing an undone state is not a new step",
+        "code": "const run = (h, s, seconds) => { for (let t = 0; t < seconds; t += 0.05) h.update(s, 0.05); };\nconst h = createHistory();\nrun(h, { a: 1 }, 1); run(h, { a: 2 }, 1);\nconst s = h.undo();\nrun(h, s, 2);\nexpect(h.canRedo).toBe(true);\nexpect(h.canUndo).toBe(false);"
+      },
+      {
+        "name": "a new change clears redo",
+        "code": "const run = (h, s, seconds) => { for (let t = 0; t < seconds; t += 0.05) h.update(s, 0.05); };\nconst h = createHistory();\nrun(h, { a: 1 }, 1); run(h, { a: 2 }, 1);\nrun(h, h.undo(), 1);\nrun(h, { a: 9 }, 1);\nexpect(h.canRedo).toBe(false);\nexpect(h.undo()).toEqual({ a: 1 });"
+      },
+      {
+        "name": "undo right after a change keeps that change",
+        "code": "const run = (h, s, seconds) => { for (let t = 0; t < seconds; t += 0.05) h.update(s, 0.05); };\nconst h = createHistory();\nrun(h, { a: 1 }, 1);\nh.update({ a: 2 }, 0.05);\nexpect(h.undo()).toEqual({ a: 1 });\nexpect(h.redo()).toEqual({ a: 2 });"
+      },
+      {
+        "name": "only the newest steps are kept",
+        "code": "const run = (h, s, seconds) => { for (let t = 0; t < seconds; t += 0.05) h.update(s, 0.05); };\nconst h = createHistory({ most: 3 });\nfor (let i = 0; i < 6; i++) run(h, { i }, 1);\nlet n = 0; while (h.undo()) n++;\nexpect(n).toBe(3);"
+      }
+    ],
+    "rubric": "All 7 tests pass. A slider drag is one step; showing an undone state does not count as a new change; any new change clears redo; an undo right after a change keeps that change for redo; the list is capped.",
+    "hints": [
+      "Keep four things: `now` (the last settled state), `seen` (the last state passed in), a stillness timer, and the two lists.",
+      "After undo, set both `now` and `seen` to the returned state, so the next `update` with it is no change.",
+      "A `settle(state)` helper used by `update` and `undo` keeps the rules in one place."
+    ],
+    "solutionMd": "```js\nfunction createHistory({ calm = 0.45, most = 60 } = {}) {\n  let now = null, seen = null, still = 0, back = [], forth = [];\n  function settle(s) {\n    if (now !== null && !same(now, s)) {\n      back.push(now);\n      if (back.length > most) back.shift();\n      forth.length = 0; // emptied in place: undo and redo hold on to these lists\n    }\n    now = seen = s;\n    still = 0;\n  }\n  function go(from, to) {\n    if (seen !== null && !same(seen, now)) settle(seen);\n    if (!from.length) return null;\n    to.push(now);\n    now = seen = from.pop();\n    still = 0;\n    return now;\n  }\n  return {\n    update(state, dt) {\n      if (now === null) { now = seen = state; return; }\n      if (!same(seen, state)) { seen = state; still = 0; return; }\n      if (!same(now, state) && (still += dt) >= calm) settle(state);\n    },\n    undo: () => go(back, forth),\n    redo: () => go(forth, back),\n    get canUndo() { return back.length > 0; },\n    get canRedo() { return forth.length > 0; },\n  };\n}\n```\n\nThe real one also checks cheaply every frame (`moved` compares object identity) and only does the expensive JSON comparison when settling, waits while a write is in progress, and `forget()`s every step when a different photo is loaded."
+  },
+  "tags": [
+    "nlp",
+    "rules",
+    "undo-redo",
+    "state",
+    "javascript"
+  ],
+  "resources": [
+    {
+      "title": "THREE-DIMENSION: living/understand.js",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/frontend/src/living/understand.js"
+    },
+    {
+      "title": "THREE-DIMENSION: living/history.js",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/frontend/src/living/history.js"
+    },
+    {
+      "title": "THREE-DIMENSION: docs/LIVING_STAGE.md",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/docs/LIVING_STAGE.md"
+    },
+    {
+      "title": "THREE-DIMENSION pull request #40: Living stage",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/pull/40"
+    },
+    {
+      "title": "Refactoring Guru: the Memento pattern (undo)",
+      "url": "https://refactoring.guru/design-patterns/memento"
+    }
+  ],
+  "teacherTip": "Ask: 'What does it do with \"no red hat\"?' A good rule system never turns a wish round. Write a test for every sentence that once went wrong; THREE-DIMENSION did.",
+  "nextStep": "Next: heavy models kept optional. A talking photo and a photo-real 3D head, and how to decide what is worth a GPU."
+}

@@ -1,0 +1,90 @@
+{
+ "slug": "ai-avatar-voice",
+ "title": "Voice, lip sync and moods",
+ "scope": "topic",
+ "ref": "ai-avatar/voice",
+ "passMark": 70,
+ "timeLimitMin": 15,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "mcq",
+   "tag": "security",
+   "prompt": "Which way of calling eSpeak NG with user text is safe?",
+   "options": [
+    "subprocess.run(f\"espeak-ng '{text}'\", shell=True)",
+    "subprocess.run([exe, '-w', path, '--stdin'], input=text)",
+    "os.system('espeak-ng ' + text)",
+    "subprocess.run('espeak-ng ' + shlex.quote(text) + ' &', shell=True)"
+   ],
+   "answer": 1,
+   "explanation": "A list of arguments and the text on stdin: no shell, so quotes and $(...) are only characters."
+  },
+  {
+   "id": "q2",
+   "type": "mcq",
+   "tag": "lip-sync",
+   "prompt": "The audio stalls for a second while buffering. What does THREE-DIMENSION's lip sync do?",
+   "options": [
+    "Keeps moving the mouth on a timer",
+    "Freezes the mouth where it was",
+    "playing() is false, so the mouth relaxes shut",
+    "Restarts the sentence"
+   ],
+   "answer": 2,
+   "explanation": "Everything is read from the audio's own clock; a stall means not playing, and the mouth closes gently."
+  },
+  {
+   "id": "q3",
+   "type": "predict-output",
+   "tag": "lip-sync",
+   "prompt": "What does this print?",
+   "code": "const env = [0, 0.5, 1, 0.5];\nconst t = 0.05, frame = 0.025;\nconst x = t / frame - 0.5, i = Math.floor(x), f = x - i;\nconsole.log(env[i] * (1 - f) + env[i + 1] * f);",
+   "answer": "0.75",
+   "explanation": "Frame i is centred on (i + 0.5) * 25 ms. At 50 ms we are halfway between frame 1 (0.5) and frame 2 (1)."
+  },
+  {
+   "id": "q4",
+   "type": "mcq",
+   "tag": "envelope",
+   "prompt": "Why does the mouth-opening envelope use a fast attack (35 ms) and a slower release (70 ms)?",
+   "options": [
+    "To save CPU",
+    "Lips part quickly at a sound and relax more slowly; equal times look like chewing",
+    "The WAV format needs it",
+    "To hide the audio delay"
+   ],
+   "answer": 1,
+   "explanation": "It copies how real lips move."
+  },
+  {
+   "id": "q5",
+   "type": "multi",
+   "tag": "moods",
+   "prompt": "Happy has been on for a while. Angry is chosen and 0.3 s pass (fade 0.6 s). What is true?",
+   "options": [
+    "Happy's share is 0.5",
+    "Angry's share is 0.5",
+    "The face shows only angry",
+    "Both faces are added by their eased shares"
+   ],
+   "answer": [
+    0,
+    1,
+    3
+   ],
+   "explanation": "Each mood's share moves by dt / fade; the faces are added by easeInOut(share), so for a moment both show."
+  },
+  {
+   "id": "q6",
+   "type": "short",
+   "tag": "lip-sync",
+   "prompt": "currentTime counts what was handed to the sound card. What is taken off it so the lips match what is heard? (one word)",
+   "answer": [
+    "delay",
+    "latency"
+   ],
+   "explanation": "The output delay (latency): THREE-DIMENSION's Lip timing slider, 20 ms by default."
+  }
+ ]
+}

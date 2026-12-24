@@ -36,8 +36,8 @@ Follow the existing lessons exactly (`closures` = js-worker, `use-state` = sandp
 The seed validates every file (see `server/src/seed/contentSchemas.js`) and prints which field is wrong.
 Lesson slugs must be unique across all modules. Add the slug to the right day in `content/plan/30-day-plan.json`.
 
-## Project state (23 Dec 2026)
-- Course: "AI Engineer Sprint", an 84-day plan plus optional Days 85-103. See `content/reference/ai-coverage-map.md`
+## Project state (24 Dec 2026)
+- Course: "AI Engineer Sprint", an 84-day plan plus optional Days 85-114. See `content/reference/ai-coverage-map.md`
   and `content/plan/ai-plan.json`.
 - Work on `ai-engineer-sprint`. `wip/avatar-face` (`561e962`) holds parked avatar work: leave it
   alone, don't merge it. Don't touch `main`, `step3-wip`, `wip/avatar-face-old` or the stash.
@@ -45,7 +45,7 @@ Lesson slugs must be unique across all modules. Add the slug to the right day in
   `wip/avatar-face` without merging.
 - Remote: `origin` = github.com/ro-hit-ai/learn, with only `ai-engineer-sprint`. Never push.
 
-### Done: Days 1-103, everything planned
+### Done: Days 1-114, everything planned
 - A `48b7a07`, B `cecc2a3`, C `d53f876`, D `7d47a52`, E `e5e7ea4`, F `9a91225` (Days 1-66)
 - G `f7c2cd0` (Days 73-78)
 - P4 `b7e37cf`; P1, P2, P3, P5 and Module I (interview prep) `5e69b7b`
@@ -58,6 +58,8 @@ Lesson slugs must be unique across all modules. Add the slug to the right day in
 - "Getting the job", `ai-interview/career` (optional, Days 95-97)
 - Module K, `ai-work` (optional, Days 98-103): coding agents, jobs and pipelines, cloud. Cloud facts
   date from 24 Dec 2026; check the official docs before changing them.
+- Module L, `ai-avatar` (optional, Days 104-114): how THREE-DIMENSION was built. Written in a cloud
+  session, merged from GitHub (PR #1) on 24 Dec 2026, where it was called Module J, Days 85-95.
 
 ### Standards for every module
 - Outline first, then lessons. Include topic tests and a module test.

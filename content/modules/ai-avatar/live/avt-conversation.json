@@ -1,0 +1,114 @@
+{
+  "slug": "avt-conversation",
+  "order": 2,
+  "title": "Two avatars in conversation",
+  "estMinutes": 70,
+  "objectives": [
+    "Parse a short script into turns, forgivingly, with errors a person can fix",
+    "Play turns in order, each in its own voice, making the next voice while the current one is said",
+    "Make the listener look at the speaker, and the speaker turn only part of the way",
+    "Reuse the lip sync and gestures from one avatar for two"
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Write `parseScript`, as in `frontend/src/conversation/script.js`. People type scripts by hand, so it forgives a lot: `Him:`, `She:`, their own names, lines without a name. And when something is wrong it says which line.",
+    "starterFiles": {
+      "index.js": "const MALE_NAMES = ['him', 'he', 'man', 'male', 'boy', 'm'];\nconst FEMALE_NAMES = ['her', 'she', 'woman', 'female', 'girl', 'f', 'w'];\nconst TAGGED = /^\\s*([^:]{1,24}?)\\s*:\\s*(.*)$/;\n\n/**\n * parseScript(source, { maxTurns = 30 }) -> { turns: [{ who: 'male' | 'female', text, line }], names: { male?, female? }, errors: [] }\n *  - A line starts with who says it and a colon. Him/Her and the words above choose the man or the woman.\n *  - Other names are given to the man and the woman in the order they come, but never to someone a Him/Her word anywhere\n *    in the script already chose. A third such name: error \"Line N: only two people can talk. \"X\" is a third name.\" and the line is skipped.\n *  - names: the name first used for each.\n *  - A line without a name is said by the other one than the line before (the first by him). Empty lines and a name with nothing to say are skipped.\n *  - After maxTurns turns: one error \"Only the first N lines are played.\" and the rest is skipped.\n */\nfunction parseScript(source, { maxTurns = 30 } = {}) {\n  return { turns: [], names: {}, errors: [] };\n}\n\nconsole.log(parseScript('Him: Hi!\\nHer: Hello.\\nNice to meet you.'));\n"
+    },
+    "tests": [
+      {
+        "name": "Him and Her",
+        "code": "const r = parseScript('Him: Hi!\\nHer: Hello.');\nexpect(r.turns).toEqual([{ who: 'male', text: 'Hi!', line: 1 }, { who: 'female', text: 'Hello.', line: 2 }]);\nexpect(r.names).toEqual({ male: 'Him', female: 'Her' });\nexpect(r.errors).toEqual([]);"
+      },
+      {
+        "name": "a line without a name is the other one",
+        "code": "const r = parseScript('Her: Hi!\\nHello to you.\\nAnd again.');\nexpect(r.turns.map((t) => t.who)).toEqual(['female', 'male', 'female']);\nexpect(parseScript('Just me.').turns[0].who).toBe('male');"
+      },
+      {
+        "name": "own names, in order",
+        "code": "const r = parseScript('Rohith: Hi Priya.\\nPriya: Hi!\\nRohith: Ready?');\nexpect(r.turns.map((t) => t.who)).toEqual(['male', 'female', 'male']);\nexpect(r.names).toEqual({ male: 'Rohith', female: 'Priya' });"
+      },
+      {
+        "name": "Him anywhere keeps the man for him",
+        "code": "const r = parseScript('Priya: Hello.\\nHim: Hi Priya.');\nexpect(r.turns.map((t) => t.who)).toEqual(['female', 'male']);"
+      },
+      {
+        "name": "a third name is an error",
+        "code": "const r = parseScript('Ann: Hi.\\nBen: Hi.\\nCat: Me too.');\nexpect(r.turns.length).toBe(2);\nexpect(r.errors).toEqual(['Line 3: only two people can talk. \"Cat\" is a third name.']);"
+      },
+      {
+        "name": "empty lines and empty turns are skipped, line numbers kept",
+        "code": "const r = parseScript('\\nHim:\\n\\nHer: Yes.');\nexpect(r.turns).toEqual([{ who: 'female', text: 'Yes.', line: 4 }]);"
+      },
+      {
+        "name": "only the first turns are played",
+        "code": "const src = Array.from({ length: 5 }, (_, i) => `Him: line ${i}`).join('\\n');\nconst r = parseScript(src, { maxTurns: 3 });\nexpect(r.turns.length).toBe(3);\nexpect(r.errors).toEqual(['Only the first 3 lines are played.']);"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "The two avatars stand side by side and look at each other while they talk.\n\n- `yawTo(from, to)`: the yaw that turns someone at `from`, facing +z, to face `to` (`Math.atan2(dx, dz)`).\n- `turnPlan(turns, places, share = 0.4)`: for each turn `{ who }`, the speaker turns `share` of the way to the listener, and the listener turns fully to the speaker. Return `{ speaker, speakerYaw, listener, listenerYaw }` per turn.",
+    "starterCode": "/** The yaw (radians, about the vertical axis) that turns someone at `from` facing +z to face `to`. Points are { x, z }. */\nfunction yawTo(from, to) {\n}\n\n/**\n * For each turn: { speaker, speakerYaw, listener, listenerYaw }. The listener turns fully to the speaker;\n * the speaker turns only `share` of the way to the listener, so more of their face shows to the camera.\n * places: { male: { x, z }, female: { x, z } }\n */\nfunction turnPlan(turns, places, share = 0.4) {\n}\n",
+    "tests": [
+      {
+        "name": "straight ahead is 0",
+        "code": "expect(yawTo({ x: 0, z: 0 }, { x: 0, z: 1 })).toBe(0);"
+      },
+      {
+        "name": "to the side is a quarter turn",
+        "code": "const r = (v) => Math.round(v * 1000) / 1000;\nexpect(r(yawTo({ x: 0, z: 0 }, { x: 1, z: 0 }))).toBe(r(Math.PI / 2));\nexpect(r(yawTo({ x: 0, z: 0 }, { x: -1, z: 0 }))).toBe(r(-Math.PI / 2));"
+      },
+      {
+        "name": "forward and to the side",
+        "code": "const r = (v) => Math.round(v * 1000) / 1000;\nexpect(r(yawTo({ x: 0, z: 0 }, { x: 1, z: 1 }))).toBe(r(Math.PI / 4));"
+      },
+      {
+        "name": "the listener faces the speaker, the speaker turns less",
+        "code": "const places = { male: { x: -0.5, z: 0 }, female: { x: 0.5, z: 0 } };\nconst r = (v) => Math.round(v * 1000) / 1000;\nconst [p] = turnPlan([{ who: 'male' }], places);\nexpect(p.speaker).toBe('male');\nexpect(p.listener).toBe('female');\nexpect(r(p.listenerYaw)).toBe(r(-Math.PI / 2));\nexpect(r(p.speakerYaw)).toBe(r(0.4 * Math.PI / 2));"
+      },
+      {
+        "name": "one plan per turn",
+        "code": "const places = { male: { x: -0.5, z: 0 }, female: { x: 0.5, z: 0 } };\nconst r = (v) => Math.round(v * 1000) / 1000;\nconst plan = turnPlan([{ who: 'male' }, { who: 'female' }, { who: 'male' }], places, 0.5);\nexpect(plan.map((p) => p.speaker)).toEqual(['male', 'female', 'male']);\nexpect(r(plan[1].speakerYaw)).toBe(r(-Math.PI / 4));"
+      }
+    ],
+    "rubric": "All 5 tests pass. atan2 takes x then z for a figure facing +z; the listener's yaw is computed from the listener's own place; the speaker's yaw is scaled by share.",
+    "hints": [
+      "Facing +z, a point straight ahead has dx = 0, dz > 0: `atan2(0, dz) = 0`.",
+      "The listener is whoever is not the speaker.",
+      "`turns.map(...)` gives one plan per turn."
+    ],
+    "solutionMd": "```js\nfunction yawTo(from, to) {\n  return Math.atan2(to.x - from.x, to.z - from.z);\n}\n\nfunction turnPlan(turns, places, share = 0.4) {\n  return turns.map(({ who }) => {\n    const other = who === 'male' ? 'female' : 'male';\n    return {\n      speaker: who,\n      speakerYaw: share * yawTo(places[who], places[other]),\n      listener: other,\n      listenerYaw: yawTo(places[other], places[who]),\n    };\n  });\n}\n```\n\nThe yaw goes to `avatar.setLookAt({ yaw, pitch })`, which turns spine, neck and head (20 %, 30 % and 50 %) and lets the eyes go a little further. THREE-DIMENSION reads the places from the avatars' positions in the scene, because the realistic bodies' joints are not themselves in the scene graph (commit `b9c34f7`)."
+  },
+  "tags": [
+    "parsing",
+    "animation",
+    "audio",
+    "avatar",
+    "javascript"
+  ],
+  "resources": [
+    {
+      "title": "THREE-DIMENSION: conversation/script.js",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/frontend/src/conversation/script.js"
+    },
+    {
+      "title": "THREE-DIMENSION: conversation/player.js (taking turns)",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/frontend/src/conversation/player.js"
+    },
+    {
+      "title": "THREE-DIMENSION: docs/CONVERSATION.md",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/docs/CONVERSATION.md"
+    },
+    {
+      "title": "THREE-DIMENSION pull request #27: Conversation",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/pull/27"
+    },
+    {
+      "title": "MDN: Math.atan2",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/atan2"
+    }
+  ],
+  "teacherTip": "Ask: 'What does the listener do while the other one talks?' Nodding now and then and looking at the speaker is what makes two avatars read as a conversation instead of two speeches.",
+  "nextStep": "Next: avatars on two computers. A room server introduces the browsers; then they talk directly."
+}

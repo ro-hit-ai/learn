@@ -1,0 +1,150 @@
+{
+ "slug": "ai-avatar-module-test",
+ "title": "Build a talking 3D avatar: module test",
+ "scope": "module",
+ "ref": "ai-avatar",
+ "passMark": 75,
+ "timeLimitMin": 25,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "mcq",
+   "tag": "architecture",
+   "prompt": "Which split does THREE-DIMENSION use?",
+   "options": [
+    "Everything in the browser",
+    "A three.js page and a FastAPI backend on the same computer, with hosted AI for speech",
+    "A three.js page and a FastAPI backend, everything local, no keys and no GPU",
+    "A desktop app in C++"
+   ],
+   "answer": 2,
+   "explanation": "The owner's rule: no paid or hosted services, no GPU, everything on this laptop."
+  },
+  {
+   "id": "q2",
+   "type": "mcq",
+   "tag": "interfaces",
+   "prompt": "Which pattern repeats in the face detector, the speech engine, the chat model and the landmark worker?",
+   "options": [
+    "A singleton",
+    "An interface with a real implementation, a fake for tests, and a plain reason when it is unavailable",
+    "Inheritance from one base class",
+    "A global config file"
+   ],
+   "answer": 1,
+   "explanation": "That pattern is what lets every feature be tested with plain values and switched off without breaking the rest."
+  },
+  {
+   "id": "q3",
+   "type": "predict-output",
+   "tag": "lip-sync",
+   "prompt": "What does this print?",
+   "code": "class T { constructor(b) { this.b = b; this.next = 0; }\n  poll(t) { const out = []; while (this.next < this.b.length && this.b[this.next] - 0.2 <= t) { const x = this.b[this.next++]; if (t - (x - 0.2) <= 0.35) out.push(x); } return out; } }\nconst t = new T([1, 2]);\nconsole.log(JSON.stringify([t.poll(0.5), t.poll(1.5), t.poll(1.85)]));",
+   "answer": "[[],[],[2]]",
+   "explanation": "At 1.5 the beat at 1 is 0.7 s late, more than 0.35, so it is skipped, not replayed. The beat at 2 is due at 1.8."
+  },
+  {
+   "id": "q4",
+   "type": "multi",
+   "tag": "privacy",
+   "prompt": "Which keep people's data private in THREE-DIMENSION?",
+   "options": [
+    "Photos live under storage/, which is git-ignored",
+    "Rejected uploads are never stored",
+    "The webcam picture never leaves the page",
+    "Speech audio is committed for tests"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explanation": "Nothing personal is committed; tests use fakes and drawn faces."
+  },
+  {
+   "id": "q5",
+   "type": "mcq",
+   "tag": "measurement",
+   "prompt": "Why is the photo's sharpness measured after resizing to a fixed width?",
+   "options": [
+    "To save memory",
+    "So photos of different sizes are comparable",
+    "OpenCV needs it",
+    "To remove noise"
+   ],
+   "answer": 1,
+   "explanation": "The variance of the Laplacian depends on resolution; a fixed width makes the number mean the same thing for every photo."
+  },
+  {
+   "id": "q6",
+   "type": "mcq",
+   "tag": "streaming",
+   "prompt": "In /api/chat/stream, why is the first sentence awaited before the response starts?",
+   "options": [
+    "To check the mood",
+    "So a model that is not there is still a plain 503 with a message, not a stream that breaks after the headers",
+    "It makes the stream faster",
+    "Ollama requires it"
+   ],
+   "answer": 1,
+   "explanation": "Once headers are sent, the status code cannot change. Waiting for part 1 turns a missing model into a clean error."
+  },
+  {
+   "id": "q7",
+   "type": "mcq",
+   "tag": "recording",
+   "prompt": "Why did THREE-DIMENSION write its own MP4 recorder instead of using MediaRecorder?",
+   "options": [
+    "MediaRecorder cannot record canvas",
+    "In Chrome its MP4 encoder froze the picture for 2 to 5 seconds at the start",
+    "MediaRecorder is not free",
+    "WebCodecs is older"
+   ],
+   "answer": 1,
+   "explanation": "It was tried first. WebCodecs plus a small MP4 writer starts at once and allows frame-by-frame rendering."
+  },
+  {
+   "id": "q8",
+   "type": "multi",
+   "tag": "optional",
+   "prompt": "What makes an optional heavy feature (talking photo, face outline) safe to have?",
+   "options": [
+    "Off by default",
+    "Its own environment and a setup script",
+    "The panel says why it is off",
+    "The main app imports its packages at start"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explanation": "The main app must never depend on it."
+  },
+  {
+   "id": "q9",
+   "type": "short",
+   "tag": "rooms",
+   "prompt": "WebRTC needs offers, answers and network candidates exchanged through some server first. What is that step called? (one word)",
+   "answer": [
+    "signalling",
+    "signaling"
+   ],
+   "explanation": "Signalling. THREE-DIMENSION's room server does only that, plus a fallback relay."
+  },
+  {
+   "id": "q10",
+   "type": "mcq",
+   "tag": "mirror",
+   "prompt": "The person closes their left eye in mirror mode (mirrored, the default). Which eye does the avatar close?",
+   "options": [
+    "Its own left eye",
+    "Its own right eye, on the same side of the screen",
+    "Both",
+    "Neither"
+   ],
+   "answer": 1,
+   "explanation": "In a mirror the same side of the screen moves: the person's left is the avatar's right. THREE-DIMENSION checks this on every render run."
+  }
+ ]
+}

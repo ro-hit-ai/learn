@@ -1,0 +1,122 @@
+{
+  "slug": "avt-moods",
+  "order": 3,
+  "title": "Moods and reactions that blend",
+  "estMinutes": 70,
+  "objectives": [
+    "Describe a mood as face channels plus a small posture, layered on top of idle and talking",
+    "Cross-fade between moods with one share per mood",
+    "Let a short feeling or a reaction take over the face for a moment and give it back",
+    "Keep moods as pure logic, so they can be tested without a 3D model"
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "Write `createMoodMixer`, a small version of `frontend/src/avatar/moods.js`. Each mood has a share that moves towards 1 when chosen and towards 0 otherwise, over `fade` seconds. The face channels and the posture of every mood are added up, weighted by the eased share. That is what lets one mood melt into the next.",
+    "starterFiles": {
+      "index.js": "const easeInOut = (k) => (k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2);\nconst FADE = 0.6; // seconds from one mood to the next\n\n// Each mood: the face channels at full mood, and a small posture (radians) added to the idle one.\nconst MOODS = {\n  happy: { face: { smile: 0.85, cheek: 0.75 }, pose: { head: [-0.04, 0, 0.05] } },\n  angry: { face: { browDown: 1, frown: 0.55 }, pose: { head: [0.08, 0, 0] } },\n  thinking: { face: { browUpL: 0.75, side: 0.55 }, pose: { head: [-0.05, 0.12, 0.1] } },\n};\nconst NAMES = Object.keys(MOODS);\n\n/**\n * set(name | null) chooses a mood (an unknown name throws). update(dt) -> { face, rot }.\n * Every mood keeps a share k (0..1): the chosen one moves up by dt / fade, the others down, clamped.\n * face and rot add up every mood with weight w = easeInOut(k); moods at w = 0 add nothing.\n */\nfunction createMoodMixer({ fade = FADE } = {}) {\n  return {\n    set(name) {},\n    get mood() { return null; },\n    update(dt) { return { face: {}, rot: {} }; },\n  };\n}\n\nconst m = createMoodMixer();\nm.set('happy');\nconsole.log(m.update(0.3).face); // halfway through the fade: { smile: 0.425, cheek: 0.375 }\n"
+    },
+    "tests": [
+      {
+        "name": "no mood, nothing added",
+        "code": "const m = createMoodMixer();\nexpect(m.update(0.1)).toEqual({ face: {}, rot: {} });\nexpect(m.mood).toBe(null);"
+      },
+      {
+        "name": "halfway through the fade",
+        "code": "const r3 = (v) => Math.round(v * 1000) / 1000;\nconst m = createMoodMixer();\nm.set('happy');\nconst { face } = m.update(0.3);\nexpect(r3(face.smile)).toBe(0.425);\nexpect(r3(face.cheek)).toBe(0.375);"
+      },
+      {
+        "name": "full mood after the fade, posture too",
+        "code": "const r3 = (v) => Math.round(v * 1000) / 1000;\nconst m = createMoodMixer();\nm.set('angry');\nlet r; for (let i = 0; i < 10; i++) r = m.update(0.1);\nexpect(r.face).toEqual({ browDown: 1, frown: 0.55 });\nexpect(r.rot.head.map(r3)).toEqual([0.08, 0, 0]);"
+      },
+      {
+        "name": "one mood fades out while the next fades in",
+        "code": "const r3 = (v) => Math.round(v * 1000) / 1000;\nconst m = createMoodMixer();\nm.set('happy'); for (let i = 0; i < 6; i++) m.update(0.1);\nm.set('angry');\nconst { face } = m.update(0.3);\nexpect(r3(face.smile)).toBe(0.425);\nexpect(r3(face.browDown)).toBe(0.5);"
+      },
+      {
+        "name": "shared channels add up",
+        "code": "const r3 = (v) => Math.round(v * 1000) / 1000;\nconst m = createMoodMixer({ fade: 1 });\nm.set('happy'); for (let i = 0; i < 10; i++) m.update(0.1);\nm.set('thinking');\nconst { rot } = m.update(0.5);\nexpect(rot.head.map(r3)).toEqual([-0.045, 0.06, 0.075]);"
+      },
+      {
+        "name": "null fades back to nothing",
+        "code": "const m = createMoodMixer();\nm.set('happy'); for (let i = 0; i < 6; i++) m.update(0.1);\nm.set(null);\nfor (let i = 0; i < 6; i++) m.update(0.1);\nexpect(m.update(0.1)).toEqual({ face: {}, rot: {} });"
+      },
+      {
+        "name": "an unknown mood throws",
+        "code": "const m = createMoodMixer();\nexpect(() => m.set('sleepy')).toThrow();"
+      },
+      {
+        "name": "negative dt does nothing",
+        "code": "const m = createMoodMixer();\nm.set('happy');\nexpect(m.update(-1)).toEqual({ face: {}, rot: {} });"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "THREE-DIMENSION has two more face layers on top of a mood: a **feeling** (a glad or sorry face for one sentence, while acting out words) and the face of a **reaction** gesture (a laugh). Write:\n\n- `feelWeight(t, seconds, fade = 0.4)`: `x = min(t, seconds + fade - t) / fade`, clamped to 0..1, then `easeInOut(x)`. It rises over `fade`, holds, and falls over `fade` at the end.\n- `mixFace(base, over, mix)`: a **new** object with every channel of both, each `lerp(base[c] ?? 0, over[c] ?? 0, mix)`.",
+    "starterCode": "const easeInOut = (k) => (k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2);\nconst lerp = (a, b, t) => a + (b - a) * t;\n\n/** How much a short feeling (a glad face for one sentence) shows at time t of its `seconds`, fading in and out over `fade`. */\nfunction feelWeight(t, seconds, fade = 0.4) {\n}\n\n/** Every channel of base and over, moved from base towards over by mix (a missing channel counts as 0). A new object. */\nfunction mixFace(base, over, mix) {\n}\n",
+    "tests": [
+      {
+        "name": "rises, holds and falls",
+        "code": "const r = (v) => Math.round(v * 1000) / 1000;\nexpect(feelWeight(0, 2)).toBe(0);\nexpect(r(feelWeight(0.2, 2))).toBe(0.5);\nexpect(feelWeight(1, 2)).toBe(1);\nexpect(r(feelWeight(2.2, 2))).toBe(0.5);\nexpect(r(feelWeight(2.4, 2))).toBe(0);"
+      },
+      {
+        "name": "never below 0 or above 1",
+        "code": "expect(feelWeight(-1, 2)).toBe(0);\nexpect(feelWeight(5, 2)).toBe(0);"
+      },
+      {
+        "name": "a short feeling still peaks in the middle",
+        "code": "const r = (v) => Math.round(v * 10000) / 10000;\nexpect(r(feelWeight(0.2, 0))).toBe(0.5);\nexpect(r(feelWeight(0.1, 0))).toBe(0.0625);"
+      },
+      {
+        "name": "mixes every channel",
+        "code": "expect(mixFace({ smile: 0.4, browUp: 0.2 }, { smile: 1, open: 0.5 }, 0.5)).toEqual({ smile: 0.7, browUp: 0.1, open: 0.25 });"
+      },
+      {
+        "name": "mix 0 and 1",
+        "code": "const a = { smile: 0.4 }, b = { frown: 1 };\nexpect(mixFace(a, b, 0)).toEqual({ smile: 0.4, frown: 0 });\nexpect(mixFace(a, b, 1)).toEqual({ smile: 0, frown: 1 });"
+      },
+      {
+        "name": "does not change its inputs",
+        "code": "const a = { smile: 0.4 };\nmixFace(a, { smile: 1 }, 0.5);\nexpect(a).toEqual({ smile: 0.4 });"
+      }
+    ],
+    "rubric": "All 6 tests pass. The weight is eased and clamped; the mix covers channels that only one side has; the inputs are not changed.",
+    "hints": [
+      "`Math.min(t, seconds + fade - t)` is the distance to the nearer end of the feeling.",
+      "`new Set([...Object.keys(base), ...Object.keys(over)])` gives every channel once.",
+      "Build `out` from scratch; never write into `base`."
+    ],
+    "solutionMd": "```js\nfunction feelWeight(t, seconds, fade = 0.4) {\n  const x = Math.min(t, seconds + fade - t) / fade;\n  return easeInOut(Math.max(0, Math.min(1, x)));\n}\n\nfunction mixFace(base, over, mix) {\n  const out = {};\n  for (const c of new Set([...Object.keys(base), ...Object.keys(over)])) out[c] = lerp(base[c] ?? 0, over[c] ?? 0, mix);\n  return out;\n}\n```\n\nIn `avatar/index.js` the order is: mood face, then a feeling (only when no mood is chosen: a chosen mood stays as it is), then each gesture's own face mixed in by its weight times `faceMix`. The face channels then drive the face bones and morphs of the body (`faceBones.js`)."
+  },
+  "tags": [
+    "animation",
+    "blending",
+    "facial-animation",
+    "avatar",
+    "javascript"
+  ],
+  "resources": [
+    {
+      "title": "THREE-DIMENSION: avatar/moods.js",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/frontend/src/avatar/moods.js"
+    },
+    {
+      "title": "THREE-DIMENSION: avatar/faceBones.js (channels to face bones)",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/frontend/src/avatar/faceBones.js"
+    },
+    {
+      "title": "THREE-DIMENSION: docs/MOODS.md",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/docs/MOODS.md"
+    },
+    {
+      "title": "THREE-DIMENSION pull request #26: Moods and reactions",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/pull/26"
+    },
+    {
+      "title": "Paul Ekman Group: universal emotions",
+      "url": "https://www.paulekman.com/universal-emotions/"
+    }
+  ],
+  "teacherTip": "Ask: 'Does the smile survive when the avatar starts talking?' If talking resets the face, the layers are in the wrong order.",
+  "nextStep": "Next: AI. A local model answers, and the avatar starts speaking with the first sentence while the model writes the rest."
+}

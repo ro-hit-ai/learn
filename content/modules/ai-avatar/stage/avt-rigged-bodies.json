@@ -1,0 +1,95 @@
+{
+  "slug": "avt-rigged-bodies",
+  "order": 3,
+  "title": "A real body: rigged models, retargeting and dress up",
+  "estMinutes": 80,
+  "objectives": [
+    "Explain what a skinned, rigged model is (mesh, bones, weights, morph targets)",
+    "Map a model's bones onto the 16 named joints, for two common naming schemes",
+    "Describe retargeting: the bone's world rotation = the joint's world rotation x a neutral rotation found once",
+    "Choose free models by licence, and keep the licence next to the file"
+  ],
+  "practice": {
+    "mode": "js-worker",
+    "prompt": "When THREE-DIMENSION loads a body from a file, it first has to find which bone is which joint. Write **`cleanName(name)`** (drop the `mixamorig:` prefix, spaces to `_`) and **`mapSkeleton(boneNames)`**, which tries both naming schemes and returns the better one, the bone for each joint and the joints it could not find.",
+    "starterFiles": {
+      "index.js": "// Our 16 joints and the bone each one follows, in two naming schemes seen in free rigged models.\nconst MIXAMO = {\n  hips: 'Hips', spine: 'Spine', neck: 'Neck', head: 'Head',\n  shoulder_l: 'LeftArm', elbow_l: 'LeftForeArm', wrist_l: 'LeftHand',\n  shoulder_r: 'RightArm', elbow_r: 'RightForeArm', wrist_r: 'RightHand',\n  hip_l: 'LeftUpLeg', knee_l: 'LeftLeg', ankle_l: 'LeftFoot',\n  hip_r: 'RightUpLeg', knee_r: 'RightLeg', ankle_r: 'RightFoot',\n};\nconst BIPED = {\n  hips: 'Bip01_Pelvis', spine: 'Bip01_Spine', neck: 'Bip01_Neck', head: 'Bip01_Head',\n  shoulder_l: 'Bip01_L_UpperArm', elbow_l: 'Bip01_L_Forearm', wrist_l: 'Bip01_L_Hand',\n  shoulder_r: 'Bip01_R_UpperArm', elbow_r: 'Bip01_R_Forearm', wrist_r: 'Bip01_R_Hand',\n  hip_l: 'Bip01_L_Thigh', knee_l: 'Bip01_L_Calf', ankle_l: 'Bip01_L_Foot',\n  hip_r: 'Bip01_R_Thigh', knee_r: 'Bip01_R_Calf', ankle_r: 'Bip01_R_Foot',\n};\n\n/** A bone name without the prefix some exporters add: \"mixamorig:Hips\" or \"mixamorigHips\" -> \"Hips\". Spaces become \"_\" (\"Bip01 L Hand\" -> \"Bip01_L_Hand\"). */\nfunction cleanName(name) {\n  // TODO\n}\n\n/**\n * boneNames: every bone name in a loaded model.\n * Returns { scheme: 'mixamo' | 'biped' | null, bones: { joint: original bone name }, missing: [joint names not found] }.\n * Pick the scheme that finds more joints (mixamo wins a tie). With no joint found at all, scheme is null.\n */\nfunction mapSkeleton(boneNames) {\n  // TODO\n}\n\nconsole.log(mapSkeleton(['mixamorig:Hips', 'mixamorig:Spine', 'mixamorig:Head']));\n"
+    },
+    "tests": [
+      {
+        "name": "cleans prefixes and spaces",
+        "code": "expect(cleanName('mixamorig:Hips')).toBe('Hips');\nexpect(cleanName('mixamorigLeftArm')).toBe('LeftArm');\nexpect(cleanName('Bip01 L Hand')).toBe('Bip01_L_Hand');\nexpect(cleanName('Head')).toBe('Head');"
+      },
+      {
+        "name": "maps a full Mixamo skeleton",
+        "code": "const names = Object.values(MIXAMO).map((n) => 'mixamorig:' + n).concat(['mixamorig:LeftHandIndex1']);\nconst r = mapSkeleton(names);\nexpect(r.scheme).toBe('mixamo');\nexpect(r.missing).toEqual([]);\nexpect(r.bones.shoulder_l).toBe('mixamorig:LeftArm');"
+      },
+      {
+        "name": "maps a Rocketbox (Biped) skeleton with spaces",
+        "code": "const names = Object.values(BIPED).map((n) => n.replace(/_/g, ' ')).concat(['Bip01 L Clavicle']);\nconst r = mapSkeleton(names);\nexpect(r.scheme).toBe('biped');\nexpect(r.bones.head).toBe('Bip01 Head');\nexpect(r.missing.length).toBe(0);"
+      },
+      {
+        "name": "lists what is missing",
+        "code": "const names = Object.values(MIXAMO).filter((n) => !n.includes('Foot'));\nconst r = mapSkeleton(names);\nexpect(r.missing).toEqual(['ankle_l', 'ankle_r']);"
+      },
+      {
+        "name": "no skeleton at all",
+        "code": "const r = mapSkeleton(['Cube', 'Light']);\nexpect(r.scheme).toBe(null);\nexpect(r.bones).toEqual({});\nexpect(r.missing).toEqual(['hips','spine','neck','head','shoulder_l','elbow_l','wrist_l','shoulder_r','elbow_r','wrist_r','hip_l','knee_l','ankle_l','hip_r','knee_r','ankle_r']);"
+      },
+      {
+        "name": "keeps the original names",
+        "code": "const r = mapSkeleton(['mixamorig7:Hips']);\nexpect(r.bones).toEqual({ hips: 'mixamorig7:Hips' });"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "written",
+    "question": "THREE-DIMENSION's realistic bodies are Microsoft Rocketbox characters (MIT licence), loaded as GLB files.\n\n1. In 4 to 6 sentences, explain what retargeting does in `frontend/src/avatar/retarget.js`, and why the arms needed special care (the model stands in an A-pose; our zero pose hangs the arms straight down).\n2. Name two things you check before you put a free 3D model into a project (think of `THIRD_PARTY.md` and the licence file next to the model).\n3. Clothes and hair (Dress up, PRs #17 and #18) are built in code and hang on the same bones. Why is that easier to keep working than separate clothing models from other artists?",
+    "rubric": "Retargeting: each bone is found by name; once, at load, the bone's rotation that matches our zero pose is worked out (neutral); every frame bone world rotation = joint world rotation x neutral, so gestures written for the stand-in drive the model. Arms: A-pose means the model's rest differs most there, so the neutral is computed from the direction of the limb (bone to its tip). Licence: permissive (MIT, Apache-2.0, CC0) and allows the use, attribution kept, file and licence stored together, no real person's likeness. Clothes on the same bones deform with the body and follow every gesture without a second skeleton.",
+    "hints": [
+      "Open `retarget.js` and read the comment at the top: 'bone world rotation = joint world rotation * neutral'.",
+      "What would happen to a T-shirt modelled on a different skeleton when the avatar waves?",
+      "`THIRD_PARTY.md` lists every model with its licence and what is not confirmed. Why list the unconfirmed ones too?"
+    ],
+    "solutionMd": "A good answer: \"Our gestures say how each of the 16 joints turns, starting from a zero pose where every limb hangs straight down and the avatar faces +z. The Rocketbox model has its own bones, its own names and stands in an A-pose. `retarget.js` finds the bone for each joint by name (`JOINT_TO_BONE`, or the Biped names), and works out once which rotation each bone would have in our zero pose: the neutral rotation. Every frame it sets the bone's world rotation to the joint's world rotation times that neutral, so the model moves like the stand-in would. The arms are furthest from our zero pose, so for them the neutral is computed from the direction from the bone to the next bone (the limb's tip), not from the bone's own rest rotation.\"\n\nBefore using a free model: read its licence (MIT here; some popular head models such as FLAME or the Basel Face Model are non-commercial and need a sign-up, which is why THREE-DIMENSION did not use them), keep the licence file next to the model, list it in `THIRD_PARTY.md`, and make sure it is not a scan of a real person.\n\nClothes built in code on the same bones are skinned with the same weights, so they bend with every gesture, mood and dance. A separate model needs its own skeleton retargeted too, and it clips through the body."
+  },
+  "tags": [
+    "threejs",
+    "gltf",
+    "skinning",
+    "retargeting",
+    "licences"
+  ],
+  "resources": [
+    {
+      "title": "THREE-DIMENSION: avatar/retarget.js",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/frontend/src/avatar/retarget.js"
+    },
+    {
+      "title": "THREE-DIMENSION: avatar/maleRig.js (the realistic body)",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/frontend/src/avatar/maleRig.js"
+    },
+    {
+      "title": "THREE-DIMENSION: docs/MALE_BODY.md",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/docs/MALE_BODY.md"
+    },
+    {
+      "title": "THREE-DIMENSION: THIRD_PARTY.md (every model and its licence)",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/THIRD_PARTY.md"
+    },
+    {
+      "title": "THREE-DIMENSION pull request #17: Dress up",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/pull/17"
+    },
+    {
+      "title": "three.js docs: SkinnedMesh",
+      "url": "https://threejs.org/docs/#api/en/objects/SkinnedMesh"
+    },
+    {
+      "title": "Microsoft Rocketbox avatar library (MIT)",
+      "url": "https://github.com/microsoft/Microsoft-Rocketbox"
+    }
+  ],
+  "teacherTip": "Ask: 'What happens if a bone is missing?' A good loader lists the missing joints and still works, instead of throwing on the first one.",
+  "nextStep": "Next: the photo. The backend checks it before anything is stored."
+}

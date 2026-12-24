@@ -1,0 +1,138 @@
+{
+  "slug": "avt-face-fit",
+  "order": 4,
+  "title": "Landmarks in their own environment, and fitting a 3D face model",
+  "estMinutes": 90,
+  "objectives": [
+    "Run a heavy, optional model in its own virtual environment as a subprocess, with a fallback",
+    "Check a model's output before trusting it: count, finite numbers, stability",
+    "Fit a model to measured points with least squares, and keep it plausible with a prior (ridge)",
+    "Explain why expression is read from the photo but not put on the avatar"
+  ],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "THREE-DIMENSION fits a statistical 3D face model to 468 points measured in the photo. The full fit has 80 weights; here you write the two building blocks in 2D. **`centroid`**, **`fit_scale_shift`** (least squares scale and shift), **`rms`** (how far the fit is from the points) and **`ridge`** (least squares with a prior that pulls towards an average face).",
+    "starterFiles": {
+      "main.py": "import math\n\n\ndef centroid(points):\n    \"\"\"Mean of a list of (x, y) points.\"\"\"\n    return (0.0, 0.0)\n\n\ndef fit_scale_shift(model, photo):\n    \"\"\"The scale s and shift (tx, ty) that bring the model points closest to the photo points (least squares):\n    s = sum((m - mc) . (p - pc)) / sum(|m - mc|^2),  t = pc - s * mc   (mc, pc: the centroids)\"\"\"\n    return 1.0, (0.0, 0.0)\n\n\ndef rms(model, photo, s, t):\n    \"\"\"Root mean square distance between s * m + t and p.\"\"\"\n    return 0.0\n\n\ndef ridge(a, b, lam):\n    \"\"\"The weight w that minimises sum((a_i * w - b_i)^2) + lam * w^2:  w = sum(a * b) / (sum(a^2) + lam).\"\"\"\n    return 0.0\n\n\nmodel = [(0, 0), (2, 0), (0, 2)]\nphoto = [(10, 10), (14, 10), (10, 14)]\nprint(fit_scale_shift(model, photo))  # (2.0, (10.0, 10.0))\n"
+    },
+    "tests": [
+      {
+        "name": "centroid",
+        "code": "assert centroid([(0, 0), (2, 0), (0, 2), (2, 2)]) == (1.0, 1.0)"
+      },
+      {
+        "name": "an exact scale and shift is found",
+        "code": "s, t = fit_scale_shift([(0, 0), (2, 0), (0, 2)], [(10, 10), (14, 10), (10, 14)])\nassert s == pytest.approx(2.0)\nassert t == (pytest.approx(10.0), pytest.approx(10.0))"
+      },
+      {
+        "name": "a perfect fit has rms 0",
+        "code": "m = [(0, 0), (1, 0), (0, 1), (1, 1)]\np = [(5 + 3 * x, -2 + 3 * y) for x, y in m]\ns, t = fit_scale_shift(m, p)\nassert rms(m, p, s, t) == pytest.approx(0.0, abs=1e-12)"
+      },
+      {
+        "name": "noise is averaged, not followed",
+        "code": "m = [(0, 0), (1, 0), (0, 1), (1, 1)]\np = [(0.1, 0), (1, 0), (0, 1), (1, 1.1)]\ns, t = fit_scale_shift(m, p)\nassert s == pytest.approx(1.0)\nassert t == (pytest.approx(0.025), pytest.approx(0.025))\nassert 0 < rms(m, p, s, t) < 0.1"
+      },
+      {
+        "name": "rms of a known offset",
+        "code": "assert rms([(0, 0), (1, 1)], [(3, 4), (4, 5)], 1, (0, 0)) == pytest.approx(5.0)"
+      },
+      {
+        "name": "ridge without a prior is plain least squares",
+        "code": "assert ridge([1, 2, 3], [2, 4, 6], 0) == pytest.approx(2.0)"
+      },
+      {
+        "name": "a prior pulls the weight towards 0",
+        "code": "w0 = ridge([1, 2, 3], [2, 4, 6], 0)\nw1 = ridge([1, 2, 3], [2, 4, 6], 14)\nassert w1 == pytest.approx(1.0)\nassert 0 < w1 < w0"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "The landmark model runs as a subprocess in its own environment and prints one line of JSON. Write `read_worker_output(text)` that returns `(mesh, None)` when the answer can be trusted, or `(None, reason)`:\n\n- Not valid JSON, or not an object: a reason with *readable* in it.\n- `ok` false: the worker's own `error` (or a default).\n- `mesh` is not 468 points of 3 finite numbers: a reason that says how many points there were and that 468 are needed.\n- `mesh_small` (the same photo read at 0.75 size) missing or bad: a reason with *second reading* in it.\n- The **median** distance between matching points of the two readings is more than 0.04: a reason with *stable* in it.\n\nUse `math.isfinite`, `math.dist` and `statistics.median`.",
+    "starterCode": "import json\nimport math\nimport statistics\n\nPOINTS = 468\nMAX_SPREAD = 0.04  # eye distances: the same face read at two sizes may differ this much (median) at most\n\n\ndef read_worker_output(text):\n    \"\"\"The landmark worker prints one line of JSON: {\"ok\": true, \"mesh\": [[x, y, z] * 468], \"mesh_small\": [...]}\n    or {\"ok\": false, \"error\": \"...\"}. Returns (mesh or None, reason or None).\"\"\"\n",
+    "tests": [
+      {
+        "name": "a good answer gives the points",
+        "code": "def mk(n=468, d=0.0, bad=False):\n    m = [[i * 0.001, 0.5, 0.1] for i in range(n)]\n    if bad: m[3][1] = float('nan')\n    return m, [[x + d, y, z] for x, y, z in m]\nm, s = mk()\nmesh, why = read_worker_output(json.dumps({'ok': True, 'mesh': m, 'mesh_small': s}))\nassert why is None\nassert len(mesh) == 468"
+      },
+      {
+        "name": "not JSON at all",
+        "code": "mesh, why = read_worker_output('Traceback (most recent call last): ...')\nassert mesh is None and 'readable' in why"
+      },
+      {
+        "name": "the worker's own error is passed on",
+        "code": "mesh, why = read_worker_output(json.dumps({'ok': False, 'error': 'No face found.'}))\nassert (mesh, why) == (None, 'No face found.')"
+      },
+      {
+        "name": "too few points says how many",
+        "code": "def mk(n=468, d=0.0, bad=False):\n    m = [[i * 0.001, 0.5, 0.1] for i in range(n)]\n    if bad: m[3][1] = float('nan')\n    return m, [[x + d, y, z] for x, y, z in m]\nm, s = mk(400)\nmesh, why = read_worker_output(json.dumps({'ok': True, 'mesh': m, 'mesh_small': s}))\nassert mesh is None and '400 points' in why and '468' in why"
+      },
+      {
+        "name": "a bad number is refused",
+        "code": "def mk(n=468, d=0.0, bad=False):\n    m = [[i * 0.001, 0.5, 0.1] for i in range(n)]\n    if bad: m[3][1] = float('nan')\n    return m, [[x + d, y, z] for x, y, z in m]\nm, s = mk(bad=True)\ntext = json.dumps({'ok': True, 'mesh': m, 'mesh_small': s})\nmesh, why = read_worker_output(text)\nassert mesh is None"
+      },
+      {
+        "name": "unstable points are refused",
+        "code": "def mk(n=468, d=0.0, bad=False):\n    m = [[i * 0.001, 0.5, 0.1] for i in range(n)]\n    if bad: m[3][1] = float('nan')\n    return m, [[x + d, y, z] for x, y, z in m]\nm, s = mk(d=0.05)\nmesh, why = read_worker_output(json.dumps({'ok': True, 'mesh': m, 'mesh_small': s}))\nassert mesh is None and 'stable' in why"
+      },
+      {
+        "name": "small differences are fine",
+        "code": "def mk(n=468, d=0.0, bad=False):\n    m = [[i * 0.001, 0.5, 0.1] for i in range(n)]\n    if bad: m[3][1] = float('nan')\n    return m, [[x + d, y, z] for x, y, z in m]\nm, s = mk(d=0.03)\nmesh, why = read_worker_output(json.dumps({'ok': True, 'mesh': m, 'mesh_small': s}))\nassert why is None"
+      },
+      {
+        "name": "a missing second reading",
+        "code": "def mk(n=468, d=0.0, bad=False):\n    m = [[i * 0.001, 0.5, 0.1] for i in range(n)]\n    if bad: m[3][1] = float('nan')\n    return m, [[x + d, y, z] for x, y, z in m]\nm, _ = mk()\nmesh, why = read_worker_output(json.dumps({'ok': True, 'mesh': m}))\nassert mesh is None and 'second reading' in why"
+      }
+    ],
+    "rubric": "All 8 tests pass. Nothing from the subprocess is trusted before it is checked; every refusal returns a reason a person can read; the stability check uses the median, so a few odd points do not decide it.",
+    "hints": [
+      "Wrap `json.loads` in `try/except ValueError` and check `isinstance(out, dict)`.",
+      "Write one helper `_points_ok(mesh)` and use it for both readings.",
+      "`statistics.median(math.dist(a, b) for a, b in zip(mesh, small))`."
+    ],
+    "solutionMd": "```python\ndef _points_ok(mesh):\n    return isinstance(mesh, list) and len(mesh) == POINTS and all(\n        isinstance(p, list) and len(p) == 3 and all(isinstance(v, (int, float)) and math.isfinite(v) for v in p) for p in mesh)\n\n\ndef read_worker_output(text):\n    try:\n        out = json.loads(text)\n    except (ValueError, TypeError):\n        return None, \"The landmark model gave no readable answer.\"\n    if not isinstance(out, dict):\n        return None, \"The landmark model gave no readable answer.\"\n    if not out.get(\"ok\"):\n        return None, str(out.get(\"error\") or \"The landmark model found no face.\")\n    mesh, small = out.get(\"mesh\"), out.get(\"mesh_small\")\n    if not _points_ok(mesh):\n        n = len(mesh) if isinstance(mesh, list) else 0\n        return None, f\"The landmark model gave {n} points, {POINTS} are needed.\"\n    if not _points_ok(small):\n        return None, \"The second reading of the face is missing, so the points could not be checked.\"\n    spread = statistics.median(math.dist(a, b) for a, b in zip(mesh, small))\n    if spread > MAX_SPREAD:\n        return None, f\"The points are not stable (they move {spread:.3f} eye distances between two readings).\"\n    return mesh, None\n```\n\nIn THREE-DIMENSION the reason goes all the way to the panel: \"3D face model: not used (reason)\", and the head falls back to the outline fit. A missing optional feature never breaks the main one."
+  },
+  "tags": [
+    "mediapipe",
+    "least-squares",
+    "subprocess",
+    "3d-face-model",
+    "validation"
+  ],
+  "resources": [
+    {
+      "title": "THREE-DIMENSION: backend/app/ovals.py (the optional outline and 3D points)",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/backend/app/ovals.py"
+    },
+    {
+      "title": "THREE-DIMENSION: avatar/faceModel.js (the fit, in the browser)",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/frontend/src/avatar/faceModel.js"
+    },
+    {
+      "title": "THREE-DIMENSION: docs/FACE_MODEL.md",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/docs/FACE_MODEL.md"
+    },
+    {
+      "title": "THREE-DIMENSION: docs/FACE_OVAL.md (the separate environment)",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/docs/FACE_OVAL.md"
+    },
+    {
+      "title": "THREE-DIMENSION pull request #11: Face model",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/pull/11"
+    },
+    {
+      "title": "MediaPipe Face Landmarker",
+      "url": "https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker"
+    },
+    {
+      "title": "ICT-FaceKit (MIT)",
+      "url": "https://github.com/ICT-VGL/ICT-FaceKit"
+    },
+    {
+      "title": "Wikipedia: Ridge regression",
+      "url": "https://en.wikipedia.org/wiki/Ridge_regression"
+    }
+  ],
+  "teacherTip": "Ask: 'What does the app do when this optional part is not installed?' The answer should be 'exactly what it did before, and it says why'.",
+  "nextStep": "Next: speech. A voice made on this computer, behind an interface with a fake for tests."
+}

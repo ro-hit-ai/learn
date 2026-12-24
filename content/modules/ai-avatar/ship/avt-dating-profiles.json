@@ -1,0 +1,126 @@
+{
+  "slug": "avt-dating-profiles",
+  "order": 1,
+  "title": "Private profiles: sign-up done carefully",
+  "estMinutes": 80,
+  "objectives": [
+    "Validate a sign-up in one place and answer with every problem by field",
+    "Check age correctly (birthdays, leap days) and refuse under 18 with its own error code",
+    "Protect a profile without accounts: a random key in the browser, only its hash on the server, compared in constant time",
+    "Show other people only the public part, and keep sensitive fields off unless the person turns them on"
+  ],
+  "practice": {
+    "mode": "py-worker",
+    "prompt": "THREE-DIMENSION's dating profiles (step 1 of avatar-first dating, for a test with friends on one computer) start with careful validation. Write **`age_on`**, **`clean_text`** and **`validate`**, a smaller version of `backend/app/dating.py`. Every problem goes into a dict by field, so the page can show it next to the right question.",
+    "starterFiles": {
+      "main.py": "import re\nfrom datetime import date\n\nMIN_AGE, MAX_AGE = 18, 99\nNAME_MAX = 40\nGENDERS = {\"woman\", \"man\", \"nonbinary\"}\nCONTROL = re.compile(r\"[\\x00-\\x1f\\x7f]\")\n\n\ndef age_on(birth, today):\n    \"\"\"Whole years on `today` (a birthday later this year has not happened yet).\"\"\"\n    return 0\n\n\ndef clean_text(text):\n    \"\"\"Control characters become spaces, then runs of white space become one space, stripped.\"\"\"\n    return text\n\n\ndef validate(p, today):\n    \"\"\"p: a dict with display_name, birth_date (a date), gender, wants_genders (a list), age_min, age_max.\n    Returns problems by field; empty means fine. Messages:\n      display_name   \"Give a name of 1 to 40 characters.\"            (after cleaning)\n      birth_date     \"That birth date cannot be right.\"               (in the future, or over 120)\n                     \"You must be 18 or older.\"\n      gender         \"Pick your gender from the list.\"\n      wants_genders  \"Each gender only once.\" / \"Pick genders from the list.\" / \"Pick at least one gender.\"  (checked in that order)\n      age_range      \"The ages you want to meet must be from 18 to 99, the lower one first.\"   \"\"\"\n    return {}\n\n\nprint(age_on(date(2000, 12, 25), date(2026, 12, 24)))  # 25: the birthday is tomorrow\n"
+    },
+    "tests": [
+      {
+        "name": "age counts the birthday",
+        "code": "assert age_on(date(2000, 12, 25), date(2026, 12, 24)) == 25\nassert age_on(date(2000, 12, 24), date(2026, 12, 24)) == 26\nassert age_on(date(2008, 2, 29), date(2026, 2, 28)) == 17"
+      },
+      {
+        "name": "names are cleaned",
+        "code": "assert clean_text('  Asha\\n\\t Rao\\x00 ') == 'Asha Rao'"
+      },
+      {
+        "name": "a good profile has no problems",
+        "code": "TODAY = date(2026, 12, 24)\ngood = {'display_name': 'Asha', 'birth_date': date(1998, 5, 1), 'gender': 'woman', 'wants_genders': ['man'], 'age_min': 25, 'age_max': 35}\nassert validate(good, TODAY) == {}"
+      },
+      {
+        "name": "under 18 is refused, the day before the birthday too",
+        "code": "TODAY = date(2026, 12, 24)\ngood = {'display_name': 'Asha', 'birth_date': date(1998, 5, 1), 'gender': 'woman', 'wants_genders': ['man'], 'age_min': 25, 'age_max': 35}\np = dict(good, birth_date=date(2008, 12, 25))\nassert validate(p, TODAY) == {'birth_date': 'You must be 18 or older.'}\nassert validate(dict(good, birth_date=date(2008, 12, 24)), TODAY) == {}"
+      },
+      {
+        "name": "impossible birth dates",
+        "code": "TODAY = date(2026, 12, 24)\ngood = {'display_name': 'Asha', 'birth_date': date(1998, 5, 1), 'gender': 'woman', 'wants_genders': ['man'], 'age_min': 25, 'age_max': 35}\nassert validate(dict(good, birth_date=date(2027, 1, 1)), TODAY)['birth_date'] == 'That birth date cannot be right.'\nassert validate(dict(good, birth_date=date(1890, 1, 1)), TODAY)['birth_date'] == 'That birth date cannot be right.'"
+      },
+      {
+        "name": "a name of only spaces or too long",
+        "code": "TODAY = date(2026, 12, 24)\ngood = {'display_name': 'Asha', 'birth_date': date(1998, 5, 1), 'gender': 'woman', 'wants_genders': ['man'], 'age_min': 25, 'age_max': 35}\nassert 'display_name' in validate(dict(good, display_name=' \\n '), TODAY)\nassert 'display_name' in validate(dict(good, display_name='x' * 41), TODAY)"
+      },
+      {
+        "name": "the genders to meet",
+        "code": "TODAY = date(2026, 12, 24)\ngood = {'display_name': 'Asha', 'birth_date': date(1998, 5, 1), 'gender': 'woman', 'wants_genders': ['man'], 'age_min': 25, 'age_max': 35}\nassert validate(dict(good, wants_genders=['man', 'man']), TODAY)['wants_genders'] == 'Each gender only once.'\nassert validate(dict(good, wants_genders=['robot']), TODAY)['wants_genders'] == 'Pick genders from the list.'\nassert validate(dict(good, wants_genders=[]), TODAY)['wants_genders'] == 'Pick at least one gender.'\nassert validate(dict(good, gender='cat'), TODAY) == {'gender': 'Pick your gender from the list.'}"
+      },
+      {
+        "name": "the age range",
+        "code": "TODAY = date(2026, 12, 24)\ngood = {'display_name': 'Asha', 'birth_date': date(1998, 5, 1), 'gender': 'woman', 'wants_genders': ['man'], 'age_min': 25, 'age_max': 35}\nfor lo, hi in [(17, 30), (30, 25), (25, 100)]:\n    assert 'age_range' in validate(dict(good, age_min=lo, age_max=hi), TODAY)"
+      }
+    ]
+  },
+  "assignment": {
+    "type": "code",
+    "question": "There are no accounts yet. At sign-up the server makes a random key, returns it once, and stores only its **sha256 hash**. The browser keeps the key and sends it in a header to change or read the full profile.\n\n- `hash_key(key)`: sha256 hex.\n- `check_owner(stored_hash, key)`: `None` when the key opens it; `(401, \"key_required\")` with no key; `(403, \"wrong_key\")` with a wrong one. Compare with `hmac.compare_digest`.\n- `public_view(row, today)`: only the `PUBLIC` fields plus `age` (from `birth_date`, an ISO date string). Never the birth date, answers, sensitive fields or the key hash.",
+    "starterCode": "import hashlib\nimport hmac\nfrom datetime import date\n\n\ndef hash_key(key):\n    \"\"\"sha256 of the key, as hex. Only this is stored; the key stays in the person's browser.\"\"\"\n\n\ndef check_owner(stored_hash, key):\n    \"\"\"None when the key opens the profile; otherwise (status, code): no key -> (401, \"key_required\"),\n    a wrong key -> (403, \"wrong_key\"). Compare with hmac.compare_digest.\"\"\"\n\n\nPUBLIC = (\"id\", \"display_name\", \"gender\", \"city\", \"intent\", \"languages\", \"interests\", \"avatar_id\")\n\n\ndef public_view(row, today):\n    \"\"\"What other people may see: the PUBLIC fields, plus \"age\" worked out from birth_date (an ISO date string).\n    Never the birth date itself, the answers or the sensitive fields.\"\"\"\n",
+    "tests": [
+      {
+        "name": "the hash is sha256 hex",
+        "code": "assert hash_key('abc') == 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'"
+      },
+      {
+        "name": "the right key opens it",
+        "code": "h = hash_key('s3cret')\nassert check_owner(h, 's3cret') is None"
+      },
+      {
+        "name": "no key and a wrong key",
+        "code": "h = hash_key('s3cret')\nassert check_owner(h, None) == (401, 'key_required')\nassert check_owner(h, '') == (401, 'key_required')\nassert check_owner(h, 'guess') == (403, 'wrong_key')"
+      },
+      {
+        "name": "others see only the public part",
+        "code": "row = {'id': 'u1', 'display_name': 'Asha', 'birth_date': '1998-05-01', 'gender': 'woman', 'city': 'Pune', 'intent': 'long-term', 'languages': ['en', 'mr'], 'interests': ['hiking'], 'avatar_id': None, 'answers': [{'q': 'kids', 'a': 'no'}], 'sensitive': [{'q': 'religion', 'a': 'x'}], 'key_hash': 'abc'}\nv = public_view(row, date(2026, 12, 24))\nassert set(v) == {'id', 'display_name', 'gender', 'city', 'intent', 'languages', 'interests', 'avatar_id', 'age'}\nassert v['age'] == 28"
+      },
+      {
+        "name": "no birth date, answers, sensitive fields or key hash",
+        "code": "row = {'id': 'u1', 'display_name': 'Asha', 'birth_date': '1998-05-01', 'gender': 'woman', 'city': 'Pune', 'intent': 'long-term', 'languages': ['en', 'mr'], 'interests': ['hiking'], 'avatar_id': None, 'answers': [{'q': 'kids', 'a': 'no'}], 'sensitive': [{'q': 'religion', 'a': 'x'}], 'key_hash': 'abc'}\nv = public_view(row, date(2026, 12, 24))\nfor k in ('birth_date', 'answers', 'sensitive', 'key_hash'):\n    assert k not in v"
+      }
+    ],
+    "rubric": "All 5 tests pass. Only the hash is compared, in constant time; missing and wrong keys get different codes; the public view is built from an allow-list, so a new private field can never leak by accident.",
+    "hints": [
+      "`hashlib.sha256(key.encode()).hexdigest()`.",
+      "`if not key:` covers both `None` and an empty string.",
+      "Build the public view from `PUBLIC` (an allow-list), not by deleting private keys (a deny-list)."
+    ],
+    "solutionMd": "```python\ndef hash_key(key):\n    return hashlib.sha256(key.encode()).hexdigest()\n\n\ndef check_owner(stored_hash, key):\n    if not key:\n        return 401, \"key_required\"\n    if not hmac.compare_digest(stored_hash, hash_key(key)):\n        return 403, \"wrong_key\"\n    return None\n\n\nPUBLIC = (\"id\", \"display_name\", \"gender\", \"city\", \"intent\", \"languages\", \"interests\", \"avatar_id\")\n\n\ndef public_view(row, today):\n    birth = date.fromisoformat(row[\"birth_date\"])\n    age = today.year - birth.year - ((today.month, today.day) < (birth.month, birth.day))\n    return {**{k: row[k] for k in PUBLIC}, \"age\": age}\n```\n\nThe key is `secrets.token_urlsafe(32)`: random enough that hashing it without a salt is fine. For passwords people choose, you would use a slow, salted hash (bcrypt, scrypt, argon2) instead. THREE-DIMENSION also stores the consent time, keeps no photo in the profile (only the avatar's id), and drops an avatar link when that avatar has been deleted."
+  },
+  "tags": [
+    "fastapi",
+    "validation",
+    "privacy",
+    "security",
+    "sqlite"
+  ],
+  "resources": [
+    {
+      "title": "THREE-DIMENSION: backend/app/dating.py",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/backend/app/dating.py"
+    },
+    {
+      "title": "THREE-DIMENSION: backend/app/db.py (the tables)",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/backend/app/db.py"
+    },
+    {
+      "title": "THREE-DIMENSION: docs/DATING_PROFILES.md",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/blob/main/docs/DATING_PROFILES.md"
+    },
+    {
+      "title": "THREE-DIMENSION pull request #43: Dating profiles",
+      "url": "https://github.com/ro-hit-ai/THREE-DIMENSION/pull/43"
+    },
+    {
+      "title": "Python: hmac.compare_digest",
+      "url": "https://docs.python.org/3/library/hmac.html#hmac.compare_digest"
+    },
+    {
+      "title": "Python: secrets",
+      "url": "https://docs.python.org/3/library/secrets.html"
+    },
+    {
+      "title": "OWASP: Password storage cheat sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html"
+    }
+  ],
+  "teacherTip": "Ask: 'If someone added a new private field tomorrow, would it leak?' With an allow-list for the public view, no. That is the habit.",
+  "nextStep": "Last lesson: the tests that kept all of this working, and pictures of the avatar made on GitHub's computers."
+}
